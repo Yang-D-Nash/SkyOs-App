@@ -73,8 +73,8 @@ struct BankTransferSettingsCard: View {
 
             SettingsToggleCard(
                 colorScheme: colorScheme,
-                title: "Fuer Kunden im Checkout anzeigen",
-                subtitle: "Erst aktivieren, wenn die Bankdaten vollstaendig sind.",
+                title: "Für Kunden im Checkout anzeigen",
+                subtitle: "Erst aktivieren, wenn die Bankdaten vollständig sind.",
                 isOn: Binding(
                     get: { checkoutVisible },
                     set: { onToggleCheckoutVisible($0) }

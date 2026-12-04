@@ -76,9 +76,9 @@ fun Throwable.toAppCheckVerificationMessage(retryActionInstruction: String): Str
     }
 
     return if (isDebuggableApp()) {
-        "App-Validierung fuer dieses Testgeraet fehlt. Bitte den Firebase App Check Debug-Token fuer $APP_CHECK_DEBUG_PACKAGE_NAME in der Firebase Console registrieren und dann $retryActionInstruction."
+        "App-Validierung für dieses Testgerät fehlt. Bitte den Firebase App Check Debug-Token für $APP_CHECK_DEBUG_PACKAGE_NAME in der Firebase Console registrieren und dann $retryActionInstruction."
     } else {
-        "Die App-Validierung konnte nicht bestaetigt werden. Bitte spaeter erneut versuchen."
+        "Die App-Validierung konnte nicht bestätigt werden. Bitte später erneut versuchen."
     }
 }
 

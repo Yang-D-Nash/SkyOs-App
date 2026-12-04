@@ -8,16 +8,18 @@ struct SkydownWorldPhoto: View {
     var imageURL: String? = nil
     let imageName: String?
     var artDirection: SkydownPhotoArtDirection = .world
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         GeometryReader { geometry in
             if let value = imageURL?.trimmingCharacters(in: .whitespacesAndNewlines),
                !value.isEmpty, let url = URL(string: value) {
-                AsyncImage(url: url) { phase in
+                // Premium-Audit 04.12.: ruhiger Platzhalter beim Laden, dann einmaliger weicher Fade (kein Loop).
+                AsyncImage(url: url, transaction: Transaction(animation: reduceMotion ? nil : .easeOut(duration: 0.45))) { phase in
                     if case .success(let image) = phase {
-                        feathered(image, size: geometry.size)
+                        feathered(image, size: geometry.size).transition(.opacity)
                     } else {
-                        bundledPhoto(size: geometry.size)
+                        bundledPhoto(size: geometry.size, loading: true).transition(.opacity)
                     }
                 }
             } else {
@@ -28,9 +30,14 @@ struct SkydownWorldPhoto: View {
         .accessibilityHidden(true)
     }
 
-    @ViewBuilder private func bundledPhoto(size: CGSize) -> some View {
+    @ViewBuilder private func bundledPhoto(size: CGSize, loading: Bool = false) -> some View {
         if let imageName, !imageName.isEmpty {
             feathered(Image(imageName), size: size)
+        } else if loading {
+            // Statische Weltfarbe statt leerer Fläche, bis das Kampagnenbild da ist.
+            LinearGradient(colors: [world.palette(for: colorScheme).key.opacity(0.28), .clear],
+                startPoint: .top, endPoint: .bottom)
+                .frame(width: size.width, height: size.height)
         } else {
             Color.clear
         }

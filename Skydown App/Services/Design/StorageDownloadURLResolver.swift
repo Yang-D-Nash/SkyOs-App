@@ -67,7 +67,7 @@ private func mapDownloadURLError(_ error: Error) -> Error {
         return NSError(
             domain: "StorageDownloadURLResolver",
             code: 404,
-            userInfo: [NSLocalizedDescriptionKey: "Bild wurde hochgeladen, aber die Download-URL ist noch nicht verfuegbar. Bitte gleich nochmal versuchen."]
+            userInfo: [NSLocalizedDescriptionKey: "Bild wurde hochgeladen, aber die Download-URL ist noch nicht verfügbar. Bitte gleich nochmal versuchen."]
         )
     case .unauthenticated, .unauthorized:
         return NSError(

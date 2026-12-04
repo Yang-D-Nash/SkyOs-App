@@ -30,15 +30,15 @@ data class AiVisualReferenceLibrarySettings(
         }
 
         return buildString {
-            appendLine("Referenzbibliothek fuer Visual-Generierung:")
+            appendLine("Referenzbibliothek für Visual-Generierung:")
             if (trimmedStorageLink.isNotBlank()) {
                 appendLine("- Asset-Ziel / Library: $trimmedStorageLink")
             }
             if (trimmedNamingPrefix.isNotBlank()) {
-                appendLine("- Benennungs-Praefix fuer neue Visuals: $trimmedNamingPrefix")
+                appendLine("- Benennungs-Präfix für neue Visuals: $trimmedNamingPrefix")
             }
             if (activeReferenceHints.isNotEmpty()) {
-                appendLine("- Referenzhinweise fuer Stil, Charakter oder Elemente:")
+                appendLine("- Referenzhinweise für Stil, Charakter oder Elemente:")
                 activeReferenceHints.forEachIndexed { index, hint ->
                     appendLine("  ${index + 1}. $hint")
                 }

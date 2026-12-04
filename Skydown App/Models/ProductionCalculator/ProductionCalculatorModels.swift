@@ -29,7 +29,7 @@ enum ProductionClientSegment: String, CaseIterable, Identifiable {
         case .business:
             return "Recruiting, Imagefilm, Ads oder Eventkommunikation mit klarer Conversion."
         case .privateClient:
-            return "Hochzeit, Feier, Family Story oder persoenliches Content-Paket."
+            return "Hochzeit, Feier, Family Story oder persönliches Content-Paket."
         }
     }
 
@@ -115,21 +115,21 @@ enum ProductionProjectKind: String, CaseIterable, Identifiable {
     var subtitle: String {
         switch self {
         case .recruitingVideo:
-            return "Employer Story, Team-Atmosphaere und klare Bewerber-Conversion."
+            return "Employer Story, Team-Atmosphäre und klare Bewerber-Conversion."
         case .imageFilm:
-            return "Markenfilm mit Premium-Look fuer Website, Pitch und Kampagne."
+            return "Markenfilm mit Premium-Look für Website, Pitch und Kampagne."
         case .socialMediaAds:
-            return "Performance Clips fuer schnelle Iteration auf Social Channels."
+            return "Performance Clips für schnelle Iteration auf Social Channels."
         case .eventFilm:
-            return "Highlights, Stimmung und Recap fuer Live-Momente."
+            return "Highlights, Stimmung und Recap für Live-Momente."
         case .weddingFilm:
-            return "Cinematic Highlightfilm fuer Trauung, Feier und die wichtigsten Stimmen."
+            return "Cinematic Highlightfilm für Trauung, Feier und die wichtigsten Stimmen."
         case .privateEventFilm:
-            return "Premium Recap fuer Geburtstag, Taufe, Jubilaeum oder private Veranstaltung."
+            return "Premium Recap für Geburtstag, Taufe, Jubiläum oder private Veranstaltung."
         case .familyStory:
-            return "Persoenlicher Mini-Film fuer Familie, Zuhause, Reise oder Erinnerungen."
+            return "Persönlicher Mini-Film für Familie, Zuhause, Reise oder Erinnerungen."
         case .creatorPackage:
-            return "Kompaktes Shooting fuer Reels, Portrait-Clips und Social Content."
+            return "Kompaktes Shooting für Reels, Portrait-Clips und Social Content."
         }
     }
 
@@ -201,35 +201,35 @@ enum ProductionCalculatorCatalog {
         ProductionExtraOption(
             id: "drone",
             title: "Drohnenaufnahmen",
-            detail: "Luftbilder fuer Establishing Shots und starke Uebergaenge.",
+            detail: "Luftbilder für Establishing Shots und starke Übergänge.",
             price: 290,
             systemImage: "camera.aperture"
         ),
         ProductionExtraOption(
             id: "voiceover",
             title: "Sprecher/Voiceover",
-            detail: "Gefuehrte Erzaehlspur fuer Story, Recruiting oder Erklaerung.",
+            detail: "Geführte Erzählspur für Story, Recruiting oder Erklärung.",
             price: 190,
             systemImage: "waveform"
         ),
         ProductionExtraOption(
             id: "photography",
             title: "Fotografie",
-            detail: "Begleitende Still Assets fuer Website und Social Media.",
+            detail: "Begleitende Still Assets für Website und Social Media.",
             price: 260,
             systemImage: "camera"
         ),
         ProductionExtraOption(
             id: "subtitles",
             title: "Untertitel",
-            detail: "Optimiert fuer mobile Nutzung, Ads und barrierearme Ausspielung.",
+            detail: "Optimiert für mobile Nutzung, Ads und barrierearme Ausspielung.",
             price: 90,
             systemImage: "captions.bubble"
         ),
         ProductionExtraOption(
             id: "social_cuts",
             title: "Social Media Cuts",
-            detail: "Zusatzformate fuer Reels, Shorts, Stories und Paid Social.",
+            detail: "Zusatzformate für Reels, Shorts, Stories und Paid Social.",
             price: 350,
             systemImage: "rectangle.stack.badge.play"
         )
@@ -241,7 +241,7 @@ enum ProductionPricingDisclosure {
     static let vatIncludedShort = "inkl. 19 % MwSt."
     static let grossEstimateLabel = "Unverbindlicher Brutto-Richtwert"
     static let grossEstimateDetail = "Alle Werte sind Brutto-Richtwerte inkl. 19 % MwSt. und kein verbindliches Angebot."
-    static let scopeCaveat = "Finale Preise koennen je nach Location, Fahrt, Nutzungsrechten, Timing, Kuenstler-/Sprecherhonoraren und konkretem Leistungsumfang abweichen."
+    static let scopeCaveat = "Finale Preise können je nach Location, Fahrt, Nutzungsrechten, Timing, Künstler-/Sprecherhonoraren und konkretem Leistungsumfang abweichen."
 }
 
 enum ProductionCalculatorStep: Int, CaseIterable, Identifiable {
@@ -271,15 +271,15 @@ enum ProductionCalculatorStep: Int, CaseIterable, Identifiable {
     var question: String {
         switch self {
         case .clientSegment:
-            return "Fuer wen ist die Produktion gedacht?"
+            return "Für wen ist die Produktion gedacht?"
         case .projectType:
             return "Welcher Produktionsrahmen passt zu deinem Ziel?"
         case .shootDays:
             return "Wie viele Drehtage brauchst du?"
         case .extras:
-            return "Welche Zusatzleistungen sollen in die Schaetzung?"
+            return "Welche Zusatzleistungen sollen in die Schätzung?"
         case .result:
-            return "Deine unverbindliche Budgeteinschaetzung"
+            return "Deine unverbindliche Budgeteinschätzung"
         }
     }
 
@@ -319,14 +319,14 @@ struct ProductionCalculatorLeadDraft: Equatable {
     let breakdown: [ProductionQuoteLine]
 
     var subject: String {
-        "Kostenlose Beratung fuer \(clientSegment.badge): \(projectType.title)"
+        "Kostenlose Beratung für \(clientSegment.badge): \(projectType.title)"
     }
 
     var body: String {
         var lines: [String] = [
             "Hallo Skydown Team,",
             "",
-            "ich moechte eine kostenlose Beratung fuer eine Videoproduktion anfragen.",
+            "ich möchte eine kostenlose Beratung für eine Videoproduktion anfragen.",
             "",
             "Kundentyp: \(clientSegment.title)",
             "Projektart: \(projectType.title)",
@@ -336,11 +336,11 @@ struct ProductionCalculatorLeadDraft: Equatable {
             "Budget-Richtwert: \(ProductionPriceFormatter.euro(totalPrice))",
             "Preis-Hinweis: \(ProductionPricingDisclosure.grossEstimateDetail) \(ProductionPricingDisclosure.scopeCaveat)",
             "",
-            "Preisaufschluesselung:"
+            "Preisaufschlüsselung:"
         ]
 
         lines.append(contentsOf: breakdown.map { "- \($0.title): \(ProductionPriceFormatter.euro($0.amount))" })
-        lines.append(contentsOf: ["", "Viele Gruesse"])
+        lines.append(contentsOf: ["", "Viele Grüße"])
         return lines.joined(separator: "\n")
     }
 }
@@ -392,7 +392,7 @@ struct ProductionConsultationRequest: Equatable {
 
     var body: String {
         var lines: [String] = [
-            "Neue Beratungsanfrage ueber den Produktionskalkulator",
+            "Neue Beratungsanfrage über den Produktionskalkulator",
             "",
             "Kontakt:",
             "Name: \(contact.trimmedName)",
@@ -409,7 +409,7 @@ struct ProductionConsultationRequest: Equatable {
             "Budget-Richtwert: \(ProductionPriceFormatter.euro(quote.totalPrice))",
             "Preis-Hinweis: \(ProductionPricingDisclosure.grossEstimateDetail) \(ProductionPricingDisclosure.scopeCaveat)",
             "",
-            "Preisaufschluesselung:"
+            "Preisaufschlüsselung:"
         ]
 
         lines.append(contentsOf: quote.breakdown.map { "- \($0.title): \(ProductionPriceFormatter.euro($0.amount))" })

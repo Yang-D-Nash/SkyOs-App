@@ -68,7 +68,7 @@ private struct CartSessionContent: View {
     @State private var shippingPostalCode = ""
     @State private var shippingCity = ""
     @State private var shippingCountry = AppLocalized.text("cart.default.country", fallback: "Deutschland")
-    @State private var message = AppLocalized.text("cart.default.message", fallback: "Ich interessiere mich fuer die Artikel in meinem Warenkorb.")
+    @State private var message = AppLocalized.text("cart.default.message", fallback: "Ich interessiere mich für die Artikel in meinem Warenkorb.")
     @State private var showCheckoutConfirmSheet = false
     @State private var reviewSubmission = CartReviewSubmissionState(contextID: UUID().uuidString)
     @State private var reviewSource: CartReviewSourceSnapshot<CommerceSettings, PaymentMethodSettings>?
@@ -79,7 +79,7 @@ private struct CartSessionContent: View {
     @State private var showOptionalAddressFields = false
     @State private var showOptionalMessageField = false
 
-    private let defaultMessageText = AppLocalized.text("cart.default.message", fallback: "Ich interessiere mich fuer die Artikel in meinem Warenkorb.")
+    private let defaultMessageText = AppLocalized.text("cart.default.message", fallback: "Ich interessiere mich für die Artikel in meinem Warenkorb.")
 
     private var isCurrentFormSession: Bool { accountEpoch == authManager.currentSessionIdentity }
 
@@ -185,7 +185,7 @@ private struct CartSessionContent: View {
             total: total,
             zoneLabel: shippingQuote.zone.rawValue,
             shippingError: shippingQuote.countryCode == "--"
-                ? AppLocalized.text("cart.shipping.error.country_missing", fallback: "Bitte Lieferland ergaenzen, damit Versand und Gesamtpreis korrekt berechnet werden.")
+                ? AppLocalized.text("cart.shipping.error.country_missing", fallback: "Bitte Lieferland ergänzen, damit Versand und Gesamtpreis korrekt berechnet werden.")
                 : nil
         )
     }
@@ -199,7 +199,7 @@ private struct CartSessionContent: View {
         if !isCheckoutAvailable { return AppLocalized.text("cart.readiness.paused", fallback: "Pausiert") }
         if !isFormValid { return AppLocalized.text("cart.readiness.fields_open", fallback: "Angaben offen") }
         if !availableCheckoutMethods.isEmpty && selectedPaymentMethod.isEmpty { return AppLocalized.text("cart.readiness.payment_open", fallback: "Zahlart offen") }
-        return AppLocalized.text("cart.readiness.review", fallback: "Kurz pruefen")
+        return AppLocalized.text("cart.readiness.review", fallback: "Kurz prüfen")
     }
 
     private var checkoutReadinessDetail: String {
@@ -208,9 +208,9 @@ private struct CartSessionContent: View {
             return AppLocalized.text("auth.cart.readiness.detail_unsigned", fallback: "Sign in to align checkout and order updates with your profile.")
         }
         if cartVM.needsCheckoutCartRecovery { return cartVM.checkoutResume.message ?? "Bitte zuerst den Zahlungsstatus prüfen." }
-        if !isCheckoutAvailable { return AppLocalized.text("cart.readiness.detail.paused", fallback: "Der Checkout startet wieder, sobald der Store geoeffnet ist.") }
-        if !isFormValid { return AppLocalized.text("cart.readiness.detail.fields_open", fallback: "Bitte fehlende Pflichtfelder ergaenzen.") }
-        if !availableCheckoutMethods.isEmpty && selectedPaymentMethod.isEmpty { return AppLocalized.text("cart.readiness.detail.payment_open", fallback: "Bitte eine Zahlart waehlen.") }
+        if !isCheckoutAvailable { return AppLocalized.text("cart.readiness.detail.paused", fallback: "Der Checkout startet wieder, sobald der Store geöffnet ist.") }
+        if !isFormValid { return AppLocalized.text("cart.readiness.detail.fields_open", fallback: "Bitte fehlende Pflichtfelder ergänzen.") }
+        if !availableCheckoutMethods.isEmpty && selectedPaymentMethod.isEmpty { return AppLocalized.text("cart.readiness.detail.payment_open", fallback: "Bitte eine Zahlart wählen.") }
         return AppLocalized.text("cart.readiness.detail.review", fallback: "Ein kurzer Check, dann weiter.")
     }
 
@@ -248,7 +248,7 @@ private struct CartSessionContent: View {
 
                     if authManager.userSession == nil {
                         CartSectionCard(
-                            title: AppLocalized.text("auth.cart.login.title", fallback: "Bereit fuer den Checkout"),
+                            title: AppLocalized.text("auth.cart.login.title", fallback: "Bereit für den Checkout"),
                             colorScheme: colorScheme
                         ) {
                             Text(
@@ -279,7 +279,7 @@ private struct CartSessionContent: View {
                                     Text(AppLocalized.text("cart.selection.empty.title", fallback: "Dein Warenkorb ist leer."))
                                         .font(.body.weight(.semibold))
                                         .foregroundColor(AppColors.text(for: colorScheme))
-                                    Text(AppLocalized.text("cart.selection.empty.body", fallback: "Waehle im Shop einen Artikel und komme danach zum Checkout zurueck."))
+                                    Text(AppLocalized.text("cart.selection.empty.body", fallback: "Wähle im Shop einen Artikel und komme danach zum Checkout zurück."))
                                         .font(.footnote)
                                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                                     SkydownBrandActionButton(
@@ -352,7 +352,7 @@ private struct CartSessionContent: View {
                                         .transition(cartRevealFieldTransition)
                                     } else {
                                         CartOptionalRevealButton(
-                                            title: AppLocalized.text("cart.contact.add_whatsapp", fallback: "WhatsApp hinzufuegen"),
+                                            title: AppLocalized.text("cart.contact.add_whatsapp", fallback: "WhatsApp hinzufügen"),
                                             colorScheme: colorScheme
                                         ) {
                                             withAnimation(optionalRevealAnimation) {
@@ -396,7 +396,7 @@ private struct CartSessionContent: View {
                                         .transition(cartRevealFieldTransition)
                                     } else {
                                         CartOptionalRevealButton(
-                                            title: AppLocalized.text("cart.shipping.add_address_extra", fallback: "Adresszusatz hinzufuegen"),
+                                            title: AppLocalized.text("cart.shipping.add_address_extra", fallback: "Adresszusatz hinzufügen"),
                                             colorScheme: colorScheme
                                         ) {
                                             withAnimation(optionalRevealAnimation) {
@@ -451,7 +451,7 @@ private struct CartSessionContent: View {
                                 .transition(cartRevealFieldTransition)
                             } else if !availableCheckoutMethods.isEmpty {
                                 CartSectionCard(
-                                    title: AppLocalized.text("cart.payment.select_title", fallback: "Zahlart waehlen"),
+                                    title: AppLocalized.text("cart.payment.select_title", fallback: "Zahlart wählen"),
                                     colorScheme: colorScheme
                                 ) {
                                     PaymentMethodSelectionCard(
@@ -494,7 +494,7 @@ private struct CartSessionContent: View {
                                         .transition(cartRevealFieldTransition)
                                 } else {
                                     CartOptionalRevealButton(
-                                        title: AppLocalized.text("cart.message.add_optional", fallback: "Hinweis hinzufuegen (optional)"),
+                                        title: AppLocalized.text("cart.message.add_optional", fallback: "Hinweis hinzufügen (optional)"),
                                         colorScheme: colorScheme
                                     ) {
                                         withAnimation(optionalRevealAnimation) {

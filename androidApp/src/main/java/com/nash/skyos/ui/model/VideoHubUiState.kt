@@ -89,9 +89,9 @@ data class VideoHubItem(
 
     val originalDestinationDescription: String
         get() = when {
-            inAppOriginalUrl.isBlank() -> "Kein Original-Link verfuegbar."
+            inAppOriginalUrl.isBlank() -> "Kein Original-Link verfügbar."
             nativePlaybackUrl.isNotBlank() -> "Dieser Clip startet direkt in der In-App-Ansicht."
-            else -> "Dieser Link startet in einer In-App-Webansicht mit Zurueck und Schliessen."
+            else -> "Dieser Link startet in einer In-App-Webansicht mit Zurück und Schliessen."
         }
 
     val isPlayable: Boolean

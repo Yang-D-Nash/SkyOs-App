@@ -18,6 +18,9 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.draw.alpha
 import androidx.compose.material3.MaterialTheme
 import coil3.compose.AsyncImage
 import com.nash.skyos.ui.theme.skydownIsDarkPalette
@@ -36,6 +39,13 @@ fun SkydownWorldPhoto(
     val fallback = imageRes?.let { painterResource(it) }
     var remoteReady by remember(remoteImage) { mutableStateOf(false) }
     val hasArtwork = fallback != null || remoteReady
+    // Premium-Audit 04.12.: einmaliger weicher Fade für das Kampagnenbild (iOS gleich), Reduce Motion = sofort.
+    val reduceMotion = rememberSkydownReduceMotion()
+    val remoteAlpha by animateFloatAsState(
+        targetValue = if (remoteReady || fallback != null) 1f else 0f,
+        animationSpec = if (reduceMotion) tween(0) else tween(450),
+        label = "skydownWorldPhotoFade",
+    )
     val worldKey = world.palette(MaterialTheme.colorScheme.skydownIsDarkPalette()).key
     val photoAlignment = BiasAlignment(
         horizontalBias = 0f,
@@ -65,7 +75,13 @@ fun SkydownWorldPhoto(
                     colors = listOf(worldKey.copy(alpha = SkydownCinemaTokens.photoWorldLight), Color.Transparent),
                     endY = size.height,
                 )
+                val loadingWash = Brush.verticalGradient(
+                    colors = listOf(worldKey.copy(alpha = 0.28f), Color.Transparent),
+                    endY = size.height,
+                )
                 onDrawWithContent {
+                    // Statische Weltfarbe statt leerer Fläche, bis das Kampagnenbild da ist.
+                    if (!hasArtwork) drawRect(loadingWash)
                     drawContent()
                     if (hasArtwork) {
                         drawRect(Color.Black.copy(alpha = SkydownCinemaTokens.photoInk))
@@ -96,7 +112,7 @@ fun SkydownWorldPhoto(
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 alignment = photoAlignment,
-                modifier = Modifier.matchParentSize(),
+                modifier = Modifier.matchParentSize().alpha(remoteAlpha),
             )
         }
     }

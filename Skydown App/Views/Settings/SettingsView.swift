@@ -324,7 +324,7 @@ struct SettingsView: View {
             if automationBaseURLTrimmed.isEmpty {
                 messages.append("Activepieces Base URL fehlt.")
             } else if automationNormalizedBaseURLDraft == nil {
-                messages.append("Activepieces Base URL ist ungueltig.")
+                messages.append("Activepieces Base URL ist ungültig.")
             }
         }
 
@@ -347,7 +347,7 @@ struct SettingsView: View {
         }
 
         if !automationEnabledDraft && (!automationBaseURLTrimmed.isEmpty || !automationWebhookPathTrimmed.isEmpty) {
-            messages.append("Workflow ist gerade deaktiviert. Speichern aktiviert dieses Setup erst beim naechsten Einschalten.")
+            messages.append("Workflow ist gerade deaktiviert. Speichern aktiviert dieses Setup erst beim nächsten Einschalten.")
         }
 
         return messages
@@ -360,10 +360,10 @@ struct SettingsView: View {
             reasons.append("Workflow wird gerade gespeichert.")
         }
         if isRunningAutomationTest {
-            reasons.append("Ein Workflow-Test laeuft bereits.")
+            reasons.append("Ein Workflow-Test läuft bereits.")
         }
         if !automationHasUnsavedChanges {
-            reasons.append("Keine ungespeicherten Aenderungen.")
+            reasons.append("Keine ungespeicherten Änderungen.")
         }
 
         reasons.append(contentsOf: automationBlockingValidationMessages)
@@ -374,7 +374,7 @@ struct SettingsView: View {
         var reasons: [String] = []
 
         if isRunningAutomationTest {
-            reasons.append("Ein Workflow-Test laeuft bereits.")
+            reasons.append("Ein Workflow-Test läuft bereits.")
         }
         if isSavingAutomationSettings {
             reasons.append("Bitte warten, bis Speichern abgeschlossen ist.")
@@ -405,7 +405,7 @@ struct SettingsView: View {
             return "Konfiguration braucht Korrektur"
         }
         if automationHasUnsavedChanges {
-            return "Aenderungen noch nicht gespeichert"
+            return "Änderungen noch nicht gespeichert"
         }
         if isOwnerUser {
             return automationEnabledDraft ? "Owner-Flow ist einsatzbereit" : "Owner-Flow ist deaktiviert"
@@ -419,17 +419,17 @@ struct SettingsView: View {
         }
         if automationHasUnsavedChanges {
             return isOwnerUser
-                ? "Die Eingaben sind erfasst. Speichere, damit sie fuer den globalen Owner-Flow aktiv werden."
+                ? "Die Eingaben sind erfasst. Speichere, damit sie für den globalen Owner-Flow aktiv werden."
                 : "Die Eingaben sind erfasst. Speichere, damit dein eigener Workflow triggerbar wird."
         }
         if isOwnerUser {
             return automationEnabledDraft
-                ? "Alle Rollen laufen ueber den globalen Owner-Flow. Das Backend prueft Rolle, Abo und Limits vor jedem Trigger."
-                : "Der globale Owner-Flow ist vorbereitet, aber fuer Agent-Aktionen noch pausiert."
+                ? "Alle Rollen laufen über den globalen Owner-Flow. Das Backend prüft Rolle, Abo und Limits vor jedem Trigger."
+                : "Der globale Owner-Flow ist vorbereitet, aber für Agent-Aktionen noch pausiert."
         }
         return automationEnabledDraft
-            ? "Dein eigener Workflow kann im Agent bewusst ausgefuehrt werden."
-            : "Du kannst den Workflow vorbereiten und spaeter aktivieren."
+            ? "Dein eigener Workflow kann im Agent bewusst ausgeführt werden."
+            : "Du kannst den Workflow vorbereiten und später aktivieren."
     }
 
     private var automationInlineFeedbackSummary: String? {
@@ -451,7 +451,7 @@ struct SettingsView: View {
         if let resolvedWebhookURL = automationDraftResolvedWebhookURL {
             details.append("Webhook: \(resolvedWebhookURL)")
         } else if automationEnabledDraft {
-            details.append("Webhook wird nach einer gueltigen Base URL erzeugt.")
+            details.append("Webhook wird nach einer gültigen Base URL erzeugt.")
         }
 
         details.append(contentsOf: automationBlockingValidationMessages)
@@ -1011,9 +1011,9 @@ struct SettingsView: View {
                         Task {
                             do {
                                 try await authManager.deleteAccount()
-                                showToastMessage("Konto erfolgreich geloescht", style: .success)
+                                showToastMessage("Konto erfolgreich gelöscht", style: .success)
                             } catch {
-                                showToastMessage("Fehler beim Loeschen: \(error.localizedDescription)", style: .error)
+                                showToastMessage("Fehler beim Löschen: \(error.localizedDescription)", style: .error)
                             }
                         }
                     },
@@ -1187,7 +1187,7 @@ struct SettingsView: View {
                 }
                 await MainActor.run {
                     applyEditableImageURL(url, for: target)
-                    showToastMessage("Bild hochgeladen und uebernommen.", style: .success)
+                    showToastMessage("Bild hochgeladen und übernommen.", style: .success)
                 }
             } catch {
                 await MainActor.run {
@@ -1259,7 +1259,7 @@ struct SettingsView: View {
         }
 
         if let periodEndDate = user.aiSubscriptionCurrentPeriodEndDate {
-            let prefix = user.aiSubscriptionCancelAtPeriodEnd ? "Laeuft noch bis" : "Naechste Verlaengerung"
+            let prefix = user.aiSubscriptionCancelAtPeriodEnd ? "Läuft noch bis" : "Nächste Verlängerung"
             return "\(prefix): \(formattedSettingsDate(periodEndDate))"
         }
 
@@ -1268,11 +1268,11 @@ struct SettingsView: View {
 
     private func aiSubscriptionPurchaseBlockedReason(for user: User) -> String? {
         if user.hasBlockingAISubscriptionState && user.normalizedAISubscriptionProvider == "stripe" {
-            return "Dieses Konto hat bereits ein Web-Abo ueber Stripe. Bitte verwalte es erst dort, bevor du im App Store neu abschliesst."
+            return "Dieses Konto hat bereits ein Web-Abo über Stripe. Bitte verwalte es erst dort, bevor du im App Store neu abschliesst."
         }
 
         if user.hasOpenAISubscriptionCheckout && user.normalizedAISubscriptionProvider == "stripe" {
-            return "Fuer dieses Konto ist noch ein offener Web-Checkout aktiv. Bitte schliesse ihn erst ab oder lass ihn auslaufen, bevor du im App Store startest."
+            return "Für dieses Konto ist noch ein offener Web-Checkout aktiv. Bitte schliesse ihn erst ab oder lass ihn auslaufen, bevor du im App Store startest."
         }
 
         return nil
@@ -1348,7 +1348,7 @@ struct SettingsView: View {
                     message: "Konto, AI-Service, Zahlungen und Sicherheit zentral im Blick.",
                     detail: [
                         authManager.userSession == nil ? "Gastmodus" : "Konto aktiv",
-                        aiRuntimeSettingsStore.settings.costGuardEnabled ? "KI Guard aktiv" : "KI Guard pruefen",
+                        aiRuntimeSettingsStore.settings.costGuardEnabled ? "KI Guard aktiv" : "KI Guard prüfen",
                         "\(visiblePaymentMethodCount) Checkout-Routen"
                     ].joined(separator: " · "),
                     accent: AppColors.accentMystic(for: effectiveColorScheme),
@@ -1357,7 +1357,7 @@ struct SettingsView: View {
 
                 VStack(spacing: SkydownLayout.stackSpacingPill) {
                     SkydownBrandActionButton(
-                        title: isRunningControlCenterCheck ? "System wird geprueft ..." : "System pruefen",
+                        title: isRunningControlCenterCheck ? "System wird geprüft ..." : "System prüfen",
                         systemImage: "waveform.path.ecg",
                         accent: AppColors.accentMystic(for: effectiveColorScheme),
                         colorScheme: effectiveColorScheme,
@@ -1448,7 +1448,7 @@ struct SettingsView: View {
                     } else {
                         SettingsLockedHintCard(
                             colorScheme: effectiveColorScheme,
-                            text: "Membership wird fuer dieses Konto zentral serverseitig verwaltet."
+                            text: "Membership wird für dieses Konto zentral serverseitig verwaltet."
                         )
                     }
                 } else {
@@ -1488,7 +1488,7 @@ struct SettingsView: View {
                     userStatus: "\(adminUserManagementStore.users.count) Konten",
                     headerStatus: "\(configuredScreenHeaderCount) Header",
                     membershipStatus: adminWorkspaceStatusText(for: .membershipOps),
-                    aiStatus: aiRuntimeSettingsStore.settings.costGuardEnabled ? "AI Guard aktiv" : "AI Guard pruefen",
+                    aiStatus: aiRuntimeSettingsStore.settings.costGuardEnabled ? "AI Guard aktiv" : "AI Guard prüfen",
                     onOpenUsers: { presentSheet(.adminWorkspace(.users)) },
                     onOpenPayments: { presentSheet(.adminWorkspace(.payments)) },
                     onOpenHeaders: { presentSheet(.adminWorkspace(.headers)) },
@@ -2185,7 +2185,7 @@ struct SettingsView: View {
                         )
 
                         SettingsFormInputField(
-                            title: "Rechnungs-Praefix",
+                            title: "Rechnungs-Präfix",
                             text: $invoicePrefixDraft,
                             colorScheme: effectiveColorScheme,
                             placeholder: "SD"
@@ -2268,7 +2268,7 @@ struct SettingsView: View {
                     )
 
                     SettingsFormInputField(
-                        title: "Benennungs-Praefix",
+                        title: "Benennungs-Präfix",
                         text: Binding(
                             get: { aiVisualReferenceLibrary.settings.namingPrefix },
                             set: { value in
@@ -2312,7 +2312,7 @@ struct SettingsView: View {
             case .automation:
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
                     Text(isOwnerUser
-                        ? "Globaler Owner-Flow fuer die ganze App. User triggern nie direkt Activepieces; das Backend prueft Rolle, Abo, Limits und Kontext vor jedem Lauf."
+                        ? "Globaler Owner-Flow für die ganze App. User triggern nie direkt Activepieces; das Backend prüft Rolle, Abo, Limits und Kontext vor jedem Lauf."
                         : "Optionaler eigener Workflow. Du kannst Activepieces oder n8n anbinden und ihn im Agent bewusst triggern.")
                         .font(.body)
                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
@@ -2377,7 +2377,7 @@ struct SettingsView: View {
                         title: "Knowledge-Kontext (optional)",
                         text: $automationKnowledgeContextDraft,
                         colorScheme: effectiveColorScheme,
-                        placeholder: "z. B. Drive-Ordner, Projektregeln, Brand-Guidelines oder SOPs fuer den globalen Owner-Flow.",
+                        placeholder: "z. B. Drive-Ordner, Projektregeln, Brand-Guidelines oder SOPs für den globalen Owner-Flow.",
                         minHeight: 100
                     )
 
@@ -2391,7 +2391,7 @@ struct SettingsView: View {
 
                     if automationHasUnsavedChanges {
                         SettingsBadge(
-                            text: "Ungespeicherte Aenderungen",
+                            text: "Ungespeicherte Änderungen",
                             colorScheme: effectiveColorScheme
                         )
                     }
@@ -2423,7 +2423,7 @@ struct SettingsView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
 
                         SkydownBrandActionButton(
-                            title: isRunningAutomationTest ? "Test laeuft..." : "Test senden",
+                            title: isRunningAutomationTest ? "Test läuft..." : "Test senden",
                             systemImage: isRunningAutomationTest ? "hourglass.circle.fill" : "paperplane.fill",
                             accent: AppColors.accentHighlight(for: effectiveColorScheme),
                             colorScheme: effectiveColorScheme,
@@ -2502,7 +2502,7 @@ struct SettingsView: View {
                     }
 
                     SkydownBrandActionButton(
-                        title: manusValidation.isValidating ? "Prueft..." : "Validate Manus Key",
+                        title: manusValidation.isValidating ? "Prüft..." : "Validate Manus Key",
                         systemImage: "checkmark.shield",
                         accent: AppColors.accent(for: effectiveColorScheme),
                         colorScheme: effectiveColorScheme,
@@ -2553,7 +2553,7 @@ struct SettingsView: View {
                         title: "Bot Text-Anweisung",
                         text: $aiTextInstructionDraft,
                         colorScheme: effectiveColorScheme,
-                        placeholder: "Globale Anweisung fuer Text-Antworten.",
+                        placeholder: "Globale Anweisung für Text-Antworten.",
                         minHeight: 120
                     )
 
@@ -2561,7 +2561,7 @@ struct SettingsView: View {
                         title: "Visual-Anweisung",
                         text: $aiVisualInstructionDraft,
                         colorScheme: effectiveColorScheme,
-                        placeholder: "Globale Anweisung fuer Bild-Generierung.",
+                        placeholder: "Globale Anweisung für Bild-Generierung.",
                         minHeight: 120
                     )
 
@@ -2569,7 +2569,7 @@ struct SettingsView: View {
                         title: "Agent System-Anweisung",
                         text: $aiAgentSystemInstructionDraft,
                         colorScheme: effectiveColorScheme,
-                        placeholder: "Globale Systemrolle fuer den Agent.",
+                        placeholder: "Globale Systemrolle für den Agent.",
                         minHeight: 140
                     )
 
@@ -2577,7 +2577,7 @@ struct SettingsView: View {
                         title: "FAQ System-Anweisung",
                         text: $aiFAQInstructionDraft,
                         colorScheme: effectiveColorScheme,
-                        placeholder: "Globale Regel fuer ehrliche, klare FAQ- und Help-Antworten.",
+                        placeholder: "Globale Regel für ehrliche, klare FAQ- und Help-Antworten.",
                         minHeight: 120
                     )
 
@@ -3739,7 +3739,7 @@ struct SettingsView: View {
                 "Text \(aiPromptSettingsStore.settings.textInstruction.count)" :
                 "Assets + Prompts"
         case .membershipOps:
-            return membershipOpsStore.isLoading ? "Command Center laedt" : "Revenue Ops bereit"
+            return membershipOpsStore.isLoading ? "Command Center lädt" : "Revenue Ops bereit"
         }
     }
 
@@ -3776,12 +3776,12 @@ struct SettingsView: View {
         case .aiRuntime:
             return AppLocalized.text(
                 "settings.command.hint.lab",
-                fallback: "Lab fuer AI Runtime, Guardrails und Automation."
+                fallback: "Lab für AI Runtime, Guardrails und Automation."
             )
         case .governance:
             return AppLocalized.text(
                 "settings.command.hint.vault",
-                fallback: "Vault fuer Nutzer, Zugriffe und Membership-Policy."
+                fallback: "Vault für Nutzer, Zugriffe und Membership-Policy."
             )
         }
     }
@@ -3808,7 +3808,7 @@ struct SettingsView: View {
         let accountState = authManager.userSession == nil ? "Gast" : "aktiv"
         let notificationState = notificationPermissionStore.notificationsEnabled ? "Push an" : "Push aus"
         showToastMessage(
-            "System geprueft: Konto \(accountState), \(notificationState).",
+            "System geprüft: Konto \(accountState), \(notificationState).",
             style: .success
         )
     }
@@ -3851,7 +3851,7 @@ struct SettingsView: View {
                 }
             } catch {
                 await MainActor.run {
-                    showToastMessage("Bild wurde entfernt. Alter Upload konnte nicht geloescht werden: \(error.localizedDescription)", style: .error)
+                    showToastMessage("Bild wurde entfernt. Alter Upload konnte nicht gelöscht werden: \(error.localizedDescription)", style: .error)
                 }
             }
         }
@@ -4289,7 +4289,7 @@ struct SettingsView: View {
         guard domesticCost >= 0, euCost >= 0, internationalCost >= 0, freeShippingThreshold >= 0, taxRate >= 0,
               paymentFeePercent >= 0, paymentFeeFixed >= 0, minimumOrderProfit >= 0,
               domesticFulfillmentCost >= 0, euFulfillmentCost >= 0, internationalFulfillmentCost >= 0 else {
-            showToastMessage("Bitte nur positive Werte fuer Versand und MwSt. eintragen.", style: .error)
+            showToastMessage("Bitte nur positive Werte für Versand und MwSt. eintragen.", style: .error)
             return
         }
 
@@ -4421,7 +4421,7 @@ struct SettingsView: View {
                     syncAutomationDrafts(with: updated)
                     updateAutomationInlineFeedback(
                         isOwnerUser
-                            ? "Globaler Activepieces Owner-Flow gespeichert. Rollen und Limits bleiben backendgefuehrt."
+                            ? "Globaler Activepieces Owner-Flow gespeichert. Rollen und Limits bleiben backendgeführt."
                             : "Eigener Workflow gespeichert. Der Agent kann ihn jetzt bewusst triggern.",
                         style: .success
                     )
@@ -4506,7 +4506,7 @@ struct SettingsView: View {
         Task {
             do {
                 try await aiFaqKnowledgeStudioStore.save(aiStudioFAQEntriesDraft)
-                showToastMessage("FAQ Base gespeichert. Nur Published-Eintraege sind live im Bot.", style: .success)
+                showToastMessage("FAQ Base gespeichert. Nur Published-Einträge sind live im Bot.", style: .success)
             } catch {
                 showToastMessage("FAQ Base konnte nicht gespeichert werden: \(error.localizedDescription)", style: .error)
             }
@@ -4545,7 +4545,7 @@ struct SettingsView: View {
         Task {
             do {
                 try await aiOwnerInspirationStudioStore.save(aiOwnerInspirationEntriesDraft)
-                showToastMessage("Ideen & Inspiration gespeichert. Published-Eintraege sind live im Agent-Kontext.", style: .success)
+                showToastMessage("Ideen & Inspiration gespeichert. Published-Einträge sind live im Agent-Kontext.", style: .success)
             } catch {
                 showToastMessage("Ideen & Inspiration konnten nicht gespeichert werden: \(error.localizedDescription)", style: .error)
             }
@@ -4792,7 +4792,7 @@ struct SettingsView: View {
             }
             try manusByosStore.updateEnabled(manusByosEnabledDraft)
             if manusByosEnabledDraft {
-                showToastMessage("Manus BYOS aktiv. Der Agent nutzt jetzt deinen persoenlichen Key.", style: .success)
+                showToastMessage("Manus BYOS aktiv. Der Agent nutzt jetzt deinen persönlichen Key.", style: .success)
             } else {
                 showToastMessage("Manus BYOS pausiert. Der Agent nutzt wieder das Backend-Setup.", style: .success)
             }
@@ -4806,7 +4806,7 @@ struct SettingsView: View {
         manusByosAPIKeyDraft = ""
         manusValidation.invalidate()
         syncManusBYOSDrafts(with: manusByosStore.settings)
-        showToastMessage("Manus API Key lokal entfernt. BYOS ist fuer dieses Konto aus.", style: .success)
+        showToastMessage("Manus API Key lokal entfernt. BYOS ist für dieses Konto aus.", style: .success)
     }
 
     private func validateManusBYOSKey() {
@@ -4905,7 +4905,7 @@ struct SettingsView: View {
             do {
                 try await aiSubscriptionStore.manageSubscriptions()
             } catch {
-                showToastMessage("Die Abo-Verwaltung konnte nicht geoeffnet werden: \(error.localizedDescription)", style: .error)
+                showToastMessage("Die Abo-Verwaltung konnte nicht geöffnet werden: \(error.localizedDescription)", style: .error)
             }
         }
     }
@@ -5102,12 +5102,12 @@ struct SettingsView: View {
                 try await paymentMethodSettingsStore.save(updated)
                 showToastMessage(
                     isVisible
-                    ? "Bankueberweisung ist jetzt im Checkout sichtbar."
-                    : "Bankueberweisung ist nicht mehr im Checkout sichtbar.",
+                    ? "Banküberweisung ist jetzt im Checkout sichtbar."
+                    : "Banküberweisung ist nicht mehr im Checkout sichtbar.",
                     style: .success
                 )
             } catch {
-                showToastMessage("Bankueberweisung konnte nicht aktualisiert werden: \(error.localizedDescription)", style: .error)
+                showToastMessage("Banküberweisung konnte nicht aktualisiert werden: \(error.localizedDescription)", style: .error)
             }
         }
     }
@@ -5279,7 +5279,7 @@ private struct SettingsAdminUserCard: View {
 
                     SettingsToggleCard(
                         colorScheme: colorScheme,
-                        title: "KI fuer dieses Konto aktiv",
+                        title: "KI für dieses Konto aktiv",
                         subtitle: "Aus = Bot, Visuals, Agent gesperrt.",
                         isOn: $aiAccessEnabled
                     )
@@ -5514,9 +5514,9 @@ private extension UserRole {
     var roleSummary: String {
         switch self {
         case .owner:
-            return "Festes Hauptkonto der App. Fuer diese App ist nash.lioncorna@gmail.com immer der Owner. Root-Zugriff auf Katalog, Zahlungen, Rollen, KI-Defaults und Recovery."
+            return "Festes Hauptkonto der App. Für diese App ist nash.lioncorna@gmail.com immer der Owner. Root-Zugriff auf Katalog, Zahlungen, Rollen, KI-Defaults und Recovery."
         case .admin:
-            return "Staff-Konto mit zuweisbaren Funktionen fuer Music, Video und Profil-Moderation. Kein Zugriff auf Owner-Systembereiche. Fuer bezahlte KI-Plaene bleiben Creator und Studio die vorgesehenen Abo-Stufen."
+            return "Staff-Konto mit zuweisbaren Funktionen für Music, Video und Profil-Moderation. Kein Zugriff auf Owner-Systembereiche. Für bezahlte KI-Pläne bleiben Creator und Studio die vorgesehenen Abo-Stufen."
         case .subadmin:
             return "Externe Premium-Konten mit buchbarem Kontingentmodell. Kein Admin-Workspace, keine Owner-Rechte."
         case .user:
@@ -5544,15 +5544,15 @@ private extension UserQuotaPlan {
     var planSummary: String {
         switch self {
         case .ownerUnlimited:
-            return "Praktisch unbegrenztes Owner-Kontingent fuer Systemsteuerung, Tests und Recovery."
+            return "Praktisch unbegrenztes Owner-Kontingent für Systemsteuerung, Tests und Recovery."
         case .internalTeam:
-            return "Internes Team-Kontingent fuer feste Mitarbeiter."
+            return "Internes Team-Kontingent für feste Mitarbeiter."
         case .free:
             return "Basiszugang mit kleinem Free-Kontingent."
         case .creator:
-            return "Erweitertes Creator-Kontingent fuer regelmaessige Nutzung."
+            return "Erweitertes Creator-Kontingent für regelmäßige Nutzung."
         case .studio:
-            return "Grosses Studio-Kontingent fuer intensivere Nutzung und laengere History."
+            return "Grosses Studio-Kontingent für intensivere Nutzung und längere History."
         }
     }
 }

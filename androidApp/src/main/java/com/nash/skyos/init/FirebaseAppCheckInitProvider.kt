@@ -55,7 +55,7 @@ class FirebaseAppCheckInitProvider : ContentProvider() {
         }.getOrElse { error ->
             Log.w(
                 TAG,
-                "Firebase App Check Debug-Provider fehlt; Debug-Build faellt auf Play Integrity zurueck.",
+                "Firebase App Check Debug-Provider fehlt; Debug-Build fällt auf Play Integrity zurück.",
                 error,
             )
             PlayIntegrityAppCheckProviderFactory.getInstance()

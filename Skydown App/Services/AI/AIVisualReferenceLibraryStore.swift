@@ -31,18 +31,18 @@ struct AIVisualReferenceLibrarySettings: Codable, Equatable {
     var promptContext: String? {
         guard isActive else { return nil }
 
-        var lines = ["Referenzbibliothek fuer Visual-Generierung:"]
+        var lines = ["Referenzbibliothek für Visual-Generierung:"]
 
         if !trimmedStorageLink.isEmpty {
             lines.append("- Asset-Ziel / Library: \(trimmedStorageLink)")
         }
 
         if !trimmedNamingPrefix.isEmpty {
-            lines.append("- Benennungs-Praefix fuer neue Visuals: \(trimmedNamingPrefix)")
+            lines.append("- Benennungs-Präfix für neue Visuals: \(trimmedNamingPrefix)")
         }
 
         if !activeReferenceHints.isEmpty {
-            lines.append("- Referenzhinweise fuer Stil, Charakter oder Elemente:")
+            lines.append("- Referenzhinweise für Stil, Charakter oder Elemente:")
             for (index, hint) in activeReferenceHints.enumerated() {
                 lines.append("  \(index + 1). \(hint)")
             }

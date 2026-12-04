@@ -234,7 +234,7 @@ struct MusicBadge: View {
         .skydownTactileAction()
     }
 
-    /// SKYDOWN Deep: slate link — condensed caps between a hairline capsule, no filled pill.
+    /// SKYDOWN Deep: slate link — condensed caps with an arrow, no capsule, no frame (Premium-Audit 04.12.).
     private var badgeContent: some View {
         HStack(spacing: SkydownLayout.stackSpacingSubtle) {
             Text(text.uppercased())
@@ -242,11 +242,11 @@ struct MusicBadge: View {
             Image(systemName: "arrow.right")
                 .font(.caption2.weight(.bold))
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 7)
+        .lineLimit(1)
+        .padding(.trailing, 14)
+        .padding(.vertical, 10)
         .foregroundColor(isAccent ? resolvedAccent : AppColors.text(for: colorScheme).opacity(0.86))
-        .overlay(Capsule().stroke((isAccent ? resolvedAccent : AppColors.text(for: colorScheme)).opacity(0.22), lineWidth: 1))
-        .contentShape(Capsule())
+        .contentShape(Rectangle())
     }
 }
 
@@ -535,7 +535,7 @@ struct MusicInstagramDestination: Identifiable {
         }
 
         if title == selectedArtist {
-            return "\(handle) • Artist aktuell ausgewaehlt"
+            return "\(handle) • Artist aktuell ausgewählt"
         }
 
         return handle
@@ -548,7 +548,7 @@ let artistInstagramDestinations: [String: MusicInstagramDestination] = [
         title: "JANNO",
         handle: "@janno_official_",
         urlString: "https://www.instagram.com/janno_official_/",
-        helper: "Artist aktuell ausgewaehlt",
+        helper: "Artist aktuell ausgewählt",
         spotifyURLString: "https://open.spotify.com/artist/7hpiHzP9aLLb5liDLxtwhM",
         artistPageName: "JANNO"
     ),
@@ -557,7 +557,7 @@ let artistInstagramDestinations: [String: MusicInstagramDestination] = [
         title: "MAVE040",
         handle: "@mave040_official",
         urlString: "https://www.instagram.com/mave040_official/",
-        helper: "Artist aktuell ausgewaehlt",
+        helper: "Artist aktuell ausgewählt",
         spotifyURLString: "https://open.spotify.com/artist/063fLJsBxNLbnInxl0BnDg",
         artistPageName: "MAVE040"
     ),
@@ -566,7 +566,7 @@ let artistInstagramDestinations: [String: MusicInstagramDestination] = [
         title: "Tangajoe007",
         handle: "@tangajoe007",
         urlString: "https://www.instagram.com/tangajoe007/",
-        helper: "Artist aktuell ausgewaehlt",
+        helper: "Artist aktuell ausgewählt",
         spotifyURLString: "https://open.spotify.com/artist/0OA5dgpVdwzI8K82m8FPxN",
         artistPageName: "Tangajoe007"
     ),
@@ -575,7 +575,7 @@ let artistInstagramDestinations: [String: MusicInstagramDestination] = [
         title: "Dangu",
         handle: "@danguofficial",
         urlString: "https://www.instagram.com/danguofficial/",
-        helper: "Artist aktuell ausgewaehlt",
+        helper: "Artist aktuell ausgewählt",
         spotifyURLString: "https://open.spotify.com/artist/08rIanUNO6en6coKEafyPO?si=iDnJKScMQYGZEB_ZHArkNQ",
         artistPageName: "Dangu"
     ),
@@ -584,7 +584,7 @@ let artistInstagramDestinations: [String: MusicInstagramDestination] = [
         title: "Yang D. Nash",
         handle: "@y.d.nash",
         urlString: "https://www.instagram.com/y.d.nash/",
-        helper: "Artist aktuell ausgewaehlt",
+        helper: "Artist aktuell ausgewählt",
         spotifyURLString: "https://open.spotify.com/artist/63Sh0kQAWW3ZWn2aKDksbo",
         artistPageName: "Yang D. Nash"
     ),
@@ -593,7 +593,7 @@ let artistInstagramDestinations: [String: MusicInstagramDestination] = [
         title: "ThaDude",
         handle: "@thadude_offizielle",
         urlString: "https://www.instagram.com/thadude_offizielle/",
-        helper: "Artist aktuell ausgewaehlt",
+        helper: "Artist aktuell ausgewählt",
         spotifyURLString: "https://open.spotify.com/artist/0Jmb7DXFkKxxRjqD70vi0e",
         artistPageName: "ThaDude"
     )

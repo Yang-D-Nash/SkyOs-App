@@ -138,7 +138,6 @@ import com.nash.skyos.ui.component.SkydownPremiumIconAction
 import com.nash.skyos.ui.component.SkydownPremiumSheetDragHandle
 import com.nash.skyos.ui.component.SkydownPremiumStatePanel
 import com.nash.skyos.ui.component.SkydownPremiumTextField
-import com.nash.skyos.ui.component.SkydownTopBarTitle
 import com.nash.skyos.ui.component.SkydownUiTokens
 import com.nash.skyos.ui.component.ToastHost
 import com.nash.skyos.ui.component.ToastType
@@ -518,13 +517,8 @@ fun VideoHubScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = {
-                    SkydownTopBarTitle(
-                        title = stringResource(R.string.video_topbar_title),
-                        subtitle = stringResource(R.string.video_topbar_subtitle),
-                        accent = videoMysticAccent,
-                    )
-                },
+                // Premium-Audit 04.12.: Der Hero trägt „Video“ groß – die Leiste wiederholt es nicht (iOS gleich).
+                title = {},
                 actions = {
                     if (uiState.isUploading) {
                         SkydownPremiumCircularProgress(
@@ -1030,7 +1024,6 @@ private fun VideoHubHeroCard(
 ) {
     val screenHeaderSettings by AppContainer.screenHeaderSettingsRepository.settings.collectAsStateWithLifecycle()
     val colorScheme = MaterialTheme.colorScheme
-    val coreAccent = colorScheme.skydownAccent()
     val mysticAccent = colorScheme.skydownAccentMystic()
     val highlightAccent = colorScheme.skydownAccentHighlight()
     val defaultVideoTitle = stringResource(R.string.video_topbar_title)
@@ -1072,19 +1065,17 @@ private fun VideoHubHeroCard(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
         ) {
-            BrandPill(
+            // Premium-Audit 04.12.: Schiefertafel-Links ohne Rahmen (wie iOS MusicBadge).
+            com.nash.skyos.ui.component.SkydownSlateLink(
                 text = stringResource(R.string.home_media_video_title),
-                tint = mysticAccent,
                 onClick = onOpenVideos,
             )
-            BrandPill(
+            com.nash.skyos.ui.component.SkydownSlateLink(
                 text = stringResource(R.string.video_hero_pill_equipment),
-                tint = coreAccent,
                 onClick = onOpenEquipment,
             )
-            BrandPill(
+            com.nash.skyos.ui.component.SkydownSlateLink(
                 text = stringResource(R.string.video_stat_collabs),
-                tint = highlightAccent,
                 onClick = onOpenCollaborations,
             )
         }

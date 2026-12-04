@@ -49,7 +49,7 @@ struct PaymentProviderSettingsCard: View {
 
             SettingsToggleCard(
                 colorScheme: colorScheme,
-                title: "Fuer Kunden im Checkout anzeigen",
+                title: "Für Kunden im Checkout anzeigen",
                 subtitle: "Erst nach der Verbindung sichtbar schalten.",
                 isOn: Binding(
                     get: { checkoutVisible },

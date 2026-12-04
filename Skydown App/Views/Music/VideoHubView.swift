@@ -243,6 +243,8 @@ struct VideoHubView: View {
         )
         .navigationTitle(AppLocalized.text("videohub.nav.title", fallback: "Video"))
         .navigationBarTitleDisplayMode(.inline)
+        // Premium-Audit 04.12.: Der Hero trägt „Video“ groß – die Leiste wiederholt es nicht (Titel bleibt für VoiceOver/Zurück).
+        .toolbar(removing: .title)
         .skydownNavigationChrome(colorScheme: colorScheme)
         .toolbar {
             if let onBack {
@@ -589,13 +591,13 @@ struct VideoHubView: View {
 
             if collaborationItems.isEmpty {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
-                    Text(AppLocalized.text("videohub.collabs.empty", fallback: "Empfohlene Kollaborationen sind in Vorbereitung. Dieser Bereich fuellt sich nach und nach."))
+                    Text(AppLocalized.text("videohub.collabs.empty", fallback: "Empfohlene Kollaborationen sind in Vorbereitung. Dieser Bereich füllt sich nach und nach."))
                         .font(.subheadline)
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                         .padding(.top, 4)
                     if viewModel.isAdmin {
                         SkydownBrandActionButton(
-                            title: AppLocalized.text("videohub.admin.open_editor", fallback: "Editor oeffnen"),
+                            title: AppLocalized.text("videohub.admin.open_editor", fallback: "Editor öffnen"),
                             systemImage: "slider.horizontal.3",
                             accent: AppColors.accentMystic(for: colorScheme),
                             colorScheme: colorScheme,
@@ -606,7 +608,7 @@ struct VideoHubView: View {
                             expandToFullWidth: false,
                             action: { showingAdminEditor = true }
                         )
-                        Text(AppLocalized.text("videohub.admin.hint", fallback: "Nur fuer VideoHub-Admins sichtbar."))
+                        Text(AppLocalized.text("videohub.admin.hint", fallback: "Nur für VideoHub-Admins sichtbar."))
                             .font(.caption)
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     }
@@ -847,7 +849,7 @@ struct VideoHubView: View {
                 .font(.headline)
                 .foregroundColor(AppColors.text(for: colorScheme))
 
-            Text(AppLocalized.text("videohub.format.body", fallback: "Fuege eine normale YouTube-URL ein."))
+            Text(AppLocalized.text("videohub.format.body", fallback: "Füge eine normale YouTube-URL ein."))
                 .font(.subheadline)
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
@@ -877,7 +879,7 @@ struct VideoHubView: View {
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
             SkydownBrandActionButton(
-                title: AppLocalized.text("videohub.admin.open_editor", fallback: "Editor oeffnen"),
+                title: AppLocalized.text("videohub.admin.open_editor", fallback: "Editor öffnen"),
                 systemImage: "slider.horizontal.3",
                 accent: AppColors.accentMystic(for: colorScheme),
                 colorScheme: colorScheme,
@@ -901,7 +903,7 @@ struct VideoHubView: View {
     private var uploadCard: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
             HStack(alignment: .center, spacing: SkydownLayout.stackSpacingCompact) {
-                Text(AppLocalized.text("videohub.upload.title", fallback: "YouTube-Link hinzufuegen"))
+                Text(AppLocalized.text("videohub.upload.title", fallback: "YouTube-Link hinzufügen"))
                     .font(.headline)
                     .foregroundColor(AppColors.text(for: colorScheme))
 
@@ -930,7 +932,7 @@ struct VideoHubView: View {
                 .accessibilityLabel(AppLocalized.text("common.close", fallback: "Schliessen"))
             }
 
-            Text(AppLocalized.text("videohub.upload.admin_only", fallback: "Nur fuer Admins. Es wird keine Videodatei in Firebase gespeichert."))
+            Text(AppLocalized.text("videohub.upload.admin_only", fallback: "Nur für Admins. Es wird keine Videodatei in Firebase gespeichert."))
                 .font(.subheadline)
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
@@ -982,7 +984,7 @@ struct VideoHubView: View {
             Toggle(isOn: $viewModel.isNewVideoPublic) {
                 Label(
                     viewModel.isNewVideoPublic
-                        ? AppLocalized.text("videohub.visibility.public_visible", fallback: "Oeffentlich sichtbar")
+                        ? AppLocalized.text("videohub.visibility.public_visible", fallback: "Öffentlich sichtbar")
                         : AppLocalized.text("videohub.visibility.private_hidden", fallback: "Privat verborgen"),
                     systemImage: viewModel.isNewVideoPublic ? "checkmark.circle.fill" : "eye.slash.fill"
                 )
@@ -1140,7 +1142,7 @@ struct VideoHubView: View {
 
                 if selectedVideo.supportsInlinePlayback && selectedVideo.youTubeItem == nil {
                     SkydownBrandActionButton(
-                        title: AppLocalized.text("videohub.player.open_fullscreen", fallback: "Vollbild oeffnen"),
+                        title: AppLocalized.text("videohub.player.open_fullscreen", fallback: "Vollbild öffnen"),
                         systemImage: "arrow.up.left.and.arrow.down.right",
                         accent: AppColors.text(for: colorScheme),
                         colorScheme: colorScheme,
@@ -1200,7 +1202,7 @@ struct VideoHubView: View {
             } else if !viewModel.videoLoadFailed {
                 SkydownStatePanel(
                     title: AppLocalized.text("state.video.empty.title", fallback: "No videos yet"),
-                    message: AppLocalized.text("videohub.player.no_focus", fallback: "Noch kein Fokus-Video. Sobald ein Clip veroeffentlicht ist, erscheint er hier."),
+                    message: AppLocalized.text("videohub.player.no_focus", fallback: "Noch kein Fokus-Video. Sobald ein Clip veröffentlicht ist, erscheint er hier."),
                     colorScheme: colorScheme, systemImage: "film"
                 )
             }
@@ -1239,7 +1241,7 @@ struct VideoHubView: View {
                         Text(AppLocalized.text("videohub.library.owner_title", fallback: "Video-Steuerung"))
                             .font(.headline.weight(.semibold))
                             .foregroundColor(AppColors.text(for: colorScheme))
-                        Text(AppLocalized.text("videohub.library.owner_subtitle", fallback: "Liste durchsuchen, Home-Video setzen, Clips bearbeiten oder loeschen."))
+                        Text(AppLocalized.text("videohub.library.owner_subtitle", fallback: "Liste durchsuchen, Home-Video setzen, Clips bearbeiten oder löschen."))
                             .font(.caption)
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     }
@@ -1291,7 +1293,7 @@ struct VideoHubView: View {
                     title: AppLocalized.text("state.video.empty.title", fallback: "No videos yet"),
                     message: viewModel.isAdmin
                     ? AppLocalized.text("videohub.library.empty_admin", fallback: "Noch keine Videos im Hub. Neue Uploads erscheinen hier automatisch.")
-                    : AppLocalized.text("videohub.library.empty_guest", fallback: "Noch keine Videos veroeffentlicht. Schau spaeter nochmal vorbei."),
+                    : AppLocalized.text("videohub.library.empty_guest", fallback: "Noch keine Videos veröffentlicht. Schau später nochmal vorbei."),
                     colorScheme: colorScheme, systemImage: "play.rectangle"
                 )
             } else {
@@ -1457,7 +1459,7 @@ private struct YouTubeLinkPreviewCard: View {
 
                 Label(
                     thumbnailURL == nil
-                        ? AppLocalized.text("videohub.youtube.invalid", fallback: "Kein gueltiger YouTube-Video-Link")
+                        ? AppLocalized.text("videohub.youtube.invalid", fallback: "Kein gültiger YouTube-Video-Link")
                         : AppLocalized.text("videohub.youtube.valid", fallback: "YouTube-Video erkannt"),
                     systemImage: thumbnailURL == nil ? "exclamationmark.triangle.fill" : "checkmark.circle.fill"
                 )
@@ -1521,19 +1523,19 @@ private struct VideoHubLibraryRow: View {
                     )
                     : AppLocalized.text(
                         "videohub.route.detail.admin_playable_unselected",
-                        fallback: "Ein Tap laedt den Clip in den Player. Er bleibt als Fokus-Video sichtbar."
+                        fallback: "Ein Tap lädt den Clip in den Player. Er bleibt als Fokus-Video sichtbar."
                     )
             }
             if video.supportsInlinePlayback {
-                return AppLocalized.text("videohub.route.detail.admin_reel_flow", fallback: "Der Clip laeuft als In-App-Reel mit schnellem Preview-Flow.")
+                return AppLocalized.text("videohub.route.detail.admin_reel_flow", fallback: "Der Clip läuft als In-App-Reel mit schnellem Preview-Flow.")
             }
             if video.opensOriginalInApp {
                 return AppLocalized.text(
                     "videohub.route.detail.admin_original_flow",
-                    fallback: "Das Original bleibt in der App erreichbar, inklusive Schliessen und sicherem Rueckweg."
+                    fallback: "Das Original bleibt in der App erreichbar, inklusive Schliessen und sicherem Rückweg."
                 )
             }
-            return AppLocalized.text("videohub.route.detail.admin_external_only", fallback: "Hier ist nur das externe Oeffnen verfuegbar.")
+            return AppLocalized.text("videohub.route.detail.admin_external_only", fallback: "Hier ist nur das externe Öffnen verfügbar.")
         }
 
         if video.supportsInlinePlayback {
@@ -1542,10 +1544,10 @@ private struct VideoHubLibraryRow: View {
         if video.opensOriginalInApp {
             return AppLocalized.text(
                 "videohub.route.detail.user_original",
-                fallback: "Ein Tap oeffnet die In-App-Originalansicht mit sicherem Rueckweg zur App."
+                fallback: "Ein Tap öffnet die In-App-Originalansicht mit sicherem Rückweg zur App."
             )
         }
-        return AppLocalized.text("videohub.route.detail.user_external", fallback: "Dieses Video oeffnet aktuell ueber einen externen Link.")
+        return AppLocalized.text("videohub.route.detail.user_external", fallback: "Dieses Video öffnet aktuell über einen externen Link.")
     }
 
     private var routeAccent: Color {
@@ -1578,7 +1580,7 @@ private struct VideoHubLibraryRow: View {
         if video.supportsInlinePlayback {
             return AppLocalized.text("videohub.action.watch", fallback: "Ansehen")
         }
-        return AppLocalized.text("videohub.action.open", fallback: "Oeffnen")
+        return AppLocalized.text("videohub.action.open", fallback: "Öffnen")
     }
 
     private var primaryPlaybackSystemImage: String {
@@ -1610,7 +1612,7 @@ private struct VideoHubLibraryRow: View {
             var line = "\(video.projectName) · \(date)"
             if isAdmin {
                 let visibilityLabel = video.isPublic
-                    ? AppLocalized.text("videohub.visibility.public", fallback: "Oeffentlich")
+                    ? AppLocalized.text("videohub.visibility.public", fallback: "Öffentlich")
                     : AppLocalized.text("videohub.visibility.private", fallback: "Privat")
                 line += " · \(visibilityLabel)"
                 if video.isHomeFeatured { line += " · \(AppLocalized.text("videohub.meta.home", fallback: "Home"))" }
@@ -1620,7 +1622,7 @@ private struct VideoHubLibraryRow: View {
             var line = "\(video.projectName) · \(date)"
             if isAdmin {
                 let visibilityLabel = video.isPublic
-                    ? AppLocalized.text("videohub.visibility.public", fallback: "Oeffentlich")
+                    ? AppLocalized.text("videohub.visibility.public", fallback: "Öffentlich")
                     : AppLocalized.text("videohub.visibility.private", fallback: "Privat")
                 line += " · \(visibilityLabel)"
                 if video.isHomeFeatured { line += " · \(AppLocalized.text("videohub.meta.home", fallback: "Home"))" }
@@ -1774,7 +1776,7 @@ private struct VideoHubLibraryRow: View {
                         SkydownBrandActionButton(
                             title: isSelected
                                 ? AppLocalized.text("videohub.action.in_player", fallback: "Im Player")
-                                : AppLocalized.text("videohub.action.select", fallback: "Auswaehlen"),
+                                : AppLocalized.text("videohub.action.select", fallback: "Auswählen"),
                             systemImage: "rectangle.on.rectangle",
                             accent: AppColors.accent(for: colorScheme),
                             colorScheme: colorScheme,
@@ -1860,7 +1862,7 @@ private struct VideoHubLibraryRow: View {
                         }
 
                         SkydownBrandActionButton(
-                            title: AppLocalized.text("videohub.action.delete", fallback: "Loeschen"),
+                            title: AppLocalized.text("videohub.action.delete", fallback: "Löschen"),
                             systemImage: "trash",
                             accent: AppColors.error(for: colorScheme),
                             colorScheme: colorScheme,
@@ -1952,7 +1954,7 @@ private struct VideoHubLibraryRow: View {
                     SkydownBrandActionButton(
                         title: isSelected
                             ? AppLocalized.text("videohub.action.in_player", fallback: "Im Player")
-                            : AppLocalized.text("videohub.action.select", fallback: "Auswaehlen"),
+                            : AppLocalized.text("videohub.action.select", fallback: "Auswählen"),
                         systemImage: "rectangle.on.rectangle",
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
@@ -2038,7 +2040,7 @@ private struct VideoHubLibraryRow: View {
                     }
 
                     SkydownBrandActionButton(
-                        title: AppLocalized.text("videohub.action.delete", fallback: "Loeschen"),
+                        title: AppLocalized.text("videohub.action.delete", fallback: "Löschen"),
                         systemImage: "trash",
                         accent: AppColors.error(for: colorScheme),
                         colorScheme: colorScheme,
@@ -2216,7 +2218,7 @@ private struct VideoOwnerEditPanel: View {
             Toggle(isOn: $isPublic) {
                 Label(
                     isPublic
-                        ? AppLocalized.text("videohub.visibility.public_visible", fallback: "Oeffentlich (sichtbar)")
+                        ? AppLocalized.text("videohub.visibility.public_visible", fallback: "Öffentlich (sichtbar)")
                         : AppLocalized.text("videohub.visibility.private_hidden", fallback: "Privat (ausgeblendet)"),
                     systemImage: isPublic ? "checkmark.circle.fill" : "eye.slash.fill"
                 )
@@ -2596,14 +2598,14 @@ struct VideoEquipmentCard: View {
                 .font(.headline)
                 .foregroundColor(AppColors.text(for: colorScheme))
 
-            Text(AppLocalized.text("videohub.equipment.section_subtitle", fallback: "Visueller Stack fuer Aufnahme, Edit und Finish."))
+            Text(AppLocalized.text("videohub.equipment.section_subtitle", fallback: "Visueller Stack für Aufnahme, Edit und Finish."))
                 .font(.subheadline)
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
             if items.isEmpty {
                 SkydownStatePanel(
                     title: AppLocalized.text("videohub.equipment.section_title", fallback: "Equipment & Software"),
-                    message: AppLocalized.text("videohub.equipment.empty", fallback: "Equipment wird vorbereitet und erscheint hier in Kuerze."),
+                    message: AppLocalized.text("videohub.equipment.empty", fallback: "Equipment wird vorbereitet und erscheint hier in Kürze."),
                     colorScheme: colorScheme, systemImage: "camera"
                 )
             } else {
@@ -2803,7 +2805,7 @@ struct VideoPublicConfigEditorCard: View {
                 .font(.subheadline)
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
-            Text(AppLocalized.text("videohub.editor.save_hint", fallback: "Du kannst Eintraege hinzufuegen, ersetzen oder entfernen. Oeffentliche Daten gehen erst nach dem Speichern live."))
+            Text(AppLocalized.text("videohub.editor.save_hint", fallback: "Du kannst Einträge hinzufügen, ersetzen oder entfernen. Öffentliche Daten gehen erst nach dem Speichern live."))
                 .font(.footnote.weight(.medium))
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
 
@@ -2972,7 +2974,7 @@ struct VideoPublicConfigEditorCard: View {
                 }
 
                 SkydownBrandActionButton(
-                    title: AppLocalized.text("videohub.editor.add_collab", fallback: "Kollaboration hinzufuegen"),
+                    title: AppLocalized.text("videohub.editor.add_collab", fallback: "Kollaboration hinzufügen"),
                     systemImage: "plus.circle.fill",
                     accent: AppColors.accentMystic(for: colorScheme),
                     colorScheme: colorScheme,
@@ -2985,7 +2987,7 @@ struct VideoPublicConfigEditorCard: View {
             }
 
             SkydownBrandActionButton(
-                title: AppLocalized.text("videohub.editor.save_public", fallback: "Oeffentliche Daten speichern"),
+                title: AppLocalized.text("videohub.editor.save_public", fallback: "Öffentliche Daten speichern"),
                 systemImage: "square.and.arrow.down.fill",
                 accent: AppColors.accentMystic(for: colorScheme),
                 colorScheme: colorScheme,
@@ -3282,7 +3284,7 @@ struct SkydownOriginalVideoDestinationView: View {
 
                             HStack(spacing: SkydownLayout.stackSpacingPill) {
                                 SkydownViewerToolbarButton(
-                                    title: AppLocalized.text("videohub.viewer.external", fallback: "Extern oeffnen"),
+                                    title: AppLocalized.text("videohub.viewer.external", fallback: "Extern öffnen"),
                                     systemImage: "arrow.up.forward.square",
                                     isPrimary: false
                                 ) {
@@ -3326,7 +3328,7 @@ struct SkydownOriginalVideoDestinationView: View {
                                     }
 
                                     SkydownViewerToolbarButton(
-                                        title: AppLocalized.text("videohub.viewer.external", fallback: "Extern oeffnen"),
+                                        title: AppLocalized.text("videohub.viewer.external", fallback: "Extern öffnen"),
                                         systemImage: "arrow.up.forward.square",
                                         isPrimary: false
                                     ) {
@@ -3607,7 +3609,7 @@ struct SkydownManagedBrowserView: View {
 
                     HStack(spacing: SkydownLayout.stackSpacingPill) {
                         SkydownViewerToolbarButton(
-                            title: AppLocalized.text("videohub.viewer.external", fallback: "Extern oeffnen"),
+                            title: AppLocalized.text("videohub.viewer.external", fallback: "Extern öffnen"),
                             systemImage: "arrow.up.forward.square",
                             isPrimary: false
                         ) {
@@ -3634,7 +3636,7 @@ struct SkydownManagedBrowserView: View {
 
                     HStack(spacing: SkydownLayout.stackSpacingPill) {
                         SkydownViewerToolbarButton(
-                            title: AppLocalized.text("videohub.viewer.external", fallback: "Extern oeffnen"),
+                            title: AppLocalized.text("videohub.viewer.external", fallback: "Extern öffnen"),
                             systemImage: "arrow.up.forward.square",
                             isPrimary: false
                         ) {

@@ -233,7 +233,7 @@ final class FirebaseAuthService: AuthServicing {
             throw NSError(
                 domain: "FirebaseAuthService",
                 code: 400,
-                userInfo: [NSLocalizedDescriptionKey: "Bitte nutze den Registrieren-Flow und bestaetige AGB sowie Datenschutz."]
+                userInfo: [NSLocalizedDescriptionKey: "Bitte nutze den Registrieren-Flow und bestätige AGB sowie Datenschutz."]
             )
         }
 
@@ -292,7 +292,7 @@ final class FirebaseAuthService: AuthServicing {
             throw NSError(
                 domain: "FirebaseAuthService",
                 code: 400,
-                userInfo: [NSLocalizedDescriptionKey: "Bitte nutze den Registrieren-Flow und bestaetige AGB sowie Datenschutz."]
+                userInfo: [NSLocalizedDescriptionKey: "Bitte nutze den Registrieren-Flow und bestätige AGB sowie Datenschutz."]
             )
         }
 
@@ -918,12 +918,12 @@ final class FirebaseAuthService: AuthServicing {
                 default:
                     message = functionsCode == .aborted
                         ? AppLocalized.text("auth.delete.status_unclear", fallback: "The account deletion status is unclear. Check with support before trying again.")
-                        : "Bitte melde dich erneut an, bevor du dein Konto loeschst."
+                        : "Bitte melde dich erneut an, bevor du dein Konto löschst."
                 }
             case .unauthenticated:
-                message = "Bitte melde dich an, bevor du dein Konto loeschst."
+                message = "Bitte melde dich an, bevor du dein Konto löschst."
             case .notFound, .unimplemented:
-                message = "Die serverseitige Kontoloeschung ist noch nicht verfuegbar."
+                message = "Die serverseitige Kontolöschung ist noch nicht verfügbar."
             default:
                 message = nsError.localizedDescription
             }
@@ -940,7 +940,7 @@ final class FirebaseAuthService: AuthServicing {
             return NSError(
                 domain: "FirebaseAuthService",
                 code: nsError.code,
-                userInfo: [NSLocalizedDescriptionKey: "Bitte melde dich erneut an, bevor du dein Konto loeschst."]
+                userInfo: [NSLocalizedDescriptionKey: "Bitte melde dich erneut an, bevor du dein Konto löschst."]
             )
         }
 
@@ -1152,7 +1152,7 @@ final class FirebaseAuthService: AuthServicing {
             code: 500,
             userInfo: [
                 NSLocalizedDescriptionKey:
-                    "Konto konnte nicht vollstaendig eingerichtet werden. Bitte versuche es erneut oder nutze eine andere E-Mail."
+                    "Konto konnte nicht vollständig eingerichtet werden. Bitte versuche es erneut oder nutze eine andere E-Mail."
             ]
         )
     }

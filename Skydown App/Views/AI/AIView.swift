@@ -414,10 +414,17 @@ struct AIView: View {
                                     }
                                 }
                             }
+                            .onChange(of: viewModel.messages.count) { _, _ in
+                                // Eigene neue Nachricht holt immer nach unten (wie Claude/ChatGPT/Gemini).
+                                if viewModel.messages.last?.role == .user { followsLatestMessage = true }
+                            }
                             .onChange(of: scrollToken) { _, _ in
                                 guard followsLatestMessage else { return }
+                                // Premium-Audit 04.12.: Während des Streamens ohne Animation folgen – sonst stapeln sich
+                                // 0,25-s-Animationen pro Textstück und der Chat ruckelt.
+                                let streaming = viewModel.messages.last?.isStreaming == true
                                 DispatchQueue.main.async {
-                                    if reduceMotion {
+                                    if reduceMotion || streaming {
                                         var transaction = Transaction()
                                         transaction.disablesAnimations = true
                                         withTransaction(transaction) {

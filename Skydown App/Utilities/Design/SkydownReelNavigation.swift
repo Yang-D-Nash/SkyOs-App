@@ -74,7 +74,7 @@ struct SkydownReelNavigation<ID: Hashable>: View {
         .padding(.top, 6)
         .background {
             LinearGradient(stops: [.init(color: AppColors.primaryBackground(for: colorScheme).opacity(0), location: 0),
-                                   .init(color: AppColors.primaryBackground(for: colorScheme).opacity(0.97), location: 0.22),
+                                   .init(color: AppColors.primaryBackground(for: colorScheme), location: 0.2), // voll deckend vor den Ticks (Audit 04.12.)
                                    .init(color: AppColors.primaryBackground(for: colorScheme), location: 1)],
                            startPoint: .top, endPoint: .bottom)
                 .padding(.top, -24)

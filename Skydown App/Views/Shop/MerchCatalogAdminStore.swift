@@ -216,7 +216,7 @@ final class MerchCatalogAdminStore: ObservableObject {
               product.variants.allSatisfy({ !$0.id.isEmpty && ($0.stockQuantity ?? 0) >= 0 }),
               (product.stockQuantity ?? 0) >= 0 else {
             throw NSError(domain: "MerchCatalog", code: 400, userInfo: [
-                NSLocalizedDescriptionKey: "Bitte Name, eindeutige Varianten und nichtnegative Preise, Kosten und Bestaende pruefen."
+                NSLocalizedDescriptionKey: "Bitte Name, eindeutige Varianten und nichtnegative Preise, Kosten und Bestände prüfen."
             ])
         }
         try await ownerWrite { try await writer.save(product: product, original: original) }

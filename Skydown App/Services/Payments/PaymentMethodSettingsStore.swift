@@ -80,7 +80,7 @@ struct PaymentMethodSettings: Equatable {
             labels.append("Klarna")
         }
         if bankTransfer.enabled && bankTransfer.isConfigured {
-            labels.append("Bankueberweisung")
+            labels.append("Banküberweisung")
         }
         return labels
     }

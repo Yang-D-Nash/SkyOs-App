@@ -42,11 +42,11 @@ private val previousLegalImprintReferences = setOf(
     "Anbieterkennzeichnung: Ngoc Anh Nguyen (Yang D. Nash - Skydown), Erich-Plate-Weg 44, 22419 Hamburg, Deutschland. Kontakt: ${PlatformContactEmails.DEFAULT_SUPPORT_EMAIL}.",
     "Anbieterkennzeichnung: Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown), Erich-Plate-Weg 44, 22419 Hamburg, Deutschland. Kontakt: ${PlatformContactEmails.DEFAULT_SUPPORT_EMAIL}.",
 )
-private const val defaultMasterNumberMeaning = "Die Meisterzahl 22 gilt als Master Builder: visionaer, praktisch und umsetzungsstark. Sie verbindet Inspiration mit Disziplin und macht aus Ideen reale, belastbare Strukturen."
-private const val defaultBrandManifesto = "Dort, wo der Himmel faellt, beginnt unser Denken.\nWas zerbricht, offenbart Tiefe - nicht Verlust.\nWir hoeren auf das, was nicht laut ist: Wandel, Stille, Sinn.\nUnser Handeln wurzelt im Inneren, wo Klarheit entsteht.\nNicht im Machen liegt unsere Kraft, sondern im Verstehen.\nDenn wir glauben: Der Himmel faellt nicht auf uns - er oeffnet sich in uns."
+private const val defaultMasterNumberMeaning = "Die Meisterzahl 22 gilt als Master Builder: visionär, praktisch und umsetzungsstark. Sie verbindet Inspiration mit Disziplin und macht aus Ideen reale, belastbare Strukturen."
+private const val defaultBrandManifesto = "Dort, wo der Himmel fällt, beginnt unser Denken.\nWas zerbricht, offenbart Tiefe - nicht Verlust.\nWir hören auf das, was nicht laut ist: Wandel, Stille, Sinn.\nUnser Handeln wurzelt im Inneren, wo Klarheit entsteht.\nNicht im Machen liegt unsere Kraft, sondern im Verstehen.\nDenn wir glauben: Der Himmel fällt nicht auf uns - er öffnet sich in uns."
 private const val defaultSymbolicNumericCode = "1337-514-731"
 private const val defaultSymbolicLeetCode = "7H3_F4LL_0F_H34/3N"
-private const val defaultSymbolicCodeExplanation = "7H3 steht fuer THE, F4LL fuer FALL, 0F fuer OF und H34/3N fuer HEAVEN. Der Code symbolisiert den Fall des Himmels als innere Oeffnung - wie ein Schluessel zu verborgener Erkenntnis. Alternative Codes: 731-4177-0V3R-H34/3N oder 1337-514-731."
+private const val defaultSymbolicCodeExplanation = "7H3 steht für THE, F4LL für FALL, 0F für OF und H34/3N für HEAVEN. Der Code symbolisiert den Fall des Himmels als innere Öffnung - wie ein Schlüssel zu verborgener Erkenntnis. Alternative Codes: 731-4177-0V3R-H34/3N oder 1337-514-731."
 
 data class LegalContentSettings(
     val brandName: String = defaultLegalBrandName,

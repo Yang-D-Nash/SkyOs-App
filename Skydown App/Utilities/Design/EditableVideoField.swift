@@ -15,7 +15,7 @@ struct EditableVideoField: View {
         title: String,
         videoURL: Binding<String>,
         colorScheme: ColorScheme,
-        buttonTitle: String = "Vom iPhone waehlen",
+        buttonTitle: String = "Vom iPhone wählen",
         isUploading: Bool = false,
         uploadStatusText: String = "Video wird vorbereitet und hochgeladen.",
         accessibilityIDPrefix: String? = nil,

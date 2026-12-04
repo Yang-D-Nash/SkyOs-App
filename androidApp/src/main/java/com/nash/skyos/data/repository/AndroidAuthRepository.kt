@@ -639,14 +639,14 @@ private fun Throwable.toReadableAuthError(): Throwable {
                     else -> if (error.code == FirebaseFunctionsException.Code.ABORTED) {
                         AppTextResolver.string(R.string.auth_delete_status_unclear)
                     } else {
-                        "Bitte melde dich erneut an, bevor du dein Konto loeschst."
+                        "Bitte melde dich erneut an, bevor du dein Konto löschst."
                     }
                 }
             FirebaseFunctionsException.Code.UNAUTHENTICATED ->
-                "Bitte melde dich an, bevor du dein Konto loeschst."
+                "Bitte melde dich an, bevor du dein Konto löschst."
             FirebaseFunctionsException.Code.NOT_FOUND,
             FirebaseFunctionsException.Code.UNIMPLEMENTED ->
-                "Die serverseitige Kontoloeschung ist noch nicht verfuegbar."
+                "Die serverseitige Kontolöschung ist noch nicht verfügbar."
             else -> error.message
         }
     }

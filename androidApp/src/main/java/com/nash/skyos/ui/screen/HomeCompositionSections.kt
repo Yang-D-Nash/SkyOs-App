@@ -32,8 +32,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.nash.skyos.R
-import com.nash.skyos.ui.component.SkydownCard
-import com.nash.skyos.ui.component.SkydownPanelAppearance
+import com.nash.skyos.ui.component.SkydownSlateRow
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.AutoAwesome
 import com.nash.skyos.ui.component.skydownContentSizeRevealSpec
 
 /** Destination shortcuts, not another tab system or a second media player. */
@@ -89,26 +91,16 @@ internal fun HomeMediaSelection(showVideo: Boolean, onSelectVideo: (Boolean) -> 
 @Composable
 internal fun HomeCompositionDisclosure(
     title: String, summary: String, expanded: Boolean, onToggle: () -> Unit,
-    tag: String, canCollapse: Boolean = true, content: @Composable () -> Unit,
+    tag: String, canCollapse: Boolean = true, icon: ImageVector = Icons.Default.GridView, content: @Composable () -> Unit,
 ) {
+    // Schiefertafel-Zeile statt gefüllter Karte (iOS: SkydownDisclosureSection, Audit 04.12.).
     val stateLabel = stringResource(if (expanded) R.string.home_composition_expanded else R.string.home_composition_collapsed)
-    SkydownCard(modifier = Modifier.animateContentSize(skydownContentSizeRevealSpec(200)), appearance = SkydownPanelAppearance.Quiet) {
-        val header: @Composable () -> Unit = {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                    if (summary.isNotBlank()) Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                if (canCollapse) Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
-            }
-        }
-        if (canCollapse || !expanded) TextButton(onClick = onToggle,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(tag)
-                .semantics { stateDescription = stateLabel }) {
-            header()
-        } else {
-            Column(Modifier.fillMaxWidth().testTag(tag)) { header() }
-        }
+    Column(Modifier.fillMaxWidth().animateContentSize(skydownContentSizeRevealSpec(200)),
+        verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SkydownSlateRow(icon, title, summary,
+            trailing = if (canCollapse) (if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore) else null,
+            onClick = if (canCollapse || !expanded) onToggle else null,
+            modifier = Modifier.testTag(tag).semantics { stateDescription = stateLabel })
         // One branch, no crossfade containing competing feature/player trees.
         if (expanded) content()
     }

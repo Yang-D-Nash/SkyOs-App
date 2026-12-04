@@ -651,7 +651,7 @@ struct ArtistPageView: View {
         isUploadingHeroVideo = false
 
         guard !cleanupURLs.isEmpty else {
-            showToast("Aenderungen verworfen.", style: .info)
+            showToast("Änderungen verworfen.", style: .info)
             return
         }
 
@@ -661,7 +661,7 @@ struct ArtistPageView: View {
             }
 
             await MainActor.run {
-                showToast("Aenderungen verworfen.", style: .info)
+                showToast("Änderungen verworfen.", style: .info)
             }
         }
     }
@@ -693,7 +693,7 @@ struct ArtistPageView: View {
                     case .hero:
                         heroImageURLDraft = url
                     }
-                    showToast("Bild hochgeladen und uebernommen.", style: .success)
+                    showToast("Bild hochgeladen und übernommen.", style: .success)
                 }
             } catch {
                 await MainActor.run {
@@ -733,7 +733,7 @@ struct ArtistPageView: View {
                 await MainActor.run {
                     registerTemporaryAsset(previousURL: previousURL, newURL: url)
                     heroVideoURLDraft = url
-                    showToast("Hero-Video hochgeladen und uebernommen.", style: .success)
+                    showToast("Hero-Video hochgeladen und übernommen.", style: .success)
                 }
             } catch {
                 await MainActor.run {
@@ -1192,7 +1192,7 @@ struct ArtistPageView: View {
                     placeholder: "z. B. JANNO",
                     colorScheme: colorScheme
                 )
-                Text("Aendert Anzeigenamen und Artist-Page-Adresse.")
+                Text("Ändert Anzeigenamen und Artist-Page-Adresse.")
                     .font(.caption)
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
             }
@@ -1200,7 +1200,7 @@ struct ArtistPageView: View {
             ArtistPageMultilineInput(
                 title: "Bio",
                 text: $bioDraft,
-                placeholder: "Kurze repraesentative Beschreibung fuer den Artist.",
+                placeholder: "Kurze repräsentative Beschreibung für den Artist.",
                 colorScheme: colorScheme
             )
 
@@ -1209,7 +1209,7 @@ struct ArtistPageView: View {
                 imageURL: $profileImageURLDraft,
                 colorScheme: colorScheme,
                 isUploading: activeImageUploadTarget == .profile,
-                uploadStatusText: "Profilbild wird fuer die Artist-Seite uebernommen.",
+                uploadStatusText: "Profilbild wird für die Artist-Seite übernommen.",
                 onPickImage: { presentSheet(.editableImage(.profile)) },
                 onRemoveImage: { removeEditableImage(for: .profile) }
             )
@@ -1219,7 +1219,7 @@ struct ArtistPageView: View {
                 imageURL: $heroImageURLDraft,
                 colorScheme: colorScheme,
                 isUploading: activeImageUploadTarget == .hero,
-                uploadStatusText: "Hero-Bild wird fuer die Artist-Seite uebernommen.",
+                uploadStatusText: "Hero-Bild wird für die Artist-Seite übernommen.",
                 onPickImage: { presentSheet(.editableImage(.hero)) },
                 onRemoveImage: { removeEditableImage(for: .hero) }
             )

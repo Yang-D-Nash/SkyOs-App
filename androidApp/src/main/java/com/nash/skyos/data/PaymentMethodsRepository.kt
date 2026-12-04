@@ -35,7 +35,7 @@ data class PaymentMethodsSettings(
             if (stripe.connected && stripe.enabled) add("Stripe")
             if (paypal.connected && paypal.enabled) add("PayPal")
             if (klarna.connected && klarna.enabled) add("Klarna")
-            if (bankTransfer.enabled && bankTransfer.isConfigured) add("Bankueberweisung")
+            if (bankTransfer.enabled && bankTransfer.isConfigured) add("Banküberweisung")
         }
 }
 

@@ -2329,9 +2329,9 @@ private fun AgentAutomationTriggerButton(
             Column(verticalArrangement = Arrangement.Center) {
                 Text(
                     text = if (isEnabled) {
-                        if (isOwnerFlow) stringResource(R.string.agent_workflow_active) else "Persoenlich aktiv"
+                        if (isOwnerFlow) stringResource(R.string.agent_workflow_active) else "Persönlich aktiv"
                     } else {
-                        if (isOwnerFlow) stringResource(R.string.agent_workflow_start) else "Persoenlich starten"
+                        if (isOwnerFlow) stringResource(R.string.agent_workflow_start) else "Persönlich starten"
                     },
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,

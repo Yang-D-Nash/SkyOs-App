@@ -25,7 +25,7 @@ class MerchOrderPaymentClient(
 
             val data = response.data as? Map<*, *>
             data?.get("message") as? String
-                ?: "Zahlung bestaetigt. Shopify und Fulfillment werden jetzt vorbereitet."
+                ?: "Zahlung bestätigt. Shopify und Fulfillment werden jetzt vorbereitet."
         }
     }
 }

@@ -3034,8 +3034,30 @@ Aktuelles Paket: verbleibende Release-Risiken schrittweise schließen. Bestell-/
   - Modi: Reime, Hook, Strophe (BPM/Bars, Reimsilben markiert), Punch, Check, Bild, Material, Mein Stil. Material: Notizen, Fotos (≤ 1600 px), Sprachmemos und Video-Ton (erste 5 min, AAC), 3 Video-Standbilder; max. 4 Bilder + 2 Tonspuren, ~6 MB. Medien werden nicht gespeichert.
   - iOS: `SongwritingCoWriterService/MaterialPreparer/ViewModel`, `Views/AI/CoWriter/*`; Einstieg „Rap-Co-Writer öffnen“ im KI-Start. Android: `SongwritingCoWriterClient/MaterialPreparer`, `SongwritingCoWriterViewModel`, `SongwritingCoWriterSheet/Result`; Einstieg gleich.
   - Check `scripts/check_songwriting_cowriter.mjs` (Modi/Grenzen gepaart, Prompt-Regeln, Zugang, keine Client-Regel). iOS Simulator-Build ok, Android `compileDebugKotlin` ok, alle Checks grün außer bekanntem `signed_artifact`.
-- [ ] Owner: `firebase deploy --only functions:songwritingCoWriter` (danach Live-Test aller Modi; FreeLLMAPI muss laufen).
+- [x] Owner: `firebase deploy --only functions:songwritingCoWriter` – deployt 04.12. (us-central1, „Successful create operation“). Offen: Live-Test aller Modi (FreeLLMAPI muss laufen).
 - [ ] Prüfen, ob „auto“ im Gateway für Bilder ein Vision-Modell wählt und Whisper annimmt (sonst greift der Fallback `whisper-large-v3-turbo`; Bild-Fehler erscheinen als „Nicht gelesen“).
 - [ ] Datenschutztext ergänzen: Stil-Profil wird gespeichert; Fotos/Audio gehen zur Verarbeitung an das Gateway (nicht gespeichert).
 - [ ] Englische Texte für den Co-Writer (derzeit deutsch fest).
 - [ ] Einstieg auch im laufenden Chat (heute nur im KI-Start) und Intent-Chip für „Reim/Hook/Strophe“.
+
+## Premium-Audit (04.12.)
+Ziel Owner: jeder Screen auf Top-App-Niveau (Stand Dezember 2026). Immer iOS + Android im Paar.
+
+Erledigt (nicht committet):
+- [x] Home-Zeilen (Chats / Dein Bereich / Welt & Projekte): nur eine Haarlinie oben, feste Symbolbreite (`SkydownDisclosureTokens.iconWidth = 24`), einheitlicher Chevron, Chat-Symbol „message“. Android: neu `ui/component/SkydownSlateRow.kt` statt gefüllter Karten. Simulator geprüft.
+- [x] Obere Leiste iOS 26: weiche Scroll-Kante (`.scrollEdgeEffectStyle(.soft, for: .top)`), `SkydownToolbarIconSurface` ohne eigene Kapsel im System-Glas, „…“-Menü mit „ellipsis“. Simulator geprüft.
+- [x] Untere Navigation (Reel): Verlauf ab 20 % deckend – auf Home beim Scrollen im Simulator geprüft, kein Durchscheinen.
+- [x] Musik: kein Erfolgs-Toast „Tracks sind bereit.“ mehr.
+- [x] Umlaute: ASCII-Ersatz in String-Literalen ersetzt (iOS 344, Android 551 Zeilen; Schlüssel, Vergleiche, Kommentare, `AIIntentRouter`, `AIPromptSettings` und Ländernamen-Schlüssel bewusst ausgelassen).
+- [x] KI abgemeldet: Login-Karte im freien Raum zentriert, neuer Hinweistext (`auth.ai.login.hint_signed_in`, iOS + Android de). Simulator geprüft.
+- [x] KI abgemeldet: „Den KI-Chat üben“ als ruhiger Textlink (Symbol + Text, Sekundärfarbe, Haptik + Druckzustand) statt dunklem Kasten – iOS `GuidedToolsTour.swift`, Android `GuidedToolsTour.kt`.
+- [x] Video: doppelter Titel entfernt – Leistentitel ausgeblendet (iOS `.toolbar(removing: .title)`, `navigationTitle` bleibt für VoiceOver; Android `TopAppBar` ohne Titel), der Hero trägt „Video“.
+- [x] Video: Kurzwahl VIDEOS / EQUIPMENT / KOLLABORATIONEN ohne Rahmen als Schiefertafel-Links (Versalien + Pfeil). iOS `MusicBadge` (nur im Video-Hero genutzt), Android neu `ui/component/SkydownSlateLink.kt` statt `BrandPill`.
+- [x] Merch/Welt-Fotos: statt leerer Fläche ruhige Weltfarbe beim Laden, danach einmaliger weicher Fade (0,45 s, Reduce Motion = sofort, kein Loop). iOS `SkydownWorldPhoto.swift`, Android `SkydownWorldPhoto.kt`.
+
+Offen (Priorität):
+- [ ] P1 Owner-Entscheidung: Toolbar-Glasgruppe pro Welt stark eingefärbt (Musik lila, Merch gold, Video braun). Gewollt oder ruhig wie auf Home?
+- [ ] P1 Angemeldete Screens auditieren (Owner meldet sich selbst im Simulator an): KI-Chat auf Claude/ChatGPT/Gemini-Niveau (Composer, Streaming, Fehlerzustände, Tastatur), Co-Writer-Sheet, Profil, Einstellungen, Warenkorb, Bestellungen, Chats.
+- [x] Home: „Spotify öffnen“ als kantenloser Textlink statt dunkler Kapsel (iOS `HomeMediaCluster.companionAction`, taktiler Stil); Android war schon `TextButton`, jetzt mit Haptik.
+- [x] KI-Chat Scrollen (statisch gefunden, ohne Konto): iOS scrollte bei jedem Stream-Stück mit 0,25-s-Animation (Ruckeln); Android sprang zusätzlich immer nach unten, auch beim Nachlesen weiter oben. Jetzt beide: während des Streamens ohne Animation, nur folgen wenn unten, eigene neue Nachricht holt immer nach unten. iOS `AIView.swift`, Android `AiScreen.kt`. Mit Konto im Simulator/Gerät gegenprüfen.
+- [ ] P2 Merch-Platzhalter und Video-Links auf Android-Gerät/Emulator sichten (nur kompiliert).

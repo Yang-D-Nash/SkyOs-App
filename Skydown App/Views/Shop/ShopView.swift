@@ -431,7 +431,7 @@ private struct ShopClosedScreen: View {
 
                 Text(AppLocalized.text(
                     "shop.closed.body",
-                    fallback: "Wir bereiten den naechsten Drop vor und sind demnaechst wieder fuer euch da."
+                    fallback: "Wir bereiten den nächsten Drop vor und sind demnächst wieder für euch da."
                 ))
                     .font(.body)
                     .multilineTextAlignment(.center)
@@ -593,7 +593,7 @@ private struct ShopCollectionLanePage: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     SkydownToolbarActionButton(
-                        title: AppLocalized.text("common.back", fallback: "Zurueck"),
+                        title: AppLocalized.text("common.back", fallback: "Zurück"),
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
                         role: .muted,

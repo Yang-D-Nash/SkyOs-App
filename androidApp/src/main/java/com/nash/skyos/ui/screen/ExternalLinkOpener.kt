@@ -58,7 +58,7 @@ fun openExternalUri(
 fun openExternalIntent(
     context: Context,
     intent: Intent,
-    missingMessage: String = "Aktion konnte nicht geoeffnet werden.",
+    missingMessage: String = "Aktion konnte nicht geöffnet werden.",
 ) {
     val safeIntent = intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     if (!tryStartActivity(context, safeIntent)) {
@@ -71,7 +71,7 @@ fun openEmailDraft(
     recipients: List<String>,
     subject: String,
     body: String,
-    chooserTitle: String = "Mail-App waehlen",
+    chooserTitle: String = "Mail-App wählen",
     emailAppMissingMessage: String = "Keine Mail-App gefunden.",
 ) {
     val cleanedRecipients = recipients

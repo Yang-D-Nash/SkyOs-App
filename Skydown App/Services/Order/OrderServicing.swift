@@ -90,7 +90,7 @@ final class FirebaseOrderService: OrderServicing {
                             onChange(.failure(NSError(
                                 domain: "Firestore",
                                 code: FirestoreErrorCode.permissionDenied.rawValue,
-                                userInfo: [NSLocalizedDescriptionKey: "Keine Berechtigung zum Laden der Bestellungen. Pruefe Owner-Rechte und die Firestore Rules."]
+                                userInfo: [NSLocalizedDescriptionKey: "Keine Berechtigung zum Laden der Bestellungen. Prüfe Owner-Rechte und die Firestore Rules."]
                             )))
                         } else {
                             onChange(.failure(error))

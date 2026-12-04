@@ -14,7 +14,7 @@ struct EditableImageField: View {
         title: String,
         imageURL: Binding<String>,
         colorScheme: ColorScheme,
-        buttonTitle: String = "Vom iPhone waehlen",
+        buttonTitle: String = "Vom iPhone wählen",
         isUploading: Bool = false,
         uploadStatusText: String = "Bild wird vorbereitet und hochgeladen.",
         onPickImage: @escaping () -> Void,
@@ -78,14 +78,14 @@ struct EditableImageField: View {
                 }
 
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-                    Text(isUploading ? "Upload laeuft" : imageURL.isEmpty ? "Noch kein Bild" : "Bild aktiv")
+                    Text(isUploading ? "Upload läuft" : imageURL.isEmpty ? "Noch kein Bild" : "Bild aktiv")
                         .font(.caption.weight(.semibold))
                         .foregroundColor(.white.opacity(0.92))
                     Text(
                         isUploading
                             ? uploadStatusText
                             : imageURL.isEmpty
-                                ? "Wird nach dem Upload direkt uebernommen."
+                                ? "Wird nach dem Upload direkt übernommen."
                                 : "Die App dunkelt es automatisch ab."
                     )
                         .font(.caption2)

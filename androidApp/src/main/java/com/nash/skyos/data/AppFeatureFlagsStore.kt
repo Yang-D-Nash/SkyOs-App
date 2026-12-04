@@ -97,15 +97,15 @@ object AppFeatureFlagsStore {
 
         return when {
             user == null && accessMode == AiAccessMode.AdminOnly ->
-                "Bitte melde dich an. Die KI ist aktuell nur fuer freigegebene Konten sichtbar."
+                "Bitte melde dich an. Die KI ist aktuell nur für freigegebene Konten sichtbar."
             user?.hasAiDataSharingConsent == false ->
-                "KI-Datenfreigabe ist fuer dein Konto derzeit nicht aktiv."
+                "KI-Datenfreigabe ist für dein Konto derzeit nicht aktiv."
             user == null ->
                 "Bitte melde dich an, um die KI zu nutzen."
             accessMode == AiAccessMode.AdminOnly && !user.hasStaffAccess ->
-                "Die KI ist gerade nur fuer Staff-Konten freigeschaltet."
+                "Die KI ist gerade nur für Staff-Konten freigeschaltet."
             else ->
-                "Die KI ist gerade nicht verfuegbar."
+                "Die KI ist gerade nicht verfügbar."
         }
     }
 }

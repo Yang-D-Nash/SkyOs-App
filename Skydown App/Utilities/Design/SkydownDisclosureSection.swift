@@ -21,6 +21,7 @@ struct SkydownDisclosureSection<Content: View>: View {
             HStack(alignment: .firstTextBaseline, spacing: SkydownLayout.stackSpacingMicro) {
                 Image(systemName: systemImage)
                     .foregroundStyle(tokens.accent)
+                    .frame(width: SkydownDisclosureTokens.iconWidth, alignment: .center)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
                     Text(title.uppercased())
@@ -41,7 +42,7 @@ struct SkydownDisclosureSection<Content: View>: View {
         .tint(tokens.accent)
         .padding(.vertical, tokens.inset * 0.75)
         .overlay(alignment: .top) { tokens.hairline.frame(height: 1).accessibilityHidden(true) }
-        .overlay(alignment: .bottom) { tokens.hairline.frame(height: 1).accessibilityHidden(true) }
+        // Nur oben: gestapelte Zeilen teilen sich so genau eine Linie (vorher oben+unten = Doppellinie, Audit 04.12.).
         .transaction { transaction in
             if reduceMotion { transaction.animation = nil }
         }

@@ -148,15 +148,15 @@ private struct HomeReleasePlaybackCompanion: View {
     private func companionAction(title: String, icon: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Label(title, systemImage: icon)
-                .font(AppTypography.buttonLabel)
+                .font(AppTypography.buttonLabel).lineLimit(1)
                 .foregroundStyle(AppColors.text(for: colorScheme))
-                .padding(.horizontal, 14)
+                .padding(.horizontal, 6)
                 .padding(.vertical, 8)
                 .frame(minHeight: SkydownLayout.minimumTouchTarget)
-                .background(AppColors.secondaryBackground(for: colorScheme), in: Capsule())
+                // Premium-Audit 04.12.: kantenloser Textlink statt dunkler Kapsel (Android: TextButton).
+                .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .skydownInteractiveFeedback()
+        .skydownTactileAction()
     }
 }
 

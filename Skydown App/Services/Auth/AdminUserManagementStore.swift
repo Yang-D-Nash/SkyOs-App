@@ -49,7 +49,7 @@ final class FirestoreAdminUserManagementService: AdminUserManagementServicing {
             throw NSError(
                 domain: "AdminUserManagementStore",
                 code: 400,
-                userInfo: [NSLocalizedDescriptionKey: "Dieses Konto hat keine gueltige Benutzer-ID."]
+                userInfo: [NSLocalizedDescriptionKey: "Dieses Konto hat keine gültige Benutzer-ID."]
             )
         }
 
@@ -91,14 +91,14 @@ private func readableManagedUserUpdateError(_ error: Error) -> Error {
         case .notFound:
             message = "Serverfunktion oder Zielkonto nicht verfügbar. Bereitstellung und Konto-ID prüfen; kein Profil löschen oder automatisch neu anlegen."
         case .permissionDenied:
-            message = "Rollen duerfen nur vom festen Owner-Konto geaendert werden. Bitte als Owner erneut anmelden."
+            message = "Rollen dürfen nur vom festen Owner-Konto geändert werden. Bitte als Owner erneut anmelden."
         case .failedPrecondition:
             let details = nsError.userInfo[FunctionsErrorDetailsKey] as? [String: Any]
             message = details?["projectionBlocked"] as? Bool == true
                 ? "Rollenabgleich läuft oder sein Ausgang ist unklar. Nicht erneut senden; Ownerdiagnose erforderlich."
                 : details?["entitlementChanged"] as? Bool == true
                 ? "Rolle synchronisiert, Abo inzwischen beendet. Das Kontingent wurde sicher auf free begrenzt. Bitte Serverstand neu laden."
-                : "Abschluss nicht bestaetigt. Serverstand neu laden. Bei ausstehender Rollensynchronisierung identische Einstellungen erneut bestaetigen; keine andere Rolle setzen."
+                : "Abschluss nicht bestätigt. Serverstand neu laden. Bei ausstehender Rollensynchronisierung identische Einstellungen erneut bestätigen; keine andere Rolle setzen."
         case .unauthenticated:
             message = "Bitte neu anmelden und das Konto danach erneut speichern."
         default:
@@ -117,7 +117,7 @@ private func readableManagedUserUpdateError(_ error: Error) -> Error {
         let message: String
         switch code {
         case .permissionDenied:
-            message = "Die neuen Rechte konnten serverseitig nicht gespeichert werden. Bitte die App kurz neu oeffnen und den Save erneut ausfuehren."
+            message = "Die neuen Rechte konnten serverseitig nicht gespeichert werden. Bitte die App kurz neu öffnen und den Save erneut ausführen."
         case .unauthenticated:
             message = "Bitte neu anmelden und das Konto danach erneut speichern."
         default:

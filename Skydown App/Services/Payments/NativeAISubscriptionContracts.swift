@@ -47,15 +47,15 @@ enum AISubscriptionSyncError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidResponse:
-            return "Das KI-Abo konnte serverseitig nicht bestaetigt werden."
+            return "Das KI-Abo konnte serverseitig nicht bestätigt werden."
         case .missingSignedTransaction:
             return "StoreKit hat keine signierte Transaktion geliefert."
         case .missingCurrentUser:
             return "Bitte melde dich an, bevor du ein KI-Abo startest."
         case .missingWindowScene:
-            return "Die Abo-Verwaltung konnte gerade nicht geoeffnet werden."
+            return "Die Abo-Verwaltung konnte gerade nicht geöffnet werden."
         case .productNotConfigured:
-            return "Der gewaehlte KI-Plan ist in StoreKit noch nicht fertig konfiguriert."
+            return "Der gewählte KI-Plan ist in StoreKit noch nicht fertig konfiguriert."
         case .operationBusy:
             return "Ein Storevorgang läuft bereits. Bitte Status vor Wiederholung prüfen."
         case .accountReview:

@@ -35,7 +35,7 @@ enum class BotInteractionPhase {
             Complete -> "Bot · fertig"
             Degraded -> "Bot · abgesichert"
             Blocked -> "Bot · blockiert"
-            Retryable -> "Bot · retry moeglich"
+            Retryable -> "Bot · retry möglich"
             FaqAnswer -> "Bot · FAQ-Antwort"
             ToolPending -> "Bot · Visual-Pipeline"
             OwnerDiagnostic -> "Bot · Owner-Diagnostik"

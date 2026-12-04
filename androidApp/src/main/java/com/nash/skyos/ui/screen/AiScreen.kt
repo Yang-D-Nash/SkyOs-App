@@ -79,6 +79,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -288,9 +289,22 @@ fun AiScreen(
         if (pendingDeleteContext != historyActionContext) pendingDeleteContext = null
     }
 
+    // Premium-Audit 04.12. (iOS gleich): nur folgen, wenn man unten ist; eigene neue Nachricht holt immer nach unten;
+    // während des Streamens ohne Animation, damit sich keine Scroll-Animationen pro Textstück stapeln.
+    var followsLatestMessage by remember { mutableStateOf(true) }
+    LaunchedEffect(listState) {
+        snapshotFlow {
+            val info = listState.layoutInfo
+            val last = info.visibleItemsInfo.lastOrNull()
+            last == null || last.index >= info.totalItemsCount - 2
+        }.collect { followsLatestMessage = it }
+    }
+    LaunchedEffect(uiState.messages.size) {
+        if (uiState.messages.lastOrNull()?.role == AiMessageRole.User) followsLatestMessage = true
+    }
     LaunchedEffect(conversationEndItemIndex, lastMessageRenderSignature, uiState.isAiEnabled, reduceMotion) {
-        if (uiState.isAiEnabled && uiState.messages.isNotEmpty()) {
-            if (reduceMotion) {
+        if (uiState.isAiEnabled && uiState.messages.isNotEmpty() && followsLatestMessage) {
+            if (reduceMotion || uiState.messages.lastOrNull()?.isStreaming == true) {
                 listState.scrollToItem(conversationEndItemIndex)
             } else {
                 listState.animateScrollToItem(conversationEndItemIndex)

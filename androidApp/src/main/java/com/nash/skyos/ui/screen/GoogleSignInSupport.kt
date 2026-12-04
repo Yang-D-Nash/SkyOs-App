@@ -14,7 +14,7 @@ internal fun ApiException.toReadableGoogleMessage(): String {
         CommonStatusCodes.CANCELED -> "Google-Anmeldung wurde abgebrochen."
         CommonStatusCodes.NETWORK_ERROR -> "Netzwerkfehler bei Google-Anmeldung. Bitte erneut versuchen."
         CommonStatusCodes.DEVELOPER_ERROR -> "Google-Anmeldung ist nicht korrekt konfiguriert (Android SHA). Bitte App-Update nutzen oder Support kontaktieren."
-        GoogleSignInStatusCodes.SIGN_IN_CURRENTLY_IN_PROGRESS -> "Google-Anmeldung laeuft bereits."
+        GoogleSignInStatusCodes.SIGN_IN_CURRENTLY_IN_PROGRESS -> "Google-Anmeldung läuft bereits."
         GoogleSignInStatusCodes.SIGN_IN_FAILED -> "Google-Anmeldung ist fehlgeschlagen."
         CommonStatusCodes.INTERNAL_ERROR -> "Interner Google-Fehler. Bitte App neu starten."
         else -> "Google-Anmeldung fehlgeschlagen: ${localizedMessage ?: statusCode}"

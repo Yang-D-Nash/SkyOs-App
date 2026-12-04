@@ -281,7 +281,7 @@ fun TrackRow(
                                 hasDirectSpotifyTrack -> "Spotify Player direkt in der App."
                                 hasSpotifyArtistLink -> "Direkt zum Artist auf Spotify."
                                 hasSpotifySearch -> "Track in Spotify suchen."
-                                else -> "Gerade kein externer Link verfuegbar."
+                                else -> "Gerade kein externer Link verfügbar."
                             },
                             modifier = Modifier.fillMaxWidth(),
                             style = MaterialTheme.typography.bodySmall,
@@ -537,7 +537,7 @@ fun openTrackInSpotify(
     openExternalLink(
         context = context,
         url = externalUrl,
-        browserMissingMessage = "Spotify-Link konnte nicht geoeffnet werden.",
+        browserMissingMessage = "Spotify-Link konnte nicht geöffnet werden.",
     )
 }
 

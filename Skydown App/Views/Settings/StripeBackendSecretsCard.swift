@@ -16,7 +16,7 @@ struct StripeBackendSecretsCard: View {
                         .accessibilityAddTraits(.isHeader)
                         .foregroundColor(AppColors.text(for: colorScheme))
 
-                    Text(status.isReady ? "Backend bereit" : "Backend noch unvollstaendig")
+                    Text(status.isReady ? "Backend bereit" : "Backend noch unvollständig")
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(
                             status.isReady

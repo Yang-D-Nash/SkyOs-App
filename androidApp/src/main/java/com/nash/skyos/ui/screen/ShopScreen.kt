@@ -950,7 +950,7 @@ private fun MerchandiseDetailSheet(
     val optionSummary = remember(sizeOptions, colorOptions) {
         buildString {
             append(sizeOptions.size)
-            append(" Groessen")
+            append(" Größen")
             if (colorOptions.isNotEmpty()) {
                 append(" • ")
                 append(colorOptions.size)

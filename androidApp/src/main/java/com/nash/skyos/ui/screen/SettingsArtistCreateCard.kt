@@ -52,7 +52,7 @@ internal fun ArtistPageCreateCard(
                 supportingText = "Wird direkt im Music Hub sichtbar.",
             )
             BrandActionButton(
-                text = "Artist hinzufuegen",
+                text = "Artist hinzufügen",
                 onClick = {
                     val attempt = ArtistCreationAttempt.begin(artistNameDraft, isSaving)
                         ?: return@BrandActionButton

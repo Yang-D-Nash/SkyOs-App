@@ -163,10 +163,10 @@ final class AIFaqOwnerReviewLoopStore: ObservableObject {
             let status = payload["status"] as? String ?? "unknown"
             let message: String
             if status == "reverted" {
-                message = "Letzte Aenderung wurde revertiert."
+                message = "Letzte Änderung wurde revertiert."
                 await refresh(windowDays: windowDays)
             } else {
-                message = payload["message"] as? String ?? "Kein Revert durchgefuehrt."
+                message = payload["message"] as? String ?? "Kein Revert durchgeführt."
             }
             lastActionMessage = message
             return message

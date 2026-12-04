@@ -24,10 +24,10 @@ class MusicViewModel: ObservableObject {
         do {
             try await musicService.connect()
             isSpotifyConnected = musicService.isConnected
-            showUserToast("Spotify ist bereit. Du kannst nahtlos weiterhoeren.", style: .success)
+            showUserToast("Spotify ist bereit. Du kannst nahtlos weiterhören.", style: .success)
         } catch {
             showUserToast(
-                "Spotify ist gerade nicht erreichbar. Bitte etwas spaeter erneut versuchen.",
+                "Spotify ist gerade nicht erreichbar. Bitte etwas später erneut versuchen.",
                 style: .info
             )
         }
@@ -54,10 +54,9 @@ class MusicViewModel: ObservableObject {
             guard tracksRequestID == identity, !Task.isCancelled else { return }
             tracks = filteredTracks
 
+            // Erfolgreiches Laden meldet sich nicht per Toast (Premium-Audit 04.12.); nur Leere und Fehler.
             if filteredTracks.isEmpty {
-                showUserToast("Fuer \(artist) sind gerade noch keine Tracks im Fokus.", style: .info)
-            } else {
-                showUserToast("Tracks sind bereit.", style: .success)
+                showUserToast("Für \(artist) sind gerade noch keine Tracks im Fokus.", style: .info)
             }
 
         } catch {

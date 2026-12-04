@@ -151,12 +151,12 @@ struct MerchandiseDetailView: View {
 
     private var availabilityTrustLine: String {
         if publishedForSale && storeIsOpen {
-            return "Drop aktuell verfuegbar."
+            return "Drop aktuell verfügbar."
         }
         if !storeIsOpen {
             return "Drop sichtbar, Checkout pausiert."
         }
-        return "Drop aktuell nicht verfuegbar."
+        return "Drop aktuell nicht verfügbar."
     }
 
     private var shippingTrustLine: String {
@@ -196,12 +196,12 @@ struct MerchandiseDetailView: View {
         if previewVariant?.availableForSale == false {
             return AppLocalized.text("shop.detail.readiness.variant_unavailable", fallback: "Variante nicht verfügbar")
         }
-        return AppLocalized.text("shop.detail.readiness.check_selection", fallback: "Auswahl pruefen")
+        return AppLocalized.text("shop.detail.readiness.check_selection", fallback: "Auswahl prüfen")
     }
 
     private var readinessDetail: String {
         if canOrder {
-            return AppLocalized.text("shop.detail.readiness.detail.ready", fallback: "Bereit fuer den Warenkorb")
+            return AppLocalized.text("shop.detail.readiness.detail.ready", fallback: "Bereit für den Warenkorb")
         }
         if authManager.userSession == nil {
             return AppLocalized.text("shop.detail.readiness.detail.login_required", fallback: "Login erforderlich")
@@ -215,7 +215,7 @@ struct MerchandiseDetailView: View {
         if previewVariant?.availableForSale == false {
             return AppLocalized.text("shop.detail.readiness.detail.variant_unavailable", fallback: "Du kannst die Farbe ansehen, aber diese Größe derzeit nicht in den Warenkorb legen.")
         }
-        return AppLocalized.text("shop.detail.readiness.detail.choose_variant", fallback: "Variante waehlen")
+        return AppLocalized.text("shop.detail.readiness.detail.choose_variant", fallback: "Variante wählen")
     }
 
     private func addToCart() {

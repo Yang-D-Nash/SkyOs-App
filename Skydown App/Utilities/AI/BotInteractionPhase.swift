@@ -55,7 +55,7 @@ enum BotInteractionPhase: Equatable, Sendable {
         case .blocked:
             "Bot · blockiert"
         case .retryable:
-            "Bot · retry moeglich"
+            "Bot · retry möglich"
         case .faqAnswer:
             "Bot · FAQ-Antwort"
         case .toolPending:

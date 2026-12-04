@@ -394,7 +394,7 @@ private struct MerchInfoBadge: View {
         id: "1",
         name: "Exklusives T-Shirt",
         price: 24.99,
-        description: "Ein super cooles T-Shirt fuer jeden Anlass.",
+        description: "Ein super cooles T-Shirt für jeden Anlass.",
         imageURLs: [
             "https://i.imgur.com/8QG3tQJ.png",
             "https://i.imgur.com/G20y5iQ.png",

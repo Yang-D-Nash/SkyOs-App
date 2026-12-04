@@ -130,7 +130,7 @@ class AiNativeBillingManager(
                     if (!continuation.isActive) return@PurchasesResponseListener
                     if (result.responseCode != BillingClient.BillingResponseCode.OK) {
                         continuation.resumeWithException(
-                            IllegalStateException(result.debugMessage.ifBlank { "Kaeufe konnten nicht geladen werden." }),
+                            IllegalStateException(result.debugMessage.ifBlank { "Käufe konnten nicht geladen werden." }),
                         )
                         return@PurchasesResponseListener
                     }

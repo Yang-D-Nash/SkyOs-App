@@ -54,7 +54,7 @@ object AgentProfilePreferences {
 
     suspend fun saveSettings(settings: AgentProfileSettings): Result<Unit> {
         return runCatching {
-            val userId = requireNotNull(currentUserId) { "Keine User-UID fuer Agent-Profil verfuegbar." }
+            val userId = requireNotNull(currentUserId) { "Keine User-UID für Agent-Profil verfügbar." }
             val sanitizedSettings = settings.sanitized()
             firestore.collection(collectionName).document(documentName(userId)).set(
                 sanitizedSettings.toMap(),

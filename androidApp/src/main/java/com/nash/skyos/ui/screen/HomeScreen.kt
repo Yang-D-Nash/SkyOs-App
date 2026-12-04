@@ -44,6 +44,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.ChatBubbleOutline
@@ -822,6 +823,7 @@ fun HomeScreen(
                         }
                         HomeCompositionDisclosure(
                             title = stringResource(R.string.home_composition_world_projects),
+                            icon = Icons.Default.AutoAwesome,
                             summary = stringResource(R.string.home_composition_world_summary),
                             expanded = worldExpanded,
                             onToggle = { worldExpanded = !worldExpanded },
@@ -2571,8 +2573,10 @@ private fun HomeReleasePlaybackCompanion(
             }
 
             if (hasSpotifyTarget) {
+                val spotifyView = LocalView.current
                 TextButton(
-                    onClick = { onOpenSpotify(track) },
+                    // Premium-Audit 04.12.: kantenloser Link mit Haptik (iOS gleich).
+                    onClick = { spotifyView.performSkydownHaptic(SkydownHapticKind.Selection); onOpenSpotify(track) },
                     modifier = Modifier.heightIn(min = 48.dp).testTag("home.release.spotify"),
                 ) {
                     Icon(Icons.Default.MusicNote, contentDescription = null, tint = colorScheme.onSurface)
@@ -3505,7 +3509,7 @@ private fun shareFounderBriefingToWhatsApp(context: android.content.Context, tex
         openExternalIntent(
             context = context,
             intent = intent,
-            missingMessage = "WhatsApp konnte nicht geoeffnet werden.",
+            missingMessage = "WhatsApp konnte nicht geöffnet werden.",
         )
     } else {
         shareAiText(context, "Founder Briefing", text)

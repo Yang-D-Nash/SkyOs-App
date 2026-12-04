@@ -237,7 +237,7 @@ class SettingsViewModel : ViewModel() {
                 _uiState.update { it.copy(workflowAutomationSettings = settings) }
                 showPaymentFeedback(
                     message = if (_uiState.value.isOwner) {
-                        "Globaler Activepieces Owner-Flow gespeichert. Rollen und Limits bleiben backendgefuehrt."
+                        "Globaler Activepieces Owner-Flow gespeichert. Rollen und Limits bleiben backendgeführt."
                     } else {
                         "Eigener Workflow gespeichert. Der Agent kann ihn jetzt bewusst triggern."
                     },
@@ -296,7 +296,7 @@ class SettingsViewModel : ViewModel() {
                     it.copy(
                         manusValidationStatus = "fallback_internal",
                         manusValidationMessage = if (enabled) {
-                            "Noch nicht validiert. Agent nutzt BYOS oder faellt intern zurueck."
+                            "Noch nicht validiert. Agent nutzt BYOS oder fällt intern zurück."
                         } else {
                             "BYOS pausiert. Agent nutzt internen Fallback."
                         },
@@ -304,7 +304,7 @@ class SettingsViewModel : ViewModel() {
                 }
                 showPaymentFeedback(
                     message = if (enabled) {
-                        "Manus BYOS aktiv. Der Agent nutzt jetzt deinen persoenlichen Key."
+                        "Manus BYOS aktiv. Der Agent nutzt jetzt deinen persönlichen Key."
                     } else {
                         "Manus BYOS pausiert. Der Agent nutzt wieder das Backend-Setup."
                     },
@@ -338,11 +338,11 @@ class SettingsViewModel : ViewModel() {
                 _uiState.update {
                     it.copy(
                         manusValidationStatus = "awaiting_external_auth",
-                        manusValidationMessage = "Key entfernt. Externer Lauf wartet auf Auth oder faellt intern zurueck.",
+                        manusValidationMessage = "Key entfernt. Externer Lauf wartet auf Auth oder fällt intern zurück.",
                     )
                 }
                 showPaymentFeedback(
-                    message = "Manus API Key lokal entfernt. BYOS ist fuer dieses Konto aus.",
+                    message = "Manus API Key lokal entfernt. BYOS ist für dieses Konto aus.",
                     isError = false,
                 )
             } else {
@@ -381,7 +381,7 @@ class SettingsViewModel : ViewModel() {
                 val payload = result.data as? Map<*, *> ?: emptyMap<String, Any>()
                 val valid = payload["valid"] as? Boolean ?: false
                 val message = (payload["message"] as? String).orEmpty().ifBlank {
-                    if (valid) "Manus-Key ist gueltig." else "Manus-Key ist ungueltig oder nicht erreichbar."
+                    if (valid) "Manus-Key ist gültig." else "Manus-Key ist ungültig oder nicht erreichbar."
                 }
                 _uiState.update {
                     it.copy(
@@ -469,7 +469,7 @@ class SettingsViewModel : ViewModel() {
             if (result.isSuccess) {
                 _uiState.update { it.copy(aiOwnerInspirationEntries = entries) }
                 showPaymentFeedback(
-                    message = "Ideen & Inspiration gespeichert. Published-Eintraege sind live im Agent-Kontext.",
+                    message = "Ideen & Inspiration gespeichert. Published-Einträge sind live im Agent-Kontext.",
                     isError = false,
                 )
             } else {
@@ -815,7 +815,7 @@ class SettingsViewModel : ViewModel() {
 
     fun setBankTransferEnabled(enabled: Boolean) {
         updatePaymentMethods(
-            message = if (enabled) "Bankueberweisung im Checkout sichtbar." else "Bankueberweisung im Checkout ausgeblendet.",
+            message = if (enabled) "Banküberweisung im Checkout sichtbar." else "Banküberweisung im Checkout ausgeblendet.",
         ) { current ->
             current.copy(
                 bankTransfer = current.bankTransfer.copy(
@@ -908,7 +908,7 @@ class SettingsViewModel : ViewModel() {
                         isSavingProfile = false, accountErrorMessage = null) }
                     showPaymentFeedback(
                         message = if (confirmed != enabled) "Der nachgeladene Kontostand weicht ab. Bitte die KI-Einwilligung erneut prüfen."
-                            else if (confirmed) "KI-Zugriff fuer dein Konto aktiviert." else "KI-Zugriff fuer dein Konto pausiert.",
+                            else if (confirmed) "KI-Zugriff für dein Konto aktiviert." else "KI-Zugriff für dein Konto pausiert.",
                         isError = confirmed != enabled,
                     )
                 } else {
@@ -988,7 +988,7 @@ class SettingsViewModel : ViewModel() {
                     it.copy(
                         isDeletingAccount = false,
                         accountErrorMessage = result.exceptionOrNull()?.message
-                            ?: "Konto konnte nicht geloescht werden.",
+                            ?: "Konto konnte nicht gelöscht werden.",
                     )
                 }
             }

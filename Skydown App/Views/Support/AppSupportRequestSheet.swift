@@ -101,7 +101,7 @@ struct AppSupportRequestSheet: View {
             }
             .foregroundColor(AppColors.accentHighlight(for: colorScheme))
 
-            Text("Wie koennen wir helfen?")
+            Text("Wie können wir helfen?")
                 .font(AppTypography.sectionTitle)
                 .foregroundColor(AppColors.text(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
@@ -202,7 +202,7 @@ struct AppSupportRequestSheet: View {
     private func submit() {
         guard !isSubmitting else { return }
         guard draft.canSubmit else {
-            validationMessage = "Bitte gib eine gueltige E-Mail und eine kurze Nachricht ein."
+            validationMessage = "Bitte gib eine gültige E-Mail und eine kurze Nachricht ein."
             SkydownHaptics.notification(.error)
             return
         }

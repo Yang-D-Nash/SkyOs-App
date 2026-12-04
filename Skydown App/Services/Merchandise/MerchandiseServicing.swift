@@ -13,7 +13,7 @@ final class UITestMerchandiseService: MerchandiseServicing {
                     id: "ui-test-merch-item",
                     name: "Skydown Atelier Hoodie",
                     price: 79.0,
-                    description: "Schwerer Signature-Drop fuer den Merch-Vollbild-Flow.",
+                    description: "Schwerer Signature-Drop für den Merch-Vollbild-Flow.",
                     imageURLs: [
                         "https://example.com/ui-test-merch-1.jpg",
                         "https://example.com/ui-test-merch-2.jpg",

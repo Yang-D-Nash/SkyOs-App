@@ -962,7 +962,7 @@ fun SettingsScreen(
                                 val result = ArtistPagesStore.save(newPage)
                                 if (!com.nash.skyos.data.AppSessionStore.isCurrent(lease)) false else {
                                     feedbackMessage = if (result.isSuccess) {
-                                        "Artist hinzugefuegt: ${newPage.artistName}"
+                                        "Artist hinzugefügt: ${newPage.artistName}"
                                     } else {
                                         result.exceptionOrNull()?.message
                                             ?: resources.getString(R.string.settings_admin_artist_page_save_failed)
@@ -2254,7 +2254,7 @@ fun SettingsScreen(
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    text = "Nur Published-Eintraege gehen in den Agent-Kontext. Hier pflegst du kreative Richtungen und aktuelle Inspiration.",
+                    text = "Nur Published-Einträge gehen in den Agent-Kontext. Hier pflegst du kreative Richtungen und aktuelle Inspiration.",
                     modifier = Modifier.padding(top = 4.dp),
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
                     style = MaterialTheme.typography.bodySmall,
@@ -3388,7 +3388,7 @@ fun SettingsScreen(
                 )
                 SettingsToggleRow(
                     title = "Google Drive Knowledge aktiv",
-                    body = "Aktiviert Drive als zulaessige Knowledge-Quelle.",
+                    body = "Aktiviert Drive als zulässige Knowledge-Quelle.",
                     checked = aiKnowledgeGoogleDriveEnabledDraft,
                     onCheckedChange = { aiKnowledgeGoogleDriveEnabledDraft = it },
                     modifier = Modifier.padding(top = 8.dp),
@@ -3402,7 +3402,7 @@ fun SettingsScreen(
                 )
                 SettingsToggleRow(
                     title = "Source Citations erzwingen",
-                    body = "Antworten muessen Quellenzitate enthalten.",
+                    body = "Antworten müssen Quellenzitate enthalten.",
                     checked = aiKnowledgeGoogleDriveRequireSourceCitationsDraft,
                     onCheckedChange = { aiKnowledgeGoogleDriveRequireSourceCitationsDraft = it },
                     modifier = Modifier.padding(top = 8.dp),
@@ -5739,7 +5739,7 @@ private val UserRole.displayTitle: String
 
 private val UserRole.roleSummary: String
     get() = when (this) {
-        UserRole.Owner -> "Festes Hauptkonto der App. Fuer diese App ist ${UserRole.OWNER_EMAIL} immer der Owner. Root-Zugriff auf Katalog, Zahlungen, Rollen, KI-Defaults und Recovery."
+        UserRole.Owner -> "Festes Hauptkonto der App. Für diese App ist ${UserRole.OWNER_EMAIL} immer der Owner. Root-Zugriff auf Katalog, Zahlungen, Rollen, KI-Defaults und Recovery."
         UserRole.Admin -> "Teaminterne Leute. Der Owner weist ihnen gezielt Funktionen wie Music, Video oder Profil-Moderation zu. Kein Zugriff auf Owner-Systembereiche."
         UserRole.Subadmin -> "Externe Premium-Konten mit buchbarem Kontingentmodell. Kein Admin-Workspace, keine Owner-Rechte."
         UserRole.User -> "Normales Nutzerkonto ohne Teamrechte. Free oder serverbestätigtes bezahltes Kontingent; Gäste haben kein gespeichertes Konto."
@@ -5756,11 +5756,11 @@ private val UserQuotaPlan.displayTitle: String
 
 private val UserQuotaPlan.planSummary: String
     get() = when (this) {
-        UserQuotaPlan.OwnerUnlimited -> "Praktisch unbegrenztes Owner-Kontingent fuer Systemsteuerung, Tests und Recovery."
-        UserQuotaPlan.InternalTeam -> "Internes Team-Kontingent fuer feste Mitarbeiter."
+        UserQuotaPlan.OwnerUnlimited -> "Praktisch unbegrenztes Owner-Kontingent für Systemsteuerung, Tests und Recovery."
+        UserQuotaPlan.InternalTeam -> "Internes Team-Kontingent für feste Mitarbeiter."
         UserQuotaPlan.Free -> "Basiszugang mit kleinem Free-Kontingent."
-        UserQuotaPlan.Creator -> "Erweitertes Creator-Kontingent fuer regelmaessige Nutzung."
-        UserQuotaPlan.Studio -> "Grosses Studio-Kontingent fuer intensivere Nutzung und laengere History."
+        UserQuotaPlan.Creator -> "Erweitertes Creator-Kontingent für regelmäßige Nutzung."
+        UserQuotaPlan.Studio -> "Grosses Studio-Kontingent für intensivere Nutzung und längere History."
     }
 
 private fun String.parsePositiveIntOrDefault(fallback: Int): Int {
@@ -5833,8 +5833,8 @@ private fun openSupportEmail(
 
         ich habe folgende Anfrage:
 
-        Eingeloggter Account: ${userName.ifBlank { "Nicht verfuegbar" }}
-        Account-E-Mail: ${userEmail.ifBlank { "Nicht verfuegbar" }}
+        Eingeloggter Account: ${userName.ifBlank { "Nicht verfügbar" }}
+        Account-E-Mail: ${userEmail.ifBlank { "Nicht verfügbar" }}
 
         Nachricht:
     """.trimIndent()

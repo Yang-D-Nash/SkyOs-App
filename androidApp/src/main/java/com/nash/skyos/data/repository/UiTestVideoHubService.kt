@@ -18,7 +18,7 @@ class UiTestVideoHubService : VideoHubService() {
                         projectName = "Skydown",
                         fileName = "ui-test-video.html",
                         downloadUrl = "",
-                        notes = "Reproduzierbarer Android-Video-Hub-Flow fuer den echten Geraetetest.",
+                        notes = "Reproduzierbarer Android-Video-Hub-Flow für den echten Gerätetest.",
                         uploaderName = "Skydown Studio",
                         uploaderEmail = "ui-test@skydown.app",
                         uploaderId = "ui-test-user",

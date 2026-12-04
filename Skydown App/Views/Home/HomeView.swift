@@ -327,7 +327,7 @@ struct HomeViewContent: View {
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     if let onOpenChats {
-                        Button("Chats", systemImage: "bubble.left.and.bubble.right") {
+                        Button("Chats", systemImage: "message") {
                             onOpenChats()
                         }
                         .labelStyle(.iconOnly)

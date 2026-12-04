@@ -444,7 +444,7 @@ final class FirebaseUserProfileService: UserProfileServicing {
             throw NSError(
                 domain: "FirebaseUserProfileService",
                 code: 500,
-                userInfo: [NSLocalizedDescriptionKey: "Upload-Slot ist unvollstaendig."]
+                userInfo: [NSLocalizedDescriptionKey: "Upload-Slot ist unvollständig."]
             )
         }
 

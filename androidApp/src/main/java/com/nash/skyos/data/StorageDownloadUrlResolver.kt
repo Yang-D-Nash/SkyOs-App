@@ -32,7 +32,7 @@ private fun mapDownloadUrlError(error: Exception): Exception {
     val storageError = error as? StorageException ?: return error
     return when (storageError.errorCode) {
         StorageException.ERROR_OBJECT_NOT_FOUND -> IllegalStateException(
-            "Bild wurde hochgeladen, aber die Download-URL ist noch nicht verfuegbar. Bitte gleich nochmal versuchen.",
+            "Bild wurde hochgeladen, aber die Download-URL ist noch nicht verfügbar. Bitte gleich nochmal versuchen.",
             error,
         )
 

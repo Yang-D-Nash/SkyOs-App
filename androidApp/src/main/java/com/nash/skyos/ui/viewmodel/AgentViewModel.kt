@@ -391,7 +391,7 @@ class AgentViewModel : ViewModel() {
     fun continueInModeFromAssistant(targetMode: AgentExecutionMode, sourceMessage: AgentMessage) {
         val snippet = buildAssistantContinuationContext(sourceMessage)
         if (snippet.isBlank()) return
-        val nextDraft = "Anknuepfend an die letzte Antwort — bitte vertiefen:\n\n$snippet"
+        val nextDraft = "Anknüpfend an die letzte Antwort — bitte vertiefen:\n\n$snippet"
         _uiState.update { s ->
             s.copy(
                 selectedMode = targetMode,
@@ -1585,7 +1585,7 @@ class AgentViewModel : ViewModel() {
             result.reply.trim(),
             "Workflow\n$automationMessage",
             "Angelegt\n$summary",
-            "Home\nOeffne Home > Productivity, um Eintraege zu pruefen oder zu bearbeiten.",
+            "Home\nÖffne Home > Productivity, um Einträge zu prüfen oder zu bearbeiten.",
         )
             .filter { it.isNotBlank() }
             .joinToString("\n\n")
@@ -1730,7 +1730,7 @@ class AgentViewModel : ViewModel() {
             FirebaseFunctionsException.Code.UNIMPLEMENTED,
             -> "Der Agent braucht aktuell den kostenpflichtigen Server-Tarif. Der Text-Bot funktioniert auch im kostenlosen Modus."
             FirebaseFunctionsException.Code.UNAVAILABLE -> "Der 22kydwn Agent ist gerade kurz nicht erreichbar."
-            FirebaseFunctionsException.Code.DEADLINE_EXCEEDED -> "Die Agent-Antwort dauert gerade laenger als gewohnt."
+            FirebaseFunctionsException.Code.DEADLINE_EXCEEDED -> "Die Agent-Antwort dauert gerade länger als gewohnt."
             FirebaseFunctionsException.Code.RESOURCE_EXHAUSTED -> {
                 val server = error.message?.trim().orEmpty()
                 if (server.isNotEmpty()) server
@@ -1739,7 +1739,7 @@ class AgentViewModel : ViewModel() {
             FirebaseFunctionsException.Code.INVALID_ARGUMENT -> "Die Anfrage konnte so nicht verarbeitet werden."
             FirebaseFunctionsException.Code.FAILED_PRECONDITION ->
                 if (error.localizedMessage?.contains("App Check", ignoreCase = true) == true) {
-                    "Der Sicherheitscheck laeuft noch. Bitte kurz erneut versuchen."
+                    "Der Sicherheitscheck läuft noch. Bitte kurz erneut versuchen."
                 } else {
                     "Der Agent braucht aktuell den kostenpflichtigen Server-Tarif. Der Text-Bot funktioniert auch im kostenlosen Modus."
                 }
@@ -1795,10 +1795,10 @@ class AgentViewModel : ViewModel() {
             appendLine("Upcoming reminders:")
             appendLine(if (reminderLines.isEmpty()) "- none" else reminderLines.joinToString("\n"))
             appendLine("Execution policy:")
-            appendLine("- Reminder: nur fuer zeitgebundene Zusagen mit Datum/Uhrzeit.")
-            appendLine("- Task: fuer konkrete umsetzbare Arbeit ohne feste Erinnerungszeit.")
-            appendLine("- Note: fuer Referenzwissen ohne direkte Aktion.")
-            appendLine("- Bei aehnlichen offenen Eintraegen zuerst aktualisieren statt duplizieren.")
+            appendLine("- Reminder: nur für zeitgebundene Zusagen mit Datum/Uhrzeit.")
+            appendLine("- Task: für konkrete umsetzbare Arbeit ohne feste Erinnerungszeit.")
+            appendLine("- Note: für Referenzwissen ohne direkte Aktion.")
+            appendLine("- Bei ähnlichen offenen Einträgen zuerst aktualisieren statt duplizieren.")
             appendLine("[/22kydwn Memory Context]")
         }
         return "$memoryBlock\nUser request:\n$userPrompt"

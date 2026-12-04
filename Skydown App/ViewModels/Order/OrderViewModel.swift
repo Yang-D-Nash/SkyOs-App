@@ -72,12 +72,12 @@ class OrderViewModel: ObservableObject {
         if ns.domain == NSURLErrorDomain {
             switch ns.code {
             case NSURLErrorNotConnectedToInternet, NSURLErrorNetworkConnectionLost, NSURLErrorTimedOut, -1009:
-                return "Keine Verbindung. Bestellungen koennen gerade nicht geladen werden."
+                return "Keine Verbindung. Bestellungen können gerade nicht geladen werden."
             default:
                 break
             }
         }
-        return "Bestellungen konnten gerade nicht geladen werden. Bitte spaeter erneut."
+        return "Bestellungen konnten gerade nicht geladen werden. Bitte später erneut."
     }
 
     deinit {

@@ -401,7 +401,9 @@ private struct SkydownNavigationChromeModifier: ViewModifier {
     @ViewBuilder
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
+            // Weiche Kante statt harter Bandgrenze unter der Leiste (Premium-Audit 04.12.).
             content
+                .scrollEdgeEffectStyle(.soft, for: .top)
                 .toolbarColorScheme(colorScheme, for: .navigationBar)
                 .toolbar(.visible, for: .navigationBar)
         } else {

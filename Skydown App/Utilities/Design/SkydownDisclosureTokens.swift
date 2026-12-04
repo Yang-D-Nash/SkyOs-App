@@ -13,4 +13,6 @@ struct SkydownDisclosureTokens {
     var hairline: Color { AppColors.text(for: colorScheme).opacity(0.14) }
     var summaryFont: Font { .subheadline }
     var headerMinimumHeight: CGFloat { SkydownLayout.minimumTouchTarget }
+    /// Feste Symbolbreite: Titel aller gestapelten Zeilen beginnen auf derselben Kante.
+    static let iconWidth: CGFloat = 24
 }

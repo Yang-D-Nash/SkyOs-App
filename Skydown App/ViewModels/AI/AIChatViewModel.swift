@@ -56,11 +56,11 @@ enum AITextMode: String, CaseIterable, Identifiable {
     var placeholder: String {
         switch self {
         case .general:
-            return "Formuliere Copy, Briefing oder naechste Schritte."
+            return "Formuliere Copy, Briefing oder nächste Schritte."
         case .faq:
             return "Stelle eine Frage zu Membership, Restore oder Nutzung."
         case .caption:
-            return "Beschreibe Thema, Ton und Ziel fuer die Caption."
+            return "Beschreibe Thema, Ton und Ziel für die Caption."
         case .releasePlan:
             return "Nenne Ziel, Datum und vorhandene Assets."
         case .briefing:
@@ -76,52 +76,52 @@ enum AITextMode: String, CaseIterable, Identifiable {
         switch self {
         case .general:
             return [
-                "Schreib 3 starke Copy-Ideen fuer einen neuen Skydown-Post.",
-                "Gib mir eine markentaugliche Ansage fuer einen Story-Slide.",
-                "Mach mir eine klare Promo-Line fuer einen neuen Drop.",
-                "Ueberarbeite diesen Text moderner und druckvoller."
+                "Schreib 3 starke Copy-Ideen für einen neuen Skydown-Post.",
+                "Gib mir eine markentaugliche Ansage für einen Story-Slide.",
+                "Mach mir eine klare Promo-Line für einen neuen Drop.",
+                "Überarbeite diesen Text moderner und druckvoller."
             ]
         case .faq:
             return [
                 "Wie stelle ich mein Abo wieder her?",
-                "Wo ist meine Bestellung und wie pruefe ich den Status sauber?",
+                "Wo ist meine Bestellung und wie prüfe ich den Status sauber?",
                 "Welche Membership habe ich gerade und was bringt ein Upgrade?",
                 "Warum ist AI gesperrt und was kann ich konkret tun?"
             ]
         case .caption:
             return [
-                "Schreib 3 Social-Captions fuer einen neuen Track mit CTA und 5 Hashtags.",
-                "Mach mir 4 Story-Captions fuer einen dunklen Teaser mit kurzer Hook.",
-                "Schreib eine Caption fuer ein Studio-Snippet mit Hamburg-Vibe.",
+                "Schreib 3 Social-Captions für einen neuen Track mit CTA und 5 Hashtags.",
+                "Mach mir 4 Story-Captions für einen dunklen Teaser mit kurzer Hook.",
+                "Schreib eine Caption für ein Studio-Snippet mit Hamburg-Vibe.",
                 "Formuliere einen Release-Post, kurz, druckvoll und nicht generisch."
             ]
         case .releasePlan:
             return [
-                "Baue mir einen 7-Tage-Release-Plan fuer einen neuen Track mit Assets und Deadlines.",
-                "Strukturiere den Launch fuer Freitag von Teaser bis Post-Release.",
-                "Mach einen Mini-Plan fuer Song, Story, Reel und CTA.",
-                "Welche Assets brauche ich fuer einen sauberen Track-Release?"
+                "Baue mir einen 7-Tage-Release-Plan für einen neuen Track mit Assets und Deadlines.",
+                "Strukturiere den Launch für Freitag von Teaser bis Post-Release.",
+                "Mach einen Mini-Plan für Song, Story, Reel und CTA.",
+                "Welche Assets brauche ich für einen sauberen Track-Release?"
             ]
         case .briefing:
             return [
-                "Schreib ein Briefing fuer einen Fotografen mit Mood, Shots und Deliverables.",
-                "Mach ein Briefing fuer einen Cover-Designer, urban und cinematic.",
-                "Erstelle ein kompaktes Creator-Briefing fuer einen Collab-Post.",
-                "Formuliere ein Team-Briefing fuer einen Promo-Dreh."
+                "Schreib ein Briefing für einen Fotografen mit Mood, Shots und Deliverables.",
+                "Mach ein Briefing für einen Cover-Designer, urban und cinematic.",
+                "Erstelle ein kompaktes Creator-Briefing für einen Collab-Post.",
+                "Formuliere ein Team-Briefing für einen Promo-Dreh."
             ]
         case .merchCopy:
             return [
                 "Formuliere einen Merch-Drop-Post mit Headline, Caption und Story-CTA.",
-                "Schreib Copy fuer ein limitiertes Hoodie-Release.",
-                "Gib mir 3 Shop-Claims fuer einen Premium-Streetwear-Drop.",
-                "Mach eine kurze Produktbeschreibung fuer Shirt und Hoodie."
+                "Schreib Copy für ein limitiertes Hoodie-Release.",
+                "Gib mir 3 Shop-Claims für einen Premium-Streetwear-Drop.",
+                "Mach eine kurze Produktbeschreibung für Shirt und Hoodie."
             ]
         case .videoConcept:
             return [
                 "Mach mir ein 15-Sekunden Shortform-Skript mit Hook, Shots und On-Screen-Text.",
-                "Gib mir 5 kurze Hook-Ideen fuer einen dunklen Song-Teaser.",
-                "Baue ein Storyboard fuer ein moody Performance-Visual.",
-                "Mach ein Konzept fuer ein vertikales Promo-Video mit 3 Szenen."
+                "Gib mir 5 kurze Hook-Ideen für einen dunklen Song-Teaser.",
+                "Baue ein Storyboard für ein moody Performance-Visual.",
+                "Mach ein Konzept für ein vertikales Promo-Video mit 3 Szenen."
             ]
         }
     }
@@ -274,19 +274,19 @@ final class AIChatViewModel: ObservableObject {
     let visualPrompts = [
         AIVisualPrompt(
             label: "Artist Foto",
-            prompt: "Generiere ein cineastisches Artist-Foto fuer 22kydwn wie ein hochwertiger ARRI-Frame: 35mm Prime, offene Blende um f/1.4, organisches Bokeh, natuerliche Tiefenstaffelung, moody Licht, realistisches Editorial-Foto, keine Illustration, kein CGI und kein generischer AI-Look."
+            prompt: "Generiere ein cineastisches Artist-Foto für 22kydwn wie ein hochwertiger ARRI-Frame: 35mm Prime, offene Blende um f/1.4, organisches Bokeh, natürliche Tiefenstaffelung, moody Licht, realistisches Editorial-Foto, keine Illustration, kein CGI und kein generischer AI-Look."
         ),
         AIVisualPrompt(
             label: "Cover Art",
-            prompt: "Generiere ein quadratisches Cover-Art fuer einen dunklen Hip-Hop-Release von 22kydwn mit cineastischer Nachtstimmung und starkem Fokus auf Mood statt Schrift."
+            prompt: "Generiere ein quadratisches Cover-Art für einen dunklen Hip-Hop-Release von 22kydwn mit cineastischer Nachtstimmung und starkem Fokus auf Mood statt Schrift."
         ),
         AIVisualPrompt(
             label: "Release Poster",
-            prompt: "Generiere ein vertikales Release-Poster fuer 22kydwn, urban, premium, moody, mit Platz fuer einen kuenftigen Tracktitel."
+            prompt: "Generiere ein vertikales Release-Poster für 22kydwn, urban, premium, moody, mit Platz für einen künftigen Tracktitel."
         ),
         AIVisualPrompt(
             label: "Story Visual",
-            prompt: "Generiere ein starkes 9:16 Story-Visual fuer einen neuen 22kydwn Drop, street, cinematic, klarer Fokus und wenig Text im Bild."
+            prompt: "Generiere ein starkes 9:16 Story-Visual für einen neuen 22kydwn Drop, street, cinematic, klarer Fokus und wenig Text im Bild."
         )
     ]
 
@@ -431,7 +431,7 @@ final class AIChatViewModel: ObservableObject {
         let trimmedPrompt = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedPrompt.isEmpty, !isHistoryActionBusy else { return }
         guard trimmedPrompt.count <= AITextContextBuilder.maximumUserCharacters else {
-            showUserToast(AppLocalized.text("ai.prompt.too_long", fallback: "Bitte kuerze deine Anfrage auf hoechstens 10.000 Zeichen."), style: .info)
+            showUserToast(AppLocalized.text("ai.prompt.too_long", fallback: "Bitte kürze deine Anfrage auf höchstens 10.000 Zeichen."), style: .info)
             return
         }
         guard selectedLevel.isAvailable(for: currentQuotaPlan) else {
@@ -1087,12 +1087,12 @@ final class AIChatViewModel: ObservableObject {
             case .unavailable:
                 return "Der 22kydwn Bot ist gerade kurz nicht erreichbar."
             case .deadlineExceeded:
-                return "Die Antwort dauert gerade laenger als gewohnt."
+                return "Die Antwort dauert gerade länger als gewohnt."
             case .resourceExhausted:
                 return AIExperienceLevel.resourceExhaustedUserMessage(from: error)
             case .failedPrecondition:
                 if nsError.localizedDescription.localizedCaseInsensitiveContains("App Check") {
-                    return "Der Sicherheitscheck laeuft noch. Bitte kurz erneut versuchen."
+                    return "Der Sicherheitscheck läuft noch. Bitte kurz erneut versuchen."
                 }
                 return "Die KI ist gerade noch nicht voll bereit. Bitte in einem Moment erneut versuchen."
             case .permissionDenied:

@@ -164,7 +164,7 @@ final class EditableImageAssetUploadService: EditableImageAssetUploading {
             throw NSError(
                 domain: "EditableImageAssetUploadService",
                 code: 500,
-                userInfo: [NSLocalizedDescriptionKey: "Upload-Slot ist unvollstaendig."]
+                userInfo: [NSLocalizedDescriptionKey: "Upload-Slot ist unvollständig."]
             )
         }
 

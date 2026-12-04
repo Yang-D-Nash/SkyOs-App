@@ -99,7 +99,7 @@ struct TrackView: View {
                             }
                             Spacer(minLength: 0)
                             if isPlaying {
-                                TrackTag(text: "Laeuft", isAccent: true)
+                                TrackTag(text: "Läuft", isAccent: true)
                             } else if isSelected {
                                 TrackTag(text: "Im Set", isAccent: false)
                             }
@@ -116,7 +116,7 @@ struct TrackView: View {
                         Spacer(minLength: 0)
 
                         if isPlaying {
-                            TrackTag(text: "Laeuft", isAccent: true)
+                            TrackTag(text: "Läuft", isAccent: true)
                         } else if isSelected {
                             TrackTag(text: isSecondary ? "Im Set" : "Im Player", isAccent: false)
                         } else if allowsInAppPreview, track.previewUrl != nil, presentation == .secondary {
@@ -172,7 +172,7 @@ struct TrackView: View {
             actionLayout {
                 if allowsInAppPreview, track.previewUrl != nil {
                     SkydownBrandActionButton(
-                        title: isPlaying ? "Preview pausieren" : "Preview anhoeren",
+                        title: isPlaying ? "Preview pausieren" : "Preview anhören",
                         systemImage: isPlaying ? "pause.fill" : "play.fill",
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,

@@ -21,7 +21,7 @@ data class CartUiState(
     val shippingPostalCode: String = "",
     val shippingCity: String = "",
     val shippingCountry: String = "Deutschland",
-    val message: String = "Ich interessiere mich fuer die Artikel in meinem Warenkorb.",
+    val message: String = "Ich interessiere mich für die Artikel in meinem Warenkorb.",
     val selectedPaymentMethod: String = "",
     val isSubmitting: Boolean = false,
     val cartRestoring: Boolean = true,

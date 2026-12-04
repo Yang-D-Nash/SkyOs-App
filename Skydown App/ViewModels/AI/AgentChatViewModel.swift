@@ -86,7 +86,7 @@ enum AgentExecutionMode: String, CaseIterable, Identifiable {
     var placeholder: String {
         switch self {
         case .release:
-            return "Nenne Release-Ziel, Datum, Assets und naechste Schritte."
+            return "Nenne Release-Ziel, Datum, Assets und nächste Schritte."
         case .briefing:
             return "Beschreibe Ziel, Team, Mood und Deliverables."
         case .content:
@@ -97,7 +97,7 @@ enum AgentExecutionMode: String, CaseIterable, Identifiable {
             if AppleReviewCompliance.hidesThirdPartyMediaSurfaces {
                 return "Beschreibe Aufgaben, Notizen oder Reminder, die strukturiert werden sollen."
             }
-            return "Beschreibe Analyseziel, Quellen und gewuenschte naechste Schritte."
+            return "Beschreibe Analyseziel, Quellen und gewünschte nächste Schritte."
         }
     }
 
@@ -106,28 +106,28 @@ enum AgentExecutionMode: String, CaseIterable, Identifiable {
         case .release:
             return [
                 "Baue mir einen 7-Tage-Release-Plan mit Assets, Deadlines und Ownern.",
-                "Plane den Launch fuer Freitag inklusive Story, Reel und CTA.",
-                "Mach mir einen Mini-Release-Fahrplan fuer Song, Cover und Snippets.",
-                "Welche Deliverables brauche ich fuer einen sauberen Release?"
+                "Plane den Launch für Freitag inklusive Story, Reel und CTA.",
+                "Mach mir einen Mini-Release-Fahrplan für Song, Cover und Snippets.",
+                "Welche Deliverables brauche ich für einen sauberen Release?"
             ]
         case .briefing:
             return [
                 "Mach ein Video-Briefing mit Ziel, Shotlist, Deliverables und Risiken.",
-                "Schreib ein Briefing fuer einen Fotografen mit Mood und Must-have-Shots.",
-                "Erstelle ein Copy-Briefing fuer einen externen Creator.",
-                "Formuliere ein kreatives Briefing fuer Cover, Poster und Story-Assets."
+                "Schreib ein Briefing für einen Fotografen mit Mood und Must-have-Shots.",
+                "Erstelle ein Copy-Briefing für einen externen Creator.",
+                "Formuliere ein kreatives Briefing für Cover, Poster und Story-Assets."
             ]
         case .content:
             return [
-                "Erstelle einen Content-Plan fuer Shortform, Story und Timing.",
-                "Plane 5 Tage Promo-Content fuer einen neuen Track.",
-                "Mach eine Hook- und CTA-Strategie fuer Shortform-Content.",
+                "Erstelle einen Content-Plan für Shortform, Story und Timing.",
+                "Plane 5 Tage Promo-Content für einen neuen Track.",
+                "Mach eine Hook- und CTA-Strategie für Shortform-Content.",
                 "Strukturiere eine Woche Content aus einem Dreh heraus."
             ]
         case .merch:
             return [
                 "Strukturiere einen Merch-Drop in To-dos, Reihenfolge und Checkliste.",
-                "Mach mir einen Launch-Plan fuer Hoodie und Shirt.",
+                "Mach mir einen Launch-Plan für Hoodie und Shirt.",
                 "Welche Assets und Texte braucht ein kleiner Shop-Drop?",
                 "Plane eine Merch-Aktion mit Story, Shop und Follow-up."
             ]
@@ -135,16 +135,16 @@ enum AgentExecutionMode: String, CaseIterable, Identifiable {
             if AppleReviewCompliance.hidesThirdPartyMediaSurfaces {
                 return [
                     "Erstelle aus diesem Ziel konkrete Tasks mit Reihenfolge und Ownern.",
-                    "Fasse diese Idee als speicherbare Note mit naechsten Schritten zusammen.",
+                    "Fasse diese Idee als speicherbare Note mit nächsten Schritten zusammen.",
                     "Plane einen Reminder-Ablauf mit Zeitpunkt, Kontext und Follow-up.",
-                    "Pruefe diesen Workflow auf Risiken, Luecken und klare naechste Aktionen."
+                    "Prüfe diesen Workflow auf Risiken, Lücken und klare nächste Aktionen."
                 ]
             }
             return [
-                "Analysiere vorhandene Kanaldaten: welche Hooks, Formate und naechsten Tests sind sinnvoll?",
-                "Vergleiche die wichtigsten Quellen und gib mir eine klare Content-Prioritaet.",
-                "Pruefe dieses Profil fuer Release-Potenzial: Signale, Risiken, naechste drei Schritte.",
-                "Baue aus der Social-Analyse eine speicherbare Note mit Tasks fuer den naechsten Workflow."
+                "Analysiere vorhandene Kanaldaten: welche Hooks, Formate und nächsten Tests sind sinnvoll?",
+                "Vergleiche die wichtigsten Quellen und gib mir eine klare Content-Priorität.",
+                "Prüfe dieses Profil für Release-Potenzial: Signale, Risiken, nächste drei Schritte.",
+                "Baue aus der Social-Analyse eine speicherbare Note mit Tasks für den nächsten Workflow."
             ]
         }
     }
@@ -365,7 +365,7 @@ final class AgentChatViewModel: ObservableObject {
         guard canSendAgentMessage(trimmedPrompt: trimmedPrompt) else {
             let msg = AppLocalized.text(
                 "agent.send.requires_social_workflow",
-                fallback: "Fuer Analyse mit Workflow: mindestens eine oeffentliche Plattform aktivieren."
+                fallback: "Für Analyse mit Workflow: mindestens eine öffentliche Plattform aktivieren."
             )
             showUserToast(msg, style: .error)
             return false
@@ -402,7 +402,7 @@ final class AgentChatViewModel: ObservableObject {
     func continueInModeFromAssistant(_ target: AgentExecutionMode, sourceMessage: AgentChatMessage) {
         let snippet = buildAssistantContinuationContext(from: sourceMessage)
         guard !snippet.isEmpty else { return }
-        draft = "Anknuepfend an die letzte Antwort — bitte vertiefen:\n\n\(snippet)"
+        draft = "Anknüpfend an die letzte Antwort — bitte vertiefen:\n\n\(snippet)"
         selectedMode = target
         if target == .automation, canTriggerAutomation {
             shouldTriggerAutomation = true
@@ -477,7 +477,7 @@ final class AgentChatViewModel: ObservableObject {
         guard canSendAgentMessage(trimmedPrompt: trimmedPrompt) else {
             let msg = AppLocalized.text(
                 "agent.send.requires_social_workflow",
-                fallback: "Fuer Analyse mit Workflow: mindestens eine oeffentliche Plattform aktivieren."
+                fallback: "Für Analyse mit Workflow: mindestens eine öffentliche Plattform aktivieren."
             )
             showUserToast(msg, style: .error)
             return
@@ -945,7 +945,7 @@ final class AgentChatViewModel: ObservableObject {
         guard canSendAgentMessage(trimmedPrompt: trimmedPrompt) else {
             let msg = AppLocalized.text(
                 "agent.send.requires_social_workflow",
-                fallback: "Fuer Analyse mit Workflow: mindestens eine oeffentliche Plattform aktivieren."
+                fallback: "Für Analyse mit Workflow: mindestens eine öffentliche Plattform aktivieren."
             )
             showUserToast(msg, style: .error)
             return
@@ -1377,7 +1377,7 @@ final class AgentChatViewModel: ObservableObject {
         }
         sections.append("Workflow\n\(statusText)")
         sections.append("Angelegt\n\(createdSummary)")
-        sections.append("Home\nOeffne Home > Productivity, um Eintraege zu pruefen oder zu bearbeiten.")
+        sections.append("Home\nÖffne Home > Productivity, um Einträge zu prüfen oder zu bearbeiten.")
         return sections.joined(separator: "\n\n")
     }
 
@@ -1879,14 +1879,14 @@ final class AgentChatViewModel: ObservableObject {
             case .unavailable:
                 return "Der 22kydwn Agent ist gerade kurz nicht erreichbar."
             case .deadlineExceeded:
-                return "Die Agent-Antwort dauert gerade laenger als gewohnt."
+                return "Die Agent-Antwort dauert gerade länger als gewohnt."
             case .resourceExhausted:
                 return AIExperienceLevel.resourceExhaustedUserMessage(from: error)
             case .invalidArgument:
                 return "Die Anfrage braucht noch etwas mehr Kontext."
             case .failedPrecondition:
                 if nsError.localizedDescription.localizedCaseInsensitiveContains("App Check") {
-                    return "Der Sicherheitscheck laeuft noch. Bitte kurz erneut versuchen."
+                    return "Der Sicherheitscheck läuft noch. Bitte kurz erneut versuchen."
                 }
                 return "Der Agent braucht aktuell den kostenpflichtigen Server-Tarif. Der Text-Bot funktioniert auch im kostenlosen Modus."
             case .permissionDenied:

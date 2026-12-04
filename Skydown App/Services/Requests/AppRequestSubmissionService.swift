@@ -155,7 +155,7 @@ final class FirebaseAppRequestSubmissionService: AppRequestSubmissionServicing {
         throw NSError(
             domain: "AppRequestSubmissionService",
             code: 500,
-            userInfo: [NSLocalizedDescriptionKey: "Die Anfrage wurde gesendet, aber der Server hat keine Referenz-ID zurueckgegeben."]
+            userInfo: [NSLocalizedDescriptionKey: "Die Anfrage wurde gesendet, aber der Server hat keine Referenz-ID zurückgegeben."]
         )
     }
 }

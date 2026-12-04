@@ -10,13 +10,13 @@ enum class AiComposerMode {
 }
 
 enum class AiTextMode(val rawValue: String, val title: String, val placeholder: String) {
-    General("general", "Allgemein", "Zum Beispiel: Copy fuer den naechsten Drop."),
+    General("general", "Allgemein", "Zum Beispiel: Copy für den nächsten Drop."),
     Faq("faq", "FAQ", "Zum Beispiel: Wie funktioniert Membership oder Restore?"),
-    Caption("caption", "Captions", "Zum Beispiel: Caption fuer den neuen Track."),
-    ReleasePlan("release_plan", "Release", "Zum Beispiel: 7-Tage-Plan fuer den Release."),
-    Briefing("briefing", "Briefing", "Zum Beispiel: Briefing fuer Foto- oder Video-Team."),
-    MerchCopy("merch_copy", "Merch", "Zum Beispiel: Copy fuer einen neuen Merch-Drop."),
-    VideoConcept("video_concept", "Video", "Zum Beispiel: Konzept fuer Reel oder Musikvideo."),
+    Caption("caption", "Captions", "Zum Beispiel: Caption für den neuen Track."),
+    ReleasePlan("release_plan", "Release", "Zum Beispiel: 7-Tage-Plan für den Release."),
+    Briefing("briefing", "Briefing", "Zum Beispiel: Briefing für Foto- oder Video-Team."),
+    MerchCopy("merch_copy", "Merch", "Zum Beispiel: Copy für einen neuen Merch-Drop."),
+    VideoConcept("video_concept", "Video", "Zum Beispiel: Konzept für Reel oder Musikvideo."),
 }
 
 enum class AiExperienceLevel(val rawValue: String, val title: String) {
@@ -49,19 +49,19 @@ data class AiUiState(
     val visualPrompts: List<AiVisualPrompt> = listOf(
         AiVisualPrompt(
             label = "Artist Foto",
-            prompt = "Generiere ein cineastisches Artist-Foto fuer 22kydwn wie ein hochwertiger ARRI-Frame: 35mm Prime, offene Blende um f/1.4, organisches Bokeh, natuerliche Tiefenstaffelung, moody Licht, realistisches Editorial-Foto, keine Illustration, kein CGI und kein generischer AI-Look.",
+            prompt = "Generiere ein cineastisches Artist-Foto für 22kydwn wie ein hochwertiger ARRI-Frame: 35mm Prime, offene Blende um f/1.4, organisches Bokeh, natürliche Tiefenstaffelung, moody Licht, realistisches Editorial-Foto, keine Illustration, kein CGI und kein generischer AI-Look.",
         ),
         AiVisualPrompt(
             label = "Cover Art",
-            prompt = "Generiere ein quadratisches Cover-Art fuer einen dunklen Hip-Hop-Release von 22kydwn mit cineastischer Nachtstimmung und starkem Fokus auf Mood statt Schrift.",
+            prompt = "Generiere ein quadratisches Cover-Art für einen dunklen Hip-Hop-Release von 22kydwn mit cineastischer Nachtstimmung und starkem Fokus auf Mood statt Schrift.",
         ),
         AiVisualPrompt(
             label = "Release Poster",
-            prompt = "Generiere ein vertikales Release-Poster fuer 22kydwn, urban, premium, moody, mit Platz fuer einen kuenftigen Tracktitel.",
+            prompt = "Generiere ein vertikales Release-Poster für 22kydwn, urban, premium, moody, mit Platz für einen künftigen Tracktitel.",
         ),
         AiVisualPrompt(
             label = "Story Visual",
-            prompt = "Generiere ein starkes 9:16 Story-Visual fuer einen neuen 22kydwn Drop, street, cinematic, klarer Fokus und wenig Text im Bild.",
+            prompt = "Generiere ein starkes 9:16 Story-Visual für einen neuen 22kydwn Drop, street, cinematic, klarer Fokus und wenig Text im Bild.",
         ),
     ),
     val usageSnapshot: AiUsageSnapshot? = null,
@@ -80,45 +80,45 @@ fun AiUiState.forAccountChange(advanceRevision: Boolean): AiUiState = copy(
 
 fun aiQuickPromptsFor(mode: AiTextMode): List<String> = when (mode) {
     AiTextMode.General -> listOf(
-        "Schreib 3 starke Copy-Ideen fuer einen neuen Skydown-Post.",
-        "Gib mir eine markentaugliche Ansage fuer einen Story-Slide.",
-        "Mach mir eine klare Promo-Line fuer einen neuen Drop.",
-        "Ueberarbeite diesen Text moderner und druckvoller.",
+        "Schreib 3 starke Copy-Ideen für einen neuen Skydown-Post.",
+        "Gib mir eine markentaugliche Ansage für einen Story-Slide.",
+        "Mach mir eine klare Promo-Line für einen neuen Drop.",
+        "Überarbeite diesen Text moderner und druckvoller.",
     )
     AiTextMode.Faq -> listOf(
         "Wie stelle ich mein Abo wieder her?",
-        "Wo ist meine Bestellung und wie pruefe ich den Status sauber?",
+        "Wo ist meine Bestellung und wie prüfe ich den Status sauber?",
         "Welche Membership habe ich gerade und was bringt ein Upgrade?",
         "Warum ist AI gesperrt und was kann ich konkret tun?",
     )
     AiTextMode.Caption -> listOf(
-        "Schreib 3 Instagram Captions fuer einen neuen Track mit CTA und 5 Hashtags.",
-        "Mach mir 4 Story-Captions fuer einen dunklen Teaser mit kurzer Hook.",
-        "Schreib eine Caption fuer ein Studio-Snippet mit Hamburg-Vibe.",
+        "Schreib 3 Instagram Captions für einen neuen Track mit CTA und 5 Hashtags.",
+        "Mach mir 4 Story-Captions für einen dunklen Teaser mit kurzer Hook.",
+        "Schreib eine Caption für ein Studio-Snippet mit Hamburg-Vibe.",
         "Formuliere einen Release-Post, kurz, druckvoll und nicht generisch.",
     )
     AiTextMode.ReleasePlan -> listOf(
-        "Baue mir einen 7-Tage-Release-Plan fuer einen neuen Track mit Assets und Deadlines.",
-        "Strukturiere den Launch fuer Freitag von Teaser bis Post-Release.",
-        "Mach einen Mini-Plan fuer Song, Story, Reel und CTA.",
-        "Welche Assets brauche ich fuer einen sauberen Track-Release?",
+        "Baue mir einen 7-Tage-Release-Plan für einen neuen Track mit Assets und Deadlines.",
+        "Strukturiere den Launch für Freitag von Teaser bis Post-Release.",
+        "Mach einen Mini-Plan für Song, Story, Reel und CTA.",
+        "Welche Assets brauche ich für einen sauberen Track-Release?",
     )
     AiTextMode.Briefing -> listOf(
-        "Schreib ein Briefing fuer einen Fotografen mit Mood, Shots und Deliverables.",
-        "Mach ein Briefing fuer einen Cover-Designer, urban und cinematic.",
-        "Erstelle ein kompaktes Creator-Briefing fuer einen Collab-Post.",
-        "Formuliere ein Team-Briefing fuer einen Promo-Dreh.",
+        "Schreib ein Briefing für einen Fotografen mit Mood, Shots und Deliverables.",
+        "Mach ein Briefing für einen Cover-Designer, urban und cinematic.",
+        "Erstelle ein kompaktes Creator-Briefing für einen Collab-Post.",
+        "Formuliere ein Team-Briefing für einen Promo-Dreh.",
     )
     AiTextMode.MerchCopy -> listOf(
         "Formuliere einen Merch-Drop-Post mit Headline, Caption und Story-CTA.",
-        "Schreib Copy fuer ein limitiertes Hoodie-Release.",
-        "Gib mir 3 Shop-Claims fuer einen Premium-Streetwear-Drop.",
-        "Mach eine kurze Produktbeschreibung fuer Shirt und Hoodie.",
+        "Schreib Copy für ein limitiertes Hoodie-Release.",
+        "Gib mir 3 Shop-Claims für einen Premium-Streetwear-Drop.",
+        "Mach eine kurze Produktbeschreibung für Shirt und Hoodie.",
     )
     AiTextMode.VideoConcept -> listOf(
-        "Gib mir 5 kurze Hook-Ideen fuer einen dunklen Song-Teaser.",
+        "Gib mir 5 kurze Hook-Ideen für einen dunklen Song-Teaser.",
         "Mach mir ein 15-Sekunden Reel-Skript mit Hook, Shots und On-Screen-Text.",
-        "Baue ein Storyboard fuer ein moody Performance-Visual.",
-        "Mach ein Konzept fuer ein vertikales Promo-Video mit 3 Szenen.",
+        "Baue ein Storyboard für ein moody Performance-Visual.",
+        "Mach ein Konzept für ein vertikales Promo-Video mit 3 Szenen.",
     )
 }

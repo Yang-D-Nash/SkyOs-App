@@ -134,7 +134,7 @@ object ManusByosPreferences {
 
     private fun requireActiveUserId(): String {
         return requireNotNull(currentUserId) {
-            "Kein aktiver User fuer Manus BYOS gefunden."
+            "Kein aktiver User für Manus BYOS gefunden."
         }
     }
 

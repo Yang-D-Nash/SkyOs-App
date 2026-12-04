@@ -29,7 +29,7 @@ struct SettingsAdminCapabilities: View {
             SettingsToggleCard(
                 colorScheme: colorScheme,
                 title: "Profile moderieren",
-                subtitle: "Profile und Galerie-Inhalte fuer Support und Moderation einsehen.",
+                subtitle: "Profile und Galerie-Inhalte für Support und Moderation einsehen.",
                 isOn: $canModerateProfiles
             )
         }

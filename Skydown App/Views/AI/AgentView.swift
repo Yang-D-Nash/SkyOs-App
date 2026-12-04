@@ -157,14 +157,14 @@ struct AgentView: View {
                         showingTaskSurface = false
                         viewModel.draft = AppLocalized.text(
                             "agent.prefill.create_task",
-                            fallback: "Erstelle eine Aufgabe fuer "
+                            fallback: "Erstelle eine Aufgabe für "
                         )
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
                             showingPromptComposer = true
                         }
                     } label: {
                         let taskTitle = AppLocalized.text("home.quick.create_task", fallback: "Aufgabe erstellen")
-                        let taskHint = AppLocalized.text("home.quick.hint", fallback: "Tippe auf eine Aktion, um mit einem gefuehrten Prompt im Agent zu starten.")
+                        let taskHint = AppLocalized.text("home.quick.hint", fallback: "Tippe auf eine Aktion, um mit einem geführten Prompt im Agent zu starten.")
                         let primaryTextColor = AppColors.text(for: colorScheme)
                         let secondaryTextColor = AppColors.secondaryText(for: colorScheme)
                         HStack(spacing: SkydownLayout.stackSpacingPill) {
@@ -266,7 +266,7 @@ struct AgentView: View {
                         }
                     } label: {
                         let noteTitle = AppLocalized.text("home.quick.create_note", fallback: "Notiz erstellen")
-                        let noteHint = AppLocalized.text("home.quick.hint", fallback: "Tippe auf eine Aktion, um mit einem gefuehrten Prompt im Agent zu starten.")
+                        let noteHint = AppLocalized.text("home.quick.hint", fallback: "Tippe auf eine Aktion, um mit einem geführten Prompt im Agent zu starten.")
                         let primaryTextColor = AppColors.text(for: colorScheme)
                         let secondaryTextColor = AppColors.secondaryText(for: colorScheme)
                         HStack(spacing: SkydownLayout.stackSpacingPill) {
@@ -379,12 +379,12 @@ struct AgentView: View {
             .skydownSheet(.browse)
         }
         .confirmationDialog(
-            AppLocalized.text("agent.delete_chat.title", fallback: "Aktiven Chat loeschen?"),
+            AppLocalized.text("agent.delete_chat.title", fallback: "Aktiven Chat löschen?"),
             isPresented: Binding(get: { pendingDeleteContext != nil }, set: { if !$0 { pendingDeleteContext = nil } }),
             titleVisibility: .visible,
             presenting: pendingDeleteContext
         ) { target in
-            Button(AppLocalized.text("agent.delete_chat.confirm", fallback: "Loeschen"), role: .destructive) {
+            Button(AppLocalized.text("agent.delete_chat.confirm", fallback: "Löschen"), role: .destructive) {
                 if target.allows(current: historyActionContext, busy: viewModel.isHistoryActionBusy), viewModel.deleteActiveConversation() {
                     showingConversationSessions = false
                 }
@@ -800,7 +800,7 @@ struct AgentView: View {
                 }
                 .suffix(12)
                 .map { $0 }
-            viewModel.showToastMessage("Dateien hinzugefuegt.", style: .success)
+            viewModel.showToastMessage("Dateien hinzugefügt.", style: .success)
         case .failure(let error):
             viewModel.showToastMessage("Dateien konnten nicht geladen werden: \(error.localizedDescription)", style: .error)
         }
@@ -879,7 +879,7 @@ private struct AgentRevenueUsageCard: View {
             if usage.warningLevel != "ok" {
                 Text(
                     usage.warningLevel == "critical"
-                        ? AppLocalized.text("agent.usage.warning.critical", fallback: "Du bist nah am Limit. Ein Upgrade haelt Workflows stabil.")
+                        ? AppLocalized.text("agent.usage.warning.critical", fallback: "Du bist nah am Limit. Ein Upgrade hält Workflows stabil.")
                         : AppLocalized.text("agent.usage.warning.high", fallback: "Hohe Auslastung erkannt. Alles bleibt stabil, wird aber beobachtet.")
                 )
                     .font(.caption.weight(.semibold))
@@ -1042,7 +1042,7 @@ private struct AgentProductivityDockCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-            Text(AppLocalized.text("agent.productivity.header", fallback: "Produktivitaetsbereiche"))
+            Text(AppLocalized.text("agent.productivity.header", fallback: "Produktivitätsbereiche"))
                 .font(.subheadline.weight(.bold))
                 .foregroundColor(AppColors.text(for: colorScheme))
 
@@ -1179,7 +1179,7 @@ private struct AgentTaskSectionCard: View {
                 .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.pillSoftRadius, style: .continuous))
 
                 SkydownBrandActionButton(
-                    title: AppLocalized.text("tasks.input.add", fallback: "Aufgabe hinzufuegen"),
+                    title: AppLocalized.text("tasks.input.add", fallback: "Aufgabe hinzufügen"),
                     systemImage: "plus.circle.fill",
                     accent: AppColors.accent(for: colorScheme),
                     colorScheme: colorScheme,
@@ -1266,7 +1266,7 @@ private struct AgentTaskSectionCard: View {
                             .tint(.green)
                         }
                         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                            Button(AppLocalized.text("common.delete", fallback: "Loeschen"), role: .destructive) {
+                            Button(AppLocalized.text("common.delete", fallback: "Löschen"), role: .destructive) {
                                 Task { try? await onDelete(task) }
                             }
                         }
@@ -1366,7 +1366,7 @@ private struct AgentNoteSectionCard: View {
                 .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.pillSoftRadius, style: .continuous))
 
                 SkydownBrandActionButton(
-                    title: AppLocalized.text("notes.input.add", fallback: "Notiz hinzufuegen"),
+                    title: AppLocalized.text("notes.input.add", fallback: "Notiz hinzufügen"),
                     systemImage: "plus.circle.fill",
                     accent: AppColors.accentHighlight(for: colorScheme),
                     colorScheme: colorScheme,
@@ -1438,7 +1438,7 @@ private struct AgentNoteSectionCard: View {
                         .listRowInsets(EdgeInsets(top: 6, leading: 2, bottom: 6, trailing: 2))
                         .listRowBackground(Color.clear)
                         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                            Button(AppLocalized.text("common.delete", fallback: "Loeschen"), role: .destructive) {
+                            Button(AppLocalized.text("common.delete", fallback: "Löschen"), role: .destructive) {
                                 Task { try? await onDelete(note) }
                             }
                         }
@@ -1546,7 +1546,7 @@ private struct AgentPromptFab: View {
             expandToFullWidth: false,
             action: onOpen
         )
-        .accessibilityLabel(AppLocalized.text("agent.a11y.open_prompt", fallback: "Prompt oeffnen"))
+        .accessibilityLabel(AppLocalized.text("agent.a11y.open_prompt", fallback: "Prompt öffnen"))
         .accessibilityIdentifier("agent.prompt.open")
     }
 }
@@ -1621,7 +1621,7 @@ private struct AgentThreadFollowUpBar: View {
             .buttonStyle(.plain)
             .foregroundColor(AppColors.accentMystic(for: colorScheme))
             .accessibilityLabel(
-                AppLocalized.text("agent.thread.open_full_composer.a11y", fallback: "Einstellungen und Anhaenge")
+                AppLocalized.text("agent.thread.open_full_composer.a11y", fallback: "Einstellungen und Anhänge")
             )
 
             Button(action: submit) {
@@ -1727,7 +1727,7 @@ private struct AgentPromptComposerSheet: View {
         else { return nil }
         return AppLocalized.text(
             "agent.workflow.social_required_hint",
-            fallback: "Workflow ist aktiv — waehle mindestens eine Plattform zum Senden."
+            fallback: "Workflow ist aktiv — wähle mindestens eine Plattform zum Senden."
         )
     }
 
@@ -1790,7 +1790,7 @@ private struct AgentPromptComposerSheet: View {
                 Text(
                     canUseGlobalOwnerAutomationFlow
                         ? AppLocalized.text("agent.automation.workflow", fallback: "Workflow")
-                        : AppLocalized.text("agent.automation.workflow.personal", fallback: "Persoenlicher Workflow")
+                        : AppLocalized.text("agent.automation.workflow.personal", fallback: "Persönlicher Workflow")
                 )
                     .font(.subheadline)
                     .foregroundColor(AppColors.text(for: colorScheme))
@@ -1805,8 +1805,8 @@ private struct AgentPromptComposerSheet: View {
                         ? AppLocalized.text("agent.a11y.workflow.on", fallback: "Workflow aktiv")
                         : AppLocalized.text("agent.a11y.workflow.off", fallback: "Workflow starten"))
                     : (shouldTriggerAutomation
-                        ? AppLocalized.text("agent.a11y.personal_workflow.on", fallback: "Persoenlicher Workflow aktiv")
-                        : AppLocalized.text("agent.a11y.personal_workflow.off", fallback: "Persoenlichen Workflow starten"))
+                        ? AppLocalized.text("agent.a11y.personal_workflow.on", fallback: "Persönlicher Workflow aktiv")
+                        : AppLocalized.text("agent.a11y.personal_workflow.off", fallback: "Persönlichen Workflow starten"))
             )
         }
     }

@@ -135,7 +135,7 @@ final class MerchandiseViewModel: ObservableObject {
                 return
             }
             try await merchStoreStatusService.updateStoreOpen(nextState)
-            showUserToast(nextState ? "Merch Store geoeffnet." : "Merch Store geschlossen.", style: .success)
+            showUserToast(nextState ? "Merch Store geöffnet." : "Merch Store geschlossen.", style: .success)
         } catch {
             showUserToast(
                 "Store-Status nicht geändert: \(error.localizedDescription)",

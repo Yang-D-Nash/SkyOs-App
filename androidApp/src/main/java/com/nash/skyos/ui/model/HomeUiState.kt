@@ -52,9 +52,9 @@ data class FeaturedVideoHighlight(
 
     val originalDestinationDescription: String
         get() = when {
-            openUrl.isBlank() -> "Kein Original-Link verfuegbar."
+            openUrl.isBlank() -> "Kein Original-Link verfügbar."
             nativePlaybackUrl.isNotBlank() -> "Dieser Clip startet direkt in der In-App-Ansicht."
-            else -> "Dieser Link startet in einer In-App-Webansicht mit Zurueck und Schliessen."
+            else -> "Dieser Link startet in einer In-App-Webansicht mit Zurück und Schliessen."
         }
 }
 

@@ -78,9 +78,15 @@ struct GuidedToolsCoach: View {
             .animation(reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.86), value: tour.step)
             .accessibilityIdentifier("tour.coach")
         } else {
-            SkydownBrandActionButton(title: "Den KI-Chat üben", systemImage: "questionmark.circle", accent: accent,
-                colorScheme: colorScheme, role: .muted, font: .subheadline.weight(.semibold), expandToFullWidth: false) { tour.start() }
-                .accessibilityIdentifier("tour.start")
+            // Premium-Audit 04.12.: ruhiger Textlink statt dunklem Kasten – liegt kantenlos auf der Welt.
+            Button { tour.start() } label: {
+                Label("Den KI-Chat üben", systemImage: "questionmark.circle")
+                    .font(.subheadline.weight(.semibold)).lineLimit(1)
+                    .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                    .padding(.vertical, 10).padding(.horizontal, 4).contentShape(Rectangle())
+            }
+            .skydownTactileAction()
+            .accessibilityIdentifier("tour.start")
         }
     }
 }

@@ -145,7 +145,7 @@ final class FirestoreAutomationSettingsService: WorkflowAutomationSettingsServic
             scope: scope,
             isEnabled: data["isEnabled"] as? Bool ?? false,
             sendsUserContext: data["sendsUserContext"] as? Bool ?? true,
-            workflowName: (data["workflowName"] as? String)?.trimmedNonEmpty ?? (isPersonalScope ? "Persoenlicher Workflow" : "22kydwn Owner Activepieces Flow"),
+            workflowName: (data["workflowName"] as? String)?.trimmedNonEmpty ?? (isPersonalScope ? "Persönlicher Workflow" : "22kydwn Owner Activepieces Flow"),
             baseURL: normalizeAutomationBaseURL(data["baseURL"] as? String) ?? "",
             webhookPath: normalizeAutomationWebhookPath(data["webhookPath"] as? String) ?? "",
             authHeaderName: (data["authHeaderName"] as? String)?.trimmed ?? "",
@@ -162,7 +162,7 @@ final class FirestoreAutomationSettingsService: WorkflowAutomationSettingsServic
             "scope": isPersonalScope ? "user_personal" : "owner_global",
             "isEnabled": settings.isEnabled,
             "sendsUserContext": settings.sendsUserContext,
-            "workflowName": settings.workflowName.trimmedNonEmpty ?? (isPersonalScope ? "Persoenlicher Workflow" : "22kydwn Owner Activepieces Flow"),
+            "workflowName": settings.workflowName.trimmedNonEmpty ?? (isPersonalScope ? "Persönlicher Workflow" : "22kydwn Owner Activepieces Flow"),
             "baseURL": normalizeAutomationBaseURL(settings.baseURL) ?? "",
             "webhookPath": normalizeAutomationWebhookPath(settings.webhookPath) ?? "",
             "authHeaderName": settings.authHeaderName.trimmed,
@@ -217,7 +217,7 @@ final class WorkflowAutomationSettingsStore: ObservableObject {
 
     func save(_ settings: WorkflowAutomationSettings) async throws {
         guard let currentUserID else {
-            throw NSError(domain: "WorkflowAutomationSettingsStore", code: 401, userInfo: [NSLocalizedDescriptionKey: "Keine User-UID fuer Workflow-Konfiguration verfuegbar."])
+            throw NSError(domain: "WorkflowAutomationSettingsStore", code: 401, userInfo: [NSLocalizedDescriptionKey: "Keine User-UID für Workflow-Konfiguration verfügbar."])
         }
 
         try await service.updateSettings(settings, userID: currentUserID, scope: currentScope)
@@ -225,7 +225,7 @@ final class WorkflowAutomationSettingsStore: ObservableObject {
 
     func triggerTest() async throws -> String {
         guard let currentUserID else {
-            throw NSError(domain: "WorkflowAutomationSettingsStore", code: 401, userInfo: [NSLocalizedDescriptionKey: "Keine User-UID fuer Workflow-Test verfuegbar."])
+            throw NSError(domain: "WorkflowAutomationSettingsStore", code: 401, userInfo: [NSLocalizedDescriptionKey: "Keine User-UID für Workflow-Test verfügbar."])
         }
 
         return try await service.triggerTest(userID: currentUserID, scope: currentScope)

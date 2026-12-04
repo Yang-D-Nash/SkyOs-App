@@ -431,7 +431,7 @@ private struct ProductionCalculatorQuestionHeader: View {
                     accent: AppColors.accentMystic(for: colorScheme)
                 )
             } else {
-                Text("Bereit fuer ein praezises Beratungsgespraech mit klarem Brutto-Richtwert, sauberem Kontext und ohne Kaufdruck.")
+                Text("Bereit für ein präzises Beratungsgespräch mit klarem Brutto-Richtwert, sauberem Kontext und ohne Kaufdruck.")
                     .font(AppTypography.editorialCaption)
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
@@ -621,7 +621,7 @@ private struct ProductionSegmentInsightCard: View {
                     .font(AppTypography.bodyCaption)
                     .foregroundColor(AppColors.text(for: colorScheme))
 
-                Text("Die naechsten Optionen, Brutto-Tagessaetze und Kontaktfelder sind auf diesen Kontext abgestimmt.")
+                Text("Die nächsten Optionen, Brutto-Tagessätze und Kontaktfelder sind auf diesen Kontext abgestimmt.")
                     .font(AppTypography.listMeta)
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
@@ -678,7 +678,7 @@ private struct ProductionProjectTypeCard: View {
 
                     if isSelected {
                         ProductionSelectedSignal(
-                            text: "Ausgewaehlter Produktionsrahmen",
+                            text: "Ausgewählter Produktionsrahmen",
                             colorScheme: colorScheme
                         )
                         .transition(.move(edge: .top).combined(with: .opacity))
@@ -813,7 +813,7 @@ private struct ProductionShootDaysStep: View {
                     tint: AppColors.accentHighlight(for: colorScheme),
                     colorScheme: colorScheme,
                     isEnabled: days < range.upperBound,
-                    accessibilityLabel: "Drehtage erhoehen",
+                    accessibilityLabel: "Drehtage erhöhen",
                     action: { onChange(days + 1) }
                 )
             }
@@ -1094,7 +1094,7 @@ private struct ProductionResultStep: View {
             ProductionBudgetComfortCard(colorScheme: colorScheme)
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
-                Text("Brutto-Preisaufschluesselung")
+                Text("Brutto-Preisaufschlüsselung")
                     .font(AppTypography.cardTitle)
                     .foregroundColor(AppColors.text(for: colorScheme))
 
@@ -1159,7 +1159,7 @@ private struct ProductionBudgetComfortCard: View {
                     Text("Budget bleibt formbar")
                         .font(AppTypography.cardTitle)
                         .foregroundColor(AppColors.text(for: colorScheme))
-                    Text("Der Kalkulator startet das Gespraech. Final wird nach Aufwand, Location, Nutzungsrechten und Prioritaeten angepasst.")
+                    Text("Der Kalkulator startet das Gespräch. Final wird nach Aufwand, Location, Nutzungsrechten und Prioritäten angepasst.")
                         .font(AppTypography.listMeta)
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                         .fixedSize(horizontal: false, vertical: true)
@@ -1211,9 +1211,9 @@ private struct ProductionNextStepsCard: View {
     let colorScheme: ColorScheme
 
     private let steps: [(String, String, String)] = [
-        ("Briefing Check", "Wir pruefen Ziel, Timing und wichtigste Szenen.", "doc.text"),
-        ("Finaler Scope", "Du bekommst eine klare Empfehlung fuer Dreh, Schnitt und Add-ons.", "slider.horizontal.3"),
-        ("Terminplan", "Danach klaeren wir Verfuegbarkeit und naechste Schritte.", "calendar")
+        ("Briefing Check", "Wir prüfen Ziel, Timing und wichtigste Szenen.", "doc.text"),
+        ("Finaler Scope", "Du bekommst eine klare Empfehlung für Dreh, Schnitt und Add-ons.", "slider.horizontal.3"),
+        ("Terminplan", "Danach klären wir Verfügbarkeit und nächste Schritte.", "calendar")
     ]
 
     var body: some View {
@@ -1479,7 +1479,7 @@ private struct ProductionCalculatorStickyCTA: View {
                     }
                     .buttonStyle(.plain)
                     .skydownTactileAction()
-                    .accessibilityLabel("Zurueck")
+                    .accessibilityLabel("Zurück")
                 }
             }
 

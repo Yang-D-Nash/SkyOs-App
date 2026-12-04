@@ -38,7 +38,7 @@ enum SpotifyAuthError: LocalizedError {
         case .invalidCallback:
             return "Spotify-Autorisierung konnte nicht abgeschlossen werden."
         case .invalidState:
-            return "Spotify-Login ist ungueltig. Bitte erneut verbinden."
+            return "Spotify-Login ist ungültig. Bitte erneut verbinden."
         case .missingAuthorizationCode:
             return "Spotify hat keinen Autorisierungscode geliefert."
         case .missingToken:

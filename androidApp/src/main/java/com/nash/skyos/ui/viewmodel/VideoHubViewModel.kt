@@ -130,14 +130,14 @@ class VideoHubViewModel(
             it.copy(
                 selectedFiles = files,
                 validationMessage = if (files.isEmpty()) {
-                    "Bitte waehle mindestens eine MP4-, MOV- oder M4V-Datei aus."
+                    "Bitte wähle mindestens eine MP4-, MOV- oder M4V-Datei aus."
                 } else {
                     null
                 },
                 feedbackMessage = if (files.isEmpty()) {
-                    "Keine unterstuetzten Videoformate gefunden."
+                    "Keine unterstützten Videoformate gefunden."
                 } else {
-                    "${files.size} Video-Datei(en) ausgewaehlt."
+                    "${files.size} Video-Datei(en) ausgewählt."
                 },
                 feedbackIsError = files.isEmpty(),
             )
@@ -172,12 +172,12 @@ class VideoHubViewModel(
             }
 
             !trimmedEmail.contains("@") -> {
-                setValidationMessage("Bitte trag eine gueltige E-Mail ein.")
+                setValidationMessage("Bitte trag eine gültige E-Mail ein.")
                 return
             }
 
             currentState.selectedFiles.isEmpty() -> {
-                setValidationMessage("Bitte waehle mindestens eine MP4-, MOV- oder M4V-Datei aus.")
+                setValidationMessage("Bitte wähle mindestens eine MP4-, MOV- oder M4V-Datei aus.")
                 return
             }
         }
@@ -237,12 +237,12 @@ class VideoHubViewModel(
 
         when {
             !trimmedEmail.contains("@") -> {
-                setValidationMessage("Deinem Admin-Konto fehlt eine gueltige E-Mail-Adresse.")
+                setValidationMessage("Deinem Admin-Konto fehlt eine gültige E-Mail-Adresse.")
                 return
             }
 
             resolveYouTubeVideoId(trimmedUrl) == null -> {
-                setValidationMessage("Bitte fuege einen gueltigen YouTube-Video-Link ein.")
+                setValidationMessage("Bitte füge einen gültigen YouTube-Video-Link ein.")
                 return
             }
         }
@@ -303,7 +303,7 @@ class VideoHubViewModel(
             }.onFailure {
                 _uiState.update {
                     it.copy(
-                        feedbackMessage = "Das Video konnte nicht geloescht werden.",
+                        feedbackMessage = "Das Video konnte nicht gelöscht werden.",
                         feedbackIsError = true,
                     )
                 }
@@ -329,7 +329,7 @@ class VideoHubViewModel(
             trimmedTitle.isBlank() -> {
                 _uiState.update {
                     it.copy(
-                        validationMessage = "Bitte trag einen Titel fuer das Video ein.",
+                        validationMessage = "Bitte trag einen Titel für das Video ein.",
                         feedbackMessage = "Der Video-Titel fehlt.",
                         feedbackIsError = true,
                     )
@@ -351,8 +351,8 @@ class VideoHubViewModel(
             resolveYouTubeVideoId(trimmedExternalUrl) == null -> {
                 _uiState.update {
                     it.copy(
-                        validationMessage = "Bitte fuege einen gueltigen YouTube-Video-Link ein.",
-                        feedbackMessage = "Der YouTube-Link ist ungueltig.",
+                        validationMessage = "Bitte füge einen gültigen YouTube-Video-Link ein.",
+                        feedbackMessage = "Der YouTube-Link ist ungültig.",
                         feedbackIsError = true,
                     )
                 }
@@ -410,7 +410,7 @@ class VideoHubViewModel(
                         feedbackMessage = if (video.isHomeFeatured) {
                             "Home-Video entfernt."
                         } else {
-                            "Video fuer Home ausgewaehlt."
+                            "Video für Home ausgewählt."
                         },
                         feedbackIsError = false,
                     )
@@ -549,7 +549,7 @@ class VideoHubViewModel(
         if (!_uiState.value.isAdmin) {
             _uiState.update {
                 it.copy(
-                    feedbackMessage = "Nur Admins koennen die Videography-Daten bearbeiten.",
+                    feedbackMessage = "Nur Admins können die Videography-Daten bearbeiten.",
                     feedbackIsError = true,
                 )
             }
@@ -703,8 +703,8 @@ class VideoHubViewModel(
     private fun showAdminOnlyUploadError() {
         _uiState.update {
             it.copy(
-                validationMessage = "Nur Admins koennen Videos hochladen.",
-                feedbackMessage = "Uploads sind nur fuer Admins verfuegbar.",
+                validationMessage = "Nur Admins können Videos hochladen.",
+                feedbackMessage = "Uploads sind nur für Admins verfügbar.",
                 feedbackIsError = true,
             )
         }
@@ -713,8 +713,8 @@ class VideoHubViewModel(
     private fun showAdminOnlyExternalError() {
         _uiState.update {
             it.copy(
-                validationMessage = "Nur Admins koennen externe Videos freigeben.",
-                feedbackMessage = "Externe Reels sind nur fuer Admins verfuegbar.",
+                validationMessage = "Nur Admins können externe Videos freigeben.",
+                feedbackMessage = "Externe Reels sind nur für Admins verfügbar.",
                 feedbackIsError = true,
             )
         }

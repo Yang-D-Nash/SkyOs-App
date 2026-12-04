@@ -28,6 +28,13 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.remember
+import androidx.compose.ui.semantics.Role
+import com.nash.skyos.ui.component.skydownPressable
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -90,9 +97,17 @@ fun GuidedToolsCoach() {
             }
         }
     } else {
-        BrandActionButton(text = "Den KI-Chat üben", onClick = { GuidedToolsTour.start() }, accent = accent,
-            icon = Icons.AutoMirrored.Filled.HelpOutline, filled = false, compact = true, maxLines = 1,
-            modifier = Modifier.testTag("tour.start"))
+        // Premium-Audit 04.12.: ruhiger Textlink statt Kasten – liegt kantenlos auf der Welt (iOS gleich).
+        val interaction = remember { MutableInteractionSource() }
+        Row(Modifier.testTag("tour.start").heightIn(min = 48.dp)
+            .skydownPressable(interactionSource = interaction, pressedScale = 0.98f)
+            .clickable(interactionSource = interaction, indication = null, role = Role.Button) {
+                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove); GuidedToolsTour.start()
+            }.padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = null, tint = muted, modifier = Modifier.size(18.dp))
+            Text("Den KI-Chat üben", style = MaterialTheme.typography.labelLarge, color = muted, maxLines = 1)
+        }
     }
 }
 

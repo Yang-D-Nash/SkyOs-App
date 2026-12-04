@@ -344,9 +344,9 @@ enum AgentServiceError: LocalizedError {
         case .invalidResponse:
             return "Der 22kydwn Agent hat keine Antwort geliefert."
         case .attachmentTooLarge:
-            return "Eine angehaengte Datei ist zu gross (max. 256 KB pro Datei, max. 5 Dateien)."
+            return "Eine angehängte Datei ist zu gross (max. 256 KB pro Datei, max. 5 Dateien)."
         case .attachmentUnreadable:
-            return "Eine angehaengte Datei konnte nicht gelesen werden."
+            return "Eine angehängte Datei konnte nicht gelesen werden."
         }
     }
 }
@@ -664,7 +664,7 @@ final class ManusBYOSStore: ObservableObject {
             throw NSError(
                 domain: "ManusBYOSStore",
                 code: 401,
-                userInfo: [NSLocalizedDescriptionKey: "Keine User-UID fuer Manus BYOS verfuegbar."]
+                userInfo: [NSLocalizedDescriptionKey: "Keine User-UID für Manus BYOS verfügbar."]
             )
         }
 
@@ -689,7 +689,7 @@ final class ManusBYOSStore: ObservableObject {
             throw NSError(
                 domain: "ManusBYOSStore",
                 code: 401,
-                userInfo: [NSLocalizedDescriptionKey: "Keine User-UID fuer Manus BYOS verfuegbar."]
+                userInfo: [NSLocalizedDescriptionKey: "Keine User-UID für Manus BYOS verfügbar."]
             )
         }
 

@@ -629,7 +629,7 @@ final class NicmaProducerViewModel: ObservableObject {
 
     func handleFileImport(_ result: Result<[URL], Error>) {
         guard isAdmin else {
-            showUserToast("Uploads sind nur fuer Admins verfuegbar.", style: .info)
+            showUserToast("Uploads sind nur für Admins verfügbar.", style: .info)
             return
         }
 
@@ -637,15 +637,15 @@ final class NicmaProducerViewModel: ObservableObject {
         case .success(let urls):
             let resolvedFiles = urls.compactMap(resolveSelectedFile(from:))
             guard !resolvedFiles.isEmpty else {
-                validationMessage = "Bitte waehle mindestens eine Audio-Datei oder eine ZIP aus."
-                showUserToast("Keine unterstuetzten Dateien gefunden.", style: .error)
+                validationMessage = "Bitte wähle mindestens eine Audio-Datei oder eine ZIP aus."
+                showUserToast("Keine unterstützten Dateien gefunden.", style: .error)
                 return
             }
             selectedFiles = resolvedFiles
             validationMessage = nil
-            showUserToast("\(resolvedFiles.count) Datei(en) fuer den Beat Hub ausgewaehlt.", style: .success)
+            showUserToast("\(resolvedFiles.count) Datei(en) für den Beat Hub ausgewählt.", style: .success)
         case .failure:
-            showUserToast("Die Dateien konnten nicht geoeffnet werden.", style: .error)
+            showUserToast("Die Dateien konnten nicht geöffnet werden.", style: .error)
         }
     }
 
@@ -659,7 +659,7 @@ final class NicmaProducerViewModel: ObservableObject {
         do {
             try await service.updateBeatVisibility(beatID: beat.id, isPublic: !beat.isPublic)
             showUserToast(
-                beat.isPublic ? "Beat wurde wieder verborgen." : "Beat wurde fuer alle freigegeben.",
+                beat.isPublic ? "Beat wurde wieder verborgen." : "Beat wurde für alle freigegeben.",
                 style: .success
             )
         } catch {
@@ -672,16 +672,16 @@ final class NicmaProducerViewModel: ObservableObject {
 
         do {
             try await service.deleteBeat(beat)
-            showUserToast("Beat geloescht.", style: .success)
+            showUserToast("Beat gelöscht.", style: .success)
         } catch {
-            showUserToast("Der Beat konnte nicht geloescht werden.", style: .error)
+            showUserToast("Der Beat konnte nicht gelöscht werden.", style: .error)
         }
     }
 
     func uploadSelectedBeats() async {
         guard isAdmin else {
-            validationMessage = "Nur Admins koennen Beats hochladen."
-            showUserToast("Uploads sind nur fuer Admins verfuegbar.", style: .info)
+            validationMessage = "Nur Admins können Beats hochladen."
+            showUserToast("Uploads sind nur für Admins verfügbar.", style: .info)
             return
         }
 
@@ -696,12 +696,12 @@ final class NicmaProducerViewModel: ObservableObject {
         }
 
         guard trimmedEmail.contains("@") else {
-            validationMessage = "Bitte trag eine gueltige E-Mail ein."
+            validationMessage = "Bitte trag eine gültige E-Mail ein."
             return
         }
 
         guard !selectedFiles.isEmpty else {
-            validationMessage = "Bitte waehle mindestens eine Audio-Datei oder eine ZIP aus."
+            validationMessage = "Bitte wähle mindestens eine Audio-Datei oder eine ZIP aus."
             return
         }
 
@@ -733,8 +733,8 @@ final class NicmaProducerViewModel: ObservableObject {
 
     func addExternalBeat() async {
         guard isAdmin else {
-            validationMessage = "Nur Admins koennen externe Beats freigeben."
-            showUserToast("Externe Beats sind nur fuer Admins verfuegbar.", style: .info)
+            validationMessage = "Nur Admins können externe Beats freigeben."
+            showUserToast("Externe Beats sind nur für Admins verfügbar.", style: .info)
             return
         }
 
@@ -750,7 +750,7 @@ final class NicmaProducerViewModel: ObservableObject {
         }
 
         guard trimmedEmail.contains("@") else {
-            validationMessage = "Bitte trag eine gueltige E-Mail ein."
+            validationMessage = "Bitte trag eine gültige E-Mail ein."
             return
         }
 
@@ -1082,7 +1082,7 @@ final class FirebaseSkydownVideoHubService: SkydownVideoHubSnapshotServing {
     func addExternalVideo(_ request: SkydownExternalVideoRequest, currentUser: User?) async throws {
         guard let source = resolveExternalVideoSource(from: request.externalURL), source.provider == .youTube else {
             throw NSError(domain: "SkydownExternalVideo", code: 1, userInfo: [
-                NSLocalizedDescriptionKey: "Bitte fuege einen gueltigen YouTube-Video-Link ein."
+                NSLocalizedDescriptionKey: "Bitte füge einen gültigen YouTube-Video-Link ein."
             ])
         }
 
@@ -1131,7 +1131,7 @@ final class FirebaseSkydownVideoHubService: SkydownVideoHubSnapshotServing {
     ) async throws {
         guard let source = resolveExternalVideoSource(from: request.externalURL), source.provider == .youTube else {
             throw NSError(domain: "SkydownExternalVideo", code: 2, userInfo: [
-                NSLocalizedDescriptionKey: "Bitte fuege einen gueltigen YouTube-Video-Link ein."
+                NSLocalizedDescriptionKey: "Bitte füge einen gültigen YouTube-Video-Link ein."
             ])
         }
         let fallbackFileName = source.sourceFileID.map { "source-\($0)" } ?? "youtube-video"
@@ -1634,7 +1634,7 @@ final class SkydownVideoHubViewModel: ObservableObject {
 
     func handleFileImport(_ result: Result<[URL], Error>) {
         guard isAdmin else {
-            showUserToast("Uploads sind nur fuer Admins verfuegbar.", style: .info)
+            showUserToast("Uploads sind nur für Admins verfügbar.", style: .info)
             return
         }
 
@@ -1642,15 +1642,15 @@ final class SkydownVideoHubViewModel: ObservableObject {
         case .success(let urls):
             let resolvedFiles = urls.compactMap(resolveSelectedFile(from:))
             guard !resolvedFiles.isEmpty else {
-                validationMessage = "Bitte waehle mindestens eine MP4-, MOV- oder M4V-Datei aus."
-                showUserToast("Keine unterstuetzten Videoformate gefunden.", style: .error)
+                validationMessage = "Bitte wähle mindestens eine MP4-, MOV- oder M4V-Datei aus."
+                showUserToast("Keine unterstützten Videoformate gefunden.", style: .error)
                 return
             }
             selectedFiles = resolvedFiles
             validationMessage = nil
-            showUserToast("\(resolvedFiles.count) Video-Datei(en) ausgewaehlt.", style: .success)
+            showUserToast("\(resolvedFiles.count) Video-Datei(en) ausgewählt.", style: .success)
         case .failure:
-            showUserToast("Die Videos konnten nicht geoeffnet werden.", style: .error)
+            showUserToast("Die Videos konnten nicht geöffnet werden.", style: .error)
         }
     }
 
@@ -1660,8 +1660,8 @@ final class SkydownVideoHubViewModel: ObservableObject {
 
     func uploadSelectedVideos() async {
         guard isAdmin else {
-            validationMessage = "Nur Admins koennen Videos hochladen."
-            showUserToast("Uploads sind nur fuer Admins verfuegbar.", style: .info)
+            validationMessage = "Nur Admins können Videos hochladen."
+            showUserToast("Uploads sind nur für Admins verfügbar.", style: .info)
             return
         }
 
@@ -1676,12 +1676,12 @@ final class SkydownVideoHubViewModel: ObservableObject {
         }
 
         guard trimmedEmail.contains("@") else {
-            validationMessage = "Bitte trag eine gueltige E-Mail ein."
+            validationMessage = "Bitte trag eine gültige E-Mail ein."
             return
         }
 
         guard !selectedFiles.isEmpty else {
-            validationMessage = "Bitte waehle mindestens eine MP4-, MOV- oder M4V-Datei aus."
+            validationMessage = "Bitte wähle mindestens eine MP4-, MOV- oder M4V-Datei aus."
             return
         }
 
@@ -1718,8 +1718,8 @@ final class SkydownVideoHubViewModel: ObservableObject {
 
     func addExternalVideo() async {
         guard isAdmin else {
-            validationMessage = "Nur Admins koennen externe Reels freigeben."
-            showUserToast("Externe Reels sind nur fuer Admins verfuegbar.", style: .info)
+            validationMessage = "Nur Admins können externe Reels freigeben."
+            showUserToast("Externe Reels sind nur für Admins verfügbar.", style: .info)
             return
         }
 
@@ -1734,12 +1734,12 @@ final class SkydownVideoHubViewModel: ObservableObject {
         let trimmedURL = externalVideoURL.trimmingCharacters(in: .whitespacesAndNewlines)
 
         guard trimmedEmail.contains("@") else {
-            validationMessage = "Deinem Admin-Konto fehlt eine gueltige E-Mail-Adresse."
+            validationMessage = "Deinem Admin-Konto fehlt eine gültige E-Mail-Adresse."
             return
         }
 
         guard resolveExternalVideoSource(from: trimmedURL)?.provider == .youTube else {
-            validationMessage = "Bitte fuege einen gueltigen YouTube-Video-Link ein."
+            validationMessage = "Bitte füge einen gültigen YouTube-Video-Link ein."
             return
         }
 
@@ -1806,8 +1806,8 @@ final class SkydownVideoHubViewModel: ObservableObject {
         }
 
         guard resolveExternalVideoSource(from: trimmedURL)?.provider == .youTube else {
-            validationMessage = "Bitte fuege einen gueltigen YouTube-Video-Link ein."
-            showUserToast("YouTube-Link ist ungueltig.", style: .error)
+            validationMessage = "Bitte füge einen gültigen YouTube-Video-Link ein."
+            showUserToast("YouTube-Link ist ungültig.", style: .error)
             return false
         }
 
@@ -1844,7 +1844,7 @@ final class SkydownVideoHubViewModel: ObservableObject {
             try await service.deleteVideo(video)
             showUserToast("Video entfernt.", style: .success)
         } catch {
-            showUserToast("Das Video konnte nicht geloescht werden.", style: .error)
+            showUserToast("Das Video konnte nicht gelöscht werden.", style: .error)
         }
     }
 
@@ -1853,7 +1853,7 @@ final class SkydownVideoHubViewModel: ObservableObject {
 
         do {
             try await service.setHomeFeaturedVideo(video.isHomeFeatured ? nil : video)
-            showUserToast(video.isHomeFeatured ? "Home-Video entfernt." : "Video fuer Home ausgewaehlt.", style: .success)
+            showUserToast(video.isHomeFeatured ? "Home-Video entfernt." : "Video für Home ausgewählt.", style: .success)
         } catch {
             showUserToast("Das Home-Video konnte nicht aktualisiert werden.", style: .error)
         }
@@ -1993,7 +1993,7 @@ final class SkydownVideoHubViewModel: ObservableObject {
 
     func savePublicConfig() async {
         guard isAdmin else {
-            showUserToast("Nur Admins koennen die Videography-Daten bearbeiten.", style: .info)
+            showUserToast("Nur Admins können die Videography-Daten bearbeiten.", style: .info)
             return
         }
 

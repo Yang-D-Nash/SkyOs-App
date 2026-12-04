@@ -72,7 +72,7 @@ class AdminUserManagementRepository(
             session.validate()
             val data = result.data as? Map<*, *>
             check(data?.get("uid") == userId && data["settingsApplied"] == true && data["claimsSynced"] == true) {
-                "Speicherung nicht vollstaendig bestaetigt. Serverstand pruefen."
+                "Speicherung nicht vollständig bestätigt. Serverstand prüfen."
             }
         }
     }

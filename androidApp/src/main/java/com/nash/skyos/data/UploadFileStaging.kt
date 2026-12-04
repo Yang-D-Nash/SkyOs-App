@@ -43,7 +43,7 @@ internal fun Throwable.toReadableStorageUploadError(fileName: String): Throwable
     val storageException = this as? StorageException
     val readableMessage = when {
         storageException?.errorCode == StorageException.ERROR_NOT_AUTHENTICATED ->
-            "Die Admin-Anmeldung ist abgelaufen. Bitte melde dich neu an und versuch den Upload fuer $fileName erneut."
+            "Die Admin-Anmeldung ist abgelaufen. Bitte melde dich neu an und versuch den Upload für $fileName erneut."
 
         storageException?.errorCode == StorageException.ERROR_NOT_AUTHORIZED ->
             "Dein Konto darf $fileName gerade nicht in Firebase Storage hochladen."
@@ -52,7 +52,7 @@ internal fun Throwable.toReadableStorageUploadError(fileName: String): Throwable
             "Der Upload von $fileName wurde wegen einer instabilen Verbindung abgebrochen. Bitte versuch es noch einmal."
 
         message?.contains("Unexpected -1 Code from backend", ignoreCase = true) == true ->
-            "Die Datei $fileName konnte vom Geraet nicht stabil an Firebase uebergeben werden. Bitte waehle sie erneut aus und versuch es noch einmal."
+            "Die Datei $fileName konnte vom Gerät nicht stabil an Firebase übergeben werden. Bitte wähle sie erneut aus und versuch es noch einmal."
 
         else -> message?.takeIf { it.isNotBlank() }
     }

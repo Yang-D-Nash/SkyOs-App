@@ -797,7 +797,7 @@ class AiViewModel(
                 AppTextResolver.string(R.string.ai_level_limit_reached)
             FirebaseFunctionsException.Code.FAILED_PRECONDITION ->
                 if (error.localizedMessage?.contains("App Check", ignoreCase = true) == true) {
-                    "Der Sicherheitscheck laeuft noch. Bitte kurz erneut versuchen."
+                    "Der Sicherheitscheck läuft noch. Bitte kurz erneut versuchen."
                 } else {
                     error.localizedMessage?.takeIf { it.isNotBlank() } ?: "Die KI ist noch nicht voll bereit."
                 }

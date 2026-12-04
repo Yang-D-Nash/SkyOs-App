@@ -17,7 +17,7 @@ class UiTestAiImageClient : AiImageClient() {
         }
 
         return AiGeneratedVisualResult(
-            text = "UI-Test-Visual fuer: $prompt",
+            text = "UI-Test-Visual für: $prompt",
             imageBytes = imageBytes,
             mimeType = "image/png",
             historyRetentionDays = 3,

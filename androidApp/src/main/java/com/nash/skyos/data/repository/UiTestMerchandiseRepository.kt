@@ -11,7 +11,7 @@ object UiTestMerchandiseRepository : MerchandiseRepository {
                 id = "ui-test-merch-item",
                 name = "Skydown Atelier Hoodie",
                 price = 89.0,
-                description = "Schwerer Signature-Drop fuer den Android-Merch-Flow.",
+                description = "Schwerer Signature-Drop für den Android-Merch-Flow.",
                 imageUrls = listOf(
                     "https://picsum.photos/seed/skydown-merch-1/1080/1440",
                     "https://picsum.photos/seed/skydown-merch-2/1080/1440",

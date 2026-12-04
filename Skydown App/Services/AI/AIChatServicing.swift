@@ -111,15 +111,15 @@ enum AIChatServiceError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidResponse:
-            return "Der 22kydwn Bot hat keine gueltige Antwort geliefert."
+            return "Der 22kydwn Bot hat keine gültige Antwort geliefert."
         case .invalidImageData:
             return "Das generierte Visual konnte nicht gelesen werden."
         case .textServiceUnavailable:
-            return "Der Text-Bot ist gerade nicht erreichbar. Bitte versuche es spaeter noch einmal."
+            return "Der Text-Bot ist gerade nicht erreichbar. Bitte versuche es später noch einmal."
         case .visualRequiresServerPlan:
             return "Die Bildgenerierung ist derzeit nicht verfügbar. Bitte prüfe die Server-Konfiguration und deine Zugriffsberechtigung."
         case .promptTooLong:
-            return "Die Anfrage samt Verlauf ist zu lang. Bitte kuerzen oder einen neuen Chat starten."
+            return "Die Anfrage samt Verlauf ist zu lang. Bitte kürzen oder einen neuen Chat starten."
         case .invalidRequest:
             return "Die KI-Anfrage enthält einen ungültigen Modus oder keine Nachricht."
         }
@@ -157,7 +157,7 @@ struct FirebaseFunctionsAIChatService: AIChatServicing {
             throw NSError(
                 domain: "AIChatServicing",
                 code: -1009,
-                userInfo: [NSLocalizedDescriptionKey: "Du bist offline. Bot und Visuals werden wieder verfuegbar, sobald Internet da ist."]
+                userInfo: [NSLocalizedDescriptionKey: "Du bist offline. Bot und Visuals werden wieder verfügbar, sobald Internet da ist."]
             )
         }
     }

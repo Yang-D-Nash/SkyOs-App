@@ -112,7 +112,7 @@ data class AiRuntimeBotActionLayer(
     val triggerUsageBasedUpgradeEnabled: Boolean = true,
     val warningThresholdPercent: Int = 70,
     val criticalThresholdPercent: Int = 90,
-    val upgradeHintFreeToProText: String = "Deine Nutzung ist hoch. Ein Upgrade auf Pro reduziert Abbrueche durch Limits.",
+    val upgradeHintFreeToProText: String = "Deine Nutzung ist hoch. Ein Upgrade auf Pro reduziert Abbrüche durch Limits.",
     val upgradeHintProToCreatorText: String = "Deine Nutzung ist hoch. Creator kann dir mehr Workflow-Tiefe und Reserve geben.",
     val faqPriorityMode: String = "live_owner_generic",
     val promptVersionAlias: String = "bot-max-v1",

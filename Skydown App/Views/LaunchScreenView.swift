@@ -188,7 +188,7 @@ struct LaunchScreenView: View {
             try session.setActive(true)
             return true
         } catch {
-            skydownDebugLog("Audio-Session fuer Intro konnte nicht aktiviert werden: \(error.localizedDescription)")
+            skydownDebugLog("Audio-Session für Intro konnte nicht aktiviert werden: \(error.localizedDescription)")
             return false
         }
     }

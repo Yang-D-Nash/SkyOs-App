@@ -7,10 +7,10 @@ import com.nash.skyos.data.TaskItem
 import com.nash.skyos.data.NoteItem
 
 enum class AgentExecutionMode(val rawValue: String, val title: String, val placeholder: String) {
-    Release("release", "Release", "Zum Beispiel: Release-Plan fuer Freitag."),
-    Briefing("briefing", "Briefing", "Zum Beispiel: Briefing fuer ein Video-Team."),
-    Content("content", "Content", "Zum Beispiel: Content-Plan fuer Reels und Story."),
-    Merch("merch", "Merch", "Zum Beispiel: Struktur fuer einen Merch-Drop."),
+    Release("release", "Release", "Zum Beispiel: Release-Plan für Freitag."),
+    Briefing("briefing", "Briefing", "Zum Beispiel: Briefing für ein Video-Team."),
+    Content("content", "Content", "Zum Beispiel: Content-Plan für Reels und Story."),
+    Merch("merch", "Merch", "Zum Beispiel: Struktur für einen Merch-Drop."),
     Automation("automation", "Analyse", "Zum Beispiel: Instagram, TikTok, YouTube, Meta oder Spotify analysieren."),
 }
 
@@ -68,32 +68,32 @@ fun AgentUiState.forAccountChange(advanceRevision: Boolean): AgentUiState = copy
 fun agentQuickPromptsFor(mode: AgentExecutionMode): List<String> = when (mode) {
     AgentExecutionMode.Release -> listOf(
         "Baue mir einen 7-Tage-Release-Plan mit Assets, Deadlines und Ownern.",
-        "Plane den Launch fuer Freitag inklusive Story, Reel und CTA.",
-        "Mach mir einen Mini-Release-Fahrplan fuer Song, Cover und Snippets.",
-        "Welche Deliverables brauche ich fuer einen sauberen Release?",
+        "Plane den Launch für Freitag inklusive Story, Reel und CTA.",
+        "Mach mir einen Mini-Release-Fahrplan für Song, Cover und Snippets.",
+        "Welche Deliverables brauche ich für einen sauberen Release?",
     )
     AgentExecutionMode.Briefing -> listOf(
         "Mach ein Video-Briefing mit Ziel, Shotlist, Deliverables und Risiken.",
-        "Schreib ein Briefing fuer einen Fotografen mit Mood und Must-have-Shots.",
-        "Erstelle ein Copy-Briefing fuer einen externen Creator.",
-        "Formuliere ein kreatives Briefing fuer Cover, Poster und Story-Assets.",
+        "Schreib ein Briefing für einen Fotografen mit Mood und Must-have-Shots.",
+        "Erstelle ein Copy-Briefing für einen externen Creator.",
+        "Formuliere ein kreatives Briefing für Cover, Poster und Story-Assets.",
     )
     AgentExecutionMode.Content -> listOf(
-        "Erstelle einen Content-Plan fuer TikTok, Reels und Story mit Timing.",
-        "Plane 5 Tage Promo-Content fuer einen neuen Track.",
-        "Mach eine Hook- und CTA-Strategie fuer Shortform-Content.",
+        "Erstelle einen Content-Plan für TikTok, Reels und Story mit Timing.",
+        "Plane 5 Tage Promo-Content für einen neuen Track.",
+        "Mach eine Hook- und CTA-Strategie für Shortform-Content.",
         "Strukturiere eine Woche Content aus einem Dreh heraus.",
     )
     AgentExecutionMode.Merch -> listOf(
         "Strukturiere einen Merch-Drop in To-dos, Reihenfolge und Checkliste.",
-        "Mach mir einen Launch-Plan fuer Hoodie und Shirt.",
+        "Mach mir einen Launch-Plan für Hoodie und Shirt.",
         "Welche Assets und Texte braucht ein kleiner Shop-Drop?",
         "Plane eine Merch-Aktion mit Story, Shop und Follow-up.",
     )
     AgentExecutionMode.Automation -> listOf(
-        "Analysiere Instagram und TikTok: welche Hooks, Formate und naechsten Tests sind sinnvoll?",
-        "Vergleiche YouTube, Meta und Spotify und gib mir eine klare Content-Prioritaet.",
-        "Pruefe dieses Profil fuer Release-Potenzial: Signale, Risiken, naechste drei Schritte.",
-        "Baue aus der Social-Analyse eine speicherbare Note mit Tasks fuer den naechsten Workflow.",
+        "Analysiere Instagram und TikTok: welche Hooks, Formate und nächsten Tests sind sinnvoll?",
+        "Vergleiche YouTube, Meta und Spotify und gib mir eine klare Content-Priorität.",
+        "Prüfe dieses Profil für Release-Potenzial: Signale, Risiken, nächste drei Schritte.",
+        "Baue aus der Social-Analyse eine speicherbare Note mit Tasks für den nächsten Workflow.",
     )
 }

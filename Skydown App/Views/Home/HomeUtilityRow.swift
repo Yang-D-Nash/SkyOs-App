@@ -10,8 +10,9 @@ struct HomeChatEntry: View {
         let tokens = SkydownDisclosureTokens(colorScheme: colorScheme)
         Button(action: action) {
             HStack(alignment: .firstTextBaseline, spacing: SkydownLayout.stackSpacingMicro) {
-                Image(systemName: "bubble.left.and.bubble.right")
+                Image(systemName: "message")
                     .foregroundStyle(tokens.accent)
+                    .frame(width: SkydownDisclosureTokens.iconWidth, alignment: .center)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
                     Text(AppLocalized.text("home.chats.title", fallback: "Chats").uppercased())
@@ -24,15 +25,15 @@ struct HomeChatEntry: View {
                 .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(tokens.accent)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(tokens.foreground) // wie der System-Chevron der Disclosure-Zeilen
                     .accessibilityHidden(true)
             }
             .frame(maxWidth: .infinity, minHeight: tokens.headerMinimumHeight, alignment: .leading)
             .padding(.vertical, tokens.inset * 0.75)
             .contentShape(Rectangle())
             .overlay(alignment: .top) { tokens.hairline.frame(height: 1).accessibilityHidden(true) }
-            .overlay(alignment: .bottom) { tokens.hairline.frame(height: 1).accessibilityHidden(true) }
+            // Nur oben: gestapelte Zeilen teilen sich so genau eine Linie (vorher oben+unten = Doppellinie, Audit 04.12.).
         }
         .buttonStyle(.plain)
         .skydownInteractiveFeedback()

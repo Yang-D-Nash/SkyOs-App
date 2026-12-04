@@ -81,17 +81,17 @@ final class FeatureFlagsService: ObservableObject {
             return "Die KI ist gerade pausiert."
         case .adminOnly:
             if user == nil {
-                return "Bitte melde dich an. Die KI ist aktuell nur fuer freigegebene Konten sichtbar."
+                return "Bitte melde dich an. Die KI ist aktuell nur für freigegebene Konten sichtbar."
             }
 
             if user?.hasAIDataSharingConsent == false {
-                return "KI-Datenfreigabe ist fuer dein Konto derzeit nicht aktiv."
+                return "KI-Datenfreigabe ist für dein Konto derzeit nicht aktiv."
             }
 
-            return "Die KI ist gerade nur fuer Staff-Konten freigeschaltet."
+            return "Die KI ist gerade nur für Staff-Konten freigeschaltet."
         case .signedIn:
             if user?.hasAIDataSharingConsent == false {
-                return "KI-Datenfreigabe ist fuer dein Konto derzeit nicht aktiv."
+                return "KI-Datenfreigabe ist für dein Konto derzeit nicht aktiv."
             }
             return "Melde dich an, um Bot, Agent und Visuals zu nutzen."
         }

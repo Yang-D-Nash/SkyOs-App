@@ -752,12 +752,12 @@ struct AppSessionToolbarActions: View {
                         Label("Einstellungen", systemImage: "gearshape.fill")
                     }
                 } label: {
-                    Image(systemName: "ellipsis.circle.fill")
+                    Image(systemName: "ellipsis")
                         .font(.footnote.weight(.semibold))
                         .foregroundColor(AppColors.text(for: colorScheme))
                         .padding(8)
                         .frame(minWidth: SkydownLayout.minimumTouchTarget, minHeight: SkydownLayout.minimumTouchTarget)
-                        .skydownCapsuleSurface(
+                        .skydownToolbarIconSurface(
                             colorScheme: colorScheme,
                             accent: AppColors.accentMystic(for: colorScheme)
                         )
@@ -855,7 +855,7 @@ private struct SessionToolbarIconButton: View {
                 .foregroundColor(AppColors.text(for: colorScheme))
                 .padding(iconPadding)
                 .frame(minWidth: SkydownLayout.minimumTouchTarget, minHeight: SkydownLayout.minimumTouchTarget)
-                .skydownCapsuleSurface(
+                .skydownToolbarIconSurface(
                     colorScheme: colorScheme,
                     accent: accent
                 )
@@ -1042,6 +1042,8 @@ private struct AIHubView: View {
                 VStack(spacing: SkydownLayout.stackSpacingPill) {
                     GuidedToolsCoach()
                     if authManager.userSession == nil {
+                        // Abgemeldet: Karte im freien Raum zentriert statt leerer unterer Hälfte (Premium-Audit 04.12.).
+                        Spacer(minLength: 0)
                         AIHubLoginCard(
                             colorScheme: colorScheme,
                             title: aiLoginTitle,
@@ -1050,6 +1052,8 @@ private struct AIHubView: View {
                             onOpenLogin: onOpenLogin
                         )
                         .frame(maxWidth: .infinity)
+                        Spacer(minLength: 0)
+                        Spacer(minLength: 0)
                     } else if !featureFlags.allowsAIAccess(for: authManager.userSession) {
                         AIHubRestrictedCard(
                             colorScheme: colorScheme,
@@ -1240,7 +1244,7 @@ private struct AIHubView: View {
                                 .frame(minWidth: SkydownLayout.minimumTouchTarget, minHeight: SkydownLayout.minimumTouchTarget)
                         }
                         .foregroundStyle(AppColors.text(for: colorScheme))
-                        .accessibilityLabel(AppLocalized.text("common.back", fallback: "Zurueck"))
+                        .accessibilityLabel(AppLocalized.text("common.back", fallback: "Zurück"))
                         .accessibilityIdentifier("ai.hub.exit")
                     }
                 }
@@ -1413,7 +1417,7 @@ private struct AIHubView: View {
         } catch {
             showMembershipToast(
                 mode == .bot
-                    ? "Abo-Verwaltung konnte nicht geoeffnet werden."
+                    ? "Abo-Verwaltung konnte nicht geöffnet werden."
                     : AppLocalized.text("membership.manage.failed", fallback: "Could not open subscription management."),
                 style: .error
             )

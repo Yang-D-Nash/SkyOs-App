@@ -43,7 +43,7 @@ data class SettingsUiState(
     val workflowAutomationSettings: WorkflowAutomationSettings = WorkflowAutomationSettings(),
     val manusByosSettings: ManusByosSettings = ManusByosSettings(),
     val manusValidationStatus: String = "unvalidated",
-    val manusValidationMessage: String = "Noch nicht geprueft.",
+    val manusValidationMessage: String = "Noch nicht geprüft.",
     val commerceSettings: CommerceSettings = CommerceSettings(),
     val paymentMethods: PaymentMethodsSettings = PaymentMethodsSettings(),
     val stripeBackendSecretsStatus: StripeBackendSecretsStatus = StripeBackendSecretsStatus(),

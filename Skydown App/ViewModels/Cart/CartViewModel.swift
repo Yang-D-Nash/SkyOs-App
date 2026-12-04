@@ -252,7 +252,7 @@ class CartViewModel: ObservableObject {
         checkoutRequestID = requestID
         defer { if checkoutRequestID == requestID { checkoutRequestID = nil } }
         guard !items.isEmpty else {
-            showUserToast("Dein Warenkorb ist leer. Fuege zuerst einen Artikel hinzu.", style: .error)
+            showUserToast("Dein Warenkorb ist leer. Füge zuerst einen Artikel hinzu.", style: .error)
             return false
         }
         guard isCheckoutAvailable || authManager.userSession?.isPlatformOwner == true else {
@@ -260,7 +260,7 @@ class CartViewModel: ObservableObject {
             return false
         }
         guard let email = authManager.userSession?.email else {
-            showUserToast("Bitte melde dich an, damit wir die Bestellung sicher zuordnen koennen.", style: .error)
+            showUserToast("Bitte melde dich an, damit wir die Bestellung sicher zuordnen können.", style: .error)
             return false
         }
         if hasMixedFulfillmentProviders {
@@ -274,7 +274,7 @@ class CartViewModel: ObservableObject {
         } catch {
             skydownDebugLog("Shipping country resolve:", error.localizedDescription)
             showUserToast(
-                "Das Lieferland ist noch unklar. Bitte pruefe kurz die Adresse.",
+                "Das Lieferland ist noch unklar. Bitte prüfe kurz die Adresse.",
                 style: .error
             )
             return false
@@ -295,7 +295,7 @@ class CartViewModel: ObservableObject {
         } catch {
             skydownDebugLog("Shipping quote:", error.localizedDescription)
             showUserToast(
-                "Versand ist gerade noch nicht eindeutig. Bitte pruefe Adresse oder Auswahl.",
+                "Versand ist gerade noch nicht eindeutig. Bitte prüfe Adresse oder Auswahl.",
                 style: .error
             )
             return false
@@ -306,12 +306,12 @@ class CartViewModel: ObservableObject {
             let paymentLine = isZeroCostOrder ? "" : paymentMethod?
                 .trimmingCharacters(in: .whitespacesAndNewlines)
                 .takeIfNotBlank()
-                .map { "Gewuenschte Zahlart: \($0)\n\n" }
+                .map { "Gewünschte Zahlart: \($0)\n\n" }
                 ?? ""
             guard abs(subtotalAmount - subtotal) < 0.01,
                   abs(shippingAmount - shippingQuote.price) < 0.01,
                   abs(totalAmount - (subtotal + shippingQuote.price)) < 0.01 else {
-                showUserToast("Die Bestellsumme hat sich geaendert. Bitte kurz bestaetigen und erneut fortfahren.", style: .error)
+                showUserToast("Die Bestellsumme hat sich geändert. Bitte kurz bestätigen und erneut fortfahren.", style: .error)
                 return false
             }
             let directOrderID = try await orderService.submitOrder(
@@ -344,8 +344,8 @@ class CartViewModel: ObservableObject {
             try orderService.acknowledgeDirectOrder(owner: uid, orderID: directOrderID)
             showUserToast(
                 isZeroCostOrder
-                    ? "Bestellung ist bestaetigt. Wir aktualisieren jetzt den Status."
-                    : "Bestellung ist eingegangen. Wir melden uns mit dem naechsten Schritt.",
+                    ? "Bestellung ist bestätigt. Wir aktualisieren jetzt den Status."
+                    : "Bestellung ist eingegangen. Wir melden uns mit dem nächsten Schritt.",
                 style: .success
             )
             return true
@@ -397,7 +397,7 @@ class CartViewModel: ObservableObject {
             }
         }
         guard !items.isEmpty else {
-            showUserToast("Dein Warenkorb ist leer. Fuege zuerst einen Artikel hinzu.", style: .error)
+            showUserToast("Dein Warenkorb ist leer. Füge zuerst einen Artikel hinzu.", style: .error)
             return nil
         }
         guard isCheckoutAvailable || authManager.userSession?.isPlatformOwner == true else {
@@ -405,7 +405,7 @@ class CartViewModel: ObservableObject {
             return nil
         }
         guard let email = authManager.userSession?.email else {
-            showUserToast("Bitte melde dich an, damit wir die Bestellung sicher zuordnen koennen.", style: .error)
+            showUserToast("Bitte melde dich an, damit wir die Bestellung sicher zuordnen können.", style: .error)
             return nil
         }
         if hasMixedFulfillmentProviders {
@@ -419,7 +419,7 @@ class CartViewModel: ObservableObject {
         } catch {
             skydownDebugLog("Hosted checkout country resolve:", error.localizedDescription)
             showUserToast(
-                "Das Lieferland ist noch unklar. Bitte pruefe kurz die Adresse.",
+                "Das Lieferland ist noch unklar. Bitte prüfe kurz die Adresse.",
                 style: .error
             )
             return nil
@@ -440,7 +440,7 @@ class CartViewModel: ObservableObject {
         } catch {
             skydownDebugLog("Hosted checkout shipping quote:", error.localizedDescription)
             showUserToast(
-                "Versand ist gerade noch nicht eindeutig. Bitte pruefe Adresse oder Auswahl.",
+                "Versand ist gerade noch nicht eindeutig. Bitte prüfe Adresse oder Auswahl.",
                 style: .error
             )
             return nil
@@ -451,12 +451,12 @@ class CartViewModel: ObservableObject {
             let paymentLine = isZeroCostOrder ? "" : paymentMethod
                 .trimmingCharacters(in: .whitespacesAndNewlines)
                 .takeIfNotBlank()
-                .map { "Gewuenschte Zahlart: \($0)\n\n" }
+                .map { "Gewünschte Zahlart: \($0)\n\n" }
                 ?? ""
             guard abs(subtotalAmount - subtotal) < 0.01,
                   abs(shippingAmount - shippingQuote.price) < 0.01,
                   abs(totalAmount - (subtotal + shippingQuote.price)) < 0.01 else {
-                showUserToast("Die Bestellsumme hat sich geaendert. Bitte kurz bestaetigen und erneut fortfahren.", style: .error)
+                showUserToast("Die Bestellsumme hat sich geändert. Bitte kurz bestätigen und erneut fortfahren.", style: .error)
                 return nil
             }
 
@@ -495,8 +495,8 @@ class CartViewModel: ObservableObject {
             items.removeAll()
             showUserToast(
                 isZeroCostOrder
-                    ? "Bestellung ist bestaetigt. Wir aktualisieren jetzt den Status."
-                    : "Sicherer Checkout ist geoeffnet. Du kannst die Zahlung jetzt abschliessen.",
+                    ? "Bestellung ist bestätigt. Wir aktualisieren jetzt den Status."
+                    : "Sicherer Checkout ist geöffnet. Du kannst die Zahlung jetzt abschliessen.",
                 style: .success
             )
             return session

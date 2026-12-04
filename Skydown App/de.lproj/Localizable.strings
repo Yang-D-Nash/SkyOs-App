@@ -167,7 +167,7 @@
 "auth.cart.readiness.missing_account" = "Konto fehlt";
 "auth.cart.readiness.detail_unsigned" = "Melde dich an, damit Checkout und Bestell-Updates zu deinem Profil passen.";
 "auth.ai.login.title" = "KI mit Kontinuität";
-"auth.ai.login.hint_signed_in" = "Speichere Workflows und kehre ohne Kontextverlust zur gleichen Session zurück.";
+"auth.ai.login.hint_signed_in" = "Deine Chats, Ideen und Workflows bleiben gespeichert – du machst genau dort weiter, wo du aufgehört hast.";
 "auth.ai.login.title_staff" = "Freigabe für Team-Konten";
 "auth.continue_with_account" = "Weiter mit Konto";
 "auth.settings.guest_hint" = "Melde dich an oder registriere dich, wenn Bestellungen, gespeicherte Einstellungen und persönliche Bereiche zusammenpassen sollen.";

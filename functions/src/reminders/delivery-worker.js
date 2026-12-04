@@ -6,7 +6,9 @@ const {randomUUID, createHash} = require("node:crypto");
  * A claimed attempt is never automatically repeated after an ambiguous crash/timeout.
  * Operations live outside user-writable reminder documents.
  */
-function createReminderDeliveryWorker({firestore, timestampNow, serverTimestamp, sendPush, logger,
+const DELIVERY_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+function createReminderDeliveryWorker({firestore, timestampNow, timestampFromMillis, serverTimestamp, sendPush, logger,
   now = Date.now}) {
   return async () => {
     const dueAt = timestampNow();
@@ -16,9 +18,13 @@ function createReminderDeliveryWorker({firestore, timestampNow, serverTimestamp,
     let attempted = 0;
     // Existing documents do not have a delivery queue field. Scan bounded pages without
     // re-enqueuing settled attempts. A dedicated indexed queue is a later migration.
+    // Audit 04.12.: processed reminders stay "scheduled" until the user completes them, so an unbounded
+    // scan re-read every one of them every 5 minutes (and starved new ones past 1000). A push later than
+    // the window is no longer useful; settled candidates are skipped before the claim transaction.
+    const windowStart = timestampFromMillis(dueAt.toMillis() - DELIVERY_WINDOW_MS);
     for (let page = 0; page < 5 && now() < deadline; page += 1) {
       let query = firestore.collectionGroup("reminders")
-          .where("status", "==", "scheduled").where("scheduledAt", "<=", dueAt)
+          .where("status", "==", "scheduled").where("scheduledAt", ">", windowStart).where("scheduledAt", "<=", dueAt)
           .orderBy("scheduledAt", "asc").limit(200);
       if (cursor) query = query.startAfter(cursor);
       const rows = await query.get();
@@ -26,6 +32,7 @@ function createReminderDeliveryWorker({firestore, timestampNow, serverTimestamp,
       for (const candidate of rows.docs) {
         if (now() >= deadline) break;
         scanned += 1;
+        if (candidate.data().notificationStatus) continue;
         const ref = candidate.ref;
         const path = ref.path.split("/");
         if (path.length !== 4 || path[0] !== "users" || path[2] !== "reminders") continue;

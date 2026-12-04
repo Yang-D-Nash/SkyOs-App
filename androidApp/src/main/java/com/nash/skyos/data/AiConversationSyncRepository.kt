@@ -5,6 +5,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Source
 import com.google.firebase.firestore.ListenerRegistration
+import com.google.firebase.firestore.Query
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -25,20 +26,15 @@ class AiConversationSyncRepository(
     private val maximumEntriesPerSource = 360
     private val maximumSessionsPerSource = 40
 
+    /** `bounded`: only what the device keeps anyway (40 sessions / 360 entries of this source). Pruning reads the
+     *  whole source once per gate window. Previously both sources were read in full on every message (Audit 04.12.). */
     suspend fun fetchSnapshot(
         userId: String,
         source: AiConversationHistorySource,
+        bounded: Boolean = true,
     ): AiConversationRemoteSnapshot {
-        val sessionDocuments = sessionsCollection(userId)
-            .orderBy("updatedAt")
-            .get()
-            .await()
-            .documents
-        val entryDocuments = entriesCollection(userId)
-            .orderBy("createdAt")
-            .get()
-            .await()
-            .documents
+        val sessionDocuments = sessionsQuery(userId, source, bounded).get().await().documents
+        val entryDocuments = entriesQuery(userId, source, bounded).get().await().documents
 
         val entries = entryDocuments.mapNotNull { document ->
             decodeEntry(document.data.orEmpty(), document.id, source, userId)
@@ -65,8 +61,7 @@ class AiConversationSyncRepository(
     ): ListenerRegistration {
         val accumulator = AiConversationRemoteSnapshotAccumulator()
 
-        val sessionListener = sessionsCollection(userId)
-            .orderBy("updatedAt")
+        val sessionListener = sessionsQuery(userId, source, bounded = true)
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
                     onChange(Result.failure(error))
@@ -79,8 +74,7 @@ class AiConversationSyncRepository(
                 deliverAccumulatedSnapshot(accumulator, userId, source, onChange)
             }
 
-        val entryListener = entriesCollection(userId)
-            .orderBy("createdAt")
+        val entryListener = entriesQuery(userId, source, bounded = true)
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
                     onChange(Result.failure(error))
@@ -193,7 +187,13 @@ class AiConversationSyncRepository(
         source: AiConversationHistorySource,
         retentionDays: Int,
     ) {
-        val snapshot = fetchSnapshot(userId, source)
+        // Process-wide gate shared by the bot and agent screens (iOS: AIHistoryMaintenanceGate, 15 min).
+        val gateKey = "$userId:${source.name}"
+        val now = System.currentTimeMillis()
+        val last = pruneGate[gateKey]
+        if (last != null && now - last < PRUNE_INTERVAL_MILLIS) return
+        pruneGate[gateKey] = now
+        val snapshot = fetchSnapshot(userId, source, bounded = false)
         if (snapshot.isEmpty) {
             return
         }
@@ -219,26 +219,31 @@ class AiConversationSyncRepository(
             .map { it.id }
             .toSet()
 
-        val batch = firestore.batch()
-        var hasChanges = false
-
-        snapshot.entries
-            .filter { it.id !in keptEntryIds }
-            .forEach { entry ->
-                batch.delete(entriesCollection(userId).document(entry.id))
-                hasChanges = true
-            }
-
-        snapshot.sessions
-            .filter { it.id !in finalKeptSessionIds }
-            .forEach { session ->
-                batch.delete(sessionsCollection(userId).document(session.id))
-                hasChanges = true
-            }
-
-        if (hasChanges) {
+        // A Firestore batch holds at most 500 operations; delete in chunks.
+        val doomed = snapshot.entries.filter { it.id !in keptEntryIds }.map { entriesCollection(userId).document(it.id) } +
+            snapshot.sessions.filter { it.id !in finalKeptSessionIds }.map { sessionsCollection(userId).document(it.id) }
+        doomed.chunked(450).forEach { chunk ->
+            val batch = firestore.batch()
+            chunk.forEach(batch::delete)
             batch.commit().await()
         }
+    }
+
+    private fun sessionsQuery(userId: String, source: AiConversationHistorySource, bounded: Boolean): Query {
+        val query = sessionsCollection(userId).whereEqualTo("source", source.name.lowercase())
+            .orderBy("updatedAt", Query.Direction.DESCENDING)
+        return if (bounded) query.limit(maximumSessionsPerSource.toLong()) else query
+    }
+
+    private fun entriesQuery(userId: String, source: AiConversationHistorySource, bounded: Boolean): Query {
+        val query = entriesCollection(userId).whereEqualTo("source", source.name.lowercase())
+            .orderBy("createdAt", Query.Direction.DESCENDING)
+        return if (bounded) query.limit(maximumEntriesPerSource.toLong()) else query
+    }
+
+    private companion object {
+        const val PRUNE_INTERVAL_MILLIS = 15 * 60 * 1000L
+        val pruneGate = java.util.concurrent.ConcurrentHashMap<String, Long>()
     }
 
     private fun sessionsCollection(userId: String) =

@@ -3089,3 +3089,30 @@ Offen (Priorität):
 - [ ] P2 KI-Verlauf: iOS lädt für den leeren neuen Chat server-only nach (Ladehinweis), Snapshot-Metadaten bauen alles neu inkl. Bild-Lesen auf dem Main-Thread; Android: unbegrenzte Listener, ungebremstes Komplett-Pruning nach jeder Nachricht, Hydration wird sofort abgebrochen.
 - [x] Owner hat `directChat` und `generateAiText` am 04.12. deployt (Projekt skydown-a6add, us-central1); Server-Teil von Chats und KI-Chat ist live.
 - [ ] P2 Owner-Entscheidung: `minInstances: 1` für `directChat` gegen Kaltstart (laufende Kosten); langfristig `functions/index.js` entflechten (Genkit/Vertex/Stripe werden bei jedem Kaltstart geladen).
+
+## Kosten- und Effizienz-Audit (04.12.)
+
+Drei Lese-Audits (App-Firestore, KI-Kosten, Functions-Infrastruktur). Schätzungen aus dem Code, nicht gemessen. Realistisch heute: ~600–1.200 Lesezugriffe pro aktivem Nutzer/Tag (Gratis-Kontingent reicht für ~40–80 aktive Nutzer); ein KI-aktiver Android-Nutzer allein 8.000–13.000.
+
+Welle 1 – ohne Produktentscheidung umsetzbar:
+- [x] Android KI-Verlauf (`AiConversationSyncRepository.kt`): Listener und Abrufe nur noch für die eigene Quelle (`source`-Filter, vorhandene Indizes) und begrenzt auf das, was das Gerät ohnehin behält (40 Sitzungen / 360 Einträge); Pruning prozessweit höchstens alle 15 min je Konto/Quelle (Bot und Agent teilen die Sperre) und in 450er-Batches statt eines Batches über 500. Kompiliert. Offen: TTL-Policy/Server-Aufräumen, doppelte Hydration in `AiViewModel`/`AgentViewModel`.
+- [x] `processDueReminders`: Scan nur noch über Erinnerungen der letzten 24 h (gleicher Index, Bereich auf `scheduledAt`), bereits verarbeitete werden vor der Claim-Transaktion übersprungen (1 statt 4 Lesezugriffe). Zustellung älter als 24 h entfällt bewusst. Offen: eigenes Queue-Feld als spätere Migration.
+- [x] Kaltstart: `@genkit-ai/firebase`/`enableFirebaseTelemetry()` entfernt (kein Prompt-/Antwort-Export ins Log mehr), `genkit`/Vertex nur bei Bedarf (`src/ai/lazy-genkit.js`), `z` direkt aus `zod` (als Abhängigkeit eingetragen, Lockfile-Root ergänzt), `nodemailer` beim ersten Versand. Lokal: `index.js` lädt alle Exporte, RSS nach dem Laden ~119 MB statt ~168 MB laut Audit. Offen: Pakete `@genkit-ai/firebase` und `pdfkit` per `npm uninstall` aus package.json entfernen (Image ~300 MB kleiner).
+- [x] Kostendeckel: `setGlobalOptions({maxInstances: 20})`; `generateAiText` mit 512 MiB, 1 vCPU, Konzurrenz 40, max. 10 Instanzen (Streaming ist I/O, eine Instanz bedient viele Chats). Eigene engere Grenzen bleiben.
+- [x] Deaktiviertes wird nicht mehr deployt: 5 Notification-Trigger nur mit `NOTIFICATIONS_V1_ENABLED=true` (Callable `notificationsV1` bleibt für die Apps), `processProjectInquiryNotifications` nur mit `PROJECT_INQUIRY_NOTIFICATIONS_ENABLED=true`, `debugTriggerWorkflowAutomation` nur mit `SKYOS_ENABLE_DEBUG_FUNCTIONS=true`. `startMerchCheckout` bleibt für ältere App-Versionen. Beim nächsten vollen Deploy fragt die CLI, ob die 7 Funktionen gelöscht werden sollen.
+- [ ] P2 Owner: Artifact-Registry-Aufräumregel `npx firebase functions:artifacts:setpolicy` (keine im Repo gefunden).
+
+Welle 2 – berührt KI-Kontingent, braucht Owner-Freigabe:
+- [ ] P1 Phantom-Kosten (Bug): kostenlose FreeLLMAPI-Anfragen melden 0, `estimatedAiUnitCost` bucht trotzdem den Mindestpreis (`src/security/estimated-ai-cost.js:12-13`, index.js `resolveEstimatedCostMicros`) → Owner-Budget 15 €/Monat nach ~37 Agent-Aufrufen leer, globale Tagesgrenze 35 € nach ~87 Agent-Aufrufen, Creator-Workflows immer abgelehnt.
+- [ ] P1 Pro KI-Nachricht ~9 Lese-/6 Schreibzugriffe, drei davon auf globale Zähler in der Transaktion; Burst-Dokument doppelt zu `recentBurstCount`; `aiUsageEvents` wird abgewartet → Zähler aus der Transaktion (Increment/Sharding), Telemetrie bei Gratis-Route sparen.
+- [ ] P1 FAQ-Route: Erkennung läuft über den ganzen Verlauf (fast jede Nachricht wird FAQ), Prompt ~19–21 KB + Verlauf → Gateway-Grenze 32 KB, dann „nicht erreichbar“; zwei unbegrenzte Bestellabfragen und ein abgewarteter Intelligence-Schreibzugriff vor dem Modell.
+- [ ] P2 Bezahlte Ausweichwege abschalten (Vertex-Text/Bild ohne Gateway, Agent Grok/Manus/Gemini) → Flag `ALLOW_PAID_AI_FALLBACK=false`; Android `firebase-ai` ungenutzt.
+- [ ] P2 `generateAiText` 256 MiB/Konzurrenz-Default prüfen (Streaming bis 50 s je Instanz), Kontingent bei Fehler nicht doppelt verbrauchen.
+
+Welle 3 – App-Datenbank (iOS + Android):
+- [ ] P1 Home-Refresh ~157 Lesezugriffe, nach jedem Anlegen/Ändern/Löschen erneut → gezielte Abfragen (~25), lokal patchen; Android-Signale lesen das älteste statt neueste Dokument (fehlendes `DESCENDING`).
+- [ ] P1 Video-Katalog unbegrenzt und mehrfach (Video-Tab, Musik, Künstlerseite, bei jedem Erscheinen neu) → ein geteilter Store; Shop liest ganze `merchandise`-Sammlung inkl. Archiv; `artistPages` app-weit unbegrenzt.
+- [ ] P2 `refreshCurrentUser` bei jedem Tools-/KI-Tab und Profil (3 Lese- + 1 Schreibzugriff, Android zusätzlich Claims-Callable ohne Cooldown); `userProfiles` wird immer geschrieben → nur bei Änderung.
+- [ ] P2 Analytics als Firestore-Schreibzugriffe (3–4 je Kaltstart), Push-Token doppelt registriert, Kauf-Gate-Callable bei jedem Vordergrund.
+- [ ] P3 Öffentlicher Katalog/Config als Firestore-Bundle bzw. JSON über Hosting; 5–8 Config-Dokumente zu einem zusammenlegen.
+- [ ] P3 Owner-Ansichten: ganze `users`-Sammlung, alle Bestellungen, `orderFinancials` unbegrenzt → paginieren/Aggregat.

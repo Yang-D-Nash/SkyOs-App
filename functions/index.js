@@ -9,12 +9,17 @@ const {createNotificationPurger} = require("./src/notifications/cleanup");
 const {filterLegacyPushEntries} = require("./src/notifications/legacy-token-filter");
 const {onMessagePublished} = require("firebase-functions/v2/pubsub");
 const {onSchedule} = require("firebase-functions/v2/scheduler");
-const {enableFirebaseTelemetry} = require("@genkit-ai/firebase");
 const {onCall, onRequest, HttpsError} = require("firebase-functions/v2/https");
+const {setGlobalOptions} = require("firebase-functions/v2");
+// Kostendeckel (Audit 04.12.): ~60 Funktionen hatten keine Instanzgrenze (Plattform-Default 100), auch KI und
+// öffentliche Endpunkte. Einzelne Funktionen setzen engere oder eigene Grenzen weiterhin selbst.
+setGlobalOptions({maxInstances: 20});
 const {defineSecret, defineString} = require("firebase-functions/params");
-const {genkit, z} = require("genkit");
-const {vertexAI} = require("@genkit-ai/google-genai");
-const nodemailer = require("nodemailer");
+// Same zod that genkit re-exports; requiring genkit itself is deferred to src/ai/lazy-genkit.js.
+const {z} = require("zod");
+const {lazyGenkit} = require("./src/ai/lazy-genkit");
+// Only 4 mail paths use it; loaded on first send.
+const nodemailer = {createTransport: (...args) => require("nodemailer").createTransport(...args)};
 const {createCustomerConfirmationHandler} = require("./src/payments/customer-order-confirmation");
 const crypto = require("crypto");
 const {createReminderDeliveryWorker} = require("./src/reminders/delivery-worker");
@@ -159,14 +164,8 @@ const canonicalPrivilegedAccess = createCanonicalPrivilegedAccess({readUser: asy
   const snapshot = await admin.firestore().doc(`users/${uid}`).get();
   return snapshot.exists ? snapshot.data() : null;
 }});
-void enableFirebaseTelemetry().catch((error) => {
-  console.error("Firebase telemetry could not be enabled.", error);
-});
-
-const ai = genkit({
-  plugins: [vertexAI({location: "us-central1"})],
-  model: vertexAI.model("gemini-2.5-flash-lite"),
-});
+// Audit 04.12.: Firebase/genkit telemetry removed. It loaded ~300 MB of dependencies into every function and
+// exported full model prompts and replies to Cloud Logging (privacy, log volume).
 
 const smtpConnectionUrl = defineSecret("SMTP_CONNECTION_URL");
 const stripeSecretKey = defineSecret("STRIPE_SECRET_KEY");
@@ -9536,6 +9535,7 @@ async function generateAiVisualWithRetries({
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     let response;
     try {
+      const {ai, vertexAI} = lazyGenkit();
       const request = {
         model: vertexAI.model(modelName),
         prompt,
@@ -12384,7 +12384,8 @@ exports.submitAppRequest = onCall({
   };
 });
 
-exports.processProjectInquiryNotifications = onSchedule({
+// Audit 04.12.: deployed only when enabled; disabled it woke up 288 times a day to return at once.
+if (process.env.PROJECT_INQUIRY_NOTIFICATIONS_ENABLED === "true") exports.processProjectInquiryNotifications = onSchedule({
   region: "us-central1",
   schedule: "every 5 minutes",
   timeoutSeconds: 120,
@@ -12821,7 +12822,8 @@ exports.triggerWorkflowAutomation = onCall({
   });
 });
 
-exports.debugTriggerWorkflowAutomation = onCall({
+// Debug trigger: not used by the apps; deployed only on explicit request (Audit 04.12.).
+if (process.env.SKYOS_ENABLE_DEBUG_FUNCTIONS === "true") exports.debugTriggerWorkflowAutomation = onCall({
   region: "us-central1",
   timeoutSeconds: 60,
 }, async (request) => {
@@ -14449,6 +14451,11 @@ exports.getAiProfitDashboard = onCall({
 exports.generateAiText = onCall({
   region: "us-central1",
   timeoutSeconds: 60,
+  // Streaming waits on the gateway (I/O): one instance serves many chats instead of one each.
+  memory: "512MiB",
+  cpu: 1,
+  concurrency: 40,
+  maxInstances: 10,
   secrets: [freeLlmApiKey],
 }, async (request, response) => {
   await assertCallableSecurity(request, "generateAiText");
@@ -16505,7 +16512,7 @@ async function runGrokAgent({
   return text;
 }
 
-const skydownAgentFlow = ai.defineFlow({
+const defineSkydownAgentFlow = (ai) => ai.defineFlow({
   name: "skydownAgentFlow",
   inputSchema: agentFlowRequestSchema,
   outputSchema: z.string(),
@@ -16544,6 +16551,8 @@ const skydownAgentFlow = ai.defineFlow({
 
   return finalText;
 });
+
+let skydownAgentFlowInstance = null;
 
 exports.validateManusApiKey = onCall({
   region: "us-central1",
@@ -17264,7 +17273,8 @@ exports.skydownAgent = onCall({
   }
 
   if (!reply) {
-    reply = await skydownAgentFlow({
+    skydownAgentFlowInstance ??= defineSkydownAgentFlow(lazyGenkit().ai);
+    reply = await skydownAgentFlowInstance({
       prompt: agentInput.prompt,
       history: agentInput.history,
       mode: llmMode,
@@ -18217,6 +18227,7 @@ exports.processDueReminders = onSchedule({
 }, createReminderDeliveryWorker({
   firestore: admin.firestore(), logger, sendPush: sendPushToUser,
   timestampNow: () => admin.firestore.Timestamp.now(),
+  timestampFromMillis: (millis) => admin.firestore.Timestamp.fromMillis(millis),
   serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
 }));
 

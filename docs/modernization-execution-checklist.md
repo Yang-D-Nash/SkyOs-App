@@ -3273,3 +3273,21 @@ Kreis-Reveal ist entfernt und kein aktueller Abnahmepunkt.
 Die Blasenfarbe und die serverseitige Inbox-Vorschau warten weiter auf Owner-Entscheidungen.
 Agent-Einzel-/Alle-Löschen bleibt ein gesondertes offenes Arbeitspaket. Diktat im
 Composer-Sheet und zurückgestelltes Kosten-Audit wurden nicht aufgenommen.
+
+### Marke: App-Name und App-Icon „Skydown“ (04.12.2026)
+
+Owner-Entscheidung: Die offizielle Marke ist **Skydown**. ZweiZwei/22 ist Inhalt der App,
+kein App-Name. Lokal, uncommittet. Kein Store-Upload und kein Listing-Wechsel.
+
+- [x] Sichtbarer App-Name auf iOS (`CFBundleDisplayName`, `CFBundleName`) und Android (`app_name`) von „22kydwn“ auf „Skydown“. Die drei iOS-Berechtigungstexte (Mikrofon, Fotos, Spracherkennung) nennen jetzt Skydown. `release_identity_check.sh` erwartet standardmäßig „Skydown“.
+- [x] App-Icon: Skyline-Motiv aus `docs/assets/skydown-logo-original.png`, ohne Schriftzug und ohne ZweiZwei-Siegel (Owner-Wahl, Variante B). Master `docs/assets/skydown-app-icon-1024.png` (opak, schwarz). Alle iOS-/macOS-Größen im `AppIcon.appiconset`, Android-Legacy-`mipmap`-PNGs und der transparente Adaptive-Icon-Vordergrund innerhalb der 66-dp-Schutzzone wurden neu erzeugt. Hintergrundfarbe und Monochrom-Drawable sind unverändert. Das Play-Store-Icon `docs/assets/google-play/skydown-play-icon-512.png` lädt der Owner selbst hoch.
+- [x] Unverändert und nicht änderbar: Bundle-ID `com.skydown.ios`, `applicationId` `com.nash.skyos`. Store-Name im App Store und Play-Titel ändert der Owner in den Konsolen.
+- [ ] Offen, eigenes Paket: „22kydwn“ als Plattformname steht weiter in rund 1000 Stellen in App-Texten (FAQ, Bot-/Agent-Namen, KI-Prompts, Rechtstexte über `defaultLegalBrandName`, Lokalisierungen), README und Doku. Rechtstexte nur mit fachlicher Freigabe ändern.
+
+**Statische Checks:** 100 grün, nur `check_apple_sandbox_signed_artifact` rot, sieben Skripte
+per Headerfilter übersprungen. `git diff --check` sauber, `plutil -lint` OK. Keine Testsuiten.
+**Kompilierung:** iOS-Simulator-Debug-Build erfolgreich, Bundle-Anzeigename „Skydown“
+(`ios-build-brand.log`). Android `assembleDebug` erfolgreich mit `GRADLE_USER_HOME` aus dem
+Eintrag oben. `aapt` meldet Label „Skydown“ (`android-build-brand.log`).
+**Sichtprüfung:** Icon-Vorschau am Mac, auch mit runder Android-Maske. Homescreen im Simulator
+bzw. Emulator noch nicht gesichtet. Android-Abnahme laut Owner nur im Emulator.

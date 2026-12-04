@@ -13,7 +13,7 @@ fi
 EXPECTED_VERSION="$(tr -d '[:space:]' < VERSION)"
 EXPECTED_ANDROID_ID="${EXPECTED_ANDROID_ID:-com.nash.skyos}"
 EXPECTED_IOS_BUNDLE_ID="${EXPECTED_IOS_BUNDLE_ID:-com.skydown.ios}"
-EXPECTED_DISPLAY_NAME="${EXPECTED_DISPLAY_NAME:-22kydwn}"
+EXPECTED_DISPLAY_NAME="${EXPECTED_DISPLAY_NAME:-Skydown}"
 EXPECTED_FIREBASE_PROJECT="${EXPECTED_FIREBASE_PROJECT:-skydown-a6add}"
 
 err=0
@@ -42,7 +42,7 @@ read_gradle_value() {
   sed -n "s/^[[:space:]]*${key}[[:space:]]*=[[:space:]]*\"\{0,1\}\\([^\"]*\\)\"\{0,1\}.*/\\1/p" androidApp/build.gradle.kts | head -1
 }
 
-echo "== 22kydwn release identity check =="
+echo "== Skydown release identity check =="
 echo "Root: $ROOT_DIR"
 echo
 

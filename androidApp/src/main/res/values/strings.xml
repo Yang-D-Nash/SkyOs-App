@@ -31,7 +31,7 @@
     <string name="ai_prompt_too_long">Please shorten your request to at most 10,000 characters.</string>
     <string name="ai_response_stop">Stop response</string>
     <string name="ai_response_stopped">Response stopped</string>
-    <string name="app_name" translatable="false">22kydwn</string>
+    <string name="app_name" translatable="false">Skydown</string>
     <string name="attribution_core">Core app interactions</string>
     <string name="attribution_media">Media playback and video</string>
     <string name="attribution_auth">Authentication and sign-in</string>

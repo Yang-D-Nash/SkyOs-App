@@ -1017,8 +1017,18 @@ final class FirebaseSkydownVideoHubService: SkydownVideoHubSnapshotServing {
         isAdmin: Bool,
         _ onChange: @escaping @MainActor (Result<VideoHubSnapshot, Error>) -> Void
     ) -> () -> Void {
+        // The shared feed owns the listener and may outlive this service instance, so it keeps it.
+        SharedVideoCatalogFeed.shared.subscribe(isAdmin: isAdmin, listen: { emit in
+            self.listenVideoSnapshots(isAdmin: isAdmin, emit)
+        }, onChange)
+    }
+
+    private func listenVideoSnapshots(
+        isAdmin: Bool,
+        _ onChange: @escaping @MainActor (Result<VideoHubSnapshot, Error>) -> Void
+    ) -> () -> Void {
         let query = videoQuery(isAdmin: isAdmin)
-        let listener = query.addSnapshotListener(includeMetadataChanges: true) { [weak self] snapshot, error in
+        let listener = query.addSnapshotListener(includeMetadataChanges: true) { snapshot, error in
             Task { @MainActor in
                 if let error {
                     onChange(.failure(error))
@@ -1029,7 +1039,7 @@ final class FirebaseSkydownVideoHubService: SkydownVideoHubSnapshotServing {
                     return
                 }
                 let videos = snapshot.documents.compactMap { document in
-                    self?.mapVideo(document: document)
+                    self.mapVideo(document: document)
                 }
                 .sorted { left, right in
                     if left.isHomeFeatured != right.isHomeFeatured {

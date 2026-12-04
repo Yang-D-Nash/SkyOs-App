@@ -61,7 +61,17 @@ open class VideoHubService(
         onChange: (Result<List<VideoHubItem>>) -> Unit,
     ): () -> Unit = observeSnapshots(isAdmin) { result -> onChange(result.map { it.videos }) }
 
+    // The shared feed owns the listener and may outlive this service instance.
     protected fun observeSnapshots(
+        isAdmin: Boolean,
+        onChange: (Result<VideoHubSnapshot>) -> Unit,
+    ): () -> Unit = SharedVideoCatalogFeed.subscribe(
+        isAdmin = isAdmin,
+        listen = { emit -> listenSnapshots(isAdmin, emit) },
+        deliver = onChange,
+    )
+
+    private fun listenSnapshots(
         isAdmin: Boolean,
         onChange: (Result<VideoHubSnapshot>) -> Unit,
     ): () -> Unit {

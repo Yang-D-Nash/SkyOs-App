@@ -3371,5 +3371,18 @@ mit Dari behoben. Android nur kompiliert (Abnahme im Emulator durch den Owner). 
 - Sichtprüfung Android (Emulator, Gast): Karte rendert sauber, Tipp öffnet „Willkommen bei Skydown“ (Anmeldung). Wechsel Home → KI per Aufnahme geprüft: Home bleibt beim Überblenden an Ort und Stelle, die Leiste blendet aus. Rückweg per Pfeil: Home mit erhaltener Scrollposition und Leiste; die Bewegung selbst ist aus der Aufnahme nicht beurteilbar.
 
 **Offen:**
-- [ ] Angemeldet mit KI (Karte → KI → Co-Writer fährt hoch) und die Anleitung auf beiden Plattformen – Owner-Abnahme, im Simulator/Emulator ist niemand angemeldet.
+- [x] Owner-Abnahme iPhone (04.12., Release-Build `4f6d621e`, angemeldet): Karte → KI → Co-Writer und Anleitung funktionieren.
+- [ ] Angemeldeter Weg auf Android (nur Emulator, dort niemand angemeldet).
 - [x] Owner-Entscheidung (04.12.): Die KI bleibt ein Vollbild-Tab ohne Reel-Leiste, zurück über den Pfeil. Weder sichtbare Leiste in der KI noch KI als Ebene über Home.
+
+## KI-Credits (2026-12-04, lokal, nicht committet, nicht deployed)
+
+Plan und Marktvergleich: [ki-credits-modelle-cowriter-plan-2026-12-04.md](ki-credits-modelle-cowriter-plan-2026-12-04.md).
+
+- [x] Server: `functions/src/ai/credits.js` (reine Regeln) in `authorizeAiUsage` eingebunden. Chatfragen 0 Credits mit Fair Use (100/300/600 pro Tag), Co-Writer 5/10, Agent 5/10, Bild 10. Gratis 50/Tag, Creator 1.500/Monat, Studio 4.000/Monat; Monatstopf nur serverseitig unter `users/{uid}/aiCredits/{monat}`. Owner und Crew (admin → `internal_team`) unbegrenzt. Abschaltbar per `adminConfig/aiRuntime.creditsEnabled = false`.
+- [x] FAQ-Fakten der KI nennen Credits statt Anfragen je Art.
+- [x] iOS + Android: Anzeige „x von y Credits heute / diesen Monat“, „Unbegrenzt“ für Owner/Crew; Co-Writer zeigt „Kostet 5/10 Credits“ (spiegelt den Serverpreis).
+- [x] Statische Checks grün (neu `check_ai_credits.mjs`; nur `check_apple_sandbox_signed_artifact` rot). Kompilierung: Android `assembleDebug`, iOS-Simulator-Debug BUILD SUCCEEDED. `node --check functions/index.js` ok.
+- [ ] Deploy der Functions durch den Owner; danach Sichtprüfung angemeldet (Anzeige, Co-Writer-Kosten, Grenze erreicht). Keine Sichtprüfung bisher: im Simulator/Emulator ist niemand angemeldet.
+- [ ] Bestehende Tagesnutzung: Am Umstellungstag zählen bereits verbrauchte Anfragen nicht als Credits (Topf startet leer).
+

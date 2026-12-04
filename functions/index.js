@@ -184,12 +184,14 @@ const {generateFreeLlmImage} = require("./src/security/freellmapi-image-transpor
 const {runFreeLlmAgent} = require("./src/security/freellmapi-agent-route");
 const {describeImageFreeLlm, transcribeAudioFreeLlm, IMAGE_TYPES: COWRITER_IMAGE_TYPES, AUDIO_TYPES: COWRITER_AUDIO_TYPES} =
   require("./src/security/freellmapi-media-transport");
+const aiCredits = require("./src/ai/credits");
 // Owner model 04.12.2026: chats run on the FreeLLMAPI gateway only. Paid provider routes (Vertex text/image,
 // Grok, Gemini agent fallback) answer only when ALLOW_PAID_AI_FALLBACK=true is deployed explicitly.
 // A user's own Manus key (BYOS) is not an owner cost and stays available.
 const paidAiFallbackAllowed = () => process.env.ALLOW_PAID_AI_FALLBACK === "true";
 const PAID_AI_FALLBACK_OFF_MESSAGE = "Der KI-Server ist gerade nicht erreichbar. Bitte gleich noch einmal versuchen.";
-const {createCoWriterHandler, normalizeCoWriterRequest, CoWriterInputError} = require("./src/songwriting/cowriter-handler");
+const {createCoWriterHandler, normalizeCoWriterRequest, coWriterCreditCost, CoWriterInputError} =
+  require("./src/songwriting/cowriter-handler");
 const {createCoWriterProfileStore} = require("./src/songwriting/cowriter-profile-store");
 const IOS_APP_BUNDLE_ID = nonEmptyString(process.env.SKYOS_IOS_APP_BUNDLE_ID) || "com.skydown.ios";
 const APP_REQUESTS_COLLECTION = "appRequests";
@@ -646,6 +648,9 @@ const ACCOUNT_DELETE_RECENT_AUTH_MAX_AGE_SECONDS = 5 * 60;
 
 const DEFAULT_AI_RUNTIME_SETTINGS = Object.freeze({
   costGuardEnabled: true,
+  // Gewichtete Tages-Credits statt Anfrage-Limits je Art (Owner 04.12.). Rückschalten ohne Deploy:
+  // adminConfig/aiRuntime.creditsEnabled = false.
+  creditsEnabled: true,
   agentProvider: AI_AGENT_PROVIDERS.grok,
   fallbackAgentProvider: AI_AGENT_PROVIDERS.gemini,
   hardDailyCaps: {
@@ -1203,6 +1208,7 @@ function resolveAiLimits(userData = {}) {
     text: resolvedLimit(text, defaults.text),
     visual: resolvedLimit(visual, defaults.visual),
     agent: resolvedLimit(agent, defaults.agent),
+    creditAllowance: aiCredits.creditAllowanceFor({plan: quotaPlan, override: userData.aiCreditAllowance}),
     historyRetentionDays: [1, 3, 7, 30].includes(historyRetentionDays) ?
       historyRetentionDays :
       defaults.historyRetentionDays,
@@ -2530,6 +2536,7 @@ function resolveAiRuntimeSettings(data = {}) {
 
   return {
     costGuardEnabled: data.costGuardEnabled !== false,
+    creditsEnabled: data.creditsEnabled !== false,
     agentProvider,
     fallbackAgentProvider: fallbackAgentProvider === agentProvider ?
       AI_AGENT_PROVIDERS.gemini :
@@ -5381,6 +5388,8 @@ function buildGuardrailHints({
     userFacingReason = "Dieser Modus ist fuer deinen aktuellen Zugang noch nicht verfuegbar.";
   } else if (denyReason === "ai_level_limit_reached") {
     userFacingReason = "Dein heutiges AI-Limit ist erreicht. Morgen kannst du weiterarbeiten oder einen hoeheren Modus nutzen, sobald er freigeschaltet ist.";
+  } else if (denyReason === "credits_exhausted") {
+    userFacingReason = "Deine Credits für heute reichen dafür nicht mehr. Morgen stehen dir wieder alle zur Verfügung.";
   } else if (denyReason === "hard_limit_reached") {
     userFacingReason = "Dein heutiges AI-Limit ist erreicht. Morgen kannst du weiterarbeiten oder einen hoeheren Modus nutzen, sobald er freigeschaltet ist.";
   } else {
@@ -6798,6 +6807,8 @@ async function authorizeAiUsage({
   // Per-callable minute window (AI_BURST_RATE_LIMIT_BY_CALLABLE), kept in the user's daily usage document
   // inside the quota transaction instead of a separate document and transaction per message.
   burstCallable = "",
+  // Server-only credit price of this action (src/ai/credits.js); null = default price of the kind.
+  creditCost = null,
 }) {
   if (!Object.values(AI_USAGE_KINDS).includes(kind)) {
     throw new HttpsError("invalid-argument", "Unbekannte KI-Aktion.");
@@ -6811,6 +6822,7 @@ async function authorizeAiUsage({
   const normalizedEventType = nonEmptyString(eventType) || `${kind}_request`;
   const normalizedRequestId = nonEmptyString(requestId) || `req_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
   const normalizedWeight = Number.isFinite(Number(requestWeight)) ? Math.max(1, Math.floor(Number(requestWeight))) : 1;
+  const normalizedCreditCost = aiCredits.normalizedCreditCost(creditCost, kind);
   const quotaPlan = profile.aiLimits?.quotaPlan || effectiveEntitlement.plan || USER_QUOTA_PLANS.free;
   const plan = effectiveEntitlement.plan || quotaPlan || USER_QUOTA_PLANS.free;
   const isOwnerUnlimitedUsage = profile.isOwner === true ||
@@ -6907,6 +6919,13 @@ async function authorizeAiUsage({
   let usageSummary = null;
   let metricsUpdate = null;
   const ownerBudgetRef = admin.firestore().doc(`users/${auth.uid}/aiBudget/${monthKey}`);
+  // Credits (src/ai/credits.js): off | unlimited (owner) | crew (internal_team) | credits (day or month pool).
+  const creditMode = !runtimeSettings.creditsEnabled ? "off" : isOwnerUnlimitedUsage ? "unlimited" :
+    aiCredits.isCreditUnlimitedPlan(quotaPlan) ? "crew" : "credits";
+  const creditAllowance = profile.aiLimits.creditAllowance || aiCredits.creditAllowanceFor({plan: quotaPlan});
+  // Monthly pools live in their own server-only document (no client rule = denied); daily pools in the usage day.
+  const creditPoolRef = creditMode === "credits" && creditAllowance.period === aiCredits.PERIOD_MONTH ?
+    admin.firestore().doc(`users/${auth.uid}/aiCredits/${monthKey}`) : null;
   // Audit 04.12.: every AI request used to read and rewrite the same global day/month documents inside its
   // transaction, so all users serialized on them. The global day cap is a soft cap (read once, outside the
   // transaction; concurrent requests may overshoot by a few), the metrics are written afterwards as
@@ -6916,9 +6935,10 @@ async function authorizeAiUsage({
   const currentGlobalData = globalSnapshot?.exists ? (globalSnapshot.data() || {}) : {};
   try {
     usageSummary = await admin.firestore().runTransaction(async (transaction) => {
-      const [userSnapshot, burnSnapshot] = await Promise.all([
+      const [userSnapshot, burnSnapshot, creditPoolSnapshot] = await Promise.all([
       transaction.get(usageRef),
       isZeroCostRoute ? Promise.resolve(null) : transaction.get(burnGuardRef),
+      creditPoolRef ? transaction.get(creditPoolRef) : Promise.resolve(null),
     ]);
     const currentData = userSnapshot.exists ? (userSnapshot.data() || {}) : {};
     const currentBurnData = burnSnapshot?.exists ? (burnSnapshot.data() || {}) : {};
@@ -6975,7 +6995,23 @@ async function authorizeAiUsage({
       }) :
       limit;
 
-    if (!isOwnerUnlimitedUsage && currentCount >= limit) {
+    // Credits replace the per-kind plan and hard caps; level limits, global caps, bursts and money caps stay.
+    const crewUnlimited = creditMode === "crew";
+    const usesCredits = creditMode === "credits";
+    const creditsUsedBefore = creditPoolRef ?
+      (creditPoolSnapshot?.exists ? creditPoolSnapshot.data()?.used : 0) : currentData.creditsUsed;
+    const credits = usesCredits ? aiCredits.admitCredits({used: creditsUsedBefore,
+      cost: normalizedCreditCost, limit: creditAllowance.credits}) : null;
+    if (credits && !credits.allowed) {
+      denyReasonInTransaction = "credits_exhausted";
+      throw new HttpsError("resource-exhausted", aiCredits.creditsExhaustedMessage(credits, creditAllowance.period));
+    }
+    // Free chat questions: only a daily fair-use count protects the gateway rates.
+    if (usesCredits && normalizedCreditCost === 0 && currentCount >= creditAllowance.chatPerDay) {
+      denyReasonInTransaction = "fair_use_reached";
+      throw new HttpsError("resource-exhausted", aiCredits.fairUseReachedMessage());
+    }
+    if (!isOwnerUnlimitedUsage && !usesCredits && !crewUnlimited && currentCount >= limit) {
       denyReasonInTransaction = "hard_limit_reached";
       throw new HttpsError("resource-exhausted", aiLimitReachedMessage(kind, limit));
     }
@@ -7074,6 +7110,9 @@ async function authorizeAiUsage({
       visualRequests: nextVisualCount,
       agentRequests: nextAgentCount,
       totalRequests: nextTotal,
+      ...(credits ? {creditsRemaining: credits.remaining, creditsLimit: credits.limit,
+        creditPeriod: creditAllowance.period,
+        ...(creditPoolRef ? {} : {creditsUsed: credits.used})} : {}),
       totalEstimatedCostMicros: nextCostMicros,
       [levelCounterField]: nextLevelCount,
       recentBurstCount: nextBurstCount,
@@ -7086,6 +7125,10 @@ async function authorizeAiUsage({
       lastRequestId: normalizedRequestId,
       lastConsumedAt: admin.firestore.FieldValue.serverTimestamp(),
     }, {merge: true});
+    if (credits && creditPoolRef && credits.cost > 0) {
+      transaction.set(creditPoolRef, {monthKey, used: credits.used, limit: credits.limit,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp()}, {merge: true});
+    }
     if (ownerBudget) {
       transaction.set(ownerBudgetRef, {
         ...ownerAiBudgetLedger(monthKey, ownerBudget),
@@ -7100,7 +7143,13 @@ async function authorizeAiUsage({
       lastUpdatedAt: admin.firestore.FieldValue.serverTimestamp(),
     }, {merge: true});
 
-    const usagePercent = limit > 0 ? Math.floor((nextCount / limit) * 100) : 0;
+    const usagePercent = credits ?
+      (credits.limit > 0 ? Math.floor((credits.used / credits.limit) * 100) : 0) :
+      limit > 0 ? Math.floor((nextCount / limit) * 100) : 0;
+    // Old app versions show remaining per kind; with credits that becomes "actions of this kind still affordable".
+    const kindRemaining = (targetKind, legacyRemaining) => credits ?
+      aiCredits.remainingActionsForKind(credits.remaining, targetKind,
+          creditAllowance.chatPerDay - nextTextCount) : legacyRemaining;
     let warningLevel = "ok";
     if (usagePercent >= runtimeSettings.costGuardrails.criticalThresholdPercent) {
       warningLevel = "critical";
@@ -7118,22 +7167,25 @@ async function authorizeAiUsage({
       requestId: normalizedRequestId,
       requestWeight: normalizedWeight,
       aiLevel: normalizedAiLevel,
-      remainingForKind: Math.max(limit - nextCount, 0),
-      limitForKind: limit,
+      remainingForKind: credits ? credits.remaining : Math.max(limit - nextCount, 0),
+      limitForKind: credits ? credits.limit : limit,
+      usageUnit: credits ? "credits" : isOwnerUnlimitedUsage || crewUnlimited ? "unlimited" : "requests",
+      creditPeriod: credits ? creditAllowance.period : null,
+      creditCost: credits ? credits.cost : null,
       remainingForLevel: Math.max(levelLimit - nextLevelCount, 0),
       limitForLevel: levelLimit,
-      textRemaining: Math.max(
+      textRemaining: kindRemaining(AI_USAGE_KINDS.text, Math.max(
           remainingLimitForKind(AI_USAGE_KINDS.text) - nextTextCount,
           0,
-      ),
-      visualRemaining: Math.max(
+      )),
+      visualRemaining: kindRemaining(AI_USAGE_KINDS.visual, Math.max(
           remainingLimitForKind(AI_USAGE_KINDS.visual) - nextVisualCount,
           0,
-      ),
-      agentRemaining: Math.max(
+      )),
+      agentRemaining: kindRemaining(AI_USAGE_KINDS.agent, Math.max(
           remainingLimitForKind(AI_USAGE_KINDS.agent) - nextAgentCount,
           0,
-      ),
+      )),
       globalRemainingForKind: runtimeSettings.costGuardEnabled && !isOwnerUnlimitedUsage ?
         Math.max(globalLimit - nextGlobalCount, 0) :
         null,
@@ -7157,8 +7209,8 @@ async function authorizeAiUsage({
       guardrailHints: {
         ...buildGuardrailHints({
         warningLevel,
-        remainingForKind: Math.max(limit - nextCount, 0),
-        limitForKind: limit,
+        remainingForKind: credits ? credits.remaining : Math.max(limit - nextCount, 0),
+        limitForKind: credits ? credits.limit : limit,
         allowDegrade: allowDegrade && runtimeSettings.costGuardrails.enableDegradeMode,
         plan,
         }),
@@ -10098,7 +10150,12 @@ function buildProactiveFaqHints({
   const textRatio = profile.aiLimits.text > 0 ? (Number(currentUsage?.textRequests || 0) / profile.aiLimits.text) * 100 : 0;
   const visualRatio = profile.aiLimits.visual > 0 ? (Number(currentUsage?.visualRequests || 0) / profile.aiLimits.visual) * 100 : 0;
   const agentRatio = profile.aiLimits.agent > 0 ? (Number(currentUsage?.agentRequests || 0) / profile.aiLimits.agent) * 100 : 0;
-  const nearLimitKinds = [
+  const creditLimit = Number(currentUsage?.creditsLimit);
+  const creditRatio = Number.isFinite(creditLimit) && creditLimit > 0 ?
+    ((creditLimit - Number(currentUsage.creditsRemaining || 0)) / creditLimit) * 100 : null;
+  const nearLimitKinds = creditRatio !== null ? [
+    creditRatio >= warningThreshold ? `Credits ${Math.floor(creditRatio)}%` : "",
+  ].filter(Boolean) : [
     textRatio >= warningThreshold ? `Text ${Math.floor(textRatio)}%` : "",
     visualRatio >= warningThreshold ? `Visual ${Math.floor(visualRatio)}%` : "",
     agentRatio >= warningThreshold ? `Agent ${Math.floor(agentRatio)}%` : "",
@@ -10309,7 +10366,9 @@ async function loadFaqLiveFacts({auth, runtimeSettings = null}) {
     ].join(" "),
     [
       "[Limit reached]",
-      `Moegliche Ursachen: heutige Nutzung Text ${textUsage}/${profile.aiLimits.text}, Visual ${visualUsage}/${profile.aiLimits.visual}, Agent ${agentUsage}/${profile.aiLimits.agent}; erreicht: ${reachedKinds.length ? reachedKinds.join(", ") : "laut Snapshot keines sicher erreicht"}.`,
+      Number.isFinite(Number(currentUsage?.creditsLimit)) ?
+        `Moegliche Ursachen: noch ${Number(currentUsage.creditsRemaining || 0)} von ${Number(currentUsage.creditsLimit)} Credits ${currentUsage.creditPeriod === "month" ? "diesen Monat" : "heute"} (Chatfragen frei bis ${profile.aiLimits.creditAllowance?.chatPerDay ?? "?"} pro Tag; Co-Writer 5-10, Agent 5, Bild 10 Credits).` :
+        `Moegliche Ursachen: heutige Nutzung Text ${textUsage}/${profile.aiLimits.text}, Visual ${visualUsage}/${profile.aiLimits.visual}, Agent ${agentUsage}/${profile.aiLimits.agent}; erreicht: ${reachedKinds.length ? reachedKinds.join(", ") : "laut Snapshot keines sicher erreicht"}.`,
       "Naechste Schritte: auf naechstes UTC-Reset warten, niedrigere Last (kurzere Prompts) nutzen, oder passendes Upgrade pruefen.",
     ].join(" "),
   ];
@@ -14608,11 +14667,12 @@ exports.songwritingCoWriter = onCall({
     eventType: "songwriting_cowriter", sourceRoute: "callable.songwritingCoWriter", functionName: "songwritingCoWriter",
     featureClass: AI_FEATURE_CLASSES.text, resultType: "text", estimatedCostMicros: 0, estimateCurrency: "EUR", zeroCostRoute: true,
     boundedTextRoute: false, requestId: nonEmptyString(request.data?.requestId) || "",
+    creditCost: coWriterCreditCost(input),
   });
   try {
     const result = await handler({uid, request: input});
     return {...result, usage: {remainingForKind: usage.remainingForKind, limitForKind: usage.limitForKind,
-      warningLevel: usage.warningLevel || "ok"}};
+      warningLevel: usage.warningLevel || "ok", usageUnit: usage.usageUnit, creditCost: usage.creditCost}};
   } catch (error) {
     if (error instanceof CoWriterInputError) throw new HttpsError("failed-precondition", error.message);
     logger.warn("Co-Writer request failed.", {reason: error?.reason || (error instanceof Error ? error.message : "unknown")});
@@ -16668,6 +16728,7 @@ exports.skydownAgent = onCall({
     featureClass: agentInput.executeAutomation ? AI_FEATURE_CLASSES.workflow : AI_FEATURE_CLASSES.agent,
     resultType: agentInput.executeAutomation ? "workflow" : "text",
     requestWeight: (agentInput.executeAutomation ? 3 : 2) * aiLevelRequestWeightMultiplier(aiLevel),
+    creditCost: agentInput.executeAutomation ? aiCredits.CREDIT_COSTS.workflow : aiCredits.CREDIT_COSTS.agent,
     aiLevel,
     estimatedCostMicros: freeLlmAgentActive ? 0 : (agentInput.executeAutomation ? 260_000 : 110_000),
     zeroCostRoute: freeLlmAgentActive,

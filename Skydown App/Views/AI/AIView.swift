@@ -740,7 +740,8 @@ private struct AIRevenueUsageCard: View {
                     .font(.inter(.caption).weight(.bold))
                     .foregroundColor(AppColors.accentMystic(for: colorScheme))
                 Spacer()
-                Text("\(usage.remaining)/\(usage.limit) \(AppLocalized.text("ai.membership.available", fallback: "available"))")
+                Text(AIUsageQuota.summary(remaining: usage.remaining, limit: usage.limit, unit: usage.unit, period: usage.period,
+                    legacyWord: AppLocalized.text("ai.membership.available", fallback: "available")))
                     .font(.inter(.caption2).weight(.bold))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
             }

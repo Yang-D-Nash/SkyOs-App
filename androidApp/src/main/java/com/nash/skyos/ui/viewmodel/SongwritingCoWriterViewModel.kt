@@ -38,6 +38,9 @@ data class CoWriterUiState(
     val profile: CoWriterStyleProfile? = null,
 ) {
     val isBusy get() = phase == CoWriterPhase.Preparing || phase == CoWriterPhase.Working
+    /** Credits dieser Anfrage; spiegelt `coWriterCreditCost` (functions/src/songwriting). Verbindlich bucht der Server. */
+    val creditCost: Int get() =
+        if (mode in setOf(CoWriterMode.Style, CoWriterMode.Material, CoWriterMode.Image) || notes.isNotBlank() || media.isNotEmpty()) 10 else 5
     val canSend: Boolean get() {
         if (isBusy) return false
         val hasNotes = notes.isNotBlank()

@@ -6,6 +6,7 @@
 const {MODES, composeCoWriterMessages, MAX_INPUT_CHARS} = require("./cowriter-prompt");
 const {parseCoWriterResult} = require("./cowriter-result");
 const {prepareCoWriterMaterial, MAX_IMAGES, MAX_AUDIO, MAX_NOTES_CHARS} = require("./cowriter-material");
+const {CREDIT_COSTS} = require("../ai/credits");
 
 const ACTIONS = Object.freeze(["generate", "profile", "clear_profile"]);
 const MAX_MEDIA_CHARS = 8_500_000; // Base64 gesamt, bleibt unter dem 10-MB-Limit eines Callables.
@@ -60,6 +61,14 @@ function normalizeCoWriterRequest(data, {imageTypes, audioTypes}) {
   };
 }
 
+// Credits (src/ai/credits.js): Material, Bilder und Stil-Analyse belasten die Anbieter deutlich mehr als Reime oder Hooks.
+const HEAVY_MODES = new Set(["STIL_ANALYSE", "MATERIAL_AUSWERTEN", "BILD"]);
+function coWriterCreditCost(request) {
+  const material = request?.material || {};
+  const hasMaterial = Boolean(material.notes || material.images?.length || material.audio?.length);
+  return HEAVY_MODES.has(request?.mode) || hasMaterial ? CREDIT_COSTS.cowriterHeavy : CREDIT_COSTS.cowriterLight;
+}
+
 function profileText(result) {
   return [...result.ergebnis, result.hinweise].filter(Boolean).join("\n").slice(0, 4000);
 }
@@ -106,4 +115,4 @@ function createCoWriterHandler({generate, describeImage, transcribe, profileStor
   };
 }
 
-module.exports = {createCoWriterHandler, normalizeCoWriterRequest, CoWriterInputError, ACTIONS};
+module.exports = {createCoWriterHandler, normalizeCoWriterRequest, coWriterCreditCost, CoWriterInputError, ACTIONS};

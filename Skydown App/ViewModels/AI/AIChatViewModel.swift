@@ -237,6 +237,8 @@ final class AIChatViewModel: ObservableObject {
         let resetHint: String
         let retryAfterSeconds: Int
         let lowerCostOption: String
+        var unit: String = "requests"
+        var period: String = "day"
     }
 
     @Published var messages: [AIChatMessage] = []
@@ -1007,7 +1009,9 @@ final class AIChatViewModel: ObservableObject {
             suggestedUpgrade: usage.suggestedUpgrade,
             resetHint: usage.resetHint,
             retryAfterSeconds: usage.retryAfterSeconds,
-            lowerCostOption: usage.lowerCostOption
+            lowerCostOption: usage.lowerCostOption,
+            unit: usage.usageUnit,
+            period: usage.creditPeriod
         )
     }
 

@@ -2195,6 +2195,10 @@ Message:
     <string name="ai_hub_badge_context">Context</string>
     <string name="ai_hub_workflow_setup">Set up automation</string>
     <string name="ai_hub_back_to_ai">Back to AI</string>
+    <string name="ai_credits_remaining_format">%1$d of %2$d credits today</string>
+    <string name="ai_credits_remaining_month_format">%1$d of %2$d credits this month</string>
+    <string name="ai_credits_unlimited">Unlimited</string>
+    <string name="ai_credits_cost_format">Costs %d credits</string>
     <string name="ai_usage_remaining_of_limit">%1$d/%2$d %3$s</string>
     <string name="ai_retry_in_seconds">Please retry in about %1$ss.</string>
     <string name="ai_next_step_value">Next step: %1$s</string>

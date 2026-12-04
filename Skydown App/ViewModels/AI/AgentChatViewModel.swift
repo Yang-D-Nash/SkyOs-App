@@ -176,6 +176,8 @@ final class AgentChatViewModel: ObservableObject {
         let resetHint: String
         let retryAfterSeconds: Int
         let lowerCostOption: String
+        var unit: String = "requests"
+        var period: String = "day"
     }
 
     @Published var messages: [AgentChatMessage] = []
@@ -1525,7 +1527,9 @@ final class AgentChatViewModel: ObservableObject {
             suggestedUpgrade: usage.suggestedUpgrade,
             resetHint: usage.resetHint,
             retryAfterSeconds: usage.retryAfterSeconds,
-            lowerCostOption: usage.lowerCostOption
+            lowerCostOption: usage.lowerCostOption,
+            unit: usage.usageUnit,
+            period: usage.creditPeriod
         )
     }
 

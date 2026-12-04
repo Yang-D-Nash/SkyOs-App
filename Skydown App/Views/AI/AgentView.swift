@@ -867,7 +867,8 @@ private struct AgentRevenueUsageCard: View {
                     .font(.inter(.caption).weight(.bold))
                     .foregroundColor(AppColors.accentHighlight(for: colorScheme))
                 Spacer()
-                Text("\(usage.remaining)/\(usage.limit) \(AppLocalized.text("ai.membership.open", fallback: "offen"))")
+                Text(AIUsageQuota.summary(remaining: usage.remaining, limit: usage.limit, unit: usage.unit, period: usage.period,
+                    legacyWord: AppLocalized.text("ai.membership.open", fallback: "offen")))
                     .font(.inter(.caption2).weight(.bold))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
             }

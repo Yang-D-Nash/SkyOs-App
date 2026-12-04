@@ -27,6 +27,10 @@ struct AIUsageSnapshot {
     let resetHint: String
     let retryAfterSeconds: Int
     let lowerCostOption: String
+    /// "credits" (gewichtete Tages-Credits) oder "requests" (alte Anfragezählung).
+    var usageUnit: String = "requests"
+    /// "day" (Gratis, täglich) oder "month" (Creator/Studio, Monatstopf); nur bei Credits gesetzt.
+    var creditPeriod: String = "day"
 }
 
 struct AIBotDecision: Equatable {
@@ -211,7 +215,9 @@ struct FirebaseFunctionsAIChatService: AIChatServicing {
             suggestedUpgrade: (hints?["suggestedUpgrade"] as? String) ?? "",
             resetHint: (hints?["resetHint"] as? String) ?? "",
             retryAfterSeconds: (hints?["retryAfterSeconds"] as? NSNumber)?.intValue ?? 0,
-            lowerCostOption: (hints?["lowerCostOption"] as? String) ?? ""
+            lowerCostOption: (hints?["lowerCostOption"] as? String) ?? "",
+            usageUnit: (payload["usageUnit"] as? String) ?? "requests",
+            creditPeriod: (payload["creditPeriod"] as? String) ?? "day"
         )
     }
 

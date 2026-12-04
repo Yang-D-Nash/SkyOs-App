@@ -970,12 +970,22 @@ private fun AgentRevenueUsageCard(
                 .padding(top = 8.dp),
         )
         Text(
-            text = stringResource(
-                R.string.ai_usage_remaining_of_limit,
-                usage.remainingForKind,
-                usage.limitForKind,
-                stringResource(R.string.ai_open),
-            ),
+            text = if (usage.usageUnit == "unlimited") {
+                stringResource(R.string.ai_credits_unlimited)
+            } else if (usage.usageUnit == "credits") {
+                stringResource(
+                    if (usage.creditPeriod == "month") R.string.ai_credits_remaining_month_format else R.string.ai_credits_remaining_format,
+                    usage.remainingForKind,
+                    usage.limitForKind,
+                )
+            } else {
+                stringResource(
+                    R.string.ai_usage_remaining_of_limit,
+                    usage.remainingForKind,
+                    usage.limitForKind,
+                    stringResource(R.string.ai_open),
+                )
+            },
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.66f),
             modifier = Modifier.padding(top = 4.dp),

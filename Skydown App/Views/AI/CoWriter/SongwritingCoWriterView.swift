@@ -39,6 +39,10 @@ struct SongwritingCoWriterView: View {
                         CoWriterMaterialSection(model: model, colorScheme: colorScheme)
                         profileLine
                         sendButton
+                        Text(AIUsageQuota.costLabel(model.creditCost))
+                            .font(.inter(.caption)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                            .frame(maxWidth: .infinity)
+                            .contentTransition(.numericText())
                         if case let .failed(message) = model.phase {
                             Label(message, systemImage: "exclamationmark.circle")
                                 .font(.inter(.subheadline)).foregroundStyle(AppColors.text(for: colorScheme))

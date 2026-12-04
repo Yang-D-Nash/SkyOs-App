@@ -2102,6 +2102,10 @@ Nachricht:
     <string name="ai_hub_badge_context">Kontext</string>
     <string name="ai_hub_workflow_setup">Automatisierung einrichten</string>
     <string name="ai_hub_back_to_ai">Zurück zu AI</string>
+    <string name="ai_credits_remaining_format">%1$d von %2$d Credits heute</string>
+    <string name="ai_credits_remaining_month_format">%1$d von %2$d Credits diesen Monat</string>
+    <string name="ai_credits_unlimited">Unbegrenzt</string>
+    <string name="ai_credits_cost_format">Kostet %d Credits</string>
     <string name="ai_usage_remaining_of_limit">%1$d/%2$d %3$s</string>
     <string name="ai_retry_in_seconds">Bitte versuchen Sie es in etwa %1$ss erneut.</string>
     <string name="ai_next_step_value">Nächster Schritt: %1$s</string>

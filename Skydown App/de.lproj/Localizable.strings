@@ -305,6 +305,10 @@
 "ai.membership.plans.caption" = "Schalte mehr Reichweite und Priorität frei, wenn du sie brauchst.";
 "ai.membership.current_plan" = "Planen";
 "ai.membership.available" = "verfügbar";
+"ai.credits.remaining_format" = "%1$d von %2$d Credits heute";
+"ai.credits.remaining_month_format" = "%1$d von %2$d Credits diesen Monat";
+"ai.credits.unlimited" = "Unbegrenzt";
+"ai.credits.cost_format" = "Kostet %d Credits";
 "ai.membership.open" = "offen";
 "ai.membership.upgrade_hint" = "Upgrade-Tipp";
 "ai.membership.next_step" = "Nächster Schritt";

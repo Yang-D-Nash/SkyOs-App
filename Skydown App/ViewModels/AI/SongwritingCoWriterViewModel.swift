@@ -48,6 +48,14 @@ final class SongwritingCoWriterViewModel: ObservableObject {
         }
     }
 
+    /// Credits dieser Anfrage; spiegelt `coWriterCreditCost` in functions/src/songwriting/cowriter-handler.js.
+    /// Verbindlich bucht der Server.
+    var creditCost: Int {
+        let heavyModes: Set<CoWriterMode> = [.style, .material, .image]
+        let hasNotes = !notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        return heavyModes.contains(mode) || hasNotes || !media.isEmpty ? 10 : 5
+    }
+
     private var mediaBytes: Int { media.reduce(0) { $0 + $1.data.count } }
 
     func bind(accountID: String?) {

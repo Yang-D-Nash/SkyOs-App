@@ -63,6 +63,9 @@ import com.nash.skyos.data.CoWriterMediaKind
 import com.nash.skyos.data.CoWriterMode
 import com.nash.skyos.ui.viewmodel.CoWriterPhase
 import com.nash.skyos.ui.viewmodel.SongwritingCoWriterViewModel
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import com.nash.skyos.R
 
 /** Rap-Co-Writer (Owner 04.12.2026) als Panel über dem KI-Chat. iOS: SongwritingCoWriterView. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -186,6 +189,8 @@ fun SongwritingCoWriterSheet(onClose: () -> Unit, model: SongwritingCoWriterView
                     isLoading = state.phase == CoWriterPhase.Working, maxLines = 1, modifier = Modifier.weight(1f))
                 if (state.phase == CoWriterPhase.Working) TextButton(onClick = model::cancel) { Text("Stopp") }
             }
+            Text(stringResource(R.string.ai_credits_cost_format, state.creditCost), style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             if (state.phase == CoWriterPhase.Failed) state.error?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
             state.result?.let { CoWriterResultBlock(it) }
         }

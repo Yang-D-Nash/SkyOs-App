@@ -9,6 +9,10 @@ data class AiUsageSnapshot(
     val resetHint: String,
     val retryAfterSeconds: Int,
     val lowerCostOption: String,
+    /** "credits" (gewichtete Tages-Credits) oder "requests" (alte Anfragezählung). */
+    val usageUnit: String = "requests",
+    /** "day" (Gratis, täglich) oder "month" (Creator/Studio, Monatstopf). */
+    val creditPeriod: String = "day",
 )
 
 data class AiBotDecision(
@@ -50,6 +54,8 @@ internal fun parseAiUsageSnapshot(payload: Any?): AiUsageSnapshot? {
         resetHint = (hints?.get("resetHint") as? String).orEmpty(),
         retryAfterSeconds = (hints?.get("retryAfterSeconds") as? Number)?.toInt() ?: 0,
         lowerCostOption = (hints?.get("lowerCostOption") as? String).orEmpty(),
+        usageUnit = (usage["usageUnit"] as? String).orEmpty().ifBlank { "requests" },
+        creditPeriod = (usage["creditPeriod"] as? String).orEmpty().ifBlank { "day" },
     )
 }
 

@@ -241,6 +241,8 @@ fun SkydownApp(
     val aiAccessMode by AppFeatureFlagsStore.aiAccessMode.collectAsStateWithLifecycle()
     val isOnline by AppNetworkMonitor.isOnline.collectAsStateWithLifecycle()
     var selectedEntryRoute by rememberSaveable(startRouteOverride) { mutableStateOf(startRouteOverride) }
+    var arrivalHandoffActive by remember { mutableStateOf(false) }
+    val reduceArrivalMotion = rememberSkydownReduceMotion()
     com.nash.skyos.ui.component.MusicPreviewNavigationGate(musicPreviewSession, navController,
         shellVisible = selectedEntryRoute != null)
     var showsWorkflowWorkspace by rememberSaveable { mutableStateOf(false) }
@@ -420,23 +422,16 @@ fun SkydownApp(
                         ).show()
                     }
                 }
+                fun openArrivalRoute(route: String, surface: String) {
+                    trackFirstValueMoment(surface)
+                    arrivalHandoffActive = !reduceArrivalMotion
+                    selectedEntryRoute = route
+                }
                 com.nash.skyos.ui.component.LaunchArrivalScreen(
-                    onOpenHome = {
-                        trackFirstValueMoment("launch_entry_home")
-                        selectedEntryRoute = "home"
-                    },
-                    onOpenMusic = {
-                        trackFirstValueMoment("launch_entry_music")
-                        selectedEntryRoute = "music"
-                    },
-                    onOpenVideography = {
-                        trackFirstValueMoment("launch_entry_video")
-                        selectedEntryRoute = "video"
-                    },
-                    onOpenShop = {
-                        trackFirstValueMoment("launch_entry_shop")
-                        selectedEntryRoute = "shop"
-                    },
+                    onOpenHome = { openArrivalRoute("home", "launch_entry_home") },
+                    onOpenMusic = { openArrivalRoute("music", "launch_entry_music") },
+                    onOpenVideography = { openArrivalRoute("video", "launch_entry_video") },
+                    onOpenShop = { openArrivalRoute("shop", "launch_entry_shop") },
                 )
             }
         } else {
@@ -519,6 +514,7 @@ fun SkydownApp(
                         navigateBackWithinTopLevel()
                     }
                     onMainShellAtRoot -> {
+                        arrivalHandoffActive = false
                         selectedEntryRoute = null
                     }
                     else -> { }
@@ -568,6 +564,7 @@ fun SkydownApp(
                     ) {
                         composable("home") {
                             HomeScreen(
+                                deferHeroPhoto = arrivalHandoffActive,
                                 onOpenMusic = { navigateToTopLevel("music") },
                                 onOpenVideos = { navigateToTopLevel("video") },
                                 onOpenCart = openCart,
@@ -781,7 +778,9 @@ fun SkydownApp(
                 }
             }
         }
-        if (selectedEntryRoute != null) com.nash.skyos.ui.component.SkydownArrivalHandoffReveal()
+        if (selectedEntryRoute != null && arrivalHandoffActive) {
+            com.nash.skyos.ui.component.SkydownArrivalHandoffDissolve { arrivalHandoffActive = false }
+        }
 
         authSheet?.let { sheet ->
             val reduceAuthMotion = rememberSkydownReduceMotion()

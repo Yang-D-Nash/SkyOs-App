@@ -922,11 +922,12 @@ private struct AIVisualPromptCard: View {
 
 private struct AIMessageBubble: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let message: AIChatMessage
     let colorScheme: ColorScheme
     @State private var showingShareSheet = false
     @State private var shareItems: [Any] = []
-    @State private var showCopiedFeedback = false
+    @State private var copyFeedbackID: UUID?
     @State private var showingImageViewer = false
     @Namespace private var visualHeroNamespace
 
@@ -1005,26 +1006,7 @@ private struct AIMessageBubble: View {
                             ? AnyLayout(VStackLayout(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro))
                             : AnyLayout(HStackLayout(spacing: SkydownLayout.stackSpacingMicro))
                         actions {
-                            SkydownBrandActionButton(
-                                title: showCopiedFeedback
-                                    ? AppLocalized.text("agent.bubble.copied", fallback: "Copied")
-                                    : AppLocalized.text("agent.bubble.copy", fallback: "Copy"),
-                                systemImage: "doc.on.doc",
-                                accent: AppColors.accent(for: colorScheme),
-                                colorScheme: colorScheme,
-                                role: .muted,
-                                font: .caption.weight(.semibold),
-                                cornerRadius: SkydownLayout.tightRadius,
-                                verticalPadding: 8,
-                                expandToFullWidth: false,
-                                action: {
-                                    UIPasteboard.general.string = message.text
-                                    showCopiedFeedback = true
-                                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
-                                        showCopiedFeedback = false
-                                    }
-                                }
-                            )
+                            copyAction
 
                             SkydownBrandActionButton(
                                 title: AppLocalized.text("ai.bot.action.share_save", fallback: "Share / save"),
@@ -1076,6 +1058,40 @@ private struct AIMessageBubble: View {
                 .skydownHeroDestination(SkydownHeroSourceID.aiVisual, in: visualHeroNamespace)
             }
         }
+    }
+
+    private var copyAction: some View {
+        let copyTitle = AppLocalized.text("agent.bubble.copy", fallback: "Copy")
+        let copiedTitle = AppLocalized.text("agent.bubble.copied", fallback: "Copied")
+        let copied = copyFeedbackID != nil
+        return SkydownBrandActionButton(
+            title: copied ? copiedTitle : copyTitle,
+            systemImage: copied ? "checkmark" : "doc.on.doc",
+            accent: AppColors.accent(for: colorScheme),
+            colorScheme: colorScheme,
+            role: .muted,
+            font: .caption.weight(.semibold),
+            cornerRadius: SkydownLayout.tightRadius,
+            verticalPadding: 8,
+            expandToFullWidth: false,
+            action: {
+                UIPasteboard.general.string = message.text
+                copyFeedbackID = UUID()
+                SkydownHaptics.notification(.success)
+                SkydownHaptics.announce(copiedTitle)
+            }
+        )
+        .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
+        .animation(reduceMotion ? nil : SkydownMotion.microInteraction, value: copied)
+        .task(id: copyFeedbackID) {
+            guard copyFeedbackID != nil else { return }
+            do {
+                try await Task.sleep(for: .milliseconds(1400))
+                try Task.checkCancellation()
+                copyFeedbackID = nil
+            } catch { return }
+        }
+        .onDisappear { copyFeedbackID = nil }
     }
 
     private var bubbleBackground: some View {

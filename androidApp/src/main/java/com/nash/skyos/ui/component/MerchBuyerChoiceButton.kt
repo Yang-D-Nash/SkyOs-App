@@ -1,6 +1,7 @@
 package com.nash.skyos.ui.component
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.LocalIndication
@@ -26,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -59,6 +61,11 @@ internal fun MerchBuyerChoiceButton(title: String, option: String, selected: Boo
         animationSpec = if (reduceMotion) snap() else tween((MerchBuyerChoiceTokens.duration * 1000).toInt()), label = "merchChoiceFill")
     val border by animateColorAsState(colors.primary.copy(alpha = if (selected) MerchBuyerChoiceTokens.selectedBorder else MerchBuyerChoiceTokens.idleBorder),
         animationSpec = if (reduceMotion) snap() else tween((MerchBuyerChoiceTokens.duration * 1000).toInt()), label = "merchChoiceBorder")
+    val checkmark = animateFloatAsState(
+        targetValue = if (selected) 1f else 0f,
+        animationSpec = if (reduceMotion) snap() else tween((MerchBuyerChoiceTokens.duration * 1000).toInt()),
+        label = "merchChoiceCheckmark",
+    )
     val shape = RoundedCornerShape(MerchBuyerChoiceTokens.radius.dp)
     Row(modifier.fillMaxWidth().heightIn(min = MerchBuyerChoiceTokens.minimumHeight.dp)
         .skydownPressable(interaction).clip(shape).background(fill)
@@ -73,7 +80,13 @@ internal fun MerchBuyerChoiceButton(title: String, option: String, selected: Boo
             maxLines = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f) 3 else 1,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false).clearAndSetSemantics {})
-        if (selected) Icon(Icons.Default.Check, contentDescription = null, tint = colors.onSurface,
-            modifier = Modifier.size(MerchBuyerChoiceTokens.iconSize.dp))
+        Icon(Icons.Default.Check, contentDescription = null, tint = colors.onSurface,
+            modifier = Modifier.size(MerchBuyerChoiceTokens.iconSize.dp).graphicsLayer {
+                val visibility = checkmark.value
+                val scale = if (reduceMotion) 1f else 0.72f + 0.28f * visibility
+                alpha = visibility
+                scaleX = scale
+                scaleY = scale
+            })
     }
 }

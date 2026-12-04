@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.nash.skyos.R
@@ -98,16 +99,26 @@ fun MusicListeningStage(artist: String, spotifyUrl: String, onOpenArtist: (() ->
                         Text(stringResource(if (listening?.track == null) R.string.music_entry_focus
                             else R.string.music_scene_selected_artist), color = colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.labelSmall)
-                        if (listening?.track != null) Text(artist, style = SkydownListTitleTextStyle,
-                            color = colorScheme.onSurface, modifier = Modifier.testTag("music.stage.selected_artist"))
+                        if (listening?.track != null) {
+                            Crossfade(targetState = artist, animationSpec = skydownCrossfadeSpec(),
+                                modifier = Modifier.testTag("music.stage.selected_artist"),
+                                label = "musicFocusArtist") { name ->
+                                Text(name, style = SkydownListTitleTextStyle, color = colorScheme.onSurface,
+                                    modifier = if (name == artist) Modifier else Modifier.clearAndSetSemantics {})
+                            }
+                        }
                     }
                     Icon(Icons.Default.MusicNote, contentDescription = null,
                         tint = colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                 }
                 SkydownCinemaHorizon(world = SkydownAtmosphereWorld.Music)
                 if (listening?.track == null) Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
-                    Text(artist, style = SkydownCinemaEditorialTextStyle,
-                        color = colorScheme.onSurface, modifier = Modifier.semantics { heading() })
+                    Crossfade(targetState = artist, animationSpec = skydownCrossfadeSpec(),
+                        label = "musicFocusHeading") { name ->
+                        Text(name, style = SkydownCinemaEditorialTextStyle, color = colorScheme.onSurface,
+                            modifier = if (name == artist) Modifier.semantics { heading() }
+                            else Modifier.clearAndSetSemantics {})
+                    }
                     page?.tagline?.takeIf { it.isNotBlank() }?.let {
                         Text(it, style = MaterialTheme.typography.bodyLarge, color = colorScheme.onSurfaceVariant)
                     }

@@ -2,6 +2,7 @@ package com.nash.skyos.ui.component
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -29,6 +30,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.testTag
@@ -64,6 +67,9 @@ fun MusicArtistRail(artists: List<String>, selectedArtist: String, onSelect: (St
                 if (reduceMotion) snap() else skydownTween(SkydownMotionTokens.statusEnterDurationMillis), label = "artistSelectionLight")
             val rim by animateColorAsState(MaterialTheme.colorScheme.primary.copy(alpha = if (chosen) .55f else 0f),
                 if (reduceMotion) snap() else skydownTween(SkydownMotionTokens.statusEnterDurationMillis), label = "artistSelectionRim")
+            val markerProgress by animateFloatAsState(if (chosen) 1f else 0f,
+                if (reduceMotion) snap() else skydownTween(SkydownMotionTokens.microInteractionMillis),
+                label = "artistSelectionMarker")
             Surface(onClick = { onSelect(artist) }, interactionSource = interaction,
                 shape = RoundedCornerShape(SkydownUiTokens.cardCornerRadius),
                 color = color,
@@ -75,9 +81,15 @@ fun MusicArtistRail(artists: List<String>, selectedArtist: String, onSelect: (St
                     Box(modifier = Modifier.size(112.dp).clip(RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
                         val image = page?.profileImageURL?.takeIf { it.isNotBlank() } ?: page?.heroImageURL
                         MusicArtworkThumbnail(url = image, modifier = Modifier.matchParentSize())
-                        if (chosen) Surface(shape = androidx.compose.foundation.shape.CircleShape,
+                        Surface(shape = androidx.compose.foundation.shape.CircleShape,
                             color = MaterialTheme.colorScheme.surface,
-                            modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp)) {
+                            modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp).graphicsLayer {
+                                alpha = markerProgress.coerceIn(0f, 1f)
+                                val scale = if (reduceMotion) 1f else 0.72f + 0.28f * alpha
+                                transformOrigin = TransformOrigin(1f, 1f)
+                                scaleX = scale
+                                scaleY = scale
+                            }) {
                             Icon(Icons.Default.CheckCircle, contentDescription = null,
                                 modifier = Modifier.padding(6.dp), tint = MaterialTheme.colorScheme.onSurface)
                         }

@@ -1,5 +1,6 @@
 package com.nash.skyos.data.repository
 
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.functions.FirebaseFunctionsException
 import kotlinx.coroutines.CancellationException
 
@@ -10,7 +11,10 @@ internal suspend fun <T> withChatServiceErrors(block: suspend () -> T): T = try 
     throw cancel
 } catch (error: FirebaseFunctionsException) {
     val message = when (error.code) {
-        FirebaseFunctionsException.Code.UNAUTHENTICATED -> "Bitte melde dich erneut an, um deine Gespräche zu öffnen."
+        // Angemeldet und trotzdem abgewiesen: Die App-Bestätigung (App Check) fehlt, nicht die Anmeldung (wie iOS).
+        FirebaseFunctionsException.Code.UNAUTHENTICATED -> if (FirebaseAuth.getInstance().currentUser != null)
+            "Die App konnte beim Dienst nicht bestätigt werden. Bitte versuche es gleich erneut. Hilft das nicht, aktualisiere die App."
+            else "Bitte melde dich erneut an, um deine Gespräche zu öffnen."
         FirebaseFunctionsException.Code.PERMISSION_DENIED -> "Diese Aktion ist für dein Konto momentan nicht erlaubt."
         FirebaseFunctionsException.Code.UNAVAILABLE -> "Der Dienst ist momentan nicht erreichbar. Bitte später erneut versuchen."
         FirebaseFunctionsException.Code.DEADLINE_EXCEEDED -> "Der Dienst antwortet gerade nicht. Dein Entwurf bleibt erhalten. Bitte erneut versuchen."

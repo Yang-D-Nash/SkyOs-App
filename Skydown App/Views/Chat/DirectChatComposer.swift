@@ -52,6 +52,7 @@ struct DirectChatComposer: View {
                     .overlay(Circle().stroke(AppColors.accent(for: scheme).opacity(canSend || sending ? 0.5 : 0.12), lineWidth: 1)
                         .allowsHitTesting(false).accessibilityHidden(true))
                     .contentShape(Circle())
+                    .opacity(canSend || sending ? 1 : 0.5)
                 }
                 .buttonStyle(SkydownTactileButtonStyle()).disabled(!canSend)
                 .animation(reduceMotion ? nil : SkydownMotion.microInteraction, value: canSend)
@@ -80,6 +81,7 @@ struct DirectChatComposer: View {
             }
         }
         .padding(.horizontal, 12).padding(.vertical, 8)
-        .background(AppColors.primaryBackground(for: scheme))
+        // Leiste wie Systemleisten statt harter schwarzer Kante über dem Verlauf.
+        .background(.bar)
     }
 }

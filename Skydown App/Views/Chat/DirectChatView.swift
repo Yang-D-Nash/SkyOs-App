@@ -100,7 +100,7 @@ struct DirectChatView: View {
                 }
             }
             .listStyle(.plain)
-            .searchable(text: $search, prompt: "Geladene Chats durchsuchen")
+            .searchable(text: $search, prompt: "Chats durchsuchen")
             .scrollContentBackground(.hidden)
             .background(SkydownScreenBackground(colorScheme: scheme, world: .connection))
             .navigationTitle("Chats").skydownNavigationChrome(colorScheme: scheme)

@@ -55,6 +55,9 @@ final class FirebaseDirectChatService: DirectChatServing {
             message = "Der Chatdienst ist noch nicht erreichbar. Bitte versuche es nach der Bereitstellung erneut."
         case .unavailable:
             message = "Chats sind momentan nicht verfügbar. Bitte versuche es später erneut."
+        case .unauthenticated where Auth.auth().currentUser != nil:
+            // Angemeldet und trotzdem abgewiesen: Die App-Bestätigung (App Check) fehlt, nicht die Anmeldung.
+            message = "Die App konnte beim Chatdienst nicht bestätigt werden. Bitte versuche es gleich erneut. Hilft das nicht, aktualisiere die App."
         case .unauthenticated:
             message = "Bitte melde dich erneut an, um deine Chats zu öffnen."
         case .permissionDenied:

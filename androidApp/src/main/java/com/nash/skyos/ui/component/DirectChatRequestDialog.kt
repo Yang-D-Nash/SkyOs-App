@@ -47,13 +47,12 @@ fun DirectChatRequestDialog(recipient: String, ownHandle: String?, busy: Boolean
         shape = RoundedCornerShape(SkydownUiTokens.sheetHeroRadius), tonalElevation = 0.dp,
         properties = DialogProperties(dismissOnBackPress = !busy, dismissOnClickOutside = !busy), text = {
         Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Wem möchtest du schreiben?", style = MaterialTheme.typography.titleSmall)
-            SkydownPremiumTextField(recipient, onChange, label = "Exakter Chatname",
+            SkydownPremiumTextField(recipient, onChange, label = "Chatname",
                 placeholderContent = { Text("@skydown_22") }, singleLine = true, enabled = !busy,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false))
-            Text("Ein führendes @ kannst du mitkopieren. Es gibt kein öffentliches Nutzerverzeichnis.", style = MaterialTheme.typography.bodySmall)
             if (recipient.isNotEmpty() && issue != null) Text(issue, style = MaterialTheme.typography.bodySmall, color = scheme.error)
-            Text("Der Kontakt muss deine Anfrage annehmen, bevor Nachrichten möglich sind.", style = MaterialTheme.typography.bodyMedium)
+            Text("Gib den genauen Chatnamen ein. Es gibt kein öffentliches Verzeichnis – dein Kontakt nimmt die Anfrage an, bevor ihr schreibt.",
+                style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
             if (error != null) SelectionContainer { Text(error, style = MaterialTheme.typography.bodySmall, color = scheme.error) }
         }
     }, confirmButton = {

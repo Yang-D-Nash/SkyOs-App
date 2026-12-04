@@ -1431,6 +1431,7 @@ private struct CartInlineStatusStrip<Content: View>: View {
 
 private struct CartItemCard: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var availableWidth: CGFloat = 390
     let cartItem: CartItem
     let colorScheme: ColorScheme
@@ -1478,7 +1479,10 @@ private struct CartItemCard: View {
                 Text("\(cartItem.quantity)")
                     .font(AppTypography.primaryAction)
                     .foregroundColor(AppColors.text(for: colorScheme))
+                    .monospacedDigit()
                     .frame(minWidth: 24)
+                    .contentTransition(reduceMotion ? .identity : .numericText(value: Double(cartItem.quantity)))
+                    .animation(reduceMotion ? nil : SkydownMotion.microInteraction, value: cartItem.quantity)
                 quantityStepperButton(systemName: "plus") {
                     onQuantityChange(1)
                 }

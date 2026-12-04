@@ -260,9 +260,15 @@ fun SkydownTopBarTitle(
     val compactLayout = rememberIsCompactAppLayout()
     val colorScheme = MaterialTheme.colorScheme
     val resolvedMetaLabel = metaLabel?.takeIf { it.isNotBlank() && !compactLayout }
-    val resolvedSubtitle = subtitle?.takeIf { it.isNotBlank() && !compactLayout }
+    // Kein „…“ in der Leiste (Owner 04.12.): Passt der Titel neben Konto und Aktionen nicht in eine
+    // Zeile, entfällt er – die Seite trägt ihren Serifentitel ohnehin. Ein zu langer Untertitel entfällt allein.
+    androidx.compose.foundation.layout.BoxWithConstraints {
+    val titleFits = rememberLabelsFitOneLine(listOf(title), SkydownPanelTitleTextStyle.copy(fontWeight = FontWeight.SemiBold), maxWidth, 0.dp)
+    val resolvedSubtitle = subtitle?.takeIf {
+        it.isNotBlank() && !compactLayout && rememberLabelsFitOneLine(listOf(it), SkydownBodyCaptionTextStyle, maxWidth, 0.dp)
+    }
 
-    Column(
+    if (titleFits) Column(
         verticalArrangement = Arrangement.spacedBy(
             if (resolvedMetaLabel != null || resolvedSubtitle != null) SkydownUiTokens.stackSpacingNano else SkydownUiTokens.stackSpacingNone,
         ),
@@ -306,5 +312,6 @@ fun SkydownTopBarTitle(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+    }
     }
 }

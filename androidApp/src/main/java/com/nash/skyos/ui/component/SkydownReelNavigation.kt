@@ -6,6 +6,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -29,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -79,14 +81,21 @@ fun SkydownReelNavigation(
         animationSpec = if (reduceMotion) snap() else SkydownReelSpring,
         label = "reelPlayhead",
     )
-    val position = dragPosition ?: settled
+    val playheadScale by animateFloatAsState(
+        targetValue = if (dragPosition != null && !reduceMotion) 1.25f else 1f,
+        animationSpec = if (reduceMotion) snap() else SkydownReelSpring,
+        label = "reelPlayheadGrab",
+    )
+    val currentIndex by rememberUpdatedState(index)
+    val selectItem by rememberUpdatedState(onSelect)
     val focusIndex = hoverIndex ?: index
-    fun indexAt(x: Float): Int = if (rowWidth <= 0f || items.isEmpty()) index
+    fun indexAt(x: Float): Int = if (rowWidth <= 0f || items.isEmpty()) currentIndex
         else (x / (rowWidth / items.size)).toInt().coerceIn(0, items.size - 1)
     val scrub = Modifier.pointerInput(items) {
         detectHorizontalDragGestures(
-            onDragStart = { start -> rowWidth = size.width.toFloat() },
+            onDragStart = { rowWidth = size.width.toFloat() },
             onHorizontalDrag = { change, _ ->
+                if (items.isEmpty() || rowWidth <= 0f) return@detectHorizontalDragGestures
                 val x = change.position.x.coerceIn(0f, rowWidth)
                 dragPosition = x / (rowWidth / items.size) - 0.5f
                 val i = indexAt(x)
@@ -95,7 +104,7 @@ fun SkydownReelNavigation(
             onDragEnd = {
                 val target = hoverIndex
                 dragPosition = null; hoverIndex = null
-                if (target != null && target != index) onSelect(items[target])
+                if (target != null && target != currentIndex) selectItem(items[target])
             },
             onDragCancel = { dragPosition = null; hoverIndex = null },
         )
@@ -123,9 +132,11 @@ fun SkydownReelNavigation(
                         x += step
                     }
                     if (items.isNotEmpty()) {
-                        val cx = size.width / items.size * (position + 0.5f)
-                        drawLine(head, Offset(cx, 2.dp.toPx()), Offset(cx, size.height), strokeWidth = 2.dp.toPx())
-                        drawCircle(SkydownRecRed, radius = 4.dp.toPx(), center = Offset(cx, 4.dp.toPx()))
+                        val cx = size.width / items.size * ((dragPosition ?: settled) + 0.5f)
+                        val scale = playheadScale
+                        drawLine(head, Offset(cx, 8.dp.toPx() * scale), Offset(cx, size.height * scale),
+                            strokeWidth = 2.dp.toPx() * scale)
+                        drawCircle(SkydownRecRed, radius = 4.dp.toPx() * scale, center = Offset(cx, 4.dp.toPx() * scale))
                     }
                 },
         )
@@ -133,16 +144,24 @@ fun SkydownReelNavigation(
             items.forEachIndexed { itemIndex, item ->
                 val selected = item.key == selectedKey
                 val focused = itemIndex == focusIndex
+                val interactionSource = remember(item.key) { MutableInteractionSource() }
                 Box(
                     Modifier
                         .weight(1f)
                         .heightIn(min = 48.dp)
                         .testTag("bottomDock.${item.key}")
-                        .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(item) }),
+                        .selectable(
+                            selected = selected,
+                            interactionSource = interactionSource,
+                            indication = null,
+                            role = Role.Tab,
+                            onClick = { onSelect(item) },
+                        ),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         text = item.label.uppercase(),
+                        modifier = Modifier.skydownPressable(interactionSource),
                         style = SkydownSectionEyebrowTextStyle,
                         letterSpacing = 2.sp,
                         color = if (focused) head else colorScheme.onSurface.copy(alpha = 0.6f),

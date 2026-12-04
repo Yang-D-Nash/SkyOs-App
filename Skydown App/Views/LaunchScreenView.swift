@@ -12,6 +12,7 @@ struct LaunchScreenView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var phase: LaunchPhase
     @State private var hasTrackedFirstValueMoment = false
+    @State private var deferHomeHeroPhoto = false
     private let growthTracker = MembershipAnalyticsTracker()
 
     init() {
@@ -20,7 +21,8 @@ struct LaunchScreenView: View {
     }
 
     var body: some View {
-        Group {
+        ZStack {
+            SkydownArrivalHandoffTokens.night.ignoresSafeArea().accessibilityHidden(true)
             switch phase {
             case .landing:
                 SkydownLaunchArrivalView(
@@ -29,10 +31,11 @@ struct LaunchScreenView: View {
                     onOpenVideography: { openShell(tab: .skydown) },
                     onOpenShop: { openShell(tab: .merch) }
                 )
-                .transition(reduceMotion ? .opacity : .skydownArrivalRecede)
+                .transition(reduceMotion ? .identity : .opacity)
             case .shell(let initialTab):
                 MainTabView(initialTab: initialTab)
-                    .transition(reduceMotion ? .opacity : .skydownArrivalReveal)
+                    .environment(\.deferHomeHeroPhoto, deferHomeHeroPhoto)
+                    .transition(reduceMotion ? .identity : .opacity)
                     .zIndex(1)
             }
         }
@@ -43,10 +46,12 @@ struct LaunchScreenView: View {
             hasTrackedFirstValueMoment = true
             growthTracker.track("first_value_moment", surface: "launch_entry_\(surfaceName(for: tab))")
         }
-        // Landung: das Einstiegslicht löst sich über Home auf, weicher Haptik-Impuls beim Aufsetzen.
-        if !reduceMotion { SkydownHaptics.impact(.soft) }
-        withAnimation(reduceMotion ? SkydownMotion.preferredScreenTransition(accessibilityReduceMotion: true) : .skydownArrivalHandoff) {
+        deferHomeHeroPhoto = tab == .hub && !reduceMotion
+        withAnimation(reduceMotion ? nil : .skydownArrivalHandoff,
+                      completionCriteria: .removed) {
             phase = .shell(tab)
+        } completion: {
+            deferHomeHeroPhoto = false
         }
     }
 

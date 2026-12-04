@@ -14,12 +14,12 @@ struct MusicArtistSelector: View {
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
                 MusicArtworkThumbnail(imageURL: imageURL, size: 112, fallbackSymbol: "music.mic", colorScheme: colorScheme)
                     .overlay(alignment: .bottomTrailing) {
-                        if isSelected {
-                            Image(systemName: "checkmark.circle.fill")
-                                .foregroundStyle(AppColors.text(for: colorScheme))
-                                .padding(6)
-                                .background(AppColors.cardBackground(for: colorScheme), in: Circle())
-                        }
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(AppColors.text(for: colorScheme))
+                            .padding(6)
+                            .background(AppColors.cardBackground(for: colorScheme), in: Circle())
+                            .scaleEffect(reduceMotion || isSelected ? 1 : 0.72, anchor: .bottomTrailing)
+                            .opacity(isSelected ? 1 : 0)
                     }
                     .accessibilityHidden(true)
                 Text(artist)
@@ -37,7 +37,7 @@ struct MusicArtistSelector: View {
             }
         }
         .buttonStyle(SkydownTactileButtonStyle())
-        .animation(SkydownMotion.preferredStatusTransition(accessibilityReduceMotion: reduceMotion), value: isSelected)
+        .animation(reduceMotion ? nil : SkydownMotion.microInteraction, value: isSelected)
         .accessibilityLabel(artist)
         .accessibilityHint(AppLocalized.text("music.experience.select_hint", fallback: "Show this artist in focus"))
         .accessibilityAddTraits(isSelected ? .isSelected : [])

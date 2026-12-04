@@ -17,6 +17,7 @@ struct HomeMediaLaneSwitch: View {
         .overlay(alignment: .bottom) {
             Rectangle().fill(AppColors.hairline(for: colorScheme)).frame(height: 1)
         }
+        .animation(reduceMotion ? nil : SkydownMotion.microInteraction, value: showsVideo)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home.media.selection")
     }
@@ -26,7 +27,7 @@ struct HomeMediaLaneSwitch: View {
         return Button {
             guard !selected else { return }
             SkydownHaptics.selection()
-            withAnimation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.82)) { showsVideo = video }
+            showsVideo = video
         } label: {
             VStack(alignment: .leading, spacing: 10) {
                 Text(title.uppercased())

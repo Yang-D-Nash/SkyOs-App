@@ -1,5 +1,16 @@
 import SwiftUI
 
+private struct DeferHomeHeroPhotoKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    var deferHomeHeroPhoto: Bool {
+        get { self[DeferHomeHeroPhotoKey.self] }
+        set { self[DeferHomeHeroPhotoKey.self] = newValue }
+    }
+}
+
 enum HomeCinemaLightTokens {
     static let warmX: CGFloat = 0.82
     static let warmY: CGFloat = 0.16
@@ -19,8 +30,9 @@ struct HomeCinemaBackdrop: View {
     let imageURL: String?
     @Environment(\.homeCinemaPressed) private var pressed
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.deferHomeHeroPhoto) private var deferHomeHeroPhoto
     private var remoteURL: URL? {
-        guard let raw = imageURL, let url = URL(string: raw), url.scheme == "https",
+        guard !deferHomeHeroPhoto, let raw = imageURL, let url = URL(string: raw), url.scheme == "https",
               url.host != nil, url.user == nil, url.password == nil else { return nil }
         return url
     }

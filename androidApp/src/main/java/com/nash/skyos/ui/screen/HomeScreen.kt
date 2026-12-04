@@ -92,6 +92,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.graphics.Color
@@ -195,6 +197,7 @@ fun HomeScreen(
     onOpenMusicForArtist: ((String) -> Unit)? = null,
     onOpenMusic: (() -> Unit)? = null,
     onOpenVideos: (() -> Unit)? = null,
+    deferHeroPhoto: Boolean = false,
 ) {
     val app = LocalContext.current.applicationContext as Application
     val viewModel: HomeViewModel = viewModel(
@@ -554,7 +557,7 @@ fun HomeScreen(
                                     title = screenHeaderSettings.homeTitle.ifBlank { stringResource(R.string.home_cinema_title) },
                                     subtitle = screenHeaderSettings.homeSubtitle.ifBlank { stringResource(R.string.home_cinema_subtitle) },
                                     detail = screenHeaderSettings.homeDetail,
-                                    imageUrl = screenHeaderSettings.homeImageUrl.takeIf { it.isNotBlank() },
+                                    imageUrl = screenHeaderSettings.homeImageUrl.takeIf { !deferHeroPhoto && it.isNotBlank() },
                                     modifier = Modifier.homeCinemaBleed(),
                                     onOpenWork = openFeaturedMusicDestination,
                                 ) {
@@ -597,12 +600,16 @@ fun HomeScreen(
                                 }
                             }
                         }
-                        HomeDestinationAccess(
-                            onOpenFilm = openVideoDestination,
-                            onOpenPieces = onOpenShop ?: onOpenCart,
-                            onOpenStudio = onOpenArtistPage?.let { open -> { open("NICMA STUDIO") } },
-                        )
                     }
+                }
+
+                // Let the list measure the chapter photos when their row approaches the viewport.
+                item {
+                    HomeDestinationAccess(
+                        onOpenFilm = openVideoDestination,
+                        onOpenPieces = onOpenShop ?: onOpenCart,
+                        onOpenStudio = onOpenArtistPage?.let { open -> { open("NICMA STUDIO") } },
+                    )
                 }
 
                 item {
@@ -1317,6 +1324,9 @@ private fun HomeManageableItemCard(
     title: String,
     subtitle: String?,
     isEditing: Boolean,
+    isSaving: Boolean,
+    mutationInProgress: Boolean,
+    renameFailed: Boolean,
     draftTitle: String,
     onDraftTitleChange: (String) -> Unit,
     onEdit: () -> Unit,
@@ -1324,6 +1334,7 @@ private fun HomeManageableItemCard(
     onSave: () -> Unit,
 ) {
     val reduceMotion = rememberSkydownReduceMotion()
+    val focusRequester = remember { FocusRequester() }
     val editRevealEnter = if (reduceMotion) {
         fadeIn(animationSpec = snap())
     } else {
@@ -1374,6 +1385,7 @@ private fun HomeManageableItemCard(
                     icon = Icons.Outlined.Edit,
                     contentDescription = stringResource(R.string.common_edit),
                     onClick = onEdit,
+                    enabled = !mutationInProgress && !isEditing,
                     accent = MaterialTheme.colorScheme.primary.copy(alpha = 0.92f),
                     size = 40.dp,
                     iconSize = 18.dp,
@@ -1382,6 +1394,7 @@ private fun HomeManageableItemCard(
                     icon = Icons.Outlined.Delete,
                     contentDescription = stringResource(R.string.common_delete),
                     onClick = onDelete,
+                    enabled = !mutationInProgress,
                     accent = MaterialTheme.colorScheme.error.copy(alpha = 0.86f),
                     size = 40.dp,
                     iconSize = 18.dp,
@@ -1393,17 +1406,24 @@ private fun HomeManageableItemCard(
             enter = editRevealEnter,
             exit = editRevealExit,
         ) {
+            LaunchedEffect(isEditing) { if (isEditing) focusRequester.requestFocus() }
             Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
                 SkydownPremiumTextField(
                     value = draftTitle,
                     onValueChange = onDraftTitleChange,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
                     singleLine = true,
                     label = stringResource(R.string.home_manager_rename_placeholder),
+                    isError = renameFailed,
+                    supportingText = if (renameFailed) stringResource(R.string.home_mutation_error) else null,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { onSave() }),
                 )
                 BrandActionButton(
                     text = stringResource(R.string.common_save),
                     onClick = onSave,
+                    enabled = draftTitle.isNotBlank(),
+                    isLoading = isSaving,
                     accent = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.fillMaxWidth(),
                     compact = true,
@@ -1416,7 +1436,7 @@ private fun HomeManageableItemCard(
 @Composable
 private fun HomeReminderManagerSheet(
     reminders: List<com.nash.skyos.ui.model.ProductivityReminderItem>,
-    onUpdate: (String, String) -> Unit,
+    onUpdate: suspend (String, String) -> Boolean,
     onDelete: (String) -> Unit,
 ) {
     val whenFormatter = remember {
@@ -1436,7 +1456,7 @@ private fun HomeReminderManagerSheet(
 @Composable
 private fun HomeTaskManagerSheet(
     tasks: List<com.nash.skyos.ui.model.ProductivityTaskItem>,
-    onUpdate: (String, String) -> Unit,
+    onUpdate: suspend (String, String) -> Boolean,
     onDelete: (String) -> Unit,
 ) {
     HomeManageableListSheet(
@@ -1452,7 +1472,7 @@ private fun HomeTaskManagerSheet(
 @Composable
 private fun HomeNoteManagerSheet(
     notes: List<com.nash.skyos.ui.model.ProductivityNoteItem>,
-    onUpdate: (String, String) -> Unit,
+    onUpdate: suspend (String, String) -> Boolean,
     onDelete: (String) -> Unit,
 ) {
     val whenFormatter = remember {
@@ -1475,11 +1495,14 @@ private fun <T> HomeManageableListSheet(
     itemId: (T) -> String,
     itemTitle: (T) -> String,
     itemSubtitle: (T) -> String?,
-    onUpdate: (String, String) -> Unit,
+    onUpdate: suspend (String, String) -> Boolean,
     onDelete: (String) -> Unit,
 ) {
     var editingId by rememberSaveable { mutableStateOf<String?>(null) }
     var draftTitle by rememberSaveable { mutableStateOf("") }
+    var savingId by remember { mutableStateOf<String?>(null) }
+    var renameFailed by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     if (items.isEmpty()) {
         Text(
@@ -1498,25 +1521,44 @@ private fun <T> HomeManageableListSheet(
         items.forEach { item ->
             val id = itemId(item)
             val title = itemTitle(item)
-            HomeManageableItemCard(
-                title = title,
-                subtitle = itemSubtitle(item),
-                isEditing = editingId == id,
-                draftTitle = draftTitle,
-                onDraftTitleChange = { draftTitle = it },
-                onEdit = {
-                    editingId = id
-                    draftTitle = title
-                },
-                onDelete = { onDelete(id) },
-                onSave = {
-                    val normalized = draftTitle.trim()
-                    if (normalized.isNotBlank()) {
-                        onUpdate(id, normalized)
-                        editingId = null
-                    }
-                },
-            )
+            key(id) {
+                HomeManageableItemCard(
+                    title = title,
+                    subtitle = itemSubtitle(item),
+                    isEditing = editingId == id,
+                    isSaving = savingId == id,
+                    mutationInProgress = savingId != null,
+                    renameFailed = editingId == id && renameFailed,
+                    draftTitle = draftTitle,
+                    onDraftTitleChange = {
+                        if (editingId == id && savingId == null) {
+                            draftTitle = it
+                            renameFailed = false
+                        }
+                    },
+                    onEdit = {
+                        editingId = id
+                        draftTitle = title
+                        renameFailed = false
+                    },
+                    onDelete = { onDelete(id) },
+                    onSave = save@{
+                        if (editingId != id || savingId != null) return@save
+                        val normalized = draftTitle.trim()
+                        if (normalized.isBlank()) return@save
+                        savingId = id
+                        renameFailed = false
+                        scope.launch {
+                            try {
+                                if (onUpdate(id, normalized)) editingId = null
+                                else renameFailed = true
+                            } finally {
+                                savingId = null
+                            }
+                        }
+                    },
+                )
+            }
         }
     }
 }
@@ -3518,6 +3560,6 @@ private fun shareFounderBriefingToWhatsApp(context: android.content.Context, tex
 
 private const val homeDestinationNicmaProducer = "home_nicma_producer"
 private const val homeDestinationVideoHub = "home_video_hub"
-/** LazyColumn index of [HomeMediaCluster]: entry + destinations, media, workspace/world, footer. */
-private const val homeMediaClusterSectionIndex = 1
+/** LazyColumn index of [HomeMediaCluster]: entry, destinations, media, workspace/world, footer. */
+private const val homeMediaClusterSectionIndex = 2
 private const val homeSignalTotal = 2

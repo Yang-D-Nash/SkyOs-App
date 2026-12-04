@@ -1,7 +1,11 @@
 package com.nash.skyos.ui.component
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -25,7 +29,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.stateDescription
@@ -52,7 +58,7 @@ fun DirectChatMessageBubble(message: ChatMessage, peerName: String, highlighted:
     val time = android.text.format.DateFormat.getTimeFormat(LocalContext.current).format(Date(message.sentAt))
     Row(Modifier.fillMaxWidth().padding(start = if (message.own) peerInset else 0.dp,
         end = if (message.own) 0.dp else peerInset), horizontalArrangement = if (message.own) Arrangement.End else Arrangement.Start) {
-        DirectChatMessageActions(message.text) {
+        DirectChatMessageActions(message.text) { copied ->
             Surface(shape = RoundedCornerShape(18.dp),
                 border = BorderStroke(rimWidth, rim), color = scheme.skydownCardBackground(), contentColor = scheme.skydownText(),
                 modifier = Modifier.widthIn(max = 320.dp)) {
@@ -64,13 +70,30 @@ fun DirectChatMessageBubble(message: ChatMessage, peerName: String, highlighted:
                     })
                     Row(Modifier.align(androidx.compose.ui.Alignment.End), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(time, style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
+                        if (reduceMotion) {
+                            DirectChatMessageTime(time, copied)
+                        } else {
+                            AnimatedContent(targetState = copied, label = "chatCopyFeedback", transitionSpec = {
+                                fadeIn(tween(SkydownMotionTokens.microInteractionMillis)) togetherWith
+                                    fadeOut(tween(SkydownMotionTokens.microInteractionMillis))
+                            }) { isCopied -> DirectChatMessageTime(time, isCopied) }
+                        }
                         if (message.own) DirectChatSendConfirmation()
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun DirectChatMessageTime(time: String, copied: Boolean) {
+    Text(
+        text = if (copied) "Text kopiert" else time,
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.semantics { if (copied) liveRegion = LiveRegionMode.Polite },
+    )
 }
 
 @Composable

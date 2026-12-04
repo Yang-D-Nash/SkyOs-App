@@ -59,7 +59,7 @@ fun DirectChatComposer(draft: String, busy: Boolean, sending: Boolean,
     val reduceMotion = rememberSkydownReduceMotion()
     val sendSurface by animateColorAsState(if (canSend || sending) surface else scheme.skydownSecondaryBackground(),
         animationSpec = if (reduceMotion) snap() else tween(SkydownMotionTokens.microInteractionMillis), label = "chatSendSurface")
-    val sendInk by animateColorAsState(if (canSend || sending) ink else scheme.onSurfaceVariant,
+    val sendInk by animateColorAsState(if (canSend || sending) ink else scheme.onSurfaceVariant.copy(alpha = 0.5f),
         animationSpec = if (reduceMotion) snap() else tween(SkydownMotionTokens.microInteractionMillis), label = "chatSendInk")
     val sendInteraction = remember { MutableInteractionSource() }
     val sendingLabel = stringResource(R.string.chat_composer_sending)

@@ -7,6 +7,8 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -14,21 +16,39 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import com.nash.skyos.data.repository.ChatMessageActions
+import kotlinx.coroutines.delay
 
 /** Message actions use long press and assistive actions, not a button in every row. */
 @Composable
-fun DirectChatMessageActions(text: String, content: @Composable () -> Unit) {
+fun DirectChatMessageActions(text: String, content: @Composable (copied: Boolean) -> Unit) {
     val context = LocalContext.current
+    val view = LocalView.current
     val actions = remember(context) { ChatMessageActions(context) }
     var expanded by remember(text) { mutableStateOf(false) }
+    var copied by remember(text) { mutableStateOf(false) }
+    var copyFeedbackGeneration by remember(text) { mutableIntStateOf(0) }
+    LaunchedEffect(text, copyFeedbackGeneration) {
+        if (copied) {
+            delay(1_400)
+            copied = false
+        }
+    }
     val copy: () -> Boolean = {
-        actions.copy(text).also { copied ->
-            Toast.makeText(context, if (copied) "Kopiert" else "Kopieren nicht möglich", Toast.LENGTH_SHORT).show()
+        actions.copy(text).also { succeeded ->
+            if (succeeded) {
+                copied = true
+                copyFeedbackGeneration++
+                view.performSkydownHaptic(SkydownHapticKind.Success)
+            } else {
+                copied = false
+                Toast.makeText(context, "Kopieren nicht möglich", Toast.LENGTH_SHORT).show()
+            }
         }
     }
     val share: () -> Boolean = {
@@ -41,7 +61,7 @@ fun DirectChatMessageActions(text: String, content: @Composable () -> Unit) {
             onLongClick("Nachrichtenaktionen") { expanded = true; true }
             customActions = listOf(CustomAccessibilityAction("Kopieren", copy), CustomAccessibilityAction("Teilen", share))
         }) {
-        content()
+        content(copied)
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(text = { Text("Kopieren") }, onClick = { expanded = false; copy() })
             DropdownMenuItem(text = { Text("Teilen") }, onClick = { expanded = false; share() })

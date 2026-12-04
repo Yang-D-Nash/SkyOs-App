@@ -1,7 +1,13 @@
 package com.nash.skyos.ui.screen
 
 import android.content.Context
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -16,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -54,6 +61,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -83,6 +92,7 @@ import com.nash.skyos.ui.theme.SkydownBodyCaptionTextStyle
 import com.nash.skyos.ui.component.skydownContentSizeRevealSpec
 import com.nash.skyos.ui.component.ToastHost
 import com.nash.skyos.ui.component.ToastType
+import com.nash.skyos.ui.component.rememberSkydownReduceMotion
 import com.nash.skyos.ui.component.rememberSkydownScreenSectionSpacing
 import com.nash.skyos.ui.component.skydownContentPadding
 import com.nash.skyos.ui.component.skydownTopBarColors
@@ -1299,7 +1309,24 @@ private fun CartItemCard(
                     modifier = Modifier.size(SkydownActionTokens.minimumTarget)) {
                     Icon(Icons.Default.Remove, stringResource(R.string.cart_quantity_decrease))
                 }
-                Text("$quantity", style = SkydownPrimaryActionTextStyle)
+                val reduceMotion = rememberSkydownReduceMotion()
+                if (reduceMotion) {
+                    Text("$quantity", Modifier.widthIn(min = 24.dp), style = SkydownPrimaryActionTextStyle,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                } else {
+                    val quantityLabel = stringResource(R.string.cart_quantity_value, quantity)
+                    AnimatedContent(
+                        targetState = quantity,
+                        modifier = Modifier.widthIn(min = 24.dp).clearAndSetSemantics { contentDescription = quantityLabel },
+                        transitionSpec = {
+                            val direction = if (targetState > initialState) 1 else -1
+                            (slideInVertically { direction * it / 2 } + fadeIn()) togetherWith
+                                (slideOutVertically { -direction * it / 2 } + fadeOut())
+                        },
+                        contentAlignment = Alignment.Center,
+                        label = "cartLineQuantity",
+                    ) { count -> Text("$count", style = SkydownPrimaryActionTextStyle) }
+                }
                 IconButton(onClick = { onQuantityChange(1) }, enabled = editable && quantity < 10,
                     modifier = Modifier.size(SkydownActionTokens.minimumTarget)) {
                     Icon(Icons.Default.Add, stringResource(R.string.cart_quantity_increase))

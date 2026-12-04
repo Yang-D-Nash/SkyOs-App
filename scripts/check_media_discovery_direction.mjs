@@ -8,7 +8,7 @@ const ui = android + 'java/com/nash/skyos/ui/';
 const appleMusic = read(ios + 'Views/Music/MusicListeningStage.swift');
 const googleMusic = read(ui + 'component/MusicListeningStage.kt');
 assert(appleMusic.includes('music.scene.selected_artist') && appleMusic.includes('Text(artist).font(AppTypography.listTitle)') &&
-  googleMusic.includes('music_scene_selected_artist') && googleMusic.includes('if (listening?.track != null) Text(artist,'),
+  googleMusic.includes('music_scene_selected_artist') && /if \(listening\?\.track != null\) \{\s*Crossfade\(targetState = artist,/.test(googleMusic),
   'A focused song must not erase the selected artist identity');
 for (const [path, marker] of [[ios + 'Views/Music/MusicView.swift', 'music.scene.choose_artist.detail'],
   [ui + 'screen/MusicScreen.kt', 'music_scene_choose_artist_detail']]) assert(read(path).includes(marker));

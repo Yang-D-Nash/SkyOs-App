@@ -50,7 +50,7 @@ struct SkydownReelNavigation<ID: Hashable>: View {
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(SkydownTactileButtonStyle())
                 .accessibilityLabel(item.title)
                 .accessibilityAddTraits(item.id == selection ? [.isSelected, .isButton] : .isButton)
             }
@@ -62,8 +62,10 @@ struct SkydownReelNavigation<ID: Hashable>: View {
                     Circle().fill(skydownRecRed).frame(width: 8, height: 8)
                     Rectangle().fill(AppColors.text(for: colorScheme)).frame(width: 2, height: 16)
                 }
-                .scaleEffect(dragX == nil ? 1 : 1.25, anchor: .top)
+                .scaleEffect(reduceMotion || dragX == nil ? 1 : 1.25, anchor: .top)
                 .offset(x: playheadX - 4)
+                .animation(reduceMotion ? nil : skydownPlayheadSpring, value: selection)
+                .animation(reduceMotion ? nil : skydownPlayheadSpring, value: dragX == nil)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
             }
@@ -80,8 +82,6 @@ struct SkydownReelNavigation<ID: Hashable>: View {
                 .padding(.top, -24)
                 .ignoresSafeArea(edges: .bottom)
         }
-        .animation(reduceMotion ? nil : skydownPlayheadSpring, value: selection)
-        .animation(reduceMotion ? nil : skydownPlayheadSpring, value: dragX == nil)
     }
 
     /// Scrubbing the timeline. Taps never start it (10 pt threshold), so buttons keep their tap.
@@ -99,10 +99,11 @@ struct SkydownReelNavigation<ID: Hashable>: View {
                 }
             }
             .onEnded { value in
-                let target = items[index(at: min(max(value.location.x, 0), width))].id
+                let targetIndex = index(at: min(max(value.location.x, 0), width))
+                let target = items.indices.contains(targetIndex) ? items[targetIndex].id : nil
                 dragX = nil
                 hoverIndex = nil
-                if target != selection { selection = target }
+                if let target, target != selection { selection = target }
             }
     }
 

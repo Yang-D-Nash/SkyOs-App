@@ -31,7 +31,7 @@ assert(native.includes('workspaceRequiresAttention') && nativeComposition.includ
 assert(native.includes('authManager.currentSessionIdentity') && native.includes('homeComposition = HomeCompositionState()') &&
   compose.includes('remember(currentUser?.id, ownerSessionGeneration)'), 'Private expansion is session-scoped');
 assert(native.includes('homeComposition.showsVideo = false') && native.includes('homeComposition.showsVideo = true') &&
-  native.includes('proxy.scrollTo("home.media"') && compose.includes('homeMediaClusterSectionIndex = 1'), 'Keep pane-aware fallback and media scroll address');
+  native.includes('proxy.scrollTo("home.media"') && compose.includes('homeMediaClusterSectionIndex = 2'), 'Keep pane-aware fallback and media scroll address');
 assert(nativeMedia.includes('if showsVideo { videoCard } else { releaseCard }') && nativeMedia.includes('MusicActivePreviewBar()') &&
   nativeMedia.includes('videoPlaybackManager.stop()') && nativeMedia.includes('playbackManager.pause()'), 'Native single lane retains transport and explicit media handoff');
 assert(compose.includes('HomeMediaSelection(showVideo, onSelectVideo)') && compose.includes('if (showVideo) {') &&

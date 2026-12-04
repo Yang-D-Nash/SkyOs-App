@@ -1,7 +1,5 @@
 package com.nash.skyos.ui.component
 
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -16,11 +14,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
@@ -30,18 +26,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.FastOutLinearInEasing
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalView
-import kotlinx.coroutines.launch
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,13 +47,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nash.skyos.R
 import com.nash.skyos.ui.theme.SkydownSectionEyebrowTextStyle
 
-private val ArrivalNight = Color(0xFF04060B)
+private val ArrivalNight = SkydownArrivalHandoffTokens.night
 private val ArrivalNavy = Color(0xFF0A1626)
 private val ArrivalDusk = Color(0xFF14273D)
 private val ArrivalCloud = Color(0xFFC9D8E6)
@@ -88,23 +76,13 @@ fun LaunchArrivalScreen(onOpenHome: () -> Unit, onOpenMusic: () -> Unit,
     val reduceMotion = rememberSkydownReduceMotion()
     var entered by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { entered = true }
-    // Einstieg als eigener Moment: sofortige Antwort (Haptik, Kamera fährt ins Licht), danach der Wechsel.
     var entering by remember { mutableStateOf(false) }
-    val push = remember { Animatable(0f) }
-    // Position des Einstiegs-Buttons; dort geht das Licht auf.
-    var entryOrigin by remember { mutableStateOf<Offset?>(null) }
-    val scope = rememberCoroutineScope()
     val view = LocalView.current
     val enter: (() -> Unit) -> Unit = enter@{ action ->
         if (entering) return@enter
         entering = true
         view.performSkydownHaptic(SkydownHapticKind.Success)
-        if (reduceMotion) action() else scope.launch {
-            push.animateTo(1f, tween(SkydownEntryTokens.pushDurationMillis, easing = FastOutLinearInEasing))
-            SkydownArrivalHandoff.origin = entryOrigin
-            SkydownArrivalHandoff.pending = true
-            action()
-        }
+        action()
     }
     val titleProgress by animateFloatAsState(if (entered || reduceMotion) 1f else 0f,
         if (reduceMotion) snap() else tween(SkydownTitleRevealTokens.durationMillis, easing = LinearEasing),
@@ -115,47 +93,27 @@ fun LaunchArrivalScreen(onOpenHome: () -> Unit, onOpenMusic: () -> Unit,
                 center = Offset(size.width / 2f, size.height * 0.36f), radius = maxOf(size.height * 0.62f, 1f)))
             drawRect(ShaderBrush(ImageShader(grain, TileMode.Repeated, TileMode.Repeated)), alpha = 0.10f,
                 blendMode = BlendMode.Overlay)
-            if (push.value > 0f) {
-                // Licht geht aus dem gedrückten Button auf und füllt den Raum.
-                val origin = entryOrigin ?: Offset(size.width / 2f, size.height * 0.7f)
-                val radius = maxOf(size.width, size.height) * SkydownEntryTokens.bloomScale / 2f * push.value.coerceAtLeast(0.04f)
-                drawRect(Brush.radialGradient(
-                    listOf(ArrivalCloud.copy(alpha = SkydownEntryTokens.lightOpacity * push.value), Color.Transparent),
-                    center = origin, radius = radius))
-            }
+            if (titleProgress < 1f) drawSkydownKinoLetterbox(titleProgress)
         }.safeDrawingPadding().testTag("launch.arrival"), contentAlignment = Alignment.TopCenter) {
             val screenHeight = maxHeight
             Column(Modifier.widthIn(max = 620.dp).fillMaxWidth().heightIn(min = screenHeight)
-                .graphicsLayer {
-                    val scale = 1f + (SkydownEntryTokens.pushScale - 1f) * push.value
-                    scaleX = scale
-                    scaleY = scale
-                }
                 .verticalScroll(rememberScrollState(), enabled = !entering)
                 .padding(horizontal = SkydownUiTokens.screenHorizontalPadding)
                 .padding(top = SkydownUiTokens.screenTopPadding, bottom = 32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.screenSectionSpacing)) {
-                // Gestaffelter Auftritt; beim Einstieg blendet alles außer „Eintreten“ aus (iOS gleich).
                 val progress = { titleProgress }
-                val exit = { push.value }
-                Box(Modifier.skydownArrivalReveal(progress, SkydownArrivalStageTokens.header, exit)) {
+                Box(Modifier.skydownArrivalReveal(progress, SkydownArrivalStageTokens.header)) {
                     ArrivalHeader()
                 }
-                Box(Modifier.graphicsLayer { alpha = 1f - push.value }) {
-                    SkydownOpeningStage(title = stringResource(R.string.arrival_tagline), message = "")
-                }
+                SkydownOpeningStage(title = stringResource(R.string.arrival_tagline), message = "")
                 SkydownArrivalEnterButton(title = stringResource(R.string.arrival_enter), progress = progress,
-                    entering = entering, ink = ArrivalNight, cloud = ArrivalCloud, onClick = { enter(onOpenHome) },
-                    modifier = Modifier.testTag("launch.open_home")
-                        .onGloballyPositioned { if (!entering) entryOrigin = it.boundsInRoot().center })
-                Box(Modifier.skydownArrivalReveal(progress, SkydownArrivalStageTokens.destinations, exit)) {
+                    ink = ArrivalNight, cloud = ArrivalCloud, onClick = { enter(onOpenHome) },
+                    modifier = Modifier.testTag("launch.open_home"))
+                Box(Modifier.skydownArrivalReveal(progress, SkydownArrivalStageTokens.destinations)) {
                     ArrivalDestinations({ enter(onOpenMusic) }, { enter(onOpenVideography) }, { enter(onOpenShop) })
                 }
             }
-            Box(Modifier.matchParentSize().clearAndSetSemantics {}.drawBehind {
-                if (titleProgress < 1f) drawSkydownKinoLetterbox(titleProgress)
-            })
         }
     }
 }
@@ -197,12 +155,4 @@ private fun ArrivalRoute(title: Int, tag: String, open: () -> Unit) {
         modifier = Modifier.heightIn(min = 48.dp).skydownPressable(interaction).testTag("launch.open.$tag")) {
         Text(stringResource(title).uppercase(), style = SkydownSectionEyebrowTextStyle, letterSpacing = 2.4.sp)
     }
-}
-
-/** Einstieg: gleiche Werte wie iOS (`SkydownEntryTokens`). */
-object SkydownEntryTokens {
-    const val pushDurationMillis = 260
-    const val pushScale = 1.06f
-    const val lightOpacity = 0.34f
-    const val bloomScale = 2.4f
 }

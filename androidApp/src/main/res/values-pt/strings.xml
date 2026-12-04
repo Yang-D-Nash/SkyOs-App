@@ -273,6 +273,7 @@
     <string name="home_manager_reminders_title">Reminders</string>
     <string name="home_manager_empty">All clear.</string>
     <string name="home_manager_rename_placeholder">New title</string>
+    <string name="home_mutation_error">Não foi possível guardar as alterações</string>
     <string name="common_refresh">Refresh</string>
     <string name="common_retry">Tentar novamente</string>
     <string name="common_search">Search</string>

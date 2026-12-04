@@ -49,6 +49,7 @@ struct MusicListeningStage: View {
                                 Text(artist).font(AppTypography.listTitle).contentTransition(.opacity)
                                     .foregroundStyle(AppColors.text(for: colorScheme))
                                     .fixedSize(horizontal: false, vertical: true)
+                                    .animation(reduceMotion ? nil : SkydownMotion.statusTransition, value: artist)
                                     .accessibilityIdentifier("music.stage.selected_artist")
                             }
                         }
@@ -65,6 +66,7 @@ struct MusicListeningStage: View {
                             .contentTransition(.opacity)
                             .foregroundStyle(AppColors.text(for: colorScheme))
                             .fixedSize(horizontal: false, vertical: true)
+                            .animation(reduceMotion ? nil : SkydownMotion.statusTransition, value: artist)
                             .accessibilityAddTraits(.isHeader)
                         if let tagline, !tagline.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                             Text(tagline)
@@ -89,7 +91,6 @@ struct MusicListeningStage: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .animation(SkydownMotion.preferredStatusTransition(accessibilityReduceMotion: reduceMotion), value: artist)
         .accessibilityIdentifier("music.catalog.hero")
     }
 

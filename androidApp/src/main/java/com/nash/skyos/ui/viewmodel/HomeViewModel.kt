@@ -25,6 +25,7 @@ import com.nash.skyos.ui.model.defaultZweizweiMusicArtists
 import com.nash.skyos.ui.model.mergeZweizweiMusicArtists
 import com.nash.skyos.productivity.ProductivityReminderNotificationCenter
 import com.skydown.shared.model.Track
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -170,35 +171,16 @@ class HomeViewModel(
         createCapture("notes", safeTitle, normalizedContent, null, onConfirmed)
     }
 
-    fun updateReminderTitle(reminderId: String, title: String) {
-        val uid = auth.currentUser?.uid ?: return
-        val normalizedTitle = title.trim()
-        if (normalizedTitle.isBlank()) return
-        viewModelScope.launch {
-            runCatching {
-                firestore.collection("users").document(uid).collection("reminders")
-                    .document(reminderId)
-                    .set(
-                        mapOf(
-                            "title" to normalizedTitle,
-                            "updatedAt" to FieldValue.serverTimestamp(),
-                        ),
-                        SetOptions.merge(),
-                    ).await()
-            }.onSuccess {
-                // Patch locally: the confirmed write changes nothing else on Home, so no re-read.
-                _uiState.update { state ->
-                    val rename = { item: ProductivityReminderItem ->
-                        if (item.id == reminderId) item.copy(title = normalizedTitle) else item
-                    }
-                    state.copy(
-                        dueTodayReminders = state.dueTodayReminders.map(rename),
-                        upcomingReminders = state.upcomingReminders.map(rename),
-                    )
+    suspend fun updateReminderTitle(reminderId: String, title: String): Boolean =
+        renameProductivityItem("reminders", reminderId, title) { normalizedTitle ->
+            _uiState.update { state ->
+                val rename = { item: ProductivityReminderItem ->
+                    if (item.id == reminderId) item.copy(title = normalizedTitle) else item
                 }
+                state.copy(dueTodayReminders = state.dueTodayReminders.map(rename),
+                    upcomingReminders = state.upcomingReminders.map(rename))
             }
         }
-    }
 
     fun deleteReminder(reminderId: String) {
         val uid = auth.currentUser?.uid ?: return
@@ -223,30 +205,14 @@ class HomeViewModel(
         }
     }
 
-    fun updateTaskTitle(taskId: String, title: String) {
-        val uid = auth.currentUser?.uid ?: return
-        val normalizedTitle = title.trim()
-        if (normalizedTitle.isBlank()) return
-        viewModelScope.launch {
-            runCatching {
-                firestore.collection("users").document(uid).collection("tasks")
-                    .document(taskId)
-                    .set(
-                        mapOf(
-                            "title" to normalizedTitle,
-                            "updatedAt" to FieldValue.serverTimestamp(),
-                        ),
-                        SetOptions.merge(),
-                    ).await()
-            }.onSuccess {
-                _uiState.update { state ->
-                    state.copy(openTasks = state.openTasks.map {
-                        if (it.id == taskId) it.copy(title = normalizedTitle) else it
-                    })
-                }
+    suspend fun updateTaskTitle(taskId: String, title: String): Boolean =
+        renameProductivityItem("tasks", taskId, title) { normalizedTitle ->
+            _uiState.update { state ->
+                state.copy(openTasks = state.openTasks.map {
+                    if (it.id == taskId) it.copy(title = normalizedTitle) else it
+                })
             }
         }
-    }
 
     fun deleteTask(taskId: String) {
         val uid = auth.currentUser?.uid ?: return
@@ -263,31 +229,15 @@ class HomeViewModel(
         }
     }
 
-    fun updateNoteTitle(noteId: String, title: String) {
-        val uid = auth.currentUser?.uid ?: return
-        val normalizedTitle = title.trim()
-        if (normalizedTitle.isBlank()) return
-        viewModelScope.launch {
-            runCatching {
-                firestore.collection("users").document(uid).collection("notes")
-                    .document(noteId)
-                    .set(
-                        mapOf(
-                            "title" to normalizedTitle,
-                            "updatedAt" to FieldValue.serverTimestamp(),
-                        ),
-                        SetOptions.merge(),
-                    ).await()
-            }.onSuccess {
-                // Renaming bumps updatedAt, so the note moves to the top like the server order would show it.
-                _uiState.update { state ->
-                    val renamed = state.recentNotes.firstOrNull { it.id == noteId } ?: return@update state
-                    state.copy(recentNotes = listOf(renamed.copy(title = normalizedTitle, updatedAt = Date())) +
-                        state.recentNotes.filterNot { it.id == noteId })
-                }
+    suspend fun updateNoteTitle(noteId: String, title: String): Boolean =
+        renameProductivityItem("notes", noteId, title) { normalizedTitle ->
+            _uiState.update { state ->
+                val renamed = state.recentNotes.firstOrNull { it.id == noteId } ?: return@update state
+                // Match the server's updatedAt ordering after a confirmed rename.
+                state.copy(recentNotes = listOf(renamed.copy(title = normalizedTitle, updatedAt = Date())) +
+                    state.recentNotes.filterNot { it.id == noteId })
             }
         }
-    }
 
     fun deleteNote(noteId: String) {
         val uid = auth.currentUser?.uid ?: return
@@ -302,6 +252,30 @@ class HomeViewModel(
             }
             refreshProductivity()
         }
+    }
+
+    private suspend fun renameProductivityItem(
+        collection: String, id: String, title: String, onConfirmed: (String) -> Unit,
+    ): Boolean {
+        val session = reminderSession() ?: return false
+        val normalizedTitle = title.trim()
+        if (normalizedTitle.isBlank()) return false
+        // The ViewModel owns an accepted write even if the sheet closes while awaiting it.
+        return viewModelScope.async {
+            if (reminderSession() != session) return@async false
+            try {
+                firestore.collection("users").document(session.uid).collection(collection).document(id)
+                    .set(mapOf("title" to normalizedTitle, "updatedAt" to FieldValue.serverTimestamp()), SetOptions.merge())
+                    .await()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                return@async false
+            }
+            if (reminderSession() != session) return@async false
+            onConfirmed(normalizedTitle)
+            true
+        }.await()
     }
 
     private suspend fun loadProductivitySnapshot(generation: Long) {

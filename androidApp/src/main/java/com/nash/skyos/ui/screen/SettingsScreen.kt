@@ -75,6 +75,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.Dp
@@ -5079,31 +5080,50 @@ private fun SettingsUtilityRow(
     onOpenPrivacy: () -> Unit,
     onOpenOrders: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-    ) {
-        SettingsUtilityChip(
-            label = if (isOwner) stringResource(R.string.settings_utility_payments) else stringResource(R.string.settings_utility_support),
-            icon = if (isOwner) Icons.Default.CreditCard else Icons.Default.Email,
-            accent = MaterialTheme.colorScheme.primary,
-            onClick = onOpenPayments,
-            modifier = Modifier.weight(1f),
-        )
-        SettingsUtilityChip(
-            label = stringResource(R.string.settings_utility_privacy),
-            icon = Icons.Default.Lock,
-            accent = MaterialTheme.colorScheme.secondary,
-            onClick = onOpenPrivacy,
-            modifier = Modifier.weight(1f),
-        )
-        SettingsUtilityChip(
-            label = stringResource(R.string.home_utility_orders),
-            icon = Icons.Default.LocalShipping,
-            accent = MaterialTheme.colorScheme.tertiary,
-            onClick = onOpenOrders,
-            modifier = Modifier.weight(1f),
-        )
+    val firstLabel = if (isOwner) stringResource(R.string.settings_utility_payments) else stringResource(R.string.settings_utility_support)
+    val privacyLabel = stringResource(R.string.settings_utility_privacy)
+    val ordersLabel = stringResource(R.string.home_utility_orders)
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val gap = SkydownUiTokens.stackSpacingMicro
+        // Passt ein Name nicht in eine Zeile, zeigt die Reihe nur Symbole (Name per Gedrückthalten).
+        val showsLabels = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f ||
+            com.nash.skyos.ui.component.rememberLabelsFitOneLine(
+                labels = listOf(firstLabel, privacyLabel, ordersLabel),
+                style = MaterialTheme.typography.labelLarge,
+                slotWidth = (maxWidth - gap * 2) / 3,
+                reserved = com.nash.skyos.ui.component.SkydownActionTokens.horizontalPadding * 2 +
+                    com.nash.skyos.ui.component.SkydownActionTokens.indicatorSize +
+                    com.nash.skyos.ui.component.SkydownActionTokens.contentSpacing,
+            )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(gap),
+        ) {
+            SettingsUtilityChip(
+                label = firstLabel,
+                icon = if (isOwner) Icons.Default.CreditCard else Icons.Default.Email,
+                accent = MaterialTheme.colorScheme.primary,
+                onClick = onOpenPayments,
+                showsLabel = showsLabels,
+                modifier = Modifier.weight(1f),
+            )
+            SettingsUtilityChip(
+                label = privacyLabel,
+                icon = Icons.Default.Lock,
+                accent = MaterialTheme.colorScheme.secondary,
+                onClick = onOpenPrivacy,
+                showsLabel = showsLabels,
+                modifier = Modifier.weight(1f),
+            )
+            SettingsUtilityChip(
+                label = ordersLabel,
+                icon = Icons.Default.LocalShipping,
+                accent = MaterialTheme.colorScheme.tertiary,
+                onClick = onOpenOrders,
+                showsLabel = showsLabels,
+                modifier = Modifier.weight(1f),
+            )
+        }
     }
 }
 
@@ -5113,17 +5133,18 @@ private fun SettingsUtilityChip(
     icon: ImageVector,
     accent: androidx.compose.ui.graphics.Color,
     onClick: () -> Unit,
+    showsLabel: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    BrandActionButton(
-        text = label,
-        onClick = onClick,
-        accent = accent,
-        icon = icon,
-        filled = false,
-        compact = true,
-        modifier = modifier,
-    )
+    if (showsLabel) {
+        BrandActionButton(text = label, onClick = onClick, accent = accent, icon = icon, filled = false, compact = true,
+            maxLines = 1, modifier = modifier)
+    } else androidx.compose.foundation.layout.Box(modifier) {
+        com.nash.skyos.ui.component.SkydownIconLabelTooltip(label) {
+            BrandActionButton(text = "", onClick = onClick, accent = accent, icon = icon, filled = false, compact = true,
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = label })
+        }
+    }
 }
 
 

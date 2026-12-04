@@ -11,6 +11,8 @@ import com.nash.skyos.ui.component.SkydownAnimatedIcon
 import com.nash.skyos.ui.component.rememberSkydownSheetState
 import androidx.compose.foundation.layout.wrapContentWidth
 import com.nash.skyos.ui.component.SkydownHeroRegistry
+import com.nash.skyos.ui.component.SkydownHapticKind
+import com.nash.skyos.ui.component.performSkydownHaptic
 import com.nash.skyos.ui.component.SkydownHeroSourceId
 import com.nash.skyos.ui.component.SkydownHeroStage
 import com.nash.skyos.ui.component.rememberSkydownHeroStageState
@@ -66,6 +68,8 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Stop
@@ -81,11 +85,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -103,9 +109,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -1487,6 +1496,40 @@ private fun AiPromptActionCard(
     }
 }
 
+@Composable
+private fun AiReplyCopyAction(message: AiMessage) {
+    val context = LocalContext.current
+    val view = LocalView.current
+    val copiedText = stringResource(R.string.ai_feedback_copied)
+    var copied by remember(message.id) { mutableStateOf(false) }
+    var copyFeedbackGeneration by remember(message.id) { mutableIntStateOf(0) }
+    LaunchedEffect(message.id, copyFeedbackGeneration) {
+        if (copied) {
+            delay(1_400)
+            copied = false
+        }
+    }
+    TextButton(
+        onClick = {
+            copyAiText(context, "22kydwn Bot", message.text)
+            copied = true
+            copyFeedbackGeneration++
+            view.performSkydownHaptic(SkydownHapticKind.Success)
+        },
+        modifier = Modifier.semantics { if (copied) liveRegion = LiveRegionMode.Polite },
+    ) {
+        SkydownAnimatedIcon(
+            if (copied) Icons.Default.Check else Icons.Default.ContentCopy,
+            contentDescription = null,
+            modifier = Modifier.size(16.dp),
+        )
+        Text(
+            if (copied) copiedText else stringResource(R.string.ai_action_copy),
+            modifier = Modifier.padding(start = SkydownUiTokens.stackSpacingMicro),
+        )
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AiMessageBubble(
@@ -1497,7 +1540,6 @@ fun AiMessageBubble(
 ) {
     val context = LocalContext.current
     val generatedVisualContentDescription = stringResource(R.string.ai_generated_visual_cd)
-    val feedbackCopiedText = stringResource(R.string.ai_feedback_copied)
     val feedbackShareOpenedText = stringResource(R.string.ai_feedback_share_opened)
     val isUser = message.role == AiMessageRole.User
     val replyActivity = com.nash.skyos.ui.model.AiReplyActivityPresentation.resolve(
@@ -1637,14 +1679,7 @@ fun AiMessageBubble(
                         horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
                         verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
                     ) {
-                        BrandStatusChip(
-                                text = stringResource(R.string.ai_action_copy),
-                            accent = MaterialTheme.colorScheme.primary,
-                            onClick = {
-                                copyAiText(context, "22kydwn Bot", message.text)
-                                onFeedback(feedbackCopiedText, ToastType.Success)
-                            },
-                        )
+                        AiReplyCopyAction(message)
 
                         BrandStatusChip(
                                 text = stringResource(R.string.ai_action_share),

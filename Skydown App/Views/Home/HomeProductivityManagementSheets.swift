@@ -6,6 +6,8 @@ private struct HomeManageableItemRow: View {
     let title: String
     let subtitle: String?
     let isEditing: Bool
+    let isSaving: Bool
+    @FocusState private var titleFocused: Bool
     @Binding var draftTitle: String
     let fieldPlaceholder: String
     let onEdit: () -> Void
@@ -53,6 +55,7 @@ private struct HomeManageableItemRow: View {
                         action: onEdit
                     )
                     .accessibilityLabel(editAccessibilityLabel)
+                    .disabled(isEditing)
 
                     SkydownBrandActionButton(
                         title: "",
@@ -74,6 +77,9 @@ private struct HomeManageableItemRow: View {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
                     TextField(fieldPlaceholder, text: $draftTitle)
                         .textInputAutocapitalization(.sentences)
+                        .focused($titleFocused)
+                        .submitLabel(.done)
+                        .onSubmit(onSave)
                         .padding(12)
                         .background(AppColors.secondaryBackground(for: colorScheme).opacity(0.55))
                         .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.compactRadius, style: .continuous))
@@ -81,6 +87,8 @@ private struct HomeManageableItemRow: View {
                         title: AppLocalized.text("common.save", fallback: "Save"),
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
+                        isEnabled: !draftTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                        isLoading: isSaving,
                         font: .caption.weight(.semibold),
                         cornerRadius: SkydownLayout.compactRadius,
                         verticalPadding: 10,
@@ -88,6 +96,7 @@ private struct HomeManageableItemRow: View {
                     )
                     .accessibilityLabel(AppLocalized.text("common.save", fallback: "Save"))
                 }
+                .onAppear { titleFocused = true }
                 .transition(
                     reduceMotion
                         ? .opacity
@@ -181,6 +190,7 @@ private struct HomeManageableListSheet<Item: Identifiable>: View where Item.ID =
 
     @Environment(\.dismiss) private var dismiss
     @StateObject private var mutation = HomeProductivityMutationStore()
+    @State private var savingID: String?
     @State private var editingID: String?
     @State private var draftTitle: String = ""
 
@@ -200,6 +210,7 @@ private struct HomeManageableListSheet<Item: Identifiable>: View where Item.ID =
                             title: rowTitle,
                             subtitle: rowSubtitle,
                             isEditing: editingID == item.id,
+                            isSaving: savingID == item.id,
                             draftTitle: $draftTitle,
                             fieldPlaceholder: AppLocalized.text("home.manager.rename_placeholder", fallback: "New title"),
                             onEdit: {
@@ -220,8 +231,10 @@ private struct HomeManageableListSheet<Item: Identifiable>: View where Item.ID =
                             },
                             onSave: {
                                 let normalized = draftTitle.trimmingCharacters(in: .whitespacesAndNewlines)
-                                guard !normalized.isEmpty else { return }
+                                guard !normalized.isEmpty, savingID == nil, !mutation.isSaving else { return }
+                                savingID = item.id
                                 Task {
+                                    defer { savingID = nil }
                                     guard await mutation.perform({ try await onUpdateTitle(item.id, normalized) }) else { return }
                                     await MainActor.run {
                                         withAnimation(
@@ -241,7 +254,7 @@ private struct HomeManageableListSheet<Item: Identifiable>: View where Item.ID =
             .padding(.horizontal, SkydownLayout.screenHorizontalPadding - 4)
             .padding(.vertical, 8)
         }
-        .modifier(HomeProductivityMutationFeedback(store: mutation))
+        .modifier(HomeProductivityMutationFeedback(store: mutation, showsSavingInset: savingID == nil))
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .skydownNavigationChrome(colorScheme: colorScheme)

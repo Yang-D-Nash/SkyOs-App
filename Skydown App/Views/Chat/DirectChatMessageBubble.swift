@@ -8,6 +8,7 @@ struct DirectChatMessageBubble: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var copyFeedbackID: UUID?
 
     var body: some View {
         VStack(spacing: 14) {
@@ -26,8 +27,14 @@ struct DirectChatMessageBubble: View {
                         .accessibilityLabel("\(message.own ? "Du" : peerName): \(message.text)")
                         .accessibilityValue("\(message.sentAt.formatted(date: .abbreviated, time: .shortened))\(highlighted ? ", Ausgewählter Suchtreffer" : "")")
                     HStack(spacing: 4) {
-                        Text(message.sentAt, format: .dateTime.hour().minute())
-                            .font(.caption2.monospacedDigit())
+                        if copyFeedbackID != nil {
+                            Label(AppLocalized.text("share.text_copied", fallback: "Text copied"), systemImage: "doc.on.doc")
+                                .font(.caption2.weight(.semibold))
+                                .accessibilityHidden(true)
+                        } else {
+                            Text(message.sentAt, format: .dateTime.hour().minute())
+                                .font(.caption2.monospacedDigit())
+                        }
                         if message.own {
                             Image(systemName: "checkmark").font(.caption2.weight(.semibold))
                                 .accessibilityLabel("Vom Server bestätigt")
@@ -41,15 +48,30 @@ struct DirectChatMessageBubble: View {
                     : AppColors.secondaryBackground(for: scheme), in: RoundedRectangle(cornerRadius: 18))
                 .overlay(RoundedRectangle(cornerRadius: 18).stroke(highlighted ? AppColors.accent(for: scheme) : .clear, lineWidth: 2)
                     .allowsHitTesting(false).accessibilityHidden(true))
-                .contextMenu { DirectChatMessageActions(text: message.text) }
+                .contextMenu { DirectChatMessageActions(text: message.text, onCopy: copyMessage) }
                 .accessibilityAction(named: Text(AppLocalized.text("share.copy_text", fallback: "Copy text"))) {
-                    DirectChatMessageActions.copy(message.text)
+                    copyMessage()
                 }
                 .animation(reduceMotion ? nil : SkydownMotion.microInteraction, value: highlighted)
+                .animation(reduceMotion ? nil : SkydownMotion.microInteraction, value: copyFeedbackID != nil)
+                .task(id: copyFeedbackID) {
+                    guard copyFeedbackID != nil else { return }
+                    do {
+                        try await Task.sleep(for: .milliseconds(1400))
+                        try Task.checkCancellation()
+                        copyFeedbackID = nil
+                    } catch { return }
+                }
+                .onDisappear { copyFeedbackID = nil }
                 .frame(maxWidth: 320, alignment: message.own ? .trailing : .leading)
                 if !message.own { Spacer(minLength: typeSize.isAccessibilitySize ? 12 : 40) }
             }
         }
         .padding(.vertical, 2)
+    }
+
+    private func copyMessage() {
+        DirectChatMessageActions.copy(message.text)
+        copyFeedbackID = UUID()
     }
 }

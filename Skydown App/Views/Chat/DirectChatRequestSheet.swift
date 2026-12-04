@@ -18,26 +18,22 @@ struct DirectChatRequestSheet: View {
         let phase = SkydownActionPhase(isEnabled: issue == nil, isLoading: busy)
         let ink = phase.preservesIntentAppearance ? material.foreground : AppColors.secondaryText(for: scheme)
         NavigationStack {
+            // Ein Titel, ein Feld, ein Hinweis (Owner 04.12.): keine zweite Überschrift über dem Feld.
             Form {
-                SkydownWorldSectionHeader(colorScheme: scheme, section: "Chats", title: "Neuer Chat",
-                    message: "Du sendest zunächst eine Anfrage. Der Kontakt entscheidet, ob ihr miteinander schreibt.", world: .connection) { EmptyView() }
-                    .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
-                Section("Wem möchtest du schreiben?") {
-                    SkydownTextInput(title: "Exakter Chatname", text: $recipient, colorScheme: scheme,
+                Section {
+                    SkydownTextInput(title: "Chatname", text: $recipient, colorScheme: scheme,
                         placeholder: "@skydown_22", capitalization: .never, showsKeyboardDone: false)
                         .disabled(busy)
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
                         .submitLabel(.done)
-                    Text("Ein führendes @ kannst du mitkopieren. Es gibt kein öffentliches Nutzerverzeichnis.")
-                        .font(.footnote).foregroundStyle(.secondary)
                     if !recipient.isEmpty, let issue {
                         Text(issue).font(.footnote).foregroundStyle(AppColors.error(for: scheme))
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                } footer: {
+                    Text("Gib den genauen Chatnamen ein. Es gibt kein öffentliches Verzeichnis – dein Kontakt nimmt die Anfrage an, bevor ihr schreibt.")
                 }
                 Section {
-                    Text("Der Kontakt muss deine Anfrage annehmen, bevor Nachrichten möglich sind.")
-                        .font(.subheadline)
                     if let error { DirectChatNotice(message: error) }
                     Button {
                         guard !busy, DirectChatRecipient.issue(recipient, ownHandle: ownHandle) == nil else { return }

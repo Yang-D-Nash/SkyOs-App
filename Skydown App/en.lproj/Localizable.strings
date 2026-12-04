@@ -98,9 +98,9 @@
 "ai.welcome.title" = "Your next idea.";
 "ai.hub.access_details" = "AI access and information";
 "ai.welcome.subtitle" = "Tell us what you have in mind. Make the next step clear.";
-"ai.welcome.copy" = "Refine a text";
+"ai.welcome.copy" = "Polish text";
 "ai.welcome.release" = "Plan a release";
-"ai.welcome.video" = "Develop a video";
+"ai.welcome.video" = "Video idea";
 "ai.welcome.hint" = "Suggestions only fill your draft. You decide what to send.";
 "ai.welcome.copy.prompt" = "Help me make a text clearer and suitable for my brand. First ask for my draft and target audience.";
 "ai.welcome.release.prompt" = "Help me plan a music release. First ask for the date, my goal and available assets.";
@@ -2229,9 +2229,9 @@
 "ai.intent.agent.briefing" = "Agent · Briefing";
 "ai.intent.revert_hint" = "Tap to send as text instead";
 "ai.hub.back_to_chat" = "Back to chat";
-"ai.welcome.image" = "Create an image";
+"ai.welcome.image" = "Create image";
 "ai.welcome.image.prompt" = "Create an image of ";
-"ai.welcome.reminder" = "Task or reminder";
+"ai.welcome.reminder" = "Reminder";
 "ai.welcome.reminder.prompt" = "Remind me ";
 "ai.welcome.workflows" = "Automations";
 "auth.login.or" = "or";
@@ -2251,3 +2251,10 @@
 "cart.selection.empty.title" = "Your cart is empty.";
 "cart.selection.empty.body" = "Pick a piece in the shop, then come back here to check out.";
 "cart.selection.title" = "Your selection";
+"ai.history.untitled_format" = "Chat from %@";
+"ai.sessions.new" = "New chat";
+"ai.sessions.delete_all" = "Delete all chats";
+"ai.sessions.delete_all.title" = "Delete all chats?";
+"ai.sessions.delete_all.message" = "All chats will be deleted on all your devices. This cannot be undone.";
+"ai.sessions.delete_one.title" = "Delete this chat?";
+"ai.welcome.cowriter" = "Open rap co-writer";

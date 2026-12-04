@@ -156,7 +156,10 @@ fun AiConversationSessionsSheet(
     onSelectSession: (String) -> Unit,
     onRenameActiveSession: () -> Boolean,
     onDeleteActiveSession: () -> Unit,
+    onDeleteSession: ((String) -> Boolean)? = null,
+    onDeleteAllSessions: (() -> Boolean)? = null,
 ) {
     AiConversationSessionsContent(title, contextKey, sessions, activeSessionId, renameDraft, accent, enabled,
-        onRenameDraftChanged, onDismiss, onSelectSession, onRenameActiveSession, onDeleteActiveSession)
+        onRenameDraftChanged, onDismiss, onSelectSession, onRenameActiveSession, onDeleteActiveSession,
+        onDeleteSession, onDeleteAllSessions)
 }

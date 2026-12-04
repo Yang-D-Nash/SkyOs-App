@@ -2249,4 +2249,18 @@ WhatsApp: %3$s
     <string name="ai_dictation_unavailable_message">現在、音声認識を利用できません。しばらくしてからもう一度お試しください。</string>
     <string name="ai_dictation_close">閉じる</string>
     <string name="ai_thread_followup_placeholder">何をしたいですか？</string>
+    <string name="ai_sessions_delete_all">すべてのチャットを削除</string>
+    <string name="ai_sessions_delete_all_title">すべてのチャットを削除しますか？</string>
+    <string name="ai_sessions_delete_all_message">すべてのデバイスからすべてのチャットが削除されます。元に戻せません。</string>
+    <string name="ai_sessions_delete_one_title">このチャットを削除しますか？</string>
+    <string name="ai_history_delete_error">Chat deletion could not be confirmed. Please reload your history.</string>
+    <string name="ai_history_untitled_format">%1$s のチャット</string>
+    <string name="ai_sessions_new">新しいチャット</string>
+    <string name="ai_sessions_item_delete">Delete</string>
+    <string name="ai_welcome_cowriter">ラップ共作を開く</string>
+    <string name="ai_welcome_copy">文章を整える</string>
+    <string name="ai_welcome_release">リリース計画</string>
+    <string name="ai_welcome_video">動画のアイデア</string>
+    <string name="ai_welcome_image">画像を作成</string>
+    <string name="ai_welcome_reminder">リマインダー</string>
 </resources>

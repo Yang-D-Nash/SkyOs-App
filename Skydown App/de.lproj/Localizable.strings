@@ -74,9 +74,9 @@
 "ai.welcome.title" = "Deine nächste Idee.";
 "ai.hub.access_details" = "KI-Zugang und Hinweise";
 "ai.welcome.subtitle" = "Schreib, was du vorhast. Wir machen den nächsten Schritt klar.";
-"ai.welcome.copy" = "Einen Text verfeinern";
-"ai.welcome.release" = "Einen Release planen";
-"ai.welcome.video" = "Ein Video entwickeln";
+"ai.welcome.copy" = "Text verfeinern";
+"ai.welcome.release" = "Release planen";
+"ai.welcome.video" = "Video-Idee";
 "ai.welcome.hint" = "Die Vorschläge füllen nur deinen Entwurf. Du entscheidest, was du sendest.";
 "ai.welcome.copy.prompt" = "Hilf mir, einen Text klarer und markentauglich zu formulieren. Frage zuerst nach meinem Entwurf und der Zielgruppe.";
 "ai.welcome.release.prompt" = "Hilf mir, einen Musikrelease zu planen. Frage zuerst nach dem Datum, meinem Ziel und vorhandenen Assets.";
@@ -2325,9 +2325,9 @@
 "ai.intent.agent.briefing" = "Agent · Briefing";
 "ai.intent.revert_hint" = "Tippen, um stattdessen als Text zu senden";
 "ai.hub.back_to_chat" = "Zurück zum Chat";
-"ai.welcome.image" = "Ein Bild erstellen";
+"ai.welcome.image" = "Bild erstellen";
 "ai.welcome.image.prompt" = "Mach ein Bild von ";
-"ai.welcome.reminder" = "Aufgabe & Erinnerung";
+"ai.welcome.reminder" = "Erinnerung";
 "ai.welcome.reminder.prompt" = "Erinnere mich ";
 "ai.welcome.workflows" = "Automationen";
 "auth.login.or" = "oder";
@@ -2353,3 +2353,10 @@
 "profile.upload.avatar.detail" = "Dein Profilbild wird vorbereitet und hochgeladen.";
 "profile.upload.gallery.title" = "Bild wird hochgeladen";
 "profile.upload.gallery.detail" = "Das Bild erscheint gleich in deiner Galerie.";
+"ai.history.untitled_format" = "Chat vom %@";
+"ai.sessions.new" = "Neuer Chat";
+"ai.sessions.delete_all" = "Alle Chats löschen";
+"ai.sessions.delete_all.title" = "Alle Chats löschen?";
+"ai.sessions.delete_all.message" = "Alle Chats werden auf allen deinen Geräten gelöscht. Das lässt sich nicht rückgängig machen.";
+"ai.sessions.delete_one.title" = "Diesen Chat löschen?";
+"ai.welcome.cowriter" = "Rap-Co-Writer öffnen";

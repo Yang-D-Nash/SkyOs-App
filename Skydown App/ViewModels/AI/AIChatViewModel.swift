@@ -623,7 +623,14 @@ final class AIChatViewModel: ObservableObject {
         invalidateConversation(cancelActiveRequest: true)
         messages = []
         lastDecision = nil
-        let newSession = historyStore.createSession(
+        // Kein Verlauf voller leerer „Neuer Chat“-Einträge (Owner 04.12.): Ein Chat behält den Standardtitel nur,
+        // solange er nie eine Nachricht hatte (die erste Frage benennt ihn). Ein solcher leerer Chat wird
+        // wiederverwendet statt bei jedem Start einen weiteren anzulegen; neu angelegte bleiben lokal, bis die
+        // erste Nachricht gespeichert ist (das Speichern synchronisiert die Sitzung mit).
+        let newSession = historyStore.sessionRecords(for: currentUserKey, source: .bot).first {
+            $0.title == AIScriptHistoryStore.defaultSessionTitle &&
+                historyStore.entries(for: currentUserKey, source: .bot, sessionID: $0.id).isEmpty
+        } ?? historyStore.createSession(
             userKey: currentUserKey,
             source: .bot,
             title: AIScriptHistoryStore.defaultSessionTitle
@@ -631,7 +638,6 @@ final class AIChatViewModel: ObservableObject {
         currentSessionID = newSession.id
         historyWindow.selectSession(newSession.id)
         refreshConversationMetadata(preferredSessionID: newSession.id)
-        syncSessionToRemote(newSession)
         phase = draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? .idle : .typing
     }
 
@@ -677,17 +683,52 @@ final class AIChatViewModel: ObservableObject {
     func deleteActiveConversation() -> Bool {
         guard !isHistoryActionBusy, let currentSessionID,
               sessions.contains(where: { $0.id == currentSessionID }) else { return false }
+        return deleteConversation(currentSessionID)
+    }
+
+    /// Löscht einen beliebigen Chat aus dem Verlauf; der offene Chat bleibt offen, wenn ein anderer gelöscht wird.
+    @discardableResult
+    func deleteConversation(_ sessionID: UUID) -> Bool {
+        guard !isHistoryActionBusy, sessions.contains(where: { $0.id == sessionID }) else { return false }
+        let isActive = sessionID == currentSessionID
+        if isActive { invalidateConversation(cancelActiveRequest: true) }
+        historyWindow.excludeSession(sessionID)
+        historyStore.deleteSession(userKey: currentUserKey, source: .bot, sessionID: sessionID)
+        if isActive {
+            messages = []
+            lastDecision = nil
+            restoreConversationState()
+        } else {
+            refreshConversationMetadata(preferredSessionID: currentSessionID)
+        }
+        deleteSessionFromRemote(sessionID)
+        return true
+    }
+
+    /// „Alle Chats löschen“ (Owner 04.12.): lokal sofort, in der Cloud auch die nicht geladenen Chats.
+    @discardableResult
+    func deleteAllConversations() -> Bool {
+        guard !isHistoryActionBusy else { return false }
         invalidateConversation(cancelActiveRequest: true)
-        historyWindow.excludeSession(currentSessionID)
-        historyStore.deleteSession(
-            userKey: currentUserKey,
-            source: .bot,
-            sessionID: currentSessionID
-        )
+        for session in historyStore.sessionRecords(for: currentUserKey, source: .bot) {
+            historyWindow.excludeSession(session.id)
+            historyStore.deleteSession(userKey: currentUserKey, source: .bot, sessionID: session.id)
+        }
         messages = []
         lastDecision = nil
         restoreConversationState()
-        deleteSessionFromRemote(currentSessionID)
+        guard let currentUserID else { return true }
+        let userKey = currentUserKey
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            do {
+                try await syncService.deleteAllSessions(userID: currentUserID, source: .bot)
+            } catch {
+                guard self.currentUserID == currentUserID, self.currentUserKey == userKey else { return }
+                historyWindow.reload()
+                showUserToast(AppLocalized.text("ai.history.delete_error", fallback: "Chat deletion could not be confirmed. Please reload your history."), style: .error)
+            }
+        }
         return true
     }
 

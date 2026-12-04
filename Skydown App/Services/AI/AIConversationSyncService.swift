@@ -125,6 +125,28 @@ final class FirestoreAIConversationSyncService: AIConversationSyncServicing {
         try await batch.commit()
     }
 
+    /// „Alle Chats löschen“ (Owner 04.12.), auch ungeladene; ein währenddessen begonnener Chat bleibt (Zeitgrenze).
+    func deleteAllSessions(userID: String, source: AIScriptHistorySource) async throws {
+        try assertAccount(userID)
+        let startedAt = Timestamp(date: .now)
+        let headers = try await sessionsCollection(for: userID).whereField("source", isEqualTo: source.rawValue)
+            .getDocuments(source: .server)
+        for id in headers.documents.compactMap({ UUID(uuidString: $0.documentID) }) {
+            try await deleteSession(userID: userID, sessionID: id)
+        }
+        for _ in 0..<50 {
+            try assertAccount(userID)
+            let page = try await entriesCollection(for: userID).whereField("source", isEqualTo: source.rawValue)
+                .whereField("createdAt", isLessThan: startedAt).order(by: "createdAt", descending: true)
+                .limit(to: 200).getDocuments(source: .server)
+            if page.isEmpty { return }
+            let batch = firestore.batch()
+            page.documents.forEach { batch.deleteDocument($0.reference) }
+            try await batch.commit()
+        }
+        throw NSError(domain: "AIHistoryDeletion", code: 2, userInfo: [NSLocalizedDescriptionKey: "History deletion needs another attempt."])
+    }
+
     func pruneHistory(userID: String, source: AIScriptHistorySource, retentionDays: Int) async throws {
         try assertAccount(userID)
         guard maintenanceGate.begin(uid: userID, source: source, retentionDays: retentionDays) else { return }

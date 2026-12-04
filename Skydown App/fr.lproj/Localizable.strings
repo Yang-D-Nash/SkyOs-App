@@ -1560,3 +1560,15 @@
 "cart.selection.empty.title" = "Ton panier est vide.";
 "cart.selection.empty.body" = "Choisis un article dans la boutique, puis reviens ici pour finaliser.";
 "cart.selection.title" = "Ta sélection";
+"ai.history.untitled_format" = "Chat du %@";
+"ai.sessions.new" = "Nouveau chat";
+"ai.sessions.delete_all" = "Supprimer tous les chats";
+"ai.sessions.delete_all.title" = "Supprimer tous les chats ?";
+"ai.sessions.delete_all.message" = "Tous les chats seront supprimés sur tous tes appareils. Action irréversible.";
+"ai.sessions.delete_one.title" = "Supprimer ce chat ?";
+"ai.welcome.cowriter" = "Ouvrir le co-auteur rap";
+"ai.welcome.copy" = "Peaufiner un texte";
+"ai.welcome.release" = "Planifier une sortie";
+"ai.welcome.video" = "Idée vidéo";
+"ai.welcome.image" = "Créer une image";
+"ai.welcome.reminder" = "Rappel";

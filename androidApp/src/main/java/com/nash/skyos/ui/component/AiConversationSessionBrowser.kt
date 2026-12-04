@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -25,8 +26,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.nash.skyos.R
@@ -37,21 +36,25 @@ import com.nash.skyos.ui.model.AiConversationSessionWindowState
 /** Local filtering and bounded paging only; no listener, reload or network paging. */
 @Composable
 internal fun AiConversationSessionBrowser(contextKey: String, sessions: List<AiConversationHistorySessionSnapshot>,
-    activeSessionId: String?, accent: Color, enabled: Boolean, onSelectSession: (String) -> Unit) {
+    activeSessionId: String?, accent: Color, enabled: Boolean, onSelectSession: (String) -> Unit,
+    onDeleteSession: ((AiConversationHistorySessionSnapshot) -> Unit)? = null) {
+    // Leere Chats (Standardtitel, nie eine Nachricht) erscheinen nicht im Verlauf – außer dem offenen (wie iOS).
+    val listed = sessions.filter { it.sessionId == activeSessionId || !(it.promptCount == 0 && it.preview.isBlank() &&
+        it.title == com.nash.skyos.data.AiConversationHistorySession.DEFAULT_SESSION_TITLE) }
     var state by remember(contextKey) { mutableStateOf(AiConversationSessionWindowState(contextKey)) }
     val scoped = state.scopedTo(contextKey)
-    val window = AiConversationSessionWindow(sessions.map { AiConversationSessionWindow.Item(it.sessionId, it.title) },
+    val window = AiConversationSessionWindow(listed.map { AiConversationSessionWindow.Item(it.sessionId, it.title) },
         query = scoped.query, requestedPage = scoped.page)
     val visibleIds = window.visibleIDs.toSet()
     val focus = LocalFocusManager.current
     LaunchedEffect(contextKey, sessions) { state = state.scopedTo(contextKey).clampedTo(window) }
-    Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill)) {
-        Text(stringResource(R.string.ai_sessions_label), style = MaterialTheme.typography.titleMedium,
-            color = accent, modifier = Modifier.semantics { heading() })
-        SkydownPremiumTextField(value = scoped.query, onValueChange = { state = scoped.searching(it) },
+    Column {
+        // Eine Suchzeile statt Überschrift + Feldtitel (Owner 04.12.); erst ab mehreren Chats.
+        if (listed.size > 4) SkydownPremiumTextField(value = scoped.query, onValueChange = { state = scoped.searching(it) },
             label = stringResource(R.string.ai_sessions_search), leadingIcon = Icons.Default.Search,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }))
+            keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
+            modifier = Modifier.padding(bottom = SkydownUiTokens.stackSpacingPill))
         if (window.pageCount > 1) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically) {
@@ -70,13 +73,12 @@ internal fun AiConversationSessionBrowser(contextKey: String, sessions: List<AiC
             SkydownPremiumStatePanel(title = stringResource(R.string.ai_sessions_label),
                 body = stringResource(if (sessions.isEmpty()) R.string.ai_sessions_loaded_empty else R.string.ai_sessions_no_match),
                 statusIndicator = { SkydownLottieAccent(SkydownLottieCue.Guidance, accent, Modifier.size(24.dp)) })
-        } else sessions.filter { it.sessionId in visibleIds }.forEach { session ->
+        } else listed.filter { it.sessionId in visibleIds }.forEach { session ->
             key(session.sessionId) {
                 AiConversationSessionRow(session, session.sessionId == activeSessionId, accent, enabled,
-                    onSelect = { onSelectSession(session.sessionId) })
+                    onSelect = { onSelectSession(session.sessionId) },
+                    onDelete = onDeleteSession?.let { { it(session) } })
             }
         }
-        Text(stringResource(R.string.ai_sessions_loaded_scope), style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

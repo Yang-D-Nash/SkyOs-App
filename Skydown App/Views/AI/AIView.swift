@@ -174,24 +174,30 @@ struct AIView: View {
                     if viewModel.openConversation(sessionID) { showingConversationSessions = false }
                 },
                 onRenameActiveSession: renameActiveConversation,
-                onDeleteActiveSession: requestConversationDeletion
+                onDeleteActiveSession: { },
+                onDeleteSession: { viewModel.deleteConversation($0) },
+                onDeleteAllSessions: { viewModel.deleteAllConversations() }
             )
             .skydownSheet(.browse)
         }
         .confirmationDialog(
-            AppLocalized.text("agent.delete_chat.title", fallback: "Delete active chat?"),
+            AppLocalized.text("ai.sessions.delete_all.title", fallback: "Delete all chats?"),
             isPresented: Binding(get: { pendingDeleteContext != nil }, set: { if !$0 { pendingDeleteContext = nil } }),
             titleVisibility: .visible,
             presenting: pendingDeleteContext
         ) { target in
+            // Im „…“-Menü steht „Alle Chats löschen“ (Owner 04.12.); einzelne Chats löscht man im Verlauf.
             Button(AppLocalized.text("agent.delete_chat.confirm", fallback: "Delete"), role: .destructive) {
-                if target.allows(current: historyActionContext, busy: viewModel.isHistoryActionBusy), viewModel.deleteActiveConversation() {
+                if target.allows(current: historyActionContext, busy: viewModel.isHistoryActionBusy), viewModel.deleteAllConversations() {
                     showingConversationSessions = false
                 }
                 pendingDeleteContext = nil
             }
             .disabled(!target.allows(current: historyActionContext, busy: viewModel.isHistoryActionBusy))
             Button(AppLocalized.text("common.cancel", fallback: "Cancel"), role: .cancel) { }
+        } message: { _ in
+            Text(AppLocalized.text("ai.sessions.delete_all.message",
+                fallback: "All chats will be deleted on all your devices. This cannot be undone."))
         }
         .task(id: sessionObservationKey) {
             viewModel.configureUser(user: authManager.userSession)
@@ -309,7 +315,7 @@ struct AIView: View {
             colorScheme: colorScheme,
             isBusy: viewModel.isHistoryActionBusy,
             canDelete: viewModel.activeSessionID != nil,
-            showsManagementActions: true,
+            showsManagementActions: false,
             compact: true,
             onOpenSessions: { showingConversationSessions = true },
             onRefreshChat: viewModel.refreshActiveConversation,
@@ -321,8 +327,30 @@ struct AIView: View {
                 if featureFlags.isAIEnabled {
                     HStack(spacing: 8) {
                         pinnedSessionStrip.id(sessionObservationKey)
-                        // Eine Hilfe-Stelle statt drei Zeilen über dem Chat (Premium-Audit 04.12.): FAQ, Übung, Hinweise.
+                        // Wie ChatGPT/Claude/Gemini (Owner 04.12.): Umschalter, „Neuer Chat“ und genau ein „…“-Menü
+                        // statt zwei Menüs, Hilfe- und Nutzungssymbol nebeneinander.
+                        Button { viewModel.startNewConversation() } label: {
+                            Image(systemName: "square.and.pencil").frame(minWidth: 44, minHeight: 44)
+                        }
+                        .disabled(viewModel.isHistoryActionBusy || viewModel.messages.isEmpty)
+                        .skydownTactileAction()
+                        .accessibilityLabel(AppLocalized.text("ai.sessions.new", fallback: "Neuer Chat"))
+                        .accessibilityIdentifier("ai.chat.new")
                         Menu {
+                            Button(AppLocalized.text("ai.sessions.a11y.refresh", fallback: "Refresh chat"), systemImage: "arrow.clockwise",
+                                   action: viewModel.refreshActiveConversation)
+                            Button(AppLocalized.text("ai.sessions.delete_all", fallback: "Delete all chats"), systemImage: "trash", role: .destructive,
+                                   action: requestConversationDeletion)
+                                .disabled(viewModel.activeSessionID == nil || viewModel.sessions.allSatisfy {
+                                    $0.promptCount == 0 && $0.preview.isEmpty })
+                            Divider()
+                            Button {
+                                usageSheetSessionIdentity = authManager.currentSessionIdentity
+                                showingUsageDetails = true
+                            } label: {
+                                Label(AppLocalized.text("ai.workspace.usage_details", fallback: "Tarif & Nutzung"), systemImage: "gauge.with.dots.needle.50percent")
+                            }
+                            .accessibilityIdentifier("ai.usage.details")
                             Button { showingFAQ = true } label: {
                                 Label(AppLocalized.text("ai.workspace.help", fallback: "App help"), systemImage: "questionmark.circle")
                             }
@@ -334,18 +362,11 @@ struct AIView: View {
                                 Label(AppLocalized.text("ai.hub.access_details", fallback: "KI-Zugang und Hinweise"), systemImage: "info.circle")
                             }
                         } label: {
-                            Image(systemName: "questionmark.circle").frame(minWidth: 44, minHeight: 44)
+                            Image(systemName: "ellipsis").font(.body.weight(.semibold)).frame(minWidth: 44, minHeight: 44)
                         }
+                        .disabled(viewModel.isHistoryActionBusy)
                         .skydownTactileAction()
-                        .accessibilityLabel(AppLocalized.text("ai.workspace.help", fallback: "App help"))
-                        Button {
-                            usageSheetSessionIdentity = authManager.currentSessionIdentity
-                            showingUsageDetails = true
-                        } label: {
-                            Image(systemName: "gauge.with.dots.needle.50percent").frame(minWidth: 44, minHeight: 44)
-                        }
-                        .accessibilityLabel(AppLocalized.text("ai.workspace.usage_details", fallback: "Tarif & Nutzung"))
-                        .accessibilityIdentifier("ai.usage.details")
+                        .accessibilityLabel(AppLocalized.text("ai.workspace.actions", fallback: "Chat options"))
                     }
                         .padding(.horizontal, contentInset)
                         .padding(.top, showsNavigation ? 12 : 8)
@@ -559,7 +580,25 @@ private struct AIWelcomePanel: View {
     /// Rap-Co-Writer (04.12.): sichtbar über den Ideen, nicht in der Klappe versteckt.
     var onOpenCoWriter: (() -> Void)? = nil
     let onSelect: (String) -> Void
-    @State private var showsIdeas = false
+
+    /// Ein Startvorschlag: kurzer Chip-Titel, der Entwurf, den er einsetzt.
+    private struct Starter: Identifiable {
+        let key: String, fallback: String, promptKey: String, prompt: String, icon: String
+        var id: String { key }
+    }
+
+    private var starters: [Starter] {
+        var items = [
+            Starter(key: "ai.welcome.copy", fallback: "Text verfeinern", promptKey: "ai.welcome.copy.prompt", prompt: "Hilf mir, einen Text klarer und markentauglich zu formulieren. Frage zuerst nach meinem Entwurf und der Zielgruppe.", icon: "pencil.line"),
+            Starter(key: "ai.welcome.release", fallback: "Release planen", promptKey: "ai.welcome.release.prompt", prompt: "Hilf mir, einen Musikrelease zu planen. Frage zuerst nach dem Datum, meinem Ziel und vorhandenen Assets.", icon: "music.note"),
+            Starter(key: "ai.welcome.video", fallback: "Video-Idee", promptKey: "ai.welcome.video.prompt", prompt: "Hilf mir, eine Videoidee mit starkem Einstieg zu entwickeln. Frage zuerst nach Format, Thema und Zielgruppe.", icon: "play.rectangle"),
+            Starter(key: "ai.welcome.image", fallback: "Bild erstellen", promptKey: "ai.welcome.image.prompt", prompt: "Mach ein Bild von ", icon: "camera.aperture")
+        ]
+        if allowsAgent {
+            items.append(Starter(key: "ai.welcome.reminder", fallback: "Erinnerung", promptKey: "ai.welcome.reminder.prompt", prompt: "Erinnere mich ", icon: "bolt.fill"))
+        }
+        return items
+    }
 
     var body: some View {
         SkydownWorldSectionHeader(
@@ -570,42 +609,89 @@ private struct AIWelcomePanel: View {
             world: .intelligence,
             titleAccessibilityIdentifier: "ai.welcome.title"
         ) {
-            if let onOpenCoWriter {
-                SkydownBrandActionButton(
-                    title: AppLocalized.text("ai.welcome.cowriter", fallback: "Rap-Co-Writer öffnen"),
-                    systemImage: "music.mic", accent: AppColors.accentMystic(for: colorScheme),
-                    colorScheme: colorScheme, action: onOpenCoWriter)
-                    .accessibilityIdentifier("ai.welcome.cowriter")
+            // Startvorschläge sofort sichtbar als Chips (Owner 04.12., wie ChatGPT/Claude/Gemini) statt in einer
+            // Klappe. Chips brechen nur als Ganzes in die nächste Zeile um, nie ihr Text.
+            AIChipFlowLayout(spacing: SkydownLayout.stackSpacingPill) {
+                ForEach(starters) { starter in
+                    Button { onSelect(AppLocalized.text(starter.promptKey, fallback: starter.prompt)) } label: {
+                        Label(AppLocalized.text(starter.key, fallback: starter.fallback), systemImage: starter.icon)
+                            .font(.footnote.weight(.medium)).lineLimit(1)
+                            .foregroundStyle(AppColors.text(for: colorScheme))
+                            .padding(.horizontal, 12).frame(minHeight: SkydownLayout.minimumTouchTarget)
+                            .background(AppColors.secondaryBackground(for: colorScheme).opacity(0.6), in: Capsule())
+                            .overlay(Capsule().stroke(AppColors.hairline(for: colorScheme), lineWidth: 1))
+                    }
+                    .buttonStyle(.plain).skydownTactileAction()
+                    .accessibilityHint(AppLocalized.text("ai.welcome.hint", fallback: "Die Vorschläge füllen nur deinen Entwurf. Du entscheidest, was du sendest."))
+                }
             }
-            DisclosureGroup(AppLocalized.text("ai.workspace.ideas", fallback: "Ideas to start"), isExpanded: $showsIdeas) {
-                VStack(spacing: SkydownLayout.stackSpacingCompact) {
-                suggestion("ai.welcome.copy", fallback: "Einen Text verfeinern", promptKey: "ai.welcome.copy.prompt", prompt: "Hilf mir, einen Text klarer und markentauglich zu formulieren. Frage zuerst nach meinem Entwurf und der Zielgruppe.", icon: "pencil.line")
-                suggestion("ai.welcome.release", fallback: "Einen Release planen", promptKey: "ai.welcome.release.prompt", prompt: "Hilf mir, einen Musikrelease zu planen. Frage zuerst nach dem Datum, meinem Ziel und vorhandenen Assets.", icon: "music.note")
-                suggestion("ai.welcome.video", fallback: "Ein Video entwickeln", promptKey: "ai.welcome.video.prompt", prompt: "Hilf mir, eine Videoidee mit starkem Einstieg zu entwickeln. Frage zuerst nach Format, Thema und Zielgruppe.", icon: "play.rectangle")
-                suggestion("ai.welcome.image", fallback: "Ein Bild erstellen", promptKey: "ai.welcome.image.prompt", prompt: "Mach ein Bild von ", icon: "camera.aperture")
-                if allowsAgent {
-                    suggestion("ai.welcome.reminder", fallback: "Aufgabe & Erinnerung", promptKey: "ai.welcome.reminder.prompt", prompt: "Erinnere mich ", icon: "bolt.fill")
+            .accessibilityIdentifier("ai.welcome.starters")
+
+            // Co-Writer und Automationen als ruhige Zeilen statt dominanter Knöpfe (Owner 04.12.).
+            VStack(spacing: 0) {
+                if let onOpenCoWriter {
+                    quietRow(AppLocalized.text("ai.welcome.cowriter", fallback: "Rap-Co-Writer öffnen"), icon: "music.mic",
+                             action: onOpenCoWriter).accessibilityIdentifier("ai.welcome.cowriter")
                 }
                 if let onOpenWorkflows {
-                    SkydownBrandActionButton(
-                        title: AppLocalized.text("ai.welcome.workflows", fallback: "Automationen"),
-                        systemImage: "square.stack.3d.up", accent: AppColors.accentHighlight(for: colorScheme),
-                        colorScheme: colorScheme, role: .muted, action: onOpenWorkflows)
-                        .accessibilityIdentifier("ai.welcome.workflows")
-                }
+                    quietRow(AppLocalized.text("ai.welcome.workflows", fallback: "Automationen"), icon: "square.stack.3d.up",
+                             action: onOpenWorkflows).accessibilityIdentifier("ai.welcome.workflows")
                 }
             }
-            Text(AppLocalized.text("ai.welcome.hint", fallback: "Die Vorschläge füllen nur deinen Entwurf. Du entscheidest, was du sendest."))
-                .font(.caption)
-                .foregroundStyle(AppColors.secondaryText(for: colorScheme))
         }
     }
 
-    private func suggestion(_ key: String, fallback: String, promptKey: String, prompt: String, icon: String) -> some View {
-        SkydownBrandActionButton(
-            title: AppLocalized.text(key, fallback: fallback), systemImage: icon,
-            accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme, role: .muted
-        ) { onSelect(AppLocalized.text(promptKey, fallback: prompt)) }
+    private func quietRow(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: SkydownLayout.stackSpacingPill) {
+                Image(systemName: icon).foregroundStyle(AppColors.accentMystic(for: colorScheme)).frame(width: 24)
+                Text(title).font(.body).foregroundStyle(AppColors.text(for: colorScheme))
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+                    .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+            }
+            .frame(maxWidth: .infinity, minHeight: SkydownLayout.minimumTouchTarget).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain).skydownTactileAction()
+    }
+}
+
+/// Reiht Chips in Zeilen und bricht nur zwischen ganzen Chips um.
+private struct AIChipFlowLayout: Layout {
+    var spacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let rows = arrange(width: proposal.width ?? .infinity, subviews: subviews)
+        return CGSize(width: rows.map(\.width).max() ?? 0, height: rows.last.map { $0.y + $0.height } ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for row in arrange(width: bounds.width, subviews: subviews) {
+            var x = bounds.minX
+            for index in row.indices {
+                let size = subviews[index].sizeThatFits(.unspecified)
+                subviews[index].place(at: CGPoint(x: x, y: bounds.minY + row.y), proposal: ProposedViewSize(
+                    width: min(size.width, bounds.width), height: size.height))
+                x += size.width + spacing
+            }
+        }
+    }
+
+    private struct Row { var indices: [Int] = []; var width: CGFloat = 0; var y: CGFloat = 0; var height: CGFloat = 0 }
+
+    private func arrange(width: CGFloat, subviews: Subviews) -> [Row] {
+        var rows = [Row()]
+        for (index, subview) in subviews.enumerated() {
+            let size = subview.sizeThatFits(.unspecified)
+            if !rows[rows.count - 1].indices.isEmpty, rows[rows.count - 1].width + spacing + size.width > width {
+                let last = rows[rows.count - 1]
+                rows.append(Row(y: last.y + last.height + spacing))
+            }
+            rows[rows.count - 1].width += (rows[rows.count - 1].indices.isEmpty ? 0 : spacing) + size.width
+            rows[rows.count - 1].height = max(rows[rows.count - 1].height, size.height)
+            rows[rows.count - 1].indices.append(index)
+        }
+        return rows
     }
 }
 

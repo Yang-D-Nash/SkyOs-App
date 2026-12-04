@@ -22,7 +22,8 @@ internal class AiConversationSessionWindow(items: List<Item>, query: String = ""
     }
 
     companion object {
-        const val pageSize = 8
+        /** Ein durchgehender Verlauf statt Blättern (Owner 04.12.), so groß wie der gespeicherte Höchststand. */
+        const val pageSize = 40
         private val combiningMarks = Regex("\\p{M}+")
 
         private fun normalized(value: String): String =

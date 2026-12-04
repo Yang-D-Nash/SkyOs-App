@@ -1560,3 +1560,15 @@
 "cart.selection.empty.title" = "Sepetin boş.";
 "cart.selection.empty.body" = "Mağazadan bir ürün seç, ardından ödeme için buraya dön.";
 "cart.selection.title" = "Seçimin";
+"ai.history.untitled_format" = "%@ sohbeti";
+"ai.sessions.new" = "Yeni sohbet";
+"ai.sessions.delete_all" = "Tüm sohbetleri sil";
+"ai.sessions.delete_all.title" = "Tüm sohbetler silinsin mi?";
+"ai.sessions.delete_all.message" = "Tüm sohbetler tüm cihazlarından silinecek. Bu işlem geri alınamaz.";
+"ai.sessions.delete_one.title" = "Bu sohbet silinsin mi?";
+"ai.welcome.cowriter" = "Rap ortak yazarını aç";
+"ai.welcome.copy" = "Metni iyileştir";
+"ai.welcome.release" = "Yayın planla";
+"ai.welcome.video" = "Video fikri";
+"ai.welcome.image" = "Görsel oluştur";
+"ai.welcome.reminder" = "Hatırlatıcı";

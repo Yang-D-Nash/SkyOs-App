@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.functions.FirebaseFunctionsException
 import com.nash.skyos.R
+import com.nash.skyos.data.AiConversationHistorySession
 import com.nash.skyos.data.AiConversationHistorySource
 import com.nash.skyos.data.AiConversationHistoryStore
 import com.nash.skyos.data.AiConversationHistorySaveResult
@@ -424,13 +425,15 @@ class AiViewModel(
 
     fun startNewConversation() {
         invalidateConversation(cancelActiveRequest = true)
-        val newSession = AiConversationHistoryStore.createSession(
-            userKey = currentUserKey,
-            source = AiConversationHistorySource.Bot,
-        )
+        // Kein Verlauf voller leerer „Neuer Chat“-Einträge (Owner 04.12., wie iOS): ein nie benutzter Chat wird
+        // wiederverwendet; neue bleiben lokal, bis die erste Nachricht gespeichert ist (das synchronisiert mit).
+        val source = AiConversationHistorySource.Bot
+        val newSession = AiConversationHistoryStore.sessionsFor(currentUserKey, source).firstOrNull {
+            it.title == AiConversationHistorySession.DEFAULT_SESSION_TITLE &&
+                AiConversationHistoryStore.entriesForSession(currentUserKey, source, it.id).isEmpty()
+        } ?: AiConversationHistoryStore.createSession(userKey = currentUserKey, source = source)
         currentSessionId = newSession.id
         refreshSessionState(newSession.id)
-        syncSessionToRemote(newSession)
         _uiState.update { currentState ->
             currentState.copy(
                 messages = emptyList(),
@@ -475,15 +478,47 @@ class AiViewModel(
     fun deleteActiveConversation(): Boolean {
         val sessionId = currentSessionId ?: return false
         if (_uiState.value.botPhase.isBusy || _uiState.value.sessions.none { it.sessionId == sessionId }) return false
-        invalidateConversation(cancelActiveRequest = true)
+        return deleteConversation(sessionId)
+    }
+
+    /** Löscht einen beliebigen Chat; der offene bleibt offen, wenn ein anderer gelöscht wird. */
+    fun deleteConversation(sessionId: String): Boolean {
+        if (_uiState.value.botPhase.isBusy || _uiState.value.sessions.none { it.sessionId == sessionId }) return false
+        val isActive = sessionId == currentSessionId
+        if (isActive) invalidateConversation(cancelActiveRequest = true)
         AiConversationHistoryStore.deleteSession(
             userKey = currentUserKey,
             source = AiConversationHistorySource.Bot,
             sessionId = sessionId,
         )
         deleteSessionFromRemote(sessionId)
+        if (isActive) {
+            currentSessionId = null
+            restoreHistory()
+        } else {
+            refreshSessionState()
+        }
+        return true
+    }
+
+    /** „Alle Chats löschen“ (Owner 04.12.): lokal sofort, in der Cloud auch die nicht geladenen Chats. */
+    fun deleteAllConversations(): Boolean {
+        if (_uiState.value.botPhase.isBusy) return false
+        invalidateConversation(cancelActiveRequest = true)
+        val source = AiConversationHistorySource.Bot
+        AiConversationHistoryStore.sessionsFor(currentUserKey, source).forEach {
+            AiConversationHistoryStore.deleteSession(userKey = currentUserKey, source = source, sessionId = it.id)
+        }
         currentSessionId = null
         restoreHistory()
+        val userId = currentUserId ?: return true
+        val userKey = currentUserKey
+        viewModelScope.launch {
+            val failed = runCatching { syncRepository.deleteAllSessions(userId, source) }.isFailure
+            if (failed && currentUserId == userId && currentUserKey == userKey) {
+                _uiState.update { it.copy(errorMessage = AppTextResolver.string(R.string.ai_history_delete_error)) }
+            }
+        }
         return true
     }
 

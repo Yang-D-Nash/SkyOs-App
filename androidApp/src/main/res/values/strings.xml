@@ -21,9 +21,9 @@
     <string name="home_artist_links_hide">Hide artist links</string>
     <string name="ai_welcome_title">Your next idea.</string>
     <string name="ai_welcome_subtitle">Tell us what you have in mind. Make the next step clear.</string>
-    <string name="ai_welcome_copy">Refine a text</string>
+    <string name="ai_welcome_copy">Polish text</string>
     <string name="ai_welcome_release">Plan a release</string>
-    <string name="ai_welcome_video">Develop a video</string>
+    <string name="ai_welcome_video">Video idea</string>
     <string name="ai_welcome_hint">Suggestions only fill your draft. You decide what to send.</string>
     <string name="ai_welcome_copy_prompt">Help me make a text clearer and suitable for my brand. First ask for my draft and target audience.</string>
     <string name="ai_welcome_release_prompt">Help me plan a music release. First ask for the date, my goal and available assets.</string>
@@ -2784,9 +2784,9 @@ Message:
     <string name="ai_intent_agent_briefing">Agent · Briefing</string>
     <string name="ai_intent_revert_hint">Send as text instead</string>
     <string name="ai_hub_back_to_chat">Back to chat</string>
-    <string name="ai_welcome_image">Create an image</string>
+    <string name="ai_welcome_image">Create image</string>
     <string name="ai_welcome_image_prompt">"Create an image of "</string>
-    <string name="ai_welcome_reminder">Task or reminder</string>
+    <string name="ai_welcome_reminder">Reminder</string>
     <string name="ai_welcome_reminder_prompt">"Remind me "</string>
     <string name="ai_welcome_workflows">Automations</string>
     <string name="auth_login_or">or</string>
@@ -2800,4 +2800,13 @@ Message:
     <string name="ai_dictation_denied_message">Allow microphone access in Settings to dictate messages.</string>
     <string name="ai_dictation_unavailable_message">Speech recognition is not available right now. Please try again shortly.</string>
     <string name="ai_dictation_close">Close</string>
+    <string name="ai_sessions_delete_all">Delete all chats</string>
+    <string name="ai_sessions_delete_all_title">Delete all chats?</string>
+    <string name="ai_sessions_delete_all_message">All chats will be deleted on all your devices. This cannot be undone.</string>
+    <string name="ai_sessions_delete_one_title">Delete this chat?</string>
+    <string name="ai_history_delete_error">Chat deletion could not be confirmed. Please reload your history.</string>
+    <string name="ai_history_untitled_format">Chat from %1$s</string>
+    <string name="ai_sessions_new">New chat</string>
+    <string name="ai_sessions_item_delete">Delete</string>
+    <string name="ai_welcome_cowriter">Open rap co-writer</string>
 </resources>

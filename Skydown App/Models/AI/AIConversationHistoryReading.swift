@@ -19,6 +19,7 @@ protocol AIConversationSyncServicing {
     func upsertSession(userID: String, session: AIScriptHistorySession, expectedAutoTitle: String?) async throws
     func upsertEntry(userID: String, entry: AIScriptHistoryEntry) async throws
     func deleteSession(userID: String, sessionID: UUID) async throws
+    func deleteAllSessions(userID: String, source: AIScriptHistorySource) async throws
     func pruneHistory(userID: String, source: AIScriptHistorySource, retentionDays: Int) async throws
 }
 

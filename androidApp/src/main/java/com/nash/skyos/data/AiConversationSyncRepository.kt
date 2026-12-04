@@ -177,6 +177,26 @@ class AiConversationSyncRepository(
         batch.commit().await()
     }
 
+    /** „Alle Chats löschen“ (Owner 04.12.), auch ungeladene; ein währenddessen begonnener Chat bleibt (Zeitgrenze). */
+    suspend fun deleteAllSessions(userId: String, source: AiConversationHistorySource) {
+        assertDeletionAccount(userId)
+        val startedAt = Timestamp.now()
+        val sourceKey = source.name.lowercase()
+        sessionsCollection(userId).whereEqualTo("source", sourceKey).get(Source.SERVER).await()
+            .documents.forEach { deleteSession(userId, it.id) }
+        repeat(50) {
+            assertDeletionAccount(userId)
+            val page = entriesCollection(userId).whereEqualTo("source", sourceKey)
+                .whereLessThan("createdAt", startedAt).orderBy("createdAt", Query.Direction.DESCENDING)
+                .limit(200).get(Source.SERVER).await()
+            if (page.isEmpty) return
+            val batch = firestore.batch()
+            page.documents.forEach { batch.delete(it.reference) }
+            batch.commit().await()
+        }
+        error("History deletion needs another attempt.")
+    }
+
     private suspend fun assertDeletionAccount(userId: String) {
         currentCoroutineContext().ensureActive()
         check(FirebaseAuth.getInstance().currentUser?.uid == userId) { "Account changed." }

@@ -7,7 +7,8 @@ struct AIConversationSessionWindow: Equatable {
         let title: String
     }
 
-    static let pageSize = 8
+    /// Ein durchgehender Verlauf statt Blättern (Owner 04.12.): so groß wie der gespeicherte Höchststand.
+    static let pageSize = 40
     let visibleIDs: [String]
     let pageCount: Int
     let currentPage: Int

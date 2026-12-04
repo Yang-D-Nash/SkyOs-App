@@ -1560,3 +1560,15 @@
 "cart.selection.empty.title" = "カートは空です。";
 "cart.selection.empty.body" = "ショップで商品を選んでから、ここに戻って購入手続きを進めてください。";
 "cart.selection.title" = "選択内容";
+"ai.history.untitled_format" = "%@ のチャット";
+"ai.sessions.new" = "新しいチャット";
+"ai.sessions.delete_all" = "すべてのチャットを削除";
+"ai.sessions.delete_all.title" = "すべてのチャットを削除しますか？";
+"ai.sessions.delete_all.message" = "すべてのデバイスからすべてのチャットが削除されます。元に戻せません。";
+"ai.sessions.delete_one.title" = "このチャットを削除しますか？";
+"ai.welcome.cowriter" = "ラップ共作を開く";
+"ai.welcome.copy" = "文章を整える";
+"ai.welcome.release" = "リリース計画";
+"ai.welcome.video" = "動画のアイデア";
+"ai.welcome.image" = "画像を作成";
+"ai.welcome.reminder" = "リマインダー";

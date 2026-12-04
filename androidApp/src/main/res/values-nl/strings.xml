@@ -2250,4 +2250,18 @@ Bericht:
     <string name="ai_dictation_unavailable_message">Spraakherkenning is nu niet beschikbaar. Probeer het zo opnieuw.</string>
     <string name="ai_dictation_close">Sluiten</string>
     <string name="ai_thread_followup_placeholder">Wat wil je doen?</string>
+    <string name="ai_sessions_delete_all">Alle chats verwijderen</string>
+    <string name="ai_sessions_delete_all_title">Alle chats verwijderen?</string>
+    <string name="ai_sessions_delete_all_message">Alle chats worden op al je apparaten verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="ai_sessions_delete_one_title">Deze chat verwijderen?</string>
+    <string name="ai_history_delete_error">Chat deletion could not be confirmed. Please reload your history.</string>
+    <string name="ai_history_untitled_format">Chat van %1$s</string>
+    <string name="ai_sessions_new">Nieuwe chat</string>
+    <string name="ai_sessions_item_delete">Delete</string>
+    <string name="ai_welcome_cowriter">Rap-co-writer openen</string>
+    <string name="ai_welcome_copy">Tekst verfijnen</string>
+    <string name="ai_welcome_release">Release plannen</string>
+    <string name="ai_welcome_video">Video-idee</string>
+    <string name="ai_welcome_image">Beeld maken</string>
+    <string name="ai_welcome_reminder">Herinnering</string>
 </resources>

@@ -679,7 +679,14 @@ final class AgentChatViewModel: ObservableObject {
         invalidateConversation(cancelActiveWork: true)
         messages = []
         pendingRequests.removeAll()
-        let newSession = historyStore.createSession(
+        // Kein Verlauf voller leerer „Neuer Chat“-Einträge (Owner 04.12.): Ein Chat behält den Standardtitel nur,
+        // solange er nie eine Nachricht hatte (die erste Frage benennt ihn). Ein solcher leerer Chat wird
+        // wiederverwendet statt bei jedem Start einen weiteren anzulegen; neu angelegte bleiben lokal, bis die
+        // erste Nachricht gespeichert ist (das Speichern synchronisiert die Sitzung mit).
+        let newSession = historyStore.sessionRecords(for: currentUserKey, source: .agent).first {
+            $0.title == AIScriptHistoryStore.defaultSessionTitle &&
+                historyStore.entries(for: currentUserKey, source: .agent, sessionID: $0.id).isEmpty
+        } ?? historyStore.createSession(
             userKey: currentUserKey,
             source: .agent,
             title: AIScriptHistoryStore.defaultSessionTitle
@@ -687,7 +694,6 @@ final class AgentChatViewModel: ObservableObject {
         currentSessionID = newSession.id
         historyWindow.selectSession(newSession.id)
         refreshConversationMetadata(preferredSessionID: newSession.id)
-        syncSessionToRemote(newSession)
         phase = .idle
         lastAgentRunId = ""
     }

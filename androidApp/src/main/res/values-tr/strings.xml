@@ -2250,4 +2250,18 @@ Mesaj:
     <string name="ai_dictation_unavailable_message">Konuşma tanıma şu anda kullanılamıyor. Lütfen birazdan tekrar dene.</string>
     <string name="ai_dictation_close">Kapat</string>
     <string name="ai_thread_followup_placeholder">Aklında ne var?</string>
+    <string name="ai_sessions_delete_all">Tüm sohbetleri sil</string>
+    <string name="ai_sessions_delete_all_title">Tüm sohbetler silinsin mi?</string>
+    <string name="ai_sessions_delete_all_message">Tüm sohbetler tüm cihazlarından silinecek. Bu işlem geri alınamaz.</string>
+    <string name="ai_sessions_delete_one_title">Bu sohbet silinsin mi?</string>
+    <string name="ai_history_delete_error">Chat deletion could not be confirmed. Please reload your history.</string>
+    <string name="ai_history_untitled_format">%1$s sohbeti</string>
+    <string name="ai_sessions_new">Yeni sohbet</string>
+    <string name="ai_sessions_item_delete">Delete</string>
+    <string name="ai_welcome_cowriter">Rap ortak yazarını aç</string>
+    <string name="ai_welcome_copy">Metni iyileştir</string>
+    <string name="ai_welcome_release">Yayın planla</string>
+    <string name="ai_welcome_video">Video fikri</string>
+    <string name="ai_welcome_image">Görsel oluştur</string>
+    <string name="ai_welcome_reminder">Hatırlatıcı</string>
 </resources>

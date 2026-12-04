@@ -608,6 +608,8 @@ struct AppSessionToolbarActions: View {
     let onOpenProfile: (() -> Void)?
     let onOpenSettings: () -> Void
     let onGuestSignIn: (() -> Void)?
+    /// Im KI-Chat steht keine Tasche in der Leiste (Owner 04.12.); der Warenkorb liegt dann im „…“-Menü.
+    let showsCartShortcut: Bool
     @EnvironmentObject private var authManager: AuthManager
     @EnvironmentObject private var cartViewModel: CartViewModel
     @Environment(\.colorScheme) private var colorScheme
@@ -617,12 +619,14 @@ struct AppSessionToolbarActions: View {
         onOpenCart: (() -> Void)? = nil,
         onOpenProfile: (() -> Void)? = nil,
         onOpenSettings: @escaping () -> Void,
-        onGuestSignIn: (() -> Void)? = nil
+        onGuestSignIn: (() -> Void)? = nil,
+        showsCartShortcut: Bool = true
     ) {
         self.onOpenCart = onOpenCart
         self.onOpenProfile = onOpenProfile
         self.onOpenSettings = onOpenSettings
         self.onGuestSignIn = onGuestSignIn
+        self.showsCartShortcut = showsCartShortcut
     }
 
     private var displayName: String {
@@ -733,7 +737,10 @@ struct AppSessionToolbarActions: View {
                     Button { showTour = true } label: {
                         Label("App-Tour öffnen", systemImage: "questionmark.circle")
                     }
-                    // Kein „Warenkorb“ hier: die Tasche steht im Mini-Modus direkt daneben (Premium-Audit 04.12.).
+                    // „Warenkorb“ nur, wenn die Tasche nicht direkt daneben steht (Premium-Audit 04.12.).
+                    if !showsCartShortcut, let onOpenCart {
+                        Button(action: onOpenCart) { Label("Warenkorb", systemImage: "bag") }
+                    }
                     if authManager.userSession != nil {
                         Button(action: onOpenProfile ?? onOpenSettings) {
                             Label("Profil", systemImage: "person.crop.circle")
@@ -763,7 +770,7 @@ struct AppSessionToolbarActions: View {
                 .accessibilityIdentifier("app.toolbar.more")
                 .accessibilityLabel("Konto und weitere Optionen")
                 .skydownTactileAction()
-            } else if let onOpenCart {
+            } else if showsCartShortcut, let onOpenCart {
                 SessionToolbarIconButton(
                     systemName: "bag.fill",
                     accessibilityID: "app.open_cart",
@@ -774,7 +781,7 @@ struct AppSessionToolbarActions: View {
                 )
             }
 
-            if useMiniMode, let onOpenCart {
+            if useMiniMode, showsCartShortcut, let onOpenCart {
                 SessionToolbarIconButton(
                     systemName: "bag.fill", accessibilityID: "app.open_cart",
                     accent: AppColors.accentHighlight(for: colorScheme), colorScheme: colorScheme,
@@ -1216,7 +1223,8 @@ private struct AIHubView: View {
                         onOpenCart: onOpenCart,
                         onOpenProfile: onOpenProfile,
                         onOpenSettings: onOpenSettings,
-                        onGuestSignIn: onGuestSignIn
+                        onGuestSignIn: onGuestSignIn,
+                        showsCartShortcut: false
                     )
                 }
             }

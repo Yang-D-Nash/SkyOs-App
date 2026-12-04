@@ -1,4 +1,12 @@
 package com.nash.skyos.ui.screen
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.PlayCircle
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import com.nash.skyos.ui.component.SkydownAnimatedIcon
 import com.nash.skyos.ui.component.rememberSkydownSheetState
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -61,10 +69,12 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.School
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -531,7 +541,7 @@ fun AiScreen(
                             accent = MaterialTheme.colorScheme.primary,
                             enabled = !uiState.botPhase.isBusy,
                             canDelete = uiState.activeSessionId != null,
-                            showsManagementActions = true,
+                            showsManagementActions = false,
                             compact = true,
                             contextKey = "${com.nash.skyos.ui.component.LocalSessionUser.current?.id}:${uiState.activeSessionId}",
                             modifier = Modifier.weight(1f),
@@ -539,33 +549,51 @@ fun AiScreen(
                             onRefreshChat = viewModel::refreshActiveConversation,
                             onDeleteChat = { pendingDeleteContext = historyActionContext },
                         )
-                        // Eine Hilfe-Stelle statt drei Zeilen über dem Chat (Premium-Audit 04.12., wie iOS): FAQ, Übung, Hinweise.
-                        if (!showTopBar) Box {
-                            SkydownPremiumIconAction(icon = Icons.AutoMirrored.Filled.HelpOutline,
-                                contentDescription = stringResource(R.string.ai_workspace_help), onClick = { showsHelpMenu = true },
+                        // Wie ChatGPT/Claude/Gemini und iOS (Owner 04.12.): Umschalter, „Neuer Chat“ und genau ein „…“-Menü.
+                        SkydownPremiumIconAction(icon = Icons.Default.EditNote,
+                            contentDescription = stringResource(R.string.ai_sessions_new),
+                            onClick = viewModel::startNewConversation,
+                            enabled = !uiState.botPhase.isBusy && uiState.messages.isNotEmpty(),
+                            accent = MaterialTheme.colorScheme.primary, size = 44.dp,
+                            modifier = Modifier.testTag("ai.chat.new"))
+                        Box {
+                            SkydownPremiumIconAction(icon = Icons.Default.MoreHoriz,
+                                contentDescription = stringResource(R.string.ai_workspace_actions), onClick = { showsHelpMenu = true },
                                 accent = MaterialTheme.colorScheme.primary, size = 44.dp)
                             androidx.compose.material3.DropdownMenu(expanded = showsHelpMenu, onDismissRequest = { showsHelpMenu = false }) {
-                                androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.ai_workspace_help)) },
-                                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.HelpOutline, null) },
-                                    onClick = { showsHelpMenu = false; showAppFAQ = true })
-                                androidx.compose.material3.DropdownMenuItem(text = { Text("Den KI-Chat üben") },
-                                    leadingIcon = { Icon(Icons.Default.School, null) },
-                                    onClick = { showsHelpMenu = false; com.nash.skyos.ui.help.GuidedToolsTour.start() },
-                                    modifier = Modifier.testTag("tour.start"))
-                                androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.ai_hub_access_details)) },
+                                androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.ai_session_refresh)) },
+                                    leadingIcon = { Icon(Icons.Default.Refresh, null) }, enabled = !uiState.botPhase.isBusy,
+                                    onClick = { showsHelpMenu = false; viewModel.refreshActiveConversation() })
+                                androidx.compose.material3.DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.ai_sessions_delete_all), color = MaterialTheme.colorScheme.error) },
+                                    leadingIcon = { Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error) },
+                                    enabled = !uiState.botPhase.isBusy && uiState.sessions.any { it.promptCount > 0 || it.preview.isNotBlank() },
+                                    onClick = { showsHelpMenu = false; pendingDeleteContext = historyActionContext })
+                                androidx.compose.material3.HorizontalDivider()
+                                androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.ai_workspace_usage_details)) },
                                     leadingIcon = { Icon(Icons.Default.Info, null) },
-                                    onClick = { showsHelpMenu = false; showsAccessNotice = true })
+                                    modifier = Modifier.testTag("ai.usage.details"),
+                                    onClick = {
+                                        showsHelpMenu = false
+                                        if (usagePresentationContext == currentUsageContext()) {
+                                            usageSheetContext = usagePresentationContext
+                                            showUsageDetails = true
+                                        }
+                                    })
+                                if (!showTopBar) {
+                                    androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.ai_workspace_help)) },
+                                        leadingIcon = { Icon(Icons.AutoMirrored.Filled.HelpOutline, null) },
+                                        onClick = { showsHelpMenu = false; showAppFAQ = true })
+                                    androidx.compose.material3.DropdownMenuItem(text = { Text("Den KI-Chat üben") },
+                                        leadingIcon = { Icon(Icons.Default.School, null) },
+                                        onClick = { showsHelpMenu = false; com.nash.skyos.ui.help.GuidedToolsTour.start() },
+                                        modifier = Modifier.testTag("tour.start"))
+                                    androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.ai_hub_access_details)) },
+                                        leadingIcon = { Icon(Icons.Default.Info, null) },
+                                        onClick = { showsHelpMenu = false; showsAccessNotice = true })
+                                }
                             }
                         }
-                        SkydownPremiumIconAction(icon = Icons.Default.Info,
-                            contentDescription = stringResource(R.string.ai_workspace_usage_details), onClick = {
-                                if (usagePresentationContext == currentUsageContext()) {
-                                    usageSheetContext = usagePresentationContext
-                                    showUsageDetails = true
-                                }
-                            },
-                            accent = MaterialTheme.colorScheme.primary, size = 44.dp,
-                            modifier = Modifier.testTag("ai.usage.details"))
                         }
                     }
                 }
@@ -644,9 +672,9 @@ fun AiScreen(
                             applied
                         }
                     },
-                    onDeleteActiveSession = {
-                        pendingDeleteContext = historyActionContext
-                    },
+                    onDeleteActiveSession = { },
+                    onDeleteSession = { viewModel.deleteConversation(it) },
+                    onDeleteAllSessions = { viewModel.deleteAllConversations() },
                 )
             }
         }
@@ -672,20 +700,15 @@ fun AiScreen(
                 }
             }
         }
+        // Im „…“-Menü steht „Alle Chats löschen“ (Owner 04.12.); einzelne Chats löscht man im Verlauf.
         pendingDeleteContext?.let { pending ->
-            androidx.compose.material3.AlertDialog(onDismissRequest = { pendingDeleteContext = null },
-                title = { Text(stringResource(R.string.ai_session_delete)) },
-                confirmButton = {
-                    androidx.compose.material3.TextButton(enabled = pending.allows(historyActionContext, uiState.botPhase.isBusy),
-                        onClick = {
-                            val latest = viewModel.uiState.value
-                            val current = AiConversationActionContext("bot:${latest.accountRevision}", latest.activeSessionId)
-                            if (pending.allows(current, latest.botPhase.isBusy) && viewModel.deleteActiveConversation()) {
-                                showSessionsSheet = false
-                            }
-                            pendingDeleteContext = null
-                        }) { Text(stringResource(R.string.ai_session_delete)) }
-                }, dismissButton = { androidx.compose.material3.TextButton(onClick = { pendingDeleteContext = null }) { Text(stringResource(R.string.common_cancel)) } })
+            com.nash.skyos.ui.component.AiConversationDeleteAllDialog(enabled = pending.allows(historyActionContext, uiState.botPhase.isBusy),
+                onConfirm = {
+                    val latest = viewModel.uiState.value
+                    val current = AiConversationActionContext("bot:${latest.accountRevision}", latest.activeSessionId)
+                    if (pending.allows(current, latest.botPhase.isBusy)) viewModel.deleteAllConversations()
+                    pendingDeleteContext = null
+                }, onDismiss = { pendingDeleteContext = null })
         }
 
         if (membershipState.isOpen) {
@@ -730,7 +753,6 @@ private fun AiWelcomePanel(
     status: @Composable () -> Unit = {},
     onSelect: (String) -> Unit,
 ) {
-    var showsIdeas by rememberSaveable { mutableStateOf(false) }
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("ai.welcome"),
         verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.screenSectionSpacing),
@@ -741,27 +763,24 @@ private fun AiWelcomePanel(
             message = stringResource(R.string.ai_welcome_subtitle),
             world = SkydownAtmosphereWorld.Intelligence,
         ) {
-            // Rap-Co-Writer (04.12.): sichtbar über den Ideen, nicht in der Klappe (iOS: AIWelcomePanel).
-            if (onOpenCoWriter != null) BrandActionButton(text = "Rap-Co-Writer öffnen", onClick = onOpenCoWriter,
-                accent = MaterialTheme.colorScheme.tertiary, icon = Icons.Default.Mic, maxLines = 1,
-                modifier = Modifier.fillMaxWidth().testTag("ai.welcome.cowriter"))
-            androidx.compose.material3.TextButton(onClick = { showsIdeas = !showsIdeas }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.ai_workspace_ideas), Modifier.weight(1f))
-                SkydownAnimatedIcon(if (showsIdeas) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
+            // Startvorschläge sofort sichtbar als Chips (Owner 04.12., wie iOS) statt in einer Klappe. Chips brechen
+            // nur als Ganzes in die nächste Zeile um, nie ihr Text.
+            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+            androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().testTag("ai.welcome.starters"),
+                horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill)) {
+                AiWelcomeChip(R.string.ai_welcome_copy, R.string.ai_welcome_copy_prompt, Icons.Default.Edit, onSelect)
+                AiWelcomeChip(R.string.ai_welcome_release, R.string.ai_welcome_release_prompt, Icons.Default.MusicNote, onSelect)
+                AiWelcomeChip(R.string.ai_welcome_video, R.string.ai_welcome_video_prompt, Icons.Default.PlayCircle, onSelect)
+                AiWelcomeChip(R.string.ai_welcome_image, R.string.ai_welcome_image_prompt, Icons.Default.Image, onSelect)
+                if (allowsAgent) AiWelcomeChip(R.string.ai_welcome_reminder, R.string.ai_welcome_reminder_prompt, Icons.Default.Bolt, onSelect)
             }
-            if (showsIdeas) Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
-                AiWelcomeSuggestion(R.string.ai_welcome_copy, R.string.ai_welcome_copy_prompt, onSelect)
-                AiWelcomeSuggestion(R.string.ai_welcome_release, R.string.ai_welcome_release_prompt, onSelect)
-                AiWelcomeSuggestion(R.string.ai_welcome_video, R.string.ai_welcome_video_prompt, onSelect)
-                // Phase 9: der Start zeigt alles, was der eine Chat kann (iOS: AIWelcomePanel).
-                AiWelcomeSuggestion(R.string.ai_welcome_image, R.string.ai_welcome_image_prompt, onSelect)
-                if (allowsAgent) AiWelcomeSuggestion(R.string.ai_welcome_reminder, R.string.ai_welcome_reminder_prompt, onSelect)
-                if (onOpenWorkflows != null) BrandActionButton(text = stringResource(R.string.ai_welcome_workflows),
-                    onClick = onOpenWorkflows, accent = MaterialTheme.colorScheme.tertiary, filled = false,
-                    modifier = Modifier.fillMaxWidth().testTag("ai.welcome.workflows"))
+            // Co-Writer und Automationen als ruhige Zeilen statt dominanter Knöpfe (Owner 04.12.).
+            Column {
+                if (onOpenCoWriter != null) AiWelcomeQuietRow(stringResource(R.string.ai_welcome_cowriter), Icons.Default.Mic,
+                    onOpenCoWriter, Modifier.testTag("ai.welcome.cowriter"))
+                if (onOpenWorkflows != null) AiWelcomeQuietRow(stringResource(R.string.ai_welcome_workflows), Icons.Default.Layers,
+                    onOpenWorkflows, Modifier.testTag("ai.welcome.workflows"))
             }
-            Text(stringResource(R.string.ai_welcome_hint), style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         status()
         Spacer(Modifier.height(24.dp))
@@ -769,10 +788,24 @@ private fun AiWelcomePanel(
 }
 
 @Composable
-private fun AiWelcomeSuggestion(title: Int, prompt: Int, onSelect: (String) -> Unit) {
+private fun AiWelcomeChip(title: Int, prompt: Int, icon: androidx.compose.ui.graphics.vector.ImageVector, onSelect: (String) -> Unit) {
     val promptText = stringResource(prompt)
-    BrandActionButton(text = stringResource(title), onClick = { onSelect(promptText) },
-        accent = MaterialTheme.colorScheme.primary, filled = false, modifier = Modifier.fillMaxWidth())
+    androidx.compose.material3.AssistChip(onClick = { onSelect(promptText) },
+        label = { Text(stringResource(title), maxLines = 1, softWrap = false) },
+        leadingIcon = { Icon(icon, null, Modifier.size(18.dp)) },
+        modifier = Modifier.heightIn(min = 44.dp),
+        shape = androidx.compose.foundation.shape.CircleShape)
+}
+
+@Composable
+private fun AiWelcomeQuietRow(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit,
+    modifier: Modifier = Modifier) {
+    Row(modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Icon(icon, null, tint = MaterialTheme.colorScheme.tertiary)
+        Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 }
 
 @Composable

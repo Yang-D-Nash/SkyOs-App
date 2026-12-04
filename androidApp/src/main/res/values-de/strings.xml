@@ -21,9 +21,9 @@
     <string name="home_artist_links_hide">Artist-Links ausblenden</string>
     <string name="ai_welcome_title">Deine nächste Idee.</string>
     <string name="ai_welcome_subtitle">Schreib, was du vorhast. Wir machen den nächsten Schritt klar.</string>
-    <string name="ai_welcome_copy">Einen Text verfeinern</string>
-    <string name="ai_welcome_release">Einen Release planen</string>
-    <string name="ai_welcome_video">Ein Video entwickeln</string>
+    <string name="ai_welcome_copy">Text verfeinern</string>
+    <string name="ai_welcome_release">Release planen</string>
+    <string name="ai_welcome_video">Video-Idee</string>
     <string name="ai_welcome_hint">Die Vorschläge füllen nur deinen Entwurf. Du entscheidest, was du sendest.</string>
     <string name="ai_welcome_copy_prompt">Hilf mir, einen Text klarer und markentauglich zu formulieren. Frage zuerst nach meinem Entwurf und der Zielgruppe.</string>
     <string name="ai_welcome_release_prompt">Hilf mir, einen Musikrelease zu planen. Frage zuerst nach dem Datum, meinem Ziel und vorhandenen Assets.</string>
@@ -2052,7 +2052,7 @@ Nachricht:
     <string name="music_disconnect_spotify_cd">Trennen Sie die Verbindung zu Spotify</string>
     <string name="ai_sessions_open">Chats öffnen</string>
     <string name="ai_session_refresh">Chat aktualisieren</string>
-    <string name="ai_session_delete">Löschen chat</string>
+    <string name="ai_session_delete">Chat löschen</string>
     <string name="ai_sessions_subtitle">Weiter in history or start a fresh chat.</string>
     <string name="ai_active_chat">Aktiver Chat</string>
     <string name="ai_action_delete">Löschen</string>
@@ -2749,9 +2749,9 @@ Nachricht:
     <string name="ai_intent_agent_briefing">Agent · Briefing</string>
     <string name="ai_intent_revert_hint">Stattdessen als Text senden</string>
     <string name="ai_hub_back_to_chat">Zurück zum Chat</string>
-    <string name="ai_welcome_image">Ein Bild erstellen</string>
+    <string name="ai_welcome_image">Bild erstellen</string>
     <string name="ai_welcome_image_prompt">"Mach ein Bild von "</string>
-    <string name="ai_welcome_reminder">Aufgabe &amp; Erinnerung</string>
+    <string name="ai_welcome_reminder">Erinnerung</string>
     <string name="ai_welcome_reminder_prompt">"Erinnere mich "</string>
     <string name="ai_welcome_workflows">Automationen</string>
     <string name="auth_login_or">oder</string>
@@ -2766,4 +2766,13 @@ Nachricht:
     <string name="ai_dictation_unavailable_message">Die Spracherkennung ist gerade nicht verfügbar. Bitte versuch es gleich noch einmal.</string>
     <string name="ai_dictation_close">Schließen</string>
     <string name="ai_thread_followup_placeholder">Was hast du vor?</string>
+    <string name="ai_sessions_delete_all">Alle Chats löschen</string>
+    <string name="ai_sessions_delete_all_title">Alle Chats löschen?</string>
+    <string name="ai_sessions_delete_all_message">Alle Chats werden auf allen deinen Geräten gelöscht. Das lässt sich nicht rückgängig machen.</string>
+    <string name="ai_sessions_delete_one_title">Diesen Chat löschen?</string>
+    <string name="ai_history_delete_error">Die Chatlöschung konnte nicht bestätigt werden. Bitte den Verlauf neu laden.</string>
+    <string name="ai_history_untitled_format">Chat vom %1$s</string>
+    <string name="ai_sessions_new">Neuer Chat</string>
+    <string name="ai_sessions_item_delete">Löschen</string>
+    <string name="ai_welcome_cowriter">Rap-Co-Writer öffnen</string>
 </resources>

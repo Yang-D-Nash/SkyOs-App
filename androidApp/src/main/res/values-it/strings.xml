@@ -2251,4 +2251,18 @@ Messaggio:
     <string name="ai_dictation_unavailable_message">Il riconoscimento vocale non è disponibile al momento. Riprova tra poco.</string>
     <string name="ai_dictation_close">Chiudi</string>
     <string name="ai_thread_followup_placeholder">Cosa hai in mente?</string>
+    <string name="ai_sessions_delete_all">Elimina tutte le chat</string>
+    <string name="ai_sessions_delete_all_title">Eliminare tutte le chat?</string>
+    <string name="ai_sessions_delete_all_message">Tutte le chat verranno eliminate su tutti i tuoi dispositivi. L’azione è irreversibile.</string>
+    <string name="ai_sessions_delete_one_title">Eliminare questa chat?</string>
+    <string name="ai_history_delete_error">Chat deletion could not be confirmed. Please reload your history.</string>
+    <string name="ai_history_untitled_format">Chat del %1$s</string>
+    <string name="ai_sessions_new">Nuova chat</string>
+    <string name="ai_sessions_item_delete">Delete</string>
+    <string name="ai_welcome_cowriter">Apri il co-autore rap</string>
+    <string name="ai_welcome_copy">Rifinire testo</string>
+    <string name="ai_welcome_release">Pianificare uscita</string>
+    <string name="ai_welcome_video">Idea video</string>
+    <string name="ai_welcome_image">Creare immagine</string>
+    <string name="ai_welcome_reminder">Promemoria</string>
 </resources>

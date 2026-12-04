@@ -2252,4 +2252,18 @@ Wiadomość:
     <string name="ai_dictation_unavailable_message">Rozpoznawanie mowy jest teraz niedostępne. Spróbuj ponownie za chwilę.</string>
     <string name="ai_dictation_close">Zamknij</string>
     <string name="ai_thread_followup_placeholder">Co masz w planach?</string>
+    <string name="ai_sessions_delete_all">Usuń wszystkie czaty</string>
+    <string name="ai_sessions_delete_all_title">Usunąć wszystkie czaty?</string>
+    <string name="ai_sessions_delete_all_message">Wszystkie czaty zostaną usunięte na wszystkich Twoich urządzeniach. Tego nie można cofnąć.</string>
+    <string name="ai_sessions_delete_one_title">Usunąć ten czat?</string>
+    <string name="ai_history_delete_error">Chat deletion could not be confirmed. Please reload your history.</string>
+    <string name="ai_history_untitled_format">Czat z %1$s</string>
+    <string name="ai_sessions_new">Nowy czat</string>
+    <string name="ai_sessions_item_delete">Delete</string>
+    <string name="ai_welcome_cowriter">Otwórz współautora rapu</string>
+    <string name="ai_welcome_copy">Popraw tekst</string>
+    <string name="ai_welcome_release">Zaplanuj premierę</string>
+    <string name="ai_welcome_video">Pomysł na wideo</string>
+    <string name="ai_welcome_image">Utwórz obraz</string>
+    <string name="ai_welcome_reminder">Przypomnienie</string>
 </resources>

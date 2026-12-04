@@ -11,9 +11,6 @@ struct AIHistoryLoadingControls: View {
         let reading = thread ? history.isLoadingThread : history.isLoading
         VStack(alignment: .leading, spacing: 8) {
             if !thread {
-                Text(AppLocalized.text("ai.history.scope", fallback: "Search covers loaded chats only. Older messages load when you open a chat."))
-                    .font(.caption)
-                    .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                 if history.isCached {
                     Text(AppLocalized.text("ai.history.cached", fallback: "Showing local history. More pages need a connection."))
                         .font(.caption)
@@ -56,12 +53,6 @@ struct AIHistoryLoadingControls: View {
                 }
                 .frame(minHeight: SkydownLayout.minimumTouchTarget)
                 .disabled(isBusy)
-            }
-            if !thread && history.errorMessage == nil {
-                Button(AppLocalized.text("ai.history.refresh", fallback: "Reload history"), systemImage: "arrow.clockwise") { history.reload() }
-                    .font(.caption.weight(.semibold))
-                    .frame(minHeight: SkydownLayout.minimumTouchTarget)
-                    .disabled(isBusy || history.isLoading || history.isLoadingThread)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

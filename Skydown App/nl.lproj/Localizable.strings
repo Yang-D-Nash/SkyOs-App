@@ -1560,3 +1560,15 @@
 "cart.selection.empty.title" = "Je winkelwagen is leeg.";
 "cart.selection.empty.body" = "Kies een artikel in de shop en kom daarna hier terug om af te rekenen.";
 "cart.selection.title" = "Je selectie";
+"ai.history.untitled_format" = "Chat van %@";
+"ai.sessions.new" = "Nieuwe chat";
+"ai.sessions.delete_all" = "Alle chats verwijderen";
+"ai.sessions.delete_all.title" = "Alle chats verwijderen?";
+"ai.sessions.delete_all.message" = "Alle chats worden op al je apparaten verwijderd. Dit kan niet ongedaan worden gemaakt.";
+"ai.sessions.delete_one.title" = "Deze chat verwijderen?";
+"ai.welcome.cowriter" = "Rap-co-writer openen";
+"ai.welcome.copy" = "Tekst verfijnen";
+"ai.welcome.release" = "Release plannen";
+"ai.welcome.video" = "Video-idee";
+"ai.welcome.image" = "Beeld maken";
+"ai.welcome.reminder" = "Herinnering";

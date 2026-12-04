@@ -1,113 +1,5 @@
 import SwiftUI
 
-struct AIConversationSessionStrip: View {
-    let title: String
-    let subtitle: String
-    let accent: Color
-    let colorScheme: ColorScheme
-    let isBusy: Bool
-    let canDelete: Bool
-    let showsManagementActions: Bool
-    let compact: Bool
-    let onOpenSessions: () -> Void
-    let onRefreshChat: () -> Void
-    let onDeleteChat: () -> Void
-
-    init(
-        title: String,
-        subtitle: String,
-        accent: Color,
-        colorScheme: ColorScheme,
-        isBusy: Bool,
-        canDelete: Bool = false,
-        showsManagementActions: Bool = false,
-        compact: Bool = false,
-        onOpenSessions: @escaping () -> Void,
-        onRefreshChat: @escaping () -> Void = { },
-        onDeleteChat: @escaping () -> Void = { }
-    ) {
-        self.title = title
-        self.subtitle = subtitle
-        self.accent = accent
-        self.colorScheme = colorScheme
-        self.isBusy = isBusy
-        self.canDelete = canDelete
-        self.showsManagementActions = showsManagementActions
-        self.compact = compact
-        self.onOpenSessions = onOpenSessions
-        self.onRefreshChat = onRefreshChat
-        self.onDeleteChat = onDeleteChat
-    }
-
-    var body: some View {
-        HStack(spacing: SkydownLayout.stackSpacingSnug) {
-            SkydownPremiumInlineSurface(
-                colorScheme: colorScheme,
-                accent: accent,
-                cornerRadius: SkydownLayout.sheetHeroRadius,
-                action: onOpenSessions
-            ) {
-                HStack(spacing: SkydownLayout.stackSpacingPill) {
-                    VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
-                        Text(title)
-                            .font(.subheadline.weight(.bold))
-                            .foregroundColor(AppColors.text(for: colorScheme))
-                            .lineLimit(1)
-                        if !compact { Text(subtitle)
-                            .font(.caption.weight(.semibold))
-                            .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                            .lineLimit(1)
-                        }
-                    }
-
-                    Spacer(minLength: 0)
-
-                    Image(systemName: "chevron.down")
-                        .font(.caption.weight(.bold))
-                        .foregroundColor(accent)
-                }
-            }
-            .disabled(isBusy)
-
-            if showsManagementActions && compact {
-                Menu {
-                    Button(AppLocalized.text("ai.sessions.a11y.refresh", fallback: "Refresh chat"), systemImage: "arrow.clockwise", action: onRefreshChat)
-                    Button(AppLocalized.text("ai.sessions.a11y.delete", fallback: "Delete chat"), systemImage: "trash", role: .destructive, action: onDeleteChat)
-                        .disabled(!canDelete)
-                } label: {
-                    Image(systemName: "ellipsis")
-                        .font(.body.weight(.semibold))
-                        .frame(minWidth: 44, minHeight: 44)
-                }
-                .foregroundStyle(accent)
-                .disabled(isBusy)
-                .accessibilityLabel(AppLocalized.text("ai.workspace.actions", fallback: "Chat options"))
-            }
-            if showsManagementActions && !compact {
-                SkydownPremiumIconAction(
-                    systemImage: "arrow.clockwise",
-                    tint: accent,
-                    colorScheme: colorScheme,
-                    isEnabled: !isBusy,
-                    accessibilityLabel: AppLocalized.text("ai.sessions.a11y.refresh", fallback: "Refresh chat"),
-                    action: onRefreshChat
-                )
-            }
-
-            if showsManagementActions && !compact {
-                SkydownPremiumIconAction(
-                    systemImage: "trash",
-                    tint: AppColors.error(for: colorScheme).opacity(0.82),
-                    colorScheme: colorScheme,
-                    isEnabled: !isBusy && canDelete,
-                    accessibilityLabel: AppLocalized.text("ai.sessions.a11y.delete", fallback: "Delete chat"),
-                    action: onDeleteChat
-                )
-            }
-        }
-    }
-}
-
 struct AIConversationSessionsSheet: View {
     @ObservedObject var history: AIConversationHistoryWindow
     let contextKey: String
@@ -123,6 +15,10 @@ struct AIConversationSessionsSheet: View {
     let onSelectSession: (UUID) -> Void
     let onRenameActiveSession: (AIConversationRenameDraft) async -> Bool
     let onDeleteActiveSession: () -> Void
+    /// Wenn gesetzt, löscht das Blatt Chats selbst (mit Rückfrage): einzeln per Gedrückthalten, alle unten.
+    var onDeleteSession: ((UUID) -> Bool)? = nil
+    var onDeleteAllSessions: (() -> Bool)? = nil
+    @State private var pendingDeletion: AIConversationSheetDeletion?
     @State private var renameResult: Bool?
     @State private var reportedDraft = ""
     @State private var reportedContext = ""
@@ -142,10 +38,6 @@ struct AIConversationSessionsSheet: View {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingSection) {
                     if let activeSession {
                         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-                            Text(AppLocalized.text("ai.sessions.active_chat", fallback: "Active chat"))
-                                .font(AppTypography.sectionEyebrow)
-                                .foregroundColor(accent)
-
                             SkydownTextInput(
                                 title: AppLocalized.text("ai.sessions.active_chat", fallback: "Active chat"),
                                 text: $renameDraft,
@@ -163,7 +55,10 @@ struct AIConversationSessionsSheet: View {
                                     size: SkydownLayout.iconActionCompactSurfaceSize,
                                     iconSize: 14,
                                     accessibilityLabel: AppLocalized.text("ai.sessions.delete", fallback: "Delete"),
-                                    action: onDeleteActiveSession
+                                    action: {
+                                        if onDeleteSession != nil { pendingDeletion = .session(activeSession.id, activeSession.title) }
+                                        else { onDeleteActiveSession() }
+                                    }
                                 )
 
                                 Spacer(minLength: 0)
@@ -203,8 +98,19 @@ struct AIConversationSessionsSheet: View {
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
                         AIConversationSessionBrowser(contextKey: contextKey, sessions: sessions,
                             activeSessionID: activeSessionID, isBusy: isBusy || renameAttempt != nil, accent: accent,
-                            colorScheme: colorScheme, onSelectSession: onSelectSession)
+                            colorScheme: colorScheme, onSelectSession: onSelectSession,
+                            onDeleteSession: onDeleteSession == nil ? nil : { pendingDeletion = .session($0.id, $0.title) })
                         AIHistoryLoadingControls(history: history, colorScheme: colorScheme, isBusy: isBusy || renameAttempt != nil)
+                        if onDeleteAllSessions != nil, !sessions.isEmpty {
+                            Button(role: .destructive) { pendingDeletion = .all } label: {
+                                Label(AppLocalized.text("ai.sessions.delete_all", fallback: "Delete all chats"), systemImage: "trash")
+                                    .font(.subheadline.weight(.semibold))
+                                    .frame(maxWidth: .infinity, minHeight: SkydownLayout.minimumTouchTarget)
+                            }
+                            .foregroundStyle(AppColors.error(for: colorScheme))
+                            .disabled(isBusy || renameAttempt != nil)
+                            .padding(.top, SkydownLayout.stackSpacingPill)
+                        }
                     }
                 }
                 .padding(.horizontal, 18)
@@ -212,6 +118,8 @@ struct AIConversationSessionsSheet: View {
                 .padding(.bottom, 28)
             }
             .scrollDismissesKeyboard(.interactively)
+            // Neu laden per Herunterziehen statt eigener Zeile (Owner 04.12.).
+            .refreshable { if !isBusy { history.reload() } }
             .background(SkydownScreenBackground(colorScheme: colorScheme, world: .intelligence))
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
@@ -233,6 +141,25 @@ struct AIConversationSessionsSheet: View {
             }
         }
         .id(contextKey)
+        .confirmationDialog(pendingDeletion?.title ?? "", isPresented: Binding(
+            get: { pendingDeletion != nil }, set: { if !$0 { pendingDeletion = nil } }),
+            titleVisibility: .visible, presenting: pendingDeletion
+        ) { target in
+            Button(AppLocalized.text("agent.delete_chat.confirm", fallback: "Delete"), role: .destructive) {
+                switch target {
+                case .session(let id, _): _ = onDeleteSession?(id)
+                case .all: if onDeleteAllSessions?() == true { dismiss() }
+                }
+                pendingDeletion = nil
+            }
+            .disabled(isBusy)
+            Button(AppLocalized.text("common.cancel", fallback: "Cancel"), role: .cancel) { }
+        } message: { target in
+            if case .all = target {
+                Text(AppLocalized.text("ai.sessions.delete_all.message",
+                    fallback: "All chats will be deleted on all your devices. This cannot be undone."))
+            }
+        }
         .onChange(of: renameDraft) { _, draft in
             if draft != reportedDraft { renameResult = nil }
         }
@@ -241,5 +168,18 @@ struct AIConversationSessionsSheet: View {
         }
         .onChange(of: contextKey) { _, _ in renameResult = nil }
         .onDisappear { renameTask?.cancel(); renameTask = nil; renameAttempt = nil }
+    }
+}
+
+/// Was das Verlaufsblatt nach Rückfrage löscht.
+enum AIConversationSheetDeletion: Equatable {
+    case session(UUID, String)
+    case all
+
+    var title: String {
+        switch self {
+        case .session: AppLocalized.text("ai.sessions.delete_one.title", fallback: "Delete this chat?")
+        case .all: AppLocalized.text("ai.sessions.delete_all.title", fallback: "Delete all chats?")
+        }
     }
 }

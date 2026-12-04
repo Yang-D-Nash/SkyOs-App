@@ -1560,3 +1560,15 @@
 "cart.selection.empty.title" = "O teu carrinho está vazio.";
 "cart.selection.empty.body" = "Escolhe um artigo na loja e volta aqui para finalizar.";
 "cart.selection.title" = "A tua seleção";
+"ai.history.untitled_format" = "Chat de %@";
+"ai.sessions.new" = "Novo chat";
+"ai.sessions.delete_all" = "Apagar todos os chats";
+"ai.sessions.delete_all.title" = "Apagar todos os chats?";
+"ai.sessions.delete_all.message" = "Todos os chats serão apagados em todos os teus dispositivos. Não é possível desfazer.";
+"ai.sessions.delete_one.title" = "Apagar este chat?";
+"ai.welcome.cowriter" = "Abrir coautor de rap";
+"ai.welcome.copy" = "Afinar texto";
+"ai.welcome.release" = "Planear lançamento";
+"ai.welcome.video" = "Ideia de vídeo";
+"ai.welcome.image" = "Criar imagem";
+"ai.welcome.reminder" = "Lembrete";

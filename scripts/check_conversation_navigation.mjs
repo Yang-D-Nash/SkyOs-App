@@ -6,8 +6,8 @@ const ios = 'Skydown App/';
 const android = 'androidApp/src/main/java/com/nash/skyos/';
 const swiftWindow = read(ios + 'Utilities/AI/AIConversationSessionWindow.swift');
 const kotlinWindow = read(android + 'ui/model/AiConversationSessionWindow.kt');
-assert(swiftWindow.includes('static let pageSize = 8') && kotlinWindow.includes('const val pageSize = 8'),
-  'Loaded sessions use the same bounded eight-row window');
+assert(swiftWindow.includes('static let pageSize = 40') && kotlinWindow.includes('const val pageSize = 40'),
+  'Loaded sessions form one continuous list on both platforms (no paging, Owner 04.12.)');
 assert(!/Firebase|SwiftUI|androidx|URLSession|httpsCallable|\.sorted/.test(swiftWindow + kotlinWindow),
   'Session window decisions preserve supplied order and do not own SDK/network calls');
 const swiftBrowser = read(ios + 'Views/AI/AIConversationSessionBrowser.swift');
@@ -45,7 +45,19 @@ assert(swiftSupport.includes('Vorgang prüfen') && kotlinSupport.includes('Vorga
 const supportModel = read(android + 'ui/viewmodel/SupportChatViewModel.kt');
 assert(supportModel.includes('invalidateTranscript(identity, id)') && supportModel.includes('identity == generation && mutable.value.selected?.id == id') &&
   supportModel.includes('messages = emptyList(), cursor = null, canSend = false'), 'Support access failures clear only the current transcript window and sending grant');
-for (const [file, scope, phase] of [['AiScreen', 'bot', 'botPhase.isBusy'], ['AgentScreen', 'agent', 'agentPhase.shouldBlockComposerChrome']]) {
+// KI-Chat (Owner 04.12.): „…“ löscht alle Chats nach Rückfrage; einzelne Chats löscht der Verlauf nach Rückfrage.
+{
+  const code = read(android + 'ui/screen/AiScreen.kt');
+  const confirmAll = code.split('pendingDeleteContext?.let { pending ->')[1]?.split('if (membershipState.isOpen)')[0];
+  assert(confirmAll?.includes('AiConversationDeleteAllDialog(') && confirmAll.includes('AiConversationActionContext("bot:${latest.accountRevision}", latest.activeSessionId)') &&
+    confirmAll.includes('pending.allows(current, latest.botPhase.isBusy)) viewModel.deleteAllConversations()') &&
+    code.includes('onClick = { showsHelpMenu = false; pendingDeleteContext = historyActionContext })') &&
+    code.includes('onDeleteSession = { viewModel.deleteConversation(it) }'), 'Android AI delete-all is confirmed against the current account epoch and busy phase');
+  const sheet = read(android + 'ui/component/AiConversationSessionsContent.kt');
+  assert(sheet.includes('AiConversationDeleteOneDialog(') && sheet.includes('AiConversationDeleteAllDialog('),
+    'Android history deletions are confirmed before they run');
+}
+for (const [file, scope, phase] of [['AgentScreen', 'agent', 'agentPhase.shouldBlockComposerChrome']]) {
   const code = read(android + `ui/screen/${file}.kt`);
   const confirmDelete = code.split('pendingDeleteContext?.let { pending ->')[1]?.split('if (membershipState.isOpen)')[0];
   assert(confirmDelete?.includes('AlertDialog(') && confirmDelete.includes(`AiConversationActionContext("${scope}:\${latest.accountRevision}", latest.activeSessionId)`) &&
@@ -88,7 +100,8 @@ for (const [file, phase] of [['AIChatViewModel', 'isBusy'], ['AgentChatViewModel
   const code = read(ios + `ViewModels/AI/${file}.swift`);
   assert(code.includes(`var isHistoryActionBusy: Bool { phase.${phase} || titleStore.state.isPending }`),
     'iOS history actions include both request and cloud-title pending work in their busy fence');
-  for (const action of ['openConversation', 'renameActiveConversation', 'deleteActiveConversation']) {
+  for (const action of ['openConversation', 'renameActiveConversation', 'deleteActiveConversation',
+    ...(file === 'AIChatViewModel' ? ['deleteConversation'] : [])]) {
     const method = code.split(`func ${action}(`)[1]?.split('\n    }')[0];
     assert(method?.includes('!isHistoryActionBusy') && method.includes('sessions.contains'), 'iOS actions reject busy or no-longer-loaded session targets');
     if (action === 'renameActiveConversation') assert(method.includes('target.sessionID == expectedSessionID') &&
@@ -98,7 +111,8 @@ for (const [file, phase] of [['AIChatViewModel', 'isBusy'], ['AgentChatViewModel
 }
 for (const [file, phase] of [['AiViewModel', 'botPhase.isBusy'], ['AgentViewModel', 'agentPhase.shouldBlockComposerChrome']]) {
   const code = read(android + `ui/viewmodel/${file}.kt`);
-  for (const action of ['openConversation', 'renameActiveConversation', 'deleteActiveConversation']) {
+  for (const action of ['openConversation', 'renameActiveConversation', 'deleteActiveConversation',
+    ...(file === 'AiViewModel' ? ['deleteConversation'] : [])]) {
     const method = code.split(`fun ${action}(`)[1]?.split('\n    }')[0];
     assert(method?.includes(phase) && method.includes('sessions.none'), 'Android actions reject busy or no-longer-loaded session targets');
   }

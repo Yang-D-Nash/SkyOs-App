@@ -182,6 +182,18 @@ const freeLlmBaseUrl = defineString("FREELLMAPI_BASE_URL", {default: ""});
 const {generateFreeLlmText, freeLlmConfigured, isPermanentFreeLlmError} = require("./src/security/freellmapi-text-transport");
 const {generateFreeLlmImage} = require("./src/security/freellmapi-image-transport");
 const {runFreeLlmAgent} = require("./src/security/freellmapi-agent-route");
+// LiteLLM gateway (ops/ai-gateway): when AI_GATEWAY_BASE_URL is set, chat and image calls go through it
+// (per-user limits by Firebase UID, cache, free fallbacks). Without it the FreeLLMAPI route stays as before.
+// The CLI analyses this file before it loads functions/.env, so the binding cannot depend on AI_GATEWAY_BASE_URL:
+// the secret is always bound (it exists in Secret Manager since 05.12.2026). At runtime the URL decides the route;
+// an empty URL keeps the FreeLLMAPI route and the secret unused.
+const aiGatewayBaseUrl = (process.env.AI_GATEWAY_BASE_URL || "").trim();
+const aiGatewayApiKey = defineSecret("AI_GATEWAY_API_KEY");
+const aiGatewaySecrets = [aiGatewayApiKey];
+const {resolveAiRoute, gatewayTarget, presentAiGatewayError} = require("./src/security/ai-gateway-route");
+const freeAiRoute = (kind) => resolveAiRoute({kind, gatewayBaseUrl: aiGatewayBaseUrl,
+  gatewayApiKey: aiGatewayBaseUrl ? aiGatewayApiKey.value() : "",
+  freeLlmBaseUrl: freeLlmBaseUrl.value(), freeLlmApiKey: freeLlmApiKey.value()});
 const {describeImageFreeLlm, transcribeAudioFreeLlm, IMAGE_TYPES: COWRITER_IMAGE_TYPES, AUDIO_TYPES: COWRITER_AUDIO_TYPES} =
   require("./src/security/freellmapi-media-transport");
 const aiCredits = require("./src/ai/credits");
@@ -7184,6 +7196,8 @@ async function authorizeAiUsage({
       remainingForKind: credits ? credits.remaining : Math.max(limit - nextCount, 0),
       limitForKind: credits ? credits.limit : limit,
       usageUnit: credits ? "credits" : isOwnerUnlimitedUsage || crewUnlimited ? "unlimited" : "requests",
+      // Server-only: Owner and Crew (internal_team) skip the LiteLLM gateway's per-user limits.
+      gatewayUnlimited: isOwnerUnlimitedUsage || aiCredits.isCreditUnlimitedPlan(quotaPlan),
       creditPeriod: credits ? creditAllowance.period : null,
       creditCost: credits ? credits.cost : null,
       remainingForLevel: Math.max(levelLimit - nextLevelCount, 0),
@@ -9313,9 +9327,13 @@ async function generateTextWithModel({
   maxOutputTokens,
   useFreeLlm = false,
   onChunk = null,
+  userId = "",
+  gatewayUnlimited = false,
 }) {
-  const freeLlm = {baseUrl: freeLlmBaseUrl.value(), apiKey: freeLlmApiKey.value()};
-  if (useFreeLlm && freeLlmConfigured(freeLlm)) {
+  const route = useFreeLlm ? freeAiRoute("chat") : null;
+  if (route) {
+    const freeLlm = {baseUrl: route.baseUrl, apiKey: route.apiKey, model: route.model,
+      user: route.viaGateway ? userId : "", unlimited: route.viaGateway && gatewayUnlimited};
     // The gateway picks a different provider per call; retry once while nothing has reached the user yet.
     let delivered = false;
     const relay = onChunk ? async (chunk) => { delivered = true; await onChunk(chunk); } : null;
@@ -9325,8 +9343,10 @@ async function generateTextWithModel({
           temperature, onChunk: relay, outputTokenCeiling: CHAT_ANSWER_TOKENS.ceiling,
           totalTimeoutMs: relay ? CHAT_STREAM_TOTAL_TIMEOUT_MS : undefined});
       } catch (error) {
-        logger.warn("FreeLLMAPI text route failed.", {attempt,
+        logger.warn("FreeLLMAPI text route failed.", {attempt, viaGateway: route.viaGateway,
           reason: error instanceof Error ? error.message : "unknown"});
+        const presented = route.viaGateway ? presentAiGatewayError(error, HttpsError) : null;
+        if (presented && !delivered) throw presented;
         if (delivered || attempt === 2 || isPermanentFreeLlmError(error)) break;
       }
     }
@@ -9341,6 +9361,9 @@ async function generateTextWithModel({
     getAccessToken:()=>admin.app().options.credential.getAccessToken(),
   });
 }
+
+const {publicArtistContext} = require("./src/ai/public-artist-context");
+const {publicCatalogContext} = require("./src/ai/public-catalog-context");
 
 async function generateAiTextReply({
   prompt,
@@ -9359,9 +9382,6 @@ async function generateAiTextReply({
     loadPublishedAiStudioFaqKnowledge(),
     loadPublishedAiStudioOwnerInspiration(),
   ]);
-const {publicArtistContext} = require("./src/ai/public-artist-context");
-const {publicCatalogContext} = require("./src/ai/public-catalog-context");
-
   const assetContext = composeAssetLibraryPromptContext(promptSettings);
   const botRuntime = runtimeSettings.bot;
   const latestRequest = latestUserRequest(prompt);
@@ -9443,9 +9463,12 @@ const {publicCatalogContext} = require("./src/ai/public-catalog-context");
       maxOutputTokens: textConfig.maxOutputTokens,
       useFreeLlm,
       onChunk,
+      userId: auth?.uid || "",
+      gatewayUnlimited: usage?.gatewayUnlimited === true,
     });
   } catch (error) {
-    if (onChunk || !botRuntime.fallbackPolicy.allowTextFallback || fallbackModel === primaryModel) {
+    if (onChunk || error?.code === "resource-exhausted" || !botRuntime.fallbackPolicy.allowTextFallback ||
+      fallbackModel === primaryModel) {
       throw error;
     }
     reply = await generateTextWithModel({
@@ -9455,6 +9478,8 @@ const {publicCatalogContext} = require("./src/ai/public-catalog-context");
       temperature: textConfig.temperature,
       maxOutputTokens: textConfig.maxOutputTokens,
       useFreeLlm,
+      userId: auth?.uid || "",
+      gatewayUnlimited: usage?.gatewayUnlimited === true,
     });
     resolvedSelectedModel = fallbackModel;
     fallbackActivated = true;
@@ -9498,17 +9523,24 @@ const {publicCatalogContext} = require("./src/ai/public-catalog-context");
   };
 }
 
-async function generateAiVisualResult(prompt, runtimeSettings, usage, selectedModel = "", useFreeLlm = false) {
+async function generateAiVisualResult(prompt, runtimeSettings, usage, selectedModel = "", useFreeLlm = false,
+    userId = "") {
   const promptSettings = await loadAiPromptSettings();
   const botRuntime = runtimeSettings.bot;
   const assetContext = composeAssetLibraryPromptContext(promptSettings);
   if (useFreeLlm) {
+    const route = freeAiRoute("image");
+    if (!route) throw new HttpsError("unavailable", "Der Visual-Server ist gerade nicht erreichbar. Bitte gleich noch einmal versuchen.");
     let image;
     try {
-      image = await generateFreeLlmImage({baseUrl: freeLlmBaseUrl.value(), apiKey: freeLlmApiKey.value(),
+      image = await generateFreeLlmImage({baseUrl: route.baseUrl, apiKey: route.apiKey, model: route.model,
+        user: route.viaGateway ? userId : "", unlimited: route.viaGateway && usage?.gatewayUnlimited === true,
         prompt: composeVisualImageOnlyPrompt(prompt, promptSettings.visualInstruction, assetContext)});
     } catch (error) {
-      logger.warn("FreeLLMAPI image route failed.", {reason: error instanceof Error ? error.message : "unknown"});
+      logger.warn("FreeLLMAPI image route failed.", {viaGateway: route.viaGateway,
+        reason: error instanceof Error ? error.message : "unknown"});
+      const presented = route.viaGateway ? presentAiGatewayError(error, HttpsError, {kind: "image"}) : null;
+      if (presented) throw presented;
       throw new HttpsError("unavailable", "Der Visual-Server ist gerade nicht erreichbar. Bitte gleich noch einmal versuchen.");
     }
     return {
@@ -14557,7 +14589,7 @@ exports.generateAiText = onCall({
   cpu: 1,
   concurrency: 40,
   maxInstances: 10,
-  secrets: [freeLlmApiKey],
+  secrets: [freeLlmApiKey, ...aiGatewaySecrets],
 }, async (request, response) => {
   await assertCallableSecurity(request, "generateAiText");
   const [, runtimeSettings] = await Promise.all([assertAccountWritesAllowed(request.auth?.uid), loadAiRuntimeSettings()]);
@@ -14574,7 +14606,7 @@ exports.generateAiText = onCall({
   // Owner decision 2026-12-03: when the owner's FreeLLMAPI gateway is configured, ALL bot chats use it.
   // Gemini API free tiers must not serve EEA end users: the gateway must not route to Google AI Studio.
   // The free route costs nothing, so the shared 2-EUR text budget does not apply; per-user quotas still do.
-  const freeLlmActive = freeLlmConfigured({baseUrl: freeLlmBaseUrl.value(), apiKey: freeLlmApiKey.value()});
+  const freeLlmActive = Boolean(freeAiRoute("chat"));
   // Refuse before authorizing so no quota is consumed for a route that would cost the owner money.
   if (!freeLlmActive && !paidAiFallbackAllowed()) throw new HttpsError("unavailable", PAID_AI_FALLBACK_OFF_MESSAGE);
   const workspace = await resolveAiWorkspaceContext({uid: request.auth?.uid, sessionId: input.sessionId,
@@ -14674,7 +14706,7 @@ exports.songwritingCoWriter = onCall({
   region: "us-central1",
   timeoutSeconds: 180,
   memory: "512MiB",
-  secrets: [freeLlmApiKey],
+  secrets: [freeLlmApiKey, ...aiGatewaySecrets],
 }, async (request) => {
   await assertCallableSecurity(request, "songwritingCoWriter");
   const uid = assertAuthenticatedUser(request.auth);
@@ -14694,9 +14726,10 @@ exports.songwritingCoWriter = onCall({
     if (error instanceof CoWriterInputError) throw new HttpsError("invalid-argument", error.message);
     throw error;
   }
+  const chatTarget = gatewayTarget(freeAiRoute("chat"), uid); // Text via LiteLLM if set; media on FreeLLMAPI.
   const handler = createCoWriterHandler({
-    generate: ({messages, maxOutputTokens, temperature, timeoutMs}) => generateFreeLlmText({...freeLlm, messages,
-      maxOutputTokens, temperature, outputTokenCeiling: maxOutputTokens, totalTimeoutMs: timeoutMs}),
+    generate: ({messages, maxOutputTokens, temperature, timeoutMs}) => generateFreeLlmText({...chatTarget, messages,
+      unlimited: usage?.gatewayUnlimited === true, maxOutputTokens, temperature, outputTokenCeiling: maxOutputTokens, totalTimeoutMs: timeoutMs}),
     describeImage: (media) => describeImageFreeLlm({...freeLlm, ...media}),
     transcribe: (media) => transcribeAudioFreeLlm({...freeLlm, ...media}),
     profileStore: createCoWriterProfileStore({db: admin.firestore(), serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp()}),
@@ -14732,14 +14765,15 @@ exports.songwritingCoWriter = onCall({
   } catch (error) {
     if (error instanceof CoWriterInputError) throw new HttpsError("failed-precondition", error.message);
     logger.warn("Co-Writer request failed.", {reason: error?.reason || (error instanceof Error ? error.message : "unknown")});
-    throw new HttpsError("unavailable", "Der Co-Writer konnte gerade keine Antwort erzeugen. Bitte gleich noch einmal.");
+    throw presentAiGatewayError(error, HttpsError) ||
+      new HttpsError("unavailable", "Der Co-Writer konnte gerade keine Antwort erzeugen. Bitte gleich noch einmal.");
   }
 });
 
 exports.generateAiVisual = onCall({
   region: "us-central1",
   timeoutSeconds: 120,
-  secrets: [freeLlmApiKey],
+  secrets: [freeLlmApiKey, ...aiGatewaySecrets],
 }, async (request) => {
   await assertCallableSecurity(request, "generateAiVisual");
   await assertAccountWritesAllowed(request.auth?.uid);
@@ -14759,7 +14793,7 @@ exports.generateAiVisual = onCall({
   const selectedModel = resolveAiVisualModelForLevel(aiLevel, runtimeSettings);
   // Owner decision 2026-12-03: with the FreeLLMAPI gateway configured, visuals use its free image models
   // (no paid Vertex fallback). Per-user quotas and burst limits still apply.
-  const freeLlmActive = freeLlmConfigured({baseUrl: freeLlmBaseUrl.value(), apiKey: freeLlmApiKey.value()});
+  const freeLlmActive = Boolean(freeAiRoute("image"));
   if (!freeLlmActive && !paidAiFallbackAllowed()) throw new HttpsError("unavailable", PAID_AI_FALLBACK_OFF_MESSAGE);
   try {
     const usage = await authorizeAiUsage({
@@ -14779,7 +14813,8 @@ exports.generateAiVisual = onCall({
       burstCallable: "generateAiVisual",
       requestId: nonEmptyString(request.data?.requestId) || "",
     });
-    const visual = await generateAiVisualResult(input.prompt, runtimeSettings, usage, selectedModel, freeLlmActive);
+    const visual = await generateAiVisualResult(input.prompt, runtimeSettings, usage, selectedModel, freeLlmActive,
+        request.auth?.uid || "");
 
     return {
       ...visual,
@@ -16746,7 +16781,7 @@ exports.validateManusApiKey = onCall({
 exports.skydownAgent = onCall({
   region: "us-central1",
   timeoutSeconds: 90,
-  secrets: [manusApiKey, xaiApiKey, freeLlmApiKey],
+  secrets: [manusApiKey, xaiApiKey, freeLlmApiKey, ...aiGatewaySecrets],
 }, async (request) => {
   await assertCallableSecurity(request, "skydownAgent");
   await assertAccountWritesAllowed(request.auth?.uid);
@@ -16768,7 +16803,7 @@ exports.skydownAgent = onCall({
   // Owner decision 2026-12-03: with the FreeLLMAPI gateway configured, the agent answers over it like the bot
   // chat (free, no paid Grok/Gemini fallback). A user-selected Manus (BYOS key) keeps its own route.
   const freeLlmAgentActive = runtimeSettings.agentProvider !== AI_AGENT_PROVIDERS.manus &&
-    freeLlmConfigured({baseUrl: freeLlmBaseUrl.value(), apiKey: freeLlmApiKey.value()});
+    Boolean(freeAiRoute("chat"));
   // Grok/Gemini cost the owner money; only the free gateway or the user's own Manus key may answer.
   if (!freeLlmAgentActive && runtimeSettings.agentProvider !== AI_AGENT_PROVIDERS.manus && !paidAiFallbackAllowed()) {
     throw new HttpsError("unavailable", PAID_AI_FALLBACK_OFF_MESSAGE);
@@ -17365,9 +17400,14 @@ exports.skydownAgent = onCall({
 
   if (!reply && freeLlmAgentActive) {
     try {
+      const agentRoute = freeAiRoute("chat");
+      if (!agentRoute) throw new Error("freellm_agent_unavailable");
       reply = await runFreeLlmAgent({
-        baseUrl: freeLlmBaseUrl.value(),
-        apiKey: freeLlmApiKey.value(),
+        baseUrl: agentRoute.baseUrl,
+        apiKey: agentRoute.apiKey,
+        model: agentRoute.model,
+        user: agentRoute.viaGateway ? (request.auth?.uid || "") : "",
+        unlimited: agentRoute.viaGateway && usage?.gatewayUnlimited === true,
         chat: buildGrokChatMessages({
           systemInstruction: effectiveAgentSystemInstruction,
           workspaceContext: workspaceContextForLlm,
@@ -17381,6 +17421,8 @@ exports.skydownAgent = onCall({
       agentProvider = "freellmapi";
     } catch (error) {
       logger.warn("FreeLLMAPI agent route exhausted.", {reason: error?.reason || "unknown"});
+      const presented = presentAiGatewayError(error, HttpsError);
+      if (presented) throw presented;
       throw new HttpsError("unavailable", "Der Skydown Agent ist gerade nicht erreichbar. Bitte gleich noch einmal versuchen.");
     }
   }

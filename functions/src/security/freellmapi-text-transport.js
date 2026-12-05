@@ -49,7 +49,7 @@ function boundedChatMessages(messages) {
 }
 
 async function generateFreeLlmText({baseUrl, apiKey, prompt, messages = null, maxOutputTokens, temperature,
-  model = "auto", onChunk = null, outputTokenCeiling = MAX_OUTPUT_TOKENS, totalTimeoutMs = TOTAL_TIMEOUT_MS,
+  model = "auto", user = "", unlimited = false, onChunk = null, outputTokenCeiling = MAX_OUTPUT_TOKENS, totalTimeoutMs = TOTAL_TIMEOUT_MS,
   fetchImpl = fetch}) {
   const base = normalizedBaseUrl(baseUrl);
   if (!base) throw new Error("freellm_text_base_url_invalid");
@@ -71,6 +71,10 @@ async function generateFreeLlmText({baseUrl, apiKey, prompt, messages = null, ma
     stream: Boolean(onChunk),
   };
   if (Number.isFinite(temperature)) body.temperature = temperature;
+  // LiteLLM gateway: Firebase UID for per-user limits (OpenAI "user" field).
+  if (typeof user === "string" && user.trim()) body.user = user.trim();
+  // Owner/Crew: the gateway skips its per-user limits (trusted because only the server holds the gateway key).
+  if (body.user && unlimited === true) body.metadata = {skydown_unlimited: true};
   const controller = new AbortController();
   const totalMs = Number.isSafeInteger(totalTimeoutMs) && totalTimeoutMs > 0 ? totalTimeoutMs : TOTAL_TIMEOUT_MS;
   const total = setTimeout(() => controller.abort(), totalMs);
@@ -82,8 +86,14 @@ async function generateFreeLlmText({baseUrl, apiKey, prompt, messages = null, ma
       headers: {"Authorization": `Bearer ${apiKey.trim()}`, "Content-Type": "application/json"},
       body: JSON.stringify(body)});
     if (!response.ok) {
-      await response.body?.cancel();
-      throw new Error(`freellm_text_http_${response.status}`);
+      if (body.user && response.status < 500) {
+        const rejection = await require("./ai-gateway-route").gatewayRejection(response);
+        if (rejection) throw rejection;
+      }
+      await response.body?.cancel().catch(() => {});
+      const failure = new Error(`freellm_text_http_${response.status}`);
+      if (body.user) failure.viaGateway = true;
+      throw failure;
     }
     let text = "";
     if (!onChunk) {
@@ -132,6 +142,8 @@ async function generateFreeLlmText({baseUrl, apiKey, prompt, messages = null, ma
   }
 }
 
-const isPermanentFreeLlmError = error => error instanceof Error && PERMANENT_ERRORS.has(error.message);
+// Gateway rejections (limits, login, 0-$ lock) and an exhausted gateway (429) are not fixed by retrying.
+const isPermanentFreeLlmError = error => error instanceof Error && (PERMANENT_ERRORS.has(error.message) ||
+  error.message.startsWith("ai_gateway_") || (Boolean(error.viaGateway) && error.message === "freellm_text_http_429"));
 
 module.exports = {generateFreeLlmText, freeLlmConfigured, normalizedBaseUrl, isPermanentFreeLlmError, MAX_MESSAGES_BYTES};

@@ -1,0 +1,158 @@
+# Skydown KI-Gateway (LiteLLM v1.112.2). Keine Secrets hier: nur os.environ/... Verweise auf .env.
+#
+# NULL-KOSTEN-REGEL: Jedes Modell MUSS model_info input_cost_per_token: 0 und output_cost_per_token: 0
+# tragen und darf nur ein garantiert kostenloses Angebot ansprechen. Der Hook skydown_guard.py lehnt
+# jedes Modell ohne ausdrückliche 0-$-Preise ab, bevor ein Anbieter aufgerufen wird (auch Fallbacks).
+#
+# Aliase für die App: skydown-chat, skydown-image. Die *-Gruppen dahinter sind nur Notfall-Fallbacks.
+
+model_list:
+  # ---------------- Chat ----------------
+  # 1. Primär: FreeLLMAPI (lokal, eigene Anbieter-Rotation, Modell "auto")
+  - model_name: skydown-chat
+    litellm_params:
+      model: openai/auto
+      api_base: os.environ/FREELLMAPI_BASE_URL
+      api_key: os.environ/FREELLMAPI_API_KEY
+      timeout: 30
+      stream_timeout: 30
+    model_info:
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+      skydown_free_basis: "Eigene FreeLLMAPI, nur Gratis-Keys"
+
+  # DEAKTIVIERT (Owner-Entscheidung 03.12.2026 + Gemini API Additional Terms): Die Gratisstufe darf
+  # keine Nutzer in EWR/UK/CH bedienen. Nur mit ausdrücklicher Owner-Freigabe wieder einkommentieren
+  # und in router_settings.fallbacks aufnehmen.
+  # # 2. Notfall: Google AI Studio, Free Tier (Projekt ohne Cloud-Billing → 429 statt Rechnung)
+  # - model_name: skydown-chat-gemini
+  #   litellm_params:
+  #     model: gemini/gemini-3.8-flash
+  #     api_key: os.environ/GEMINI_API_KEY
+  #     timeout: 30
+  #     stream_timeout: 30
+  #   model_info:
+  #     input_cost_per_token: 0
+  #     output_cost_per_token: 0
+  #     skydown_free_basis: "AI Studio Free Tier, kein Billing-Konto"
+
+  # 3. Notfall: Groq Free Plan (ohne Karte, über Limit 429)
+  - model_name: skydown-chat-groq
+    litellm_params:
+      model: groq/openai/gpt-oss-120b
+      api_key: os.environ/GROQ_API_KEY
+      timeout: 30
+      stream_timeout: 30
+    model_info:
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+      skydown_free_basis: "Groq Free Plan"
+
+  # 4. Notfall: Cloudflare Workers AI (Workers Free: 10.000 Neurons/Tag, danach Fehler)
+  - model_name: skydown-chat-cloudflare
+    litellm_params:
+      model: openai/@cf/openai/gpt-oss-20b
+      api_base: os.environ/CLOUDFLARE_OPENAI_BASE_URL
+      api_key: os.environ/CLOUDFLARE_API_KEY
+      timeout: 30
+      stream_timeout: 30
+    model_info:
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+      skydown_free_basis: "Workers Free Plan"
+
+  # ---------------- Bilder ----------------
+  # 1. Primär: FreeLLMAPI /v1/images/generations
+  - model_name: skydown-image
+    litellm_params:
+      model: openai/auto
+      api_base: os.environ/FREELLMAPI_BASE_URL
+      api_key: os.environ/FREELLMAPI_API_KEY
+      timeout: 90
+    model_info:
+      mode: image_generation
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+      input_cost_per_image: 0
+      output_cost_per_image: 0
+      skydown_free_basis: "Eigene FreeLLMAPI, nur Gratis-Keys"
+
+  # 2. Notfall: Cloudflare Workers AI FLUX.1 schnell (eigener Handler, siehe skydown_images.py)
+  - model_name: skydown-image-cloudflare
+    litellm_params:
+      model: skydownfree/cloudflare-flux-1-schnell
+      api_key: os.environ/CLOUDFLARE_API_KEY
+      timeout: 90
+    model_info:
+      mode: image_generation
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+      input_cost_per_image: 0
+      output_cost_per_image: 0
+      skydown_free_basis: "Workers Free Plan"
+
+  # 3. Notfall: Pollinations Classic, ohne Key (best effort, IP-Limit, kein Bezahlweg)
+  - model_name: skydown-image-pollinations
+    litellm_params:
+      model: skydownfree/pollinations
+      timeout: 90
+    model_info:
+      mode: image_generation
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+      input_cost_per_image: 0
+      output_cost_per_image: 0
+      skydown_free_basis: "Pollinations Classic, anonym"
+
+router_settings:
+  routing_strategy: simple-shuffle
+  # 2 Retries als Standard (z. B. 5xx). Bei Timeout und 429 sofort zum nächsten Anbieter:
+  # FreeLLMAPI rotiert intern schon, ein zweiter Versuch bei 429 kostet nur Wartezeit.
+  num_retries: 2
+  retry_policy:
+    TimeoutErrorRetries: 0
+    RateLimitErrorRetries: 0
+    InternalServerErrorRetries: 2
+    ServiceUnavailableErrorRetries: 2
+    BadRequestErrorRetries: 0
+    AuthenticationErrorRetries: 0
+    ContentPolicyViolationErrorRetries: 0
+  timeout: 30
+  # Fallback bei allen übrigen Fehlern (Timeout, 429, 5xx, Auth-Fehler eines Notfall-Keys …).
+  fallbacks:
+    - skydown-chat: ["skydown-chat-groq", "skydown-chat-cloudflare"]
+    - skydown-image: ["skydown-image-cloudflare", "skydown-image-pollinations"]
+  # Ein Anbieter, der 3× in Folge scheitert, pausiert 60 s (spart Wartezeit für die Nutzer).
+  allowed_fails: 3
+  cooldown_time: 60
+
+litellm_settings:
+  # Unbekannte Parameter (z. B. temperature bei Bildmodellen) still verwerfen statt 400.
+  drop_params: true
+  request_timeout: 90
+  # Eigener Türsteher: Login-Pflicht, Tages-/Minutenlimits, Admin-Ausnahme, harte 0-$-Sperre.
+  callbacks: skydown_guard.guard
+  # Kostenlose Bild-Notfall-Anbieter, die LiteLLM nicht selbst kennt (Cloudflare FLUX, Pollinations).
+  custom_provider_map:
+    - provider: skydownfree
+      custom_handler: skydown_images.free_image_handler
+  # Cache identischer Chat-Anfragen im Speicher (kein Redis nötig bei 1 Instanz).
+  cache: true
+  cache_params:
+    type: local
+    ttl: 3600
+    supported_call_types: ["acompletion", "completion"]
+  # Globales Budget. ACHTUNG: max_budget: 0 schaltet die Prüfung in LiteLLM AB (proxy_server.py prüft
+  # nur "max_budget > 0"). Deshalb der kleinstmögliche positive Wert: Sobald irgendein Aufruf Geld
+  # gekostet hätte, wird jedes kostenpflichtige Modell gesperrt. Modelle mit ausdrücklich 0 $ laufen
+  # weiter. Die eigentliche Sofort-Sperre ist skydown_guard.py (vor jedem Anbieteraufruf).
+  max_budget: 0.000001
+  budget_duration: 30d
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL
+  # Ohne "user"-Feld (Firebase-UID) keine KI: Login-Pflicht schon am Gateway.
+  enforce_user_param: true
+  # Kostenpflichtige Fallbacks nie ohne Budgetprüfung (Standard, hier ausdrücklich).
+  enforce_fallback_budget: true

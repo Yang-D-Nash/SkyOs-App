@@ -16,19 +16,28 @@ function sniffMime(buffer, fallback = "image/png") {
   return fallback;
 }
 
-async function generateFreeLlmImage({baseUrl, apiKey, prompt, model = "auto", fetchImpl = fetch}) {
+async function generateFreeLlmImage({baseUrl, apiKey, prompt, model = "auto", user = "", unlimited = false,
+  fetchImpl = fetch}) {
   const base = normalizedBaseUrl(baseUrl);
   if (!base) throw new Error("freellm_image_base_url_invalid");
   if (typeof apiKey !== "string" || !apiKey.trim()) throw new Error("freellm_image_credentials_missing");
   if (typeof prompt !== "string" || !prompt.trim()) throw new Error("freellm_image_prompt_invalid");
+  const gatewayUser = typeof user === "string" ? user.trim() : "";
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
     const response = await fetchImpl(`${base}/images/generations`, {method: "POST", signal: controller.signal,
       headers: {"Authorization": `Bearer ${apiKey.trim()}`, "Content-Type": "application/json"},
-      body: JSON.stringify({model, prompt: prompt.slice(0, MAX_PROMPT_CHARS), n: 1, response_format: "b64_json"})});
+      body: JSON.stringify({model, prompt: prompt.slice(0, MAX_PROMPT_CHARS), n: 1, response_format: "b64_json",
+        // LiteLLM gateway: Firebase UID for per-user limits (OpenAI "user" field).
+        ...(gatewayUser ? {user: gatewayUser} : {}),
+        ...(gatewayUser && unlimited === true ? {metadata: {skydown_unlimited: true}} : {})})});
     if (!response.ok) {
-      await response.body?.cancel();
+      if (gatewayUser && response.status < 500) {
+        const rejection = await require("./ai-gateway-route").gatewayRejection(response);
+        if (rejection) throw rejection;
+      }
+      await response.body?.cancel().catch(() => {});
       throw new Error(`freellm_image_http_${response.status}`);
     }
     const json = await response.json();

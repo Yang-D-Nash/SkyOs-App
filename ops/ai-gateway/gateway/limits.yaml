@@ -1,0 +1,23 @@
+# Zentrale Nutzerlimits des Skydown KI-Gateways.
+# Änderungen greifen ohne Neustart (die Datei wird bei jeder Anfrage auf Änderungen geprüft).
+# Admin-/Owner-IDs ohne Limits stehen in .env (SKYDOWN_ADMIN_USER_IDS), nicht hier.
+
+# Tageswechsel (Reset der Tageslimits) um Mitternacht in dieser Zeitzone.
+timezone: Europe/Berlin
+
+# Eingeloggte Nutzer (Firebase-UID im "user"-Feld). Nicht eingeloggt = keine KI.
+logged_in:
+  chat_per_day: 30        # Chat-Nachrichten pro Tag
+  images_per_day: 5       # Bilder pro Tag
+  requests_per_minute: 5  # alle KI-Anfragen zusammen, gleitend pro Kalenderminute
+
+# Kontingent schonen
+history:
+  max_messages: 20        # nur die letzten 20 Nachrichten (+ System-Prompt) gehen an den Anbieter
+  max_input_tokens: 12000 # grobe Obergrenze (≈ 4 Zeichen pro Token); ältere Nachrichten fallen zuerst weg
+max_output_tokens:
+  default: 1024           # wenn die App nichts angibt
+  ceiling: 4096           # höchstens so viel, auch wenn die App mehr verlangt (Co-Writer nutzt 4096)
+
+# Fehlgeschlagene Anfragen (alle Anbieter down) zählen nicht gegen das Tageslimit.
+refund_failed_requests: true

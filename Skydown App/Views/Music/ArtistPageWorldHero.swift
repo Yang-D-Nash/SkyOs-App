@@ -9,6 +9,7 @@ struct ArtistPageWorldHero: View {
     let artistName: String
     let tagline: String
     let metaLine: String
+    var affiliationMark: BrandMark? = nil
     let latestReleaseText: String?
     var onOpenWorks: (() -> Void)? = nil
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -22,11 +23,19 @@ struct ArtistPageWorldHero: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownCinemaTokens.worldStageSpacing) {
             SkydownCinemaHorizon(colorScheme: colorScheme, world: .music)
-            if !metaLine.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                // SKYDOWN Deep: camera-slate meta line.
-                Text(metaLine.uppercased()).font(AppTypography.heroEyebrow).tracking(3)
-                    .foregroundStyle(AppColors.secondaryText(for: colorScheme))
-                    .fixedSize(horizontal: false, vertical: true)
+            let hasMeta = !metaLine.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            if hasMeta || affiliationMark != nil {
+                HStack(spacing: SkydownLayout.stackSpacingDense) {
+                    if let affiliationMark {
+                        ArtistAffiliationBadge(mark: affiliationMark)
+                    }
+                    if hasMeta {
+                        // SKYDOWN Deep: camera-slate meta line.
+                        Text(metaLine.uppercased()).font(AppTypography.heroEyebrow).tracking(3)
+                            .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
             }
             identityLayout {
                 ArtistPageAvatar(
@@ -160,4 +169,29 @@ private struct ArtistPageAvatar: View {
 /// Bodoni-Stufen für den Künstlernamen im Foto-Hero (Android: `ArtistHeroNameSizes`).
 enum ArtistHeroNameSizes {
     static let steps: [CGFloat] = [SkydownCinemaTokens.heroTitleSize, 46, 38, 32]
+}
+
+
+/// Kleines Original-Logo der Crew (ZweiZwei oder Skydown) neben der Meta-Zeile. Android: `ArtistAffiliationBadge` in `ArtistPageScreen.kt`.
+struct ArtistAffiliationBadge: View {
+    let mark: BrandMark
+    private let size: CGFloat = 40
+
+    var body: some View {
+        Group {
+            switch mark {
+            case .zweizwei:
+                // Logo liegt auf Schwarz: kreisrund zuschneiden, damit nur das Siegel bleibt.
+                Image(mark.imageName).resizable().renderingMode(.original).scaledToFill()
+                    .frame(width: size, height: size).clipShape(Circle())
+            default:
+                // Skydown-Skyline ist dunkelblau und transparent: heller Kreis, damit es auch im Dunkelmodus lesbar ist.
+                Image(mark.imageName).resizable().renderingMode(.original).scaledToFit()
+                    .padding(5).frame(width: size, height: size)
+                    .background(Circle().fill(Color.white))
+            }
+        }
+        .accessibilityElement()
+        .accessibilityLabel(mark == .skydown ? "Skydown" : "ZweiZwei")
+    }
 }

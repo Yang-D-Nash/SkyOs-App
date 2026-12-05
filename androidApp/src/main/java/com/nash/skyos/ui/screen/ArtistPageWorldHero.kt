@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -60,6 +61,7 @@ internal fun ArtistPageWorldHero(
     detail: String? = null,
     latestReleaseText: String? = null,
     onSurfaceClick: (() -> Unit)? = null,
+    affiliation: com.nash.skyos.ui.model.ArtistAffiliation? = null,
     footer: @Composable ColumnScope.() -> Unit = {},
 ) {
     val largeText = LocalDensity.current.fontScale >= 1.5f
@@ -109,8 +111,14 @@ internal fun ArtistPageWorldHero(
             ) {
                 com.nash.skyos.ui.component.SkydownCinemaHorizon(world = SkydownAtmosphereWorld.Music)
                 // SKYDOWN Deep: camera-slate meta line.
-                if (metaLine.isNotBlank()) Text(metaLine.uppercase(), style = com.nash.skyos.ui.theme.SkydownHeroEyebrowTextStyle,
-                    letterSpacing = 3.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (metaLine.isNotBlank() || affiliation != null) Row(
+                    horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (affiliation != null) ArtistAffiliationBadge(affiliation)
+                    if (metaLine.isNotBlank()) Text(metaLine.uppercase(), style = com.nash.skyos.ui.theme.SkydownHeroEyebrowTextStyle,
+                        letterSpacing = 3.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 if (stackedIdentity) {
                     Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingComfortable)) {
                         ArtistIdentityAvatar(profileImageUrl, artistName)
@@ -224,4 +232,32 @@ private fun ArtistIdentityAvatar(imageUrl: String?, artistName: String) {
 /** Bodoni-Stufen für den Künstlernamen im Foto-Hero (iOS: `ArtistHeroNameSizes`). */
 internal object ArtistHeroNameSizes {
     val steps = listOf(SkydownCinemaTokens.heroTitleSize, 46f, 38f, 32f)
+}
+
+
+/** Kleines Original-Logo der Crew neben der Meta-Zeile. iOS: `ArtistAffiliationBadge` in `ArtistPageWorldHero.swift`. */
+@Composable
+private fun ArtistAffiliationBadge(affiliation: com.nash.skyos.ui.model.ArtistAffiliation) {
+    val label = if (affiliation == com.nash.skyos.ui.model.ArtistAffiliation.Skydown) "Skydown" else "ZweiZwei"
+    val semantics = Modifier.semantics { contentDescription = label }
+    when (affiliation) {
+        // Logo liegt auf Schwarz: kreisrund zuschneiden, damit nur das Siegel bleibt.
+        com.nash.skyos.ui.model.ArtistAffiliation.Zweizwei -> androidx.compose.foundation.Image(
+            painter = androidx.compose.ui.res.painterResource(R.drawable.zweizwei_brand_logo),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = semantics.size(40.dp).clip(CircleShape),
+        )
+        // Skydown-Skyline ist dunkelblau und transparent: heller Kreis für den Dunkelmodus.
+        com.nash.skyos.ui.model.ArtistAffiliation.Skydown -> Box(
+            modifier = semantics.size(40.dp).clip(CircleShape).background(androidx.compose.ui.graphics.Color.White).padding(5.dp),
+        ) {
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(R.drawable.skydown_brand_logo),
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+    }
 }

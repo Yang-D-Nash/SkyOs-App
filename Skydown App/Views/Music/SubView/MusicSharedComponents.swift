@@ -140,6 +140,20 @@ let zweizweiCanonicalArtists = [
     "NICMA MUSIC"
 ]
 
+/// Crew-Zeichen auf der Künstlerseite (Owner, 05.12.2026): ZweiZwei-Crew bekommt das ZweiZwei-Logo,
+/// Yang D. Nash das Skydown-Logo. Adnan und J3r-ry sind unabhängig und bekommen (noch) keins.
+/// Bewusst nicht das Kollaborations-Logo. Unabhängig von `ArtistPageBrand` (Dokument-ID in Firestore).
+func artistAffiliationMark(_ artist: String) -> BrandMark? {
+    switch musicArtistKey(artist) {
+    case "dangu", "dangu61", "janno", "mave", "mave040", "tangajoe", "tangajoe007", "thadude":
+        return .zweizwei
+    case "yangdnash", "ydnash":
+        return .skydown
+    default:
+        return nil
+    }
+}
+
 func musicArtistKey(_ artist: String) -> String {
     artist
         .trimmingCharacters(in: .whitespacesAndNewlines)

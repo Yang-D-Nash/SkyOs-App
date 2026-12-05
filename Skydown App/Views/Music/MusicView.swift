@@ -353,7 +353,7 @@ struct MusicView: View {
 
     private var musicMasthead: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
-            Text(screenHeaderSettingsStore.settings.resolvedMusicHubEyebrow ?? "22KYDWN / SOUND")
+            Text(screenHeaderSettingsStore.settings.resolvedMusicHubEyebrow ?? "22 / SKYDOWN SOUND")
                 .font(AppTypography.sectionEyebrow)
                 .foregroundStyle(AppColors.secondaryText(for: colorScheme))
             if let title = screenHeaderSettingsStore.settings.resolvedMusicHubTitle {

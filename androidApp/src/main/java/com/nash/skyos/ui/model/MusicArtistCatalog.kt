@@ -59,6 +59,16 @@ fun mergeZweizweiMusicArtists(liveArtists: Iterable<String>): List<String> {
     return merged.values.toList()
 }
 
+/** Crew-Zeichen auf der Künstlerseite (Owner, 05.12.2026). Wie iOS `artistAffiliationMark`:
+ *  ZweiZwei-Crew → ZweiZwei-Logo, Yang D. Nash → Skydown-Logo, Adnan und J3r-ry (unabhängig) → keins. */
+enum class ArtistAffiliation { Zweizwei, Skydown }
+
+fun artistAffiliation(artist: String): ArtistAffiliation? = when (musicArtistKey(artist)) {
+    "dangu", "dangu61", "janno", "mave", "mave040", "tangajoe", "tangajoe007", "thadude" -> ArtistAffiliation.Zweizwei
+    "yangdnash", "ydnash" -> ArtistAffiliation.Skydown
+    else -> null
+}
+
 fun musicArtistKey(artist: String): String {
     return artist
         .trim()

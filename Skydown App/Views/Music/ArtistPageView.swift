@@ -131,12 +131,17 @@ struct ArtistPageView: View {
             if catalogLookupName.caseInsensitiveCompare("NICMA STUDIO") == .orderedSame { return "STUDIO" }
             if catalogLookupName.caseInsensitiveCompare("NICMA MUSIC") == .orderedSame { return "PRODUCER" }
         }
-        return brand.displayTitle
+        // Kein „22“-Text mehr: die Crew zeigt das Logo (`artistAffiliationMark`).
+        return ""
+    }
+
+    private var affiliationMark: BrandMark? {
+        brand == .nicma ? nil : artistAffiliationMark(catalogLookupName)
     }
 
     /// Plain copy line — no capsule „chips“ that read as tappable highlights.
     private var heroMetaLine: String {
-        var parts: [String] = [nicmaHeroEyebrow]
+        var parts: [String] = nicmaHeroEyebrow.isEmpty ? [] : [nicmaHeroEyebrow]
         if !tracksViewModel.tracks.isEmpty { parts.append("\(tracksViewModel.tracks.count) Songs") }
         return parts.joined(separator: " · ")
     }
@@ -852,8 +857,9 @@ struct ArtistPageView: View {
             imageURL: displayPage.heroImageURL?.trimmedNilIfEmpty ?? displayPage.profileImageURL?.trimmedNilIfEmpty,
             profileImageURL: displayPage.profileImageURL,
             artistName: displayPage.artistName,
-            tagline: displayPage.tagline ?? String(format: AppLocalized.text("artist.profile.fallback", fallback: "%@ Profil"), brand.displayTitle),
+            tagline: displayPage.tagline ?? (brand == .nicma ? String(format: AppLocalized.text("artist.profile.fallback", fallback: "%@ Profil"), brand.displayTitle) : ""),
             metaLine: heroMetaLine,
+            affiliationMark: affiliationMark,
             latestReleaseText: latestReleaseText,
             onOpenWorks: onOpenWorks
         )

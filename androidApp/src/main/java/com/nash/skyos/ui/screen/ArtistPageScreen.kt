@@ -535,7 +535,8 @@ fun ArtistPageScreen(
                                 page.tagline?.takeIf { it.isNotBlank() }
                                     ?: stringResource(R.string.artist_topbar_subtitle_songs_links)
                             } else {
-                                stringResource(R.string.artist_topbar_subtitle_brand_page, brand.displayTitle)
+                                // Kein „22 Künstlerseite“ mehr: die Crew zeigt das Logo im Hero.
+                                stringResource(R.string.artist_topbar_subtitle_songs_links)
                             }
                         },
                         accent = if (isNicmaStudioPage) {
@@ -1254,10 +1255,14 @@ private fun ArtistPageHeroCard(
     onSurfaceClick: (() -> Unit)? = null,
 ) {
     ArtistPageWorldHero(
-        metaLine = listOfNotNull(visualStyle.eyebrow,
+        metaLine = listOfNotNull(visualStyle.eyebrow.takeIf { it.isNotBlank() },
             artistTrackCountLabel(trackCount).takeIf { trackCount > 0 }).joinToString(" · "),
+        affiliation = if (brand == ArtistPageBrand.Nicma) null
+            else com.nash.skyos.ui.model.artistAffiliation(page.artistName),
         artistName = page.artistName,
-        tagline = page.tagline ?: stringResource(R.string.artist_profile_fallback, brand.displayTitle),
+        tagline = page.tagline ?: if (brand == ArtistPageBrand.Nicma) {
+            stringResource(R.string.artist_profile_fallback, brand.displayTitle)
+        } else "",
         backgroundImageUrl = page.heroImageURL?.takeIf { it.isNotBlank() } ?: page.profileImageURL,
         profileImageUrl = page.profileImageURL,
         latestReleaseText = latestReleaseText,
@@ -1613,7 +1618,7 @@ private fun artistPageVisualStyle(brand: ArtistPageBrand, artistName: String = "
     val colorScheme = MaterialTheme.colorScheme
     return when (brand) {
         ArtistPageBrand.Zweizwei -> ArtistPageVisualStyle(
-            eyebrow = "22 ARTIST",
+            eyebrow = "", // Crew-Logo statt „22“-Text (ArtistAffiliationBadge)
             accent = SpotifyGreen,
             secondaryAccent = colorScheme.primary,
             marks = listOf(BrandArtwork.Zweizwei),

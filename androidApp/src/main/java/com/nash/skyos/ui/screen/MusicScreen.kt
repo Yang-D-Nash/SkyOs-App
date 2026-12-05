@@ -253,7 +253,7 @@ fun MusicScreen(
                     onOpenStudio?.let { open -> StudioCatalogEntry(onClick = open) }
                     if (artistSearch.isBlank()) {
                         Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
-                            Text(screenHeader.musicHubEyebrow.ifBlank { "22KYDWN / SOUND" },
+                            Text(screenHeader.musicHubEyebrow.ifBlank { "22 / SKYDOWN SOUND" },
                                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             if (screenHeader.musicHubTitle.isNotBlank()) Text(screenHeader.musicHubTitle,
                                 style = com.nash.skyos.ui.theme.SkydownSectionTitleTextStyle)

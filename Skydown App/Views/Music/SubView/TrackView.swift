@@ -136,7 +136,7 @@ struct TrackView: View {
                         .fixedSize(horizontal: false, vertical: true)
 
                     if !catalog, !isSecondary, let artist = track.artistName, !artist.isEmpty {
-                        Text("Von \(artist)")
+                        Text(AppLocalized.format("music.track.by", fallback: "Von %@", "\(artist)"))
                             .font(AppTypography.bodyCaption)
                             .foregroundColor(AppColors.secondaryText(for: colorScheme))
                             .lineLimit(1)
@@ -195,7 +195,7 @@ struct TrackView: View {
                         onSelect()
                         showSpotifyPlayer = true
                     } label: {
-                        Text("In Spotify weiter")
+                        Text(AppLocalized.text("music.track.continue_in_spotify", fallback: "In Spotify weiter"))
                             .font(AppTypography.buttonLabel)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)

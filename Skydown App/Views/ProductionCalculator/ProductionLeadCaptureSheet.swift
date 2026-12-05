@@ -154,7 +154,7 @@ struct ProductionLeadCaptureSheet: View {
                 )
                 .ignoresSafeArea()
             )
-            .navigationTitle("Anfrage")
+            .navigationTitle(AppLocalized.text("production_calculator.production_lead_capture_sheet.request", fallback: "Anfrage"))
             .background(SkydownScreenBackground(colorScheme: colorScheme, world: .music))
             .navigationBarTitleDisplayMode(.inline)
             .skydownNavigationChrome(colorScheme: colorScheme)

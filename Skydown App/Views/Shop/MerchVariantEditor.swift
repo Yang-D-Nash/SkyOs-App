@@ -25,7 +25,7 @@ struct MerchVariantEditor: View {
                 SkydownTextInput(title: "Variantenbestand", text: $stockText, colorScheme: colorScheme, placeholder: "Bestand", keyboardType: .numberPad, errorMessage: stockText.adminStockInputError, showsKeyboardDone: false)
             }
             SkydownTextInput(title: "SKU", text: Binding(get: { variant.sku ?? "" }, set: { variant.sku = $0 }), colorScheme: colorScheme, placeholder: "SKU", keyboardType: .asciiCapable, showsKeyboardDone: false)
-            TextField("Variantenbilder: eine HTTPS-Adresse pro Zeile", text: Binding(
+            TextField(AppLocalized.text("shop.merch_variant_editor.variant_images_one_https", fallback: "Variantenbilder: eine HTTPS-Adresse pro Zeile"), text: Binding(
                 get: { (variant.imageURLs ?? []).joined(separator: "\n") },
                 set: { variant.imageURLs = $0.components(separatedBy: .newlines) }
             ), axis: .vertical)
@@ -33,12 +33,12 @@ struct MerchVariantEditor: View {
             .autocorrectionDisabled()
             .keyboardType(.URL)
             .lineLimit(2...6)
-            .accessibilityLabel("Bildadressen dieser Größen- und Farbvariante")
-            Text("Nur echte Bilder dieser Variante. Leer lassen, wenn noch keine passende Vorschau vorliegt. Allgemeine Produktbilder bleiben als gekennzeichneter Ersatz sichtbar.")
+            .accessibilityLabel(AppLocalized.text("shop.merch_variant_editor.image_addresses_for_this", fallback: "Bildadressen dieser Größen- und Farbvariante"))
+            Text(AppLocalized.text("shop.merch_variant_editor.only_real_images_of", fallback: "Nur echte Bilder dieser Variante. Leer lassen, wenn noch keine passende Vorschau vorliegt. Allgemeine Produktbilder bleiben als gekennzeichneter Ersatz sichtbar."))
                 .font(.inter(.caption))
                 .foregroundStyle(.secondary)
             SkydownToggleRow(title: "Verkäuflich", isOn: $variant.availableForSale, colorScheme: colorScheme)
-            Button("Variante entfernen", role: .destructive, action: onRemove)
+            Button(AppLocalized.text("shop.merch_variant_editor.remove_variant", fallback: "Variante entfernen"), role: .destructive, action: onRemove)
                 .frame(minHeight: SkydownLayout.minimumTouchTarget)
         }
     }

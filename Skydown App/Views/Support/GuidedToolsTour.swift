@@ -53,20 +53,20 @@ struct GuidedToolsCoach: View {
                             .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                             .frame(width: 44, height: 44).contentShape(Circle())
                     }
-                    .buttonStyle(SkydownTactileButtonStyle()).accessibilityLabel("Tour beenden")
+                    .buttonStyle(SkydownTactileButtonStyle()).accessibilityLabel(AppLocalized.text("support.guided_tools_tour.end_tour", fallback: "Tour beenden"))
                 }
                 TourProgressLine(value: CGFloat(min(tour.step + 1, done)) / CGFloat(done))
                 Text(instructions[tour.step])
                     .font(AppTypography.body).foregroundStyle(AppColors.text(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
                     .id(tour.step).transition(.opacity)
-                Text("Nur eine Übung – nichts wird gesendet oder ausgeführt.")
+                Text(AppLocalized.text("support.guided_tools_tour.just_an_exercise_nothing", fallback: "Nur eine Übung – nichts wird gesendet oder ausgeführt."))
                     .font(.inter(.caption)).foregroundStyle(AppColors.secondaryText(for: colorScheme)).lineLimit(1).minimumScaleFactor(0.85)
                 HStack(spacing: SkydownLayout.stackSpacingCompact) {
                     if tour.step > 0 {
                         SkydownBrandActionButton(title: "", systemImage: "chevron.backward", accent: accent,
                             colorScheme: colorScheme, role: .muted, expandToFullWidth: false) { tour.step -= 1 }
-                            .accessibilityLabel("Vorherige Übung")
+                            .accessibilityLabel(AppLocalized.text("support.guided_tools_tour.previous_exercise", fallback: "Vorherige Übung"))
                     }
                     Spacer(minLength: 4)
                     SkydownBrandActionButton(title: tour.step < done ? "Überspringen" : "Fertig", accent: accent,
@@ -82,7 +82,7 @@ struct GuidedToolsCoach: View {
         } else if showsEntry {
             // Premium-Audit 04.12.: ruhiger Textlink statt dunklem Kasten – liegt kantenlos auf der Welt.
             Button { tour.start() } label: {
-                Label("Den KI-Chat üben", systemImage: "questionmark.circle")
+                Label(AppLocalized.text("ai.ai.practice_the_ai_chat", fallback: "Den KI-Chat üben"), systemImage: "questionmark.circle")
                     .font(.inter(.subheadline).weight(.semibold)).lineLimit(1)
                     .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                     .padding(.vertical, 10).padding(.horizontal, 4).contentShape(Rectangle())

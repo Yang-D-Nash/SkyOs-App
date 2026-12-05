@@ -40,6 +40,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.input.ImeAction
 import com.nash.skyos.model.chat.ChatMessage
 import com.nash.skyos.ui.theme.skydownCardBackground
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 /** Loaded-window search only. State is scoped to the caller's conversation key and survives rotation. */
 @Composable
@@ -71,7 +73,7 @@ fun DirectChatMessageSearch(messages: List<ChatMessage>, selectedId: String?, on
         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 SkydownPremiumTextField(query, { query = it; onSelection(null) }, modifier = Modifier.weight(1f),
-                    placeholderContent = { Text("Nachrichten durchsuchen") }, singleLine = true,
+                    placeholderContent = { Text(stringResource(R.string.direct_chat_message_search_search_messages)) }, singleLine = true,
                     trailingIcon = { Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                         if (query.isNotEmpty()) IconButton(onClick = { query = ""; onSelection(null) }, modifier = Modifier.size(48.dp)) {
                             Icon(Icons.Default.Cancel, "Suchtext löschen")
@@ -88,7 +90,7 @@ fun DirectChatMessageSearch(messages: List<ChatMessage>, selectedId: String?, on
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { jump(-1) }, modifier = Modifier.size(48.dp), enabled = matches.isNotEmpty() && index > 0) { Icon(Icons.Default.KeyboardArrowUp, "Neuerer Treffer") }
                 IconButton(onClick = { jump(1) }, modifier = Modifier.size(48.dp), enabled = matches.isNotEmpty() && index < matches.lastIndex) { Icon(Icons.Default.KeyboardArrowDown, "Älterer Treffer") }
-                if (matches.isNotEmpty() && selectedIndex < 0) TextButton(onClick = { jump(0) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Zeigen") }
+                if (matches.isNotEmpty() && selectedIndex < 0) TextButton(onClick = { jump(0) }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.direct_chat_message_search_show)) }
                 }
             }
         }

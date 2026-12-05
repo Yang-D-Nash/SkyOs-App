@@ -316,7 +316,7 @@ struct ShopView: View {
                     }
                     .ignoresSafeArea()
                 )
-                .navigationTitle("Shop")
+                .navigationTitle(AppLocalized.text("shop.shop.shop", fallback: "Shop"))
                 .skydownNavigationSubtitle(AppLocalized.text("shop.topbar.subtitle", fallback: "Kuratiert: Drops & Kollektionen"))
                 .navigationBarTitleDisplayMode(.inline)
                 .skydownNavigationChrome(colorScheme: colorScheme)

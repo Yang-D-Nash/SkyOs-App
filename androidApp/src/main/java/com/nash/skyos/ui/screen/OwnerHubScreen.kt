@@ -116,7 +116,7 @@ fun OwnerHubScreen(
             SkydownWorldSectionHeader(section = "22KYDWN / CONTROL", title = stringResource(R.string.owner_hub_title),
                 message = stringResource(R.string.owner_hub_subtitle), world = SkydownAtmosphereWorld.Administration,
                 role = com.nash.skyos.ui.component.SkydownWorldHeaderRole.Workspace) {
-                Text("Öffnen ist noch keine Systemänderung", style = MaterialTheme.typography.bodySmall,
+                Text(stringResource(R.string.owner_hub_opening_doesn_t_change), style = MaterialTheme.typography.bodySmall,
                     color = colorScheme.onSurfaceVariant)
             }
 
@@ -143,8 +143,8 @@ fun OwnerHubScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = colorScheme.onSurface.copy(alpha = 0.72f),
                 )
-                Text("Öffnet nur einen Entwurf. Erst dein Senden startet die Anfrage und kann Kontingent verbrauchen.", style = MaterialTheme.typography.bodySmall)
-                if (!hasAiAccess) Text("Der Agent-Einstieg ist für diesen Zugang gerade nicht verfügbar. Die Übersicht ändert keine Freigaben.", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.owner_hub_only_opens_a_draft), style = MaterialTheme.typography.bodySmall)
+                if (!hasAiAccess) Text(stringResource(R.string.owner_hub_the_agent_entry_is), style = MaterialTheme.typography.bodySmall)
                 HorizontalDivider()
                 BrandActionButton(
                     text = stringResource(R.string.owner_hub_briefing_cta),
@@ -172,7 +172,7 @@ fun OwnerHubScreen(
                     fontWeight = FontWeight.SemiBold,
                     color = colorScheme.onBackground,
                 )
-                Text("Geplant · noch nicht aktiv", style = MaterialTheme.typography.bodySmall, color = colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.owner_hub_planned_not_active_yet), style = MaterialTheme.typography.bodySmall, color = colorScheme.onSurfaceVariant)
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
                     verticalAlignment = Alignment.CenterVertically,
@@ -280,6 +280,6 @@ private fun OwnerHubMetricCard(
             style = com.nash.skyos.ui.theme.SkydownContentTitleTextStyle,
             color = colorScheme.onSurface,
         )
-        Text("Noch kein Messwert", style = MaterialTheme.typography.bodySmall, color = colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.owner_hub_no_measurement_yet), style = MaterialTheme.typography.bodySmall, color = colorScheme.onSurfaceVariant)
     }
 }

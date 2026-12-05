@@ -12,10 +12,10 @@ struct ManualMerchOrdersView: View {
                     message: "Bestellung und bestätigte Zahlung prüfen, danach selbst bei PODpartner bestellen. Diese Übersicht löst weder Produktion noch Zahlung aus.",
                     colorScheme: colorScheme, world: .shop)
                     .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
-                DisclosureGroup("Hinweise zur Bearbeitung", isExpanded: $showsOperatingNotes) {
-                    Text("Suche gilt nur für geladene Bestellungen. Ältere Bestellungen unten nachladen. Lieferantenreferenz und Kosten sind nur für den Owner sichtbar. Keine automatische Produktion.")
+                DisclosureGroup(AppLocalized.text("shop.manual_merch_orders.editing_notes", fallback: "Hinweise zur Bearbeitung"), isExpanded: $showsOperatingNotes) {
+                    Text(AppLocalized.text("shop.manual_merch_orders.search_only_covers_loaded", fallback: "Suche gilt nur für geladene Bestellungen. Ältere Bestellungen unten nachladen. Lieferantenreferenz und Kosten sind nur für den Owner sichtbar. Keine automatische Produktion."))
                         .font(AppTypography.bodyCaption).foregroundStyle(.secondary)
-                    Label("App-Installation ist kein Backend-Rollout. Speichern und Benachrichtigungen benötigen separat veröffentlichte Funktionen und konfigurierte Dienste.", systemImage: "info.circle")
+                    Label(AppLocalized.text("shop.manual_merch_orders.installing_the_app_is", fallback: "App-Installation ist kein Backend-Rollout. Speichern und Benachrichtigungen benötigen separat veröffentlichte Funktionen und konfigurierte Dienste."), systemImage: "info.circle")
                         .font(AppTypography.bodyCaption).foregroundStyle(.secondary)
                 }
             }
@@ -51,7 +51,7 @@ struct ManualMerchOrdersView: View {
                 )
             }
         }
-        .navigationTitle("Bestellbearbeitung")
+        .navigationTitle(AppLocalized.text("shop.manual_merch_orders.order_processing", fallback: "Bestellbearbeitung"))
         .scrollContentBackground(.hidden)
         .background(SkydownScreenBackground(colorScheme: colorScheme, world: .shop))
         .skydownNavigationChrome(colorScheme: colorScheme)

@@ -39,7 +39,7 @@ struct MerchCategoryEditor: View {
                     SkydownStatePanel(title: "Entwurf geändert", message: "Die Kategorie ist noch nicht gespeichert. Bereits gestartete Bilduploads sind davon getrennt.",
                         colorScheme: colorScheme, tone: .warning)
                 }
-                Section("Kategorie") {
+                Section(AppLocalized.text("video.catalog.category", fallback: "Kategorie")) {
                     SkydownTextInput(title: "Name", text: $draft.name, colorScheme: colorScheme, placeholder: "Name", showsKeyboardDone: false)
                     SkydownTextInput(title: "Kurzkennung (Slug)", text: $draft.slug, colorScheme: colorScheme, placeholder: "kategorie-name", keyboardType: .asciiCapable, showsKeyboardDone: false)
                     SkydownTextInput(title: "Untertitel", text: $draft.subtitle, colorScheme: colorScheme, placeholder: "Untertitel", axis: .vertical, visibleLines: 1...4, showsKeyboardDone: false)
@@ -48,16 +48,16 @@ struct MerchCategoryEditor: View {
                         Label(isUploadingImage ? "Bild wird hochgeladen …" : "Kategoriebild auswählen", systemImage: "photo.badge.plus")
                     }
                     .disabled(isUploadingImage || isSaving)
-                    Text("Der Upload startet sofort. Die Kategorie ändert sich erst beim Speichern. Nicht gespeicherte Bilder können im Speicher verbleiben.")
+                    Text(AppLocalized.text("shop.merch_category_editor.the_upload_starts_immediately", fallback: "Der Upload startet sofort. Die Kategorie ändert sich erst beim Speichern. Nicht gespeicherte Bilder können im Speicher verbleiben."))
                         .font(.inter(.caption)).foregroundStyle(.secondary)
                     SkydownTextInput(title: "Bild-URL", text: $draft.imageURL, colorScheme: colorScheme, placeholder: "https://…", keyboardType: .URL, showsKeyboardDone: false)
-                    Stepper("Sortierung: \(draft.sortOrder)", value: $draft.sortOrder, in: 0...100_000)
-                    Text("Kleine Zahl = weiter vorne. Nutze zum Beispiel 10, 20, 30.")
+                    Stepper(AppLocalized.format("shop.merch_category_editor.sort_order", fallback: "Sortierung: %@", "\(draft.sortOrder)"), value: $draft.sortOrder, in: 0...100_000)
+                    Text(AppLocalized.text("shop.merch_category_editor.smaller_number_further_up", fallback: "Kleine Zahl = weiter vorne. Nutze zum Beispiel 10, 20, 30."))
                         .font(.inter(.caption)).foregroundStyle(.secondary)
                     SkydownToggleRow(title: "In der App sichtbar", isOn: $draft.isVisibleInApp, colorScheme: colorScheme)
                     Text(references.message).font(.inter(.caption)).foregroundStyle(.secondary)
                     Text(CategoryReferenceSummary.deletionBlocked).font(.inter(.caption)).foregroundStyle(.secondary)
-                    Text("Eine ausgeblendete Kategorie blendet auch ihre zugeordneten Pieces für Kunden aus. Das Veröffentlichen der Kategorie macht einzelne ausgeblendete oder pausierte Pieces nicht automatisch verkäuflich.")
+                    Text(AppLocalized.text("shop.merch_category_editor.a_hidden_category_also", fallback: "Eine ausgeblendete Kategorie blendet auch ihre zugeordneten Pieces für Kunden aus. Das Veröffentlichen der Kategorie macht einzelne ausgeblendete oder pausierte Pieces nicht automatisch verkäuflich."))
                         .font(.inter(.caption)).foregroundStyle(.secondary)
                 }
             }
@@ -103,15 +103,15 @@ struct MerchCategoryEditor: View {
                         .disabled(isSaving || isUploadingImage || !references.complete || draft.name.trimmedAdmin.isEmpty)
                 }
             }
-            .alert("Speichern fehlgeschlagen", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
+            .alert(AppLocalized.text("shop.merch_category_editor.saving_failed", fallback: "Speichern fehlgeschlagen"), isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: { Text(errorMessage ?? "Unbekannter Fehler") }
-            .confirmationDialog("Kategorie mit ihren Pieces ausblenden?", isPresented: Binding(get: { pendingHide != nil }, set: { if !$0 { pendingHide = nil } }), titleVisibility: .visible) {
-                Button("Kategorie ausblenden", role: .destructive) {
+            .confirmationDialog(AppLocalized.text("shop.merch_category_editor.hide_category_with_its", fallback: "Kategorie mit ihren Pieces ausblenden?"), isPresented: Binding(get: { pendingHide != nil }, set: { if !$0 { pendingHide = nil } }), titleVisibility: .visible) {
+                Button(AppLocalized.text("shop.merch_category_editor.hide_category", fallback: "Kategorie ausblenden"), role: .destructive) {
                     guard let value = pendingHide else { return }; pendingHide = nil; persist(value)
                 }
-                Button("Weiter bearbeiten", role: .cancel) { pendingHide = nil }
-            } message: { Text("Zugeordnete Pieces verschwinden aus dem Kundenshop. Produkte, Zuordnungen und Bestellungen werden nicht gelöscht. " + references.message) }
+                Button(AppLocalized.text("project.draft.keep", fallback: "Weiter bearbeiten"), role: .cancel) { pendingHide = nil }
+            } message: { Text(AppLocalized.text("shop.merch_category_editor.assigned_pieces_disappear_from", fallback: "Zugeordnete Pieces verschwinden aus dem Kundenshop. Produkte, Zuordnungen und Bestellungen werden nicht gelöscht. ") + references.message) }
         }
     }
 

@@ -40,7 +40,7 @@ fun SettingsNotificationCard(enabled: Boolean, onManage: () -> Unit) {
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             tone = if (enabled) SkydownFeedbackTone.Neutral else SkydownFeedbackTone.Warning,
         )
-        Text("Die Systemerlaubnis allein bestätigt keinen Pushversand. Deine Kategorien und die Serverfreigabe gelten zusätzlich.",
+        Text(stringResource(R.string.settings_notification_card_system_permission_alone_doesn),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedButton(onClick = onManage, interactionSource = interaction,
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).skydownPressable(interaction)

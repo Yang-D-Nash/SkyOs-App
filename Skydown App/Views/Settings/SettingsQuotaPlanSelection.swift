@@ -12,7 +12,7 @@ struct SettingsQuotaPlanSelection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
-            Text("KI-Kontingent · kein Abo-Kauf")
+            Text(AppLocalized.text("settings.settings_quota_plan_selection.ai_quota_not_a", fallback: "KI-Kontingent · kein Abo-Kauf"))
                 .font(.inter(.subheadline).weight(.semibold))
                 .foregroundColor(AppColors.text(for: colorScheme))
 

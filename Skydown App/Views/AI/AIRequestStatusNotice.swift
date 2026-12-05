@@ -28,7 +28,7 @@ struct AIRequestStatusNotice: View {
                 .buttonStyle(SkydownTactileButtonStyle())
                 .accessibilityLabel(title + ", Arbeitsdetails")
                 .accessibilityValue(expanded ? "Ausgeklappt" : "Eingeklappt")
-                Text("Bitte nicht erneut senden.").font(AppTypography.bodyCaption)
+                Text(AppLocalized.text("ai.ai_request_status_notice.please_don_t_send", fallback: "Bitte nicht erneut senden.")).font(AppTypography.bodyCaption)
                     .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                 if expanded { explanation }
             } else {

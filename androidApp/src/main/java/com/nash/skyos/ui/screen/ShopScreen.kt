@@ -273,7 +273,7 @@ fun ShopScreen(
                             actionLabel = "Warenkorb ansehen", onAction = onOpenCart,
                             tone = SkydownFeedbackTone.Success,
                         )
-                        TextButton(onClick = { hasCartAcknowledgement = false }) { Text("Ausblenden") }
+                        TextButton(onClick = { hasCartAcknowledgement = false }) { Text(stringResource(R.string.shop_hide)) }
                     }
                 }
                 uiState.errorMessage?.let { errorMessage -> item {
@@ -285,7 +285,7 @@ fun ShopScreen(
                             actionLabel = "Erneut laden", onAction = viewModel::refresh,
                             tone = SkydownFeedbackTone.Error,
                         )
-                        if (!uiState.isLoggedIn) TextButton(onClick = onOpenLogin) { Text("Optional anmelden") }
+                        if (!uiState.isLoggedIn) TextButton(onClick = onOpenLogin) { Text(stringResource(R.string.shop_sign_in_optional)) }
                     }
                 } }
                 item {
@@ -354,8 +354,8 @@ fun ShopScreen(
                 } else if (uiState.items.isNotEmpty()) {
                     item {
                         SkydownCard {
-                            Text("Keine passenden Artikel.", style = MaterialTheme.typography.titleMedium)
-                            Text("Versuche einen anderen Namen oder wähle eine andere Kollektion.")
+                            Text(stringResource(R.string.shop_no_matching_items), style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.shop_try_a_different_name))
                             BrandActionButton(text = "Suche zurücksetzen", onClick = { pieceSearch = ""; selectedCollabLaneId = ShopCollabLane.ALL_ID },
                                 accent = MaterialTheme.colorScheme.primary)
                         }

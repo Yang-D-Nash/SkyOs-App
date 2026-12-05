@@ -84,7 +84,7 @@ struct NativeAIMembershipSheet: View {
                             tone: isLoadingProducts ? .neutral : productLoadError?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false ? .error : .warning
                         )
                     }
-                    Button("Storepreise neu laden", action: onReload).disabled(!planActionsEnabled)
+                    Button(AppLocalized.text("ai.nativeai_membership_sheet.reload_store_prices", fallback: "Storepreise neu laden"), action: onReload).disabled(!planActionsEnabled)
                     if isSyncing || activePurchasePlan != nil {
                         SkydownStatePanel(title: isSyncing ? "Kontostatus wird abgeglichen" : "Kauf wird verarbeitet",
                             message: "Prüfe gegebenenfalls den Store-Dialog. Erst die Bestätigung im Konto zeigt deine Freigabe; bitte nicht erneut starten.",
@@ -109,10 +109,10 @@ struct NativeAIMembershipSheet: View {
                         price: priceText(for: .studio),
                         colorScheme: colorScheme
                     )
-                    Text("Die gewählte Laufzeit wird im Store bestätigt und verlängert sich gemäß dessen Bedingungen. Abos im ursprünglichen Store verwalten.")
+                    Text(AppLocalized.text("ai.nativeai_membership_sheet.the_selected_term_is", fallback: "Die gewählte Laufzeit wird im Store bestätigt und verlängert sich gemäß dessen Bedingungen. Abos im ursprünglichen Store verwalten."))
                         .font(.inter(.caption))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                    Text("Ein Startbutton allein bestätigt noch keinen Kauf. Verbindlich sind der Store-Dialog und der anschließend geprüfte Kontostatus.")
+                    Text(AppLocalized.text("ai.nativeai_membership_sheet.a_start_button_alone", fallback: "Ein Startbutton allein bestätigt noch keinen Kauf. Verbindlich sind der Store-Dialog und der anschließend geprüfte Kontostatus."))
                         .font(.inter(.caption)).foregroundStyle(.secondary)
 
                     SkydownBrandActionButton(

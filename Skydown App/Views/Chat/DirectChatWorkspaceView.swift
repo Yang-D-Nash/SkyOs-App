@@ -26,10 +26,10 @@ struct DirectChatWorkspaceView: View {
                 NavigationStack {
                     if accountMatches {
                         DirectChatConnectionStatus(loading: true).padding()
-                            .navigationTitle("Chats")
+                            .navigationTitle(AppLocalized.text("ai.sessions.list_title", fallback: "Chats"))
                     } else {
-                        ContentUnavailableView("Bitte erneut anmelden", systemImage: "person.crop.circle",
-                            description: Text("Dieser Chatbereich gehört zu einer anderen Anmeldung."))
+                        ContentUnavailableView(AppLocalized.text("chat.direct_chat_workspace.please_sign_in_again", fallback: "Bitte erneut anmelden"), systemImage: "person.crop.circle",
+                            description: Text(AppLocalized.text("chat.direct_chat_workspace.this_chat_area_belongs", fallback: "Dieser Chatbereich gehört zu einer anderen Anmeldung.")))
                     }
                 }
             }

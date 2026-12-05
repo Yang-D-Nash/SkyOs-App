@@ -856,8 +856,8 @@ private fun GalleryTile(
                     Column(Modifier.fillMaxSize().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center) {
                         Icon(Icons.Default.PermMedia, contentDescription = null)
-                        Text("Vorschau nicht geladen", style = MaterialTheme.typography.bodySmall)
-                        Text("Tippen zum Öffnen", style = MaterialTheme.typography.labelSmall)
+                        Text(stringResource(R.string.profile_preview_not_loaded), style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.landing_home_tap), style = MaterialTheme.typography.labelSmall)
                     }
                 },
             )

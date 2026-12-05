@@ -17,6 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.skydown.shared.model.MerchSizeGuide
 import com.skydown.shared.model.MerchSizeGuideRow
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 /** Existing guide structure is preserved; no invented measurements or verification date. */
 @Composable
@@ -28,10 +30,10 @@ fun MerchSizeGuideMaintenance(guide: MerchSizeGuide?, busy: Boolean, onChange: (
             if (guide == null) {
                 var sizes by rememberSaveable { mutableStateOf("") }
                 var labels by rememberSaveable { mutableStateOf("") }
-                Text("Tabellenstruktur anlegen. Alle Maße bleiben zunächst leer und müssen aus geprüften Herstellerangaben ergänzt werden.")
-                OutlinedTextField(sizes, { sizes = it }, label = { Text("Größen · eine pro Zeile, maximal 10") },
+                Text(stringResource(R.string.merch_size_guide_maintenance_create_the_table_structure))
+                OutlinedTextField(sizes, { sizes = it }, label = { Text(stringResource(R.string.merch_size_guide_maintenance_sizes_one_per_line)) },
                     enabled = !busy, minLines = 2, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(labels, { labels = it }, label = { Text("Messpunkte · einer pro Zeile, maximal 12") },
+                OutlinedTextField(labels, { labels = it }, label = { Text(stringResource(R.string.merch_size_guide_maintenance_measuring_points_one_per)) },
                     enabled = !busy, minLines = 2, modifier = Modifier.fillMaxWidth())
                 val sizeList = sizes.lines().map(String::trim).filter(String::isNotEmpty)
                 val labelList = labels.lines().map(String::trim).filter(String::isNotEmpty)
@@ -43,11 +45,11 @@ fun MerchSizeGuideMaintenance(guide: MerchSizeGuide?, busy: Boolean, onChange: (
                     onChange(MerchSizeGuide("cm", sizeList, labelList.map {
                         MerchSizeGuideRow(it, List(sizeList.size) { "" })
                     }, "", ""))
-                }, enabled = !busy && valid) { Text("Leere Tabelle vorbereiten") }
+                }, enabled = !busy && valid) { Text(stringResource(R.string.merch_size_guide_maintenance_prepare_empty_table)) }
             } else {
-                onReset?.let { reset -> TextButton(onClick = reset, enabled = !busy) { Text("Ungespeicherte Tabellenänderungen zurücksetzen") } }
-                Text("Vorhandene Größen: ${guide.sizes.joinToString(" · ")}")
-                Text("Nur geprüfte Herstellermaße übernehmen. Das Prüfdatum wird nicht automatisch aktualisiert.")
+                onReset?.let { reset -> TextButton(onClick = reset, enabled = !busy) { Text(stringResource(R.string.merch_size_guide_maintenance_reset_unsaved_table_changes)) } }
+                Text(stringResource(R.string.merch_size_guide_maintenance_existing_sizes, guide.sizes.joinToString(" · ")))
+                Text(stringResource(R.string.merch_size_guide_maintenance_only_apply_verified_manufacturer))
                 guide.rows.forEachIndexed { rowIndex, row ->
                     Text(row.label, style = MaterialTheme.typography.titleMedium)
                     guide.sizes.forEachIndexed { columnIndex, size ->
@@ -58,15 +60,15 @@ fun MerchSizeGuideMaintenance(guide: MerchSizeGuide?, busy: Boolean, onChange: (
                             onChange(guide.copy(rows = guide.rows.mapIndexed { index, existing ->
                                 if (index == rowIndex) existing.copy(values = values) else existing
                             }))
-                        }, label = { Text("$size · ${row.label} (cm)") }, singleLine = true,
+                        }, label = { Text(stringResource(R.string.merch_size_guide_maintenance_cm, size, row.label)) }, singleLine = true,
                             enabled = !busy, modifier = Modifier.fillMaxWidth())
                     }
                 }
-                OutlinedTextField(guide.note, { onChange(guide.copy(note = it)) }, label = { Text("Messhinweis") },
+                OutlinedTextField(guide.note, { onChange(guide.copy(note = it)) }, label = { Text(stringResource(R.string.merch_size_guide_maintenance_measuring_note)) },
                     enabled = !busy, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(guide.verifiedOn, { onChange(guide.copy(verifiedOn = it)) }, label = { Text("Geprüft am") },
+                OutlinedTextField(guide.verifiedOn, { onChange(guide.copy(verifiedOn = it)) }, label = { Text(stringResource(R.string.merch_size_guide_maintenance_checked_on)) },
                     enabled = !busy, modifier = Modifier.fillMaxWidth())
-                if (!guide.isValid) Text("Tabelle unvollständig oder ungültig. Vor dem Speichern korrigieren.", color = MaterialTheme.colorScheme.error)
+                if (!guide.isValid) Text(stringResource(R.string.merch_size_guide_maintenance_table_incomplete_or_invalid), color = MaterialTheme.colorScheme.error)
             }
         }
     }

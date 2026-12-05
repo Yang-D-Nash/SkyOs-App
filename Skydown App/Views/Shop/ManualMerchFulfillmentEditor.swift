@@ -23,18 +23,18 @@ struct ManualMerchFulfillmentEditor: View {
                 saved: store.savedEditSnapshot == nil ? nil : store.savedStatus,
                 draft: store.status, loaded: store.loaded))
                 .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
-            Section("Manuelle PODpartner-Abwicklung") {
+            Section(AppLocalized.text("shop.manual_merch_fulfillment_editor.manual_podpartner_fulfillment", fallback: "Manuelle PODpartner-Abwicklung")) {
                 Text(store.savedEditSnapshot == nil ? "Gespeicherter Status noch nicht geladen" : "Gespeichert: \(ManualFulfillmentPresentation.title(store.savedStatus))")
                     .font(.inter(.caption)).foregroundStyle(.secondary)
                 SkydownEditorChoiceField(label: "Entwurf: Bearbeitung", selection: $store.status,
                     choices: store.statusChoices.map { .init(id: $0, title: ManualFulfillmentPresentation.title($0)) },
                     colorScheme: colorScheme)
                 SkydownTextInput(title: "PODpartner-Bestellnummer", text: $store.supplierReference, colorScheme: colorScheme, placeholder: "PODpartner-Bestellnummer", keyboardType: .asciiCapable, showsKeyboardDone: false)
-                Text("Erst die externe Bestellung prüfen und dann dokumentieren. Schritte einzeln speichern; keine Rücksetzung und keine neue Bestellung durch diese Ansicht.")
+                Text(AppLocalized.text("shop.manual_merch_fulfillment_editor.first_check_the_external", fallback: "Erst die externe Bestellung prüfen und dann dokumentieren. Schritte einzeln speichern; keine Rücksetzung und keine neue Bestellung durch diese Ansicht."))
                     .font(.inter(.caption)).foregroundStyle(.secondary)
             }
             .disabled(!store.loaded)
-            Section("Versand") {
+            Section(AppLocalized.text("settings.commerce.shipping_title", fallback: "Versand")) {
                 SkydownEditorChoiceField(label: "Versanddienstleister (optional)", selection: $store.shippingCarrier,
                     choices: ManualFulfillmentPresentation.carriers.map { .init(id: $0, title: ManualFulfillmentPresentation.carrierTitle($0)) },
                     colorScheme: colorScheme)
@@ -44,13 +44,13 @@ struct ManualMerchFulfillmentEditor: View {
             .disabled(!store.loaded)
             FulfillmentCustomerPreview(statusTitle: ManualFulfillmentPresentation.title(store.status), tracking: store.trackingNumber)
                 .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
-            Section("Tatsächliche Lieferantenkosten") {
-                DisclosureGroup("Private Kosten bearbeiten (optional)", isExpanded: $showsPrivateCosts.animation(reduceMotion ? nil : SkydownMotion.statusTransition)) {
+            Section(AppLocalized.text("shop.manual_merch_fulfillment_editor.actual_supplier_costs", fallback: "Tatsächliche Lieferantenkosten")) {
+                DisclosureGroup(AppLocalized.text("shop.manual_merch_fulfillment_editor.edit_private_costs_optional", fallback: "Private Kosten bearbeiten (optional)"), isExpanded: $showsPrivateCosts.animation(reduceMotion ? nil : SkydownMotion.statusTransition)) {
                     SkydownTextInput(title: "Währung, z. B. EUR", text: $store.currency, colorScheme: colorScheme, placeholder: "Währung, z. B. EUR", keyboardType: .asciiCapable, capitalization: .characters, showsKeyboardDone: false)
                     SkydownTextInput(title: "Produktion", text: $store.production, colorScheme: colorScheme, placeholder: "Unbekannt", keyboardType: .decimalPad, errorMessage: ManualFulfillmentCostInput.errorMessage(for: store.production), showsKeyboardDone: false)
                     SkydownTextInput(title: "Lieferantenversand", text: $store.shipping, colorScheme: colorScheme, placeholder: "Unbekannt", keyboardType: .decimalPad, errorMessage: ManualFulfillmentCostInput.errorMessage(for: store.shipping), showsKeyboardDone: false)
                     SkydownTextInput(title: "Weitere Kosten / Abgaben", text: $store.other, colorScheme: colorScheme, placeholder: "Unbekannt", keyboardType: .decimalPad, errorMessage: ManualFulfillmentCostInput.errorMessage(for: store.other), showsKeyboardDone: false)
-                    Text("Leer = unbekannt, 0 = ausdrücklich keine Kosten. Werte gemäß Lieferantenbeleg in dessen Währung. Noch keine Vorsteueraufteilung, Umrechnung oder endgültige Gewinnabrechnung.")
+                    Text(AppLocalized.text("shop.manual_merch_fulfillment_editor.empty_unknown_0_explicitly", fallback: "Leer = unbekannt, 0 = ausdrücklich keine Kosten. Werte gemäß Lieferantenbeleg in dessen Währung. Noch keine Vorsteueraufteilung, Umrechnung oder endgültige Gewinnabrechnung."))
                         .font(AppTypography.bodyCaption).foregroundStyle(.secondary)
                 }
             }
@@ -61,7 +61,7 @@ struct ManualMerchFulfillmentEditor: View {
                     colorScheme: colorScheme, tone: .warning)
             }
             if !store.loaded && !store.busy {
-                Section("Serverzugriff erforderlich") {
+                Section(AppLocalized.text("shop.manual_merch_fulfillment_editor.server_access_required", fallback: "Serverzugriff erforderlich")) {
                     SkydownStatusCard(
                         title: "Bearbeitung noch nicht verfügbar",
                         message: "Verbindung, Owner-Berechtigung sowie veröffentlichte Backend-Funktion und Rules prüfen. Eine App-Installation aktiviert diese nicht. Bei unklarer Speicherantwort zuerst neu laden; nicht erneut beim Lieferanten bestellen.",
@@ -97,28 +97,28 @@ struct ManualMerchFulfillmentEditor: View {
                     }
                 )
             }
-            Text("Neu laden verwirft nicht gespeicherte Eingaben. Bei unklarer Netzwerkantwort zuerst neu laden. Zahlungs- und Steuerdaten werden hier nicht geändert.")
+            Text(AppLocalized.text("shop.manual_merch_fulfillment_editor.reloading_discards_unsaved_entries", fallback: "Neu laden verwirft nicht gespeicherte Eingaben. Bei unklarer Netzwerkantwort zuerst neu laden. Zahlungs- und Steuerdaten werden hier nicht geändert."))
                 .font(.inter(.caption)).foregroundStyle(.secondary)
             ManualMerchFulfillmentHistorySection(
                 entries: store.history, isLoading: store.historyBusy,
                 message: store.historyMessage,
                 onRefresh: { Task { await store.refreshHistory() } }
             )
-            Section("Admin-Benachrichtigung") {
-                DisclosureGroup("Zustellprotokoll anzeigen", isExpanded: $showsNotificationLog) {
+            Section(AppLocalized.text("shop.manual_merch_fulfillment_editor.admin_notification", fallback: "Admin-Benachrichtigung")) {
+                DisclosureGroup(AppLocalized.text("shop.manual_merch_fulfillment_editor.show_delivery_log", fallback: "Zustellprotokoll anzeigen"), isExpanded: $showsNotificationLog) {
                 SkydownStatusCard(
                     title: "Zustellprotokoll", message: store.notificationSummary,
                     systemImage: "envelope", accent: AppColors.accent(for: colorScheme),
                     colorScheme: colorScheme
                 )
-                Button("Zustellstatus prüfen") { Task { await store.refreshNotificationStatus() } }
+                Button(AppLocalized.text("shop.manual_merch_fulfillment_editor.check_delivery_status", fallback: "Zustellstatus prüfen")) { Task { await store.refreshNotificationStatus() } }
                     .disabled(store.notificationBusy)
                 if store.notificationBusy {
                     SkydownStatePanel(title: "Zustellprotokoll wird geladen",
                         message: "Es wird nur der gespeicherte Versandstatus gelesen, keine Nachricht erneut versendet.",
                         colorScheme: colorScheme, isLoading: true)
                 }
-                Text("Bei Problemen die Bestellung trotzdem kontrolliert bearbeiten. Diese Aktion sendet keine Nachricht erneut.")
+                Text(AppLocalized.text("shop.manual_merch_fulfillment_editor.if_there_are_problems", fallback: "Bei Problemen die Bestellung trotzdem kontrolliert bearbeiten. Diese Aktion sendet keine Nachricht erneut."))
                     .font(.inter(.caption)).foregroundStyle(.secondary)
                 }
             }
@@ -134,7 +134,7 @@ struct ManualMerchFulfillmentEditor: View {
                     .padding(.horizontal)
             }
         }
-        .navigationTitle("Abwicklung pflegen")
+        .navigationTitle(AppLocalized.text("fulfillment.context.title", fallback: "Abwicklung pflegen"))
         .scrollContentBackground(.hidden)
         .background(SkydownScreenBackground(colorScheme: colorScheme, world: .shop))
         .skydownNavigationChrome(colorScheme: colorScheme)
@@ -155,9 +155,9 @@ struct ManualMerchFulfillmentEditor: View {
                     discardMessage: "Nicht dokumentierte Änderungen an Referenz, Kosten und Versand werden verworfen. Eine bereits extern bei PODpartner ausgelöste Bestellung wird dadurch nicht storniert.")
             }
         }
-        .confirmationDialog("Nicht gespeicherte Eingaben verwerfen und Serverstand laden?", isPresented: $confirmReload, titleVisibility: .visible) {
-            Button("Verwerfen und neu laden", role: .destructive) { Task { await store.load() } }
-            Button("Abbrechen", role: .cancel) {}
+        .confirmationDialog(AppLocalized.text("shop.manual_merch_fulfillment_editor.discard_unsaved_entries_and", fallback: "Nicht gespeicherte Eingaben verwerfen und Serverstand laden?"), isPresented: $confirmReload, titleVisibility: .visible) {
+            Button(AppLocalized.text("shop.manual_merch_fulfillment_editor.discard_and_reload", fallback: "Verwerfen und neu laden"), role: .destructive) { Task { await store.load() } }
+            Button(AppLocalized.text("common.cancel", fallback: "Abbrechen"), role: .cancel) {}
         }
     }
 

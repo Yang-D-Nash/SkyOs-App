@@ -22,7 +22,7 @@ struct DirectChatNotice: View {
                     .foregroundStyle(AppColors.text(for: scheme))
                     .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
                 if !loadFailure {
-                    Text("Prüfe die Erklärung, bevor du erneut sendest oder eine Aktion wiederholst.")
+                    Text(AppLocalized.text("chat.direct_chat_notice.check_the_explanation_before", fallback: "Prüfe die Erklärung, bevor du erneut sendest oder eine Aktion wiederholst."))
                         .font(.footnote).foregroundStyle(AppColors.secondaryText(for: scheme))
                         .fixedSize(horizontal: false, vertical: true)
                 }

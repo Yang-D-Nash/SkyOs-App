@@ -414,7 +414,7 @@ struct AIView: View {
                                 Label(AppLocalized.text("ai.workspace.help", fallback: "App help"), systemImage: "questionmark.circle")
                             }
                             Button { GuidedToolsTour.shared.start() } label: {
-                                Label("Den KI-Chat üben", systemImage: "graduationcap")
+                                Label(AppLocalized.text("ai.ai.practice_the_ai_chat", fallback: "Den KI-Chat üben"), systemImage: "graduationcap")
                             }
                             .accessibilityIdentifier("tour.start")
                             Button { showingAccessNotice = true } label: {

@@ -13,7 +13,7 @@ struct ChatModerationReportCard: View {
             Text(reason).font(AppTypography.sectionHeadline).foregroundStyle(AppColors.text(for: scheme))
                 .fixedSize(horizontal: false, vertical: true)
             Text(date, format: .dateTime).font(AppTypography.bodyCaption).foregroundStyle(AppColors.secondaryText(for: scheme))
-            Text("Meldung prüfen").font(AppTypography.primaryAction).foregroundStyle(AppColors.accent(for: scheme))
+            Text(AppLocalized.text("chat.chat_moderation_report_card.review_report", fallback: "Meldung prüfen")).font(AppTypography.primaryAction).foregroundStyle(AppColors.accent(for: scheme))
                 .frame(minHeight: SkydownActionTokens.minimumTarget)
         }
         .frame(maxWidth: .infinity, alignment: .leading).padding(16)

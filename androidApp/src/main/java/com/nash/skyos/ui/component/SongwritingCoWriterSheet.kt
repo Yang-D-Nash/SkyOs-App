@@ -164,14 +164,14 @@ fun SongwritingCoWriterSheet(onClose: () -> Unit, model: SongwritingCoWriterView
                     IconButton(onClick = { model.remove(item) }) { Icon(Icons.Default.Close, "${item.label} entfernen") }
                 }
             }
-            if (state.phase == CoWriterPhase.Preparing) Text("Material wird vorbereitet …", style = MaterialTheme.typography.bodySmall,
+            if (state.phase == CoWriterPhase.Preparing) Text(stringResource(R.string.songwriting_co_writer_sheet_preparing_material), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             state.attachmentNotice?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             val profile = state.profile
             if (profile != null) Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("In meinem Stil schreiben", style = MaterialTheme.typography.titleSmall, maxLines = 1)
-                    Text("Stil ist gelernt", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.songwriting_co_writer_sheet_write_in_my_style), style = MaterialTheme.typography.titleSmall, maxLines = 1)
+                    Text(stringResource(R.string.songwriting_co_writer_sheet_style_learned), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Switch(checked = state.useProfile, onCheckedChange = {
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove); model.setUseProfile(it)
@@ -179,15 +179,15 @@ fun SongwritingCoWriterSheet(onClose: () -> Unit, model: SongwritingCoWriterView
                 Spacer(Modifier.width(4.dp))
                 IconButton(onClick = { showsProfileMenu = true }) { Icon(Icons.Default.MoreVert, "Stil verwalten") }
                 DropdownMenu(expanded = showsProfileMenu, onDismissRequest = { showsProfileMenu = false }) {
-                    DropdownMenuItem(text = { Text("Ansehen und bearbeiten") }, onClick = { showsProfileMenu = false; showsMemory = true })
-                    DropdownMenuItem(text = { Text("Stil ergänzen") }, onClick = { showsProfileMenu = false; model.setMode(CoWriterMode.Style) })
-                    DropdownMenuItem(text = { Text("Stil löschen") }, onClick = { showsProfileMenu = false; model.clearProfile() })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.songwriting_co_writer_sheet_view_and_edit)) }, onClick = { showsProfileMenu = false; showsMemory = true })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.songwriting_co_writer_sheet_add_to_style)) }, onClick = { showsProfileMenu = false; model.setMode(CoWriterMode.Style) })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.songwriting_co_writer_sheet_delete_style)) }, onClick = { showsProfileMenu = false; model.clearProfile() })
                 }
             } else if (state.mode != CoWriterMode.Style) TextButton(onClick = { model.setMode(CoWriterMode.Style) }) {
-                Text("Noch kein Stil gelernt – zeig mir ein paar deiner Zeilen", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.songwriting_co_writer_sheet_no_style_learned_yet), style = MaterialTheme.typography.bodySmall)
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Passendes aus meiner Bibliothek nutzen", style = MaterialTheme.typography.titleSmall, maxLines = 1,
+                Text(stringResource(R.string.songwriting_co_writer_sheet_use_matching_items_from), style = MaterialTheme.typography.titleSmall, maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 Switch(checked = state.useLibrary, enabled = state.mode != CoWriterMode.Style, onCheckedChange = {
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove); model.setUseLibrary(it)
@@ -200,7 +200,7 @@ fun SongwritingCoWriterSheet(onClose: () -> Unit, model: SongwritingCoWriterView
                     else -> "Schreiben"
                 }, onClick = model::send, accent = accent, icon = Icons.Default.AutoAwesome, enabled = state.canSend,
                     isLoading = state.phase == CoWriterPhase.Working, maxLines = 1, modifier = Modifier.weight(1f))
-                if (state.phase == CoWriterPhase.Working) TextButton(onClick = model::cancel) { Text("Stopp") }
+                if (state.phase == CoWriterPhase.Working) TextButton(onClick = model::cancel) { Text(stringResource(R.string.songwriting_co_writer_sheet_stop)) }
             }
             Text(coWriterCreditLine(state.creditCost, state.lastUsage), style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())

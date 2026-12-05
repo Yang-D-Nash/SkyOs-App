@@ -30,6 +30,8 @@ import com.nash.skyos.model.chat.DirectChatRecipient
 import com.nash.skyos.ui.theme.SkydownSectionTitleTextStyle
 import com.nash.skyos.ui.theme.skydownSecondaryBackground
 import com.nash.skyos.ui.theme.skydownText
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 @Composable
 fun DirectChatRequestDialog(recipient: String, ownHandle: String?, busy: Boolean, error: String?,
@@ -42,7 +44,7 @@ fun DirectChatRequestDialog(recipient: String, ownHandle: String?, busy: Boolean
     val ink = if (SkydownActionTokens.labelUsesWhite(surface.red, surface.green, surface.blue)) Color.White else Color.Black
     val actionInk = if (busy || issue == null) ink else scheme.onSurfaceVariant
     val sendInteraction = remember { MutableInteractionSource() }
-    AlertDialog(onDismissRequest = { if (!busy) onClose() }, title = { Text("Neuer Chat", style = SkydownSectionTitleTextStyle) },
+    AlertDialog(onDismissRequest = { if (!busy) onClose() }, title = { Text(stringResource(R.string.ai_action_new_chat), style = SkydownSectionTitleTextStyle) },
         containerColor = skydownPremiumSheetContainerColor(), titleContentColor = scheme.skydownText(), textContentColor = scheme.skydownText(),
         shape = RoundedCornerShape(SkydownUiTokens.sheetHeroRadius), tonalElevation = 0.dp,
         properties = DialogProperties(dismissOnBackPress = !busy, dismissOnClickOutside = !busy), text = {
@@ -51,7 +53,7 @@ fun DirectChatRequestDialog(recipient: String, ownHandle: String?, busy: Boolean
                 placeholderContent = { Text("@skydown_22") }, singleLine = true, enabled = !busy,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false))
             if (recipient.isNotEmpty() && issue != null) Text(issue, style = MaterialTheme.typography.bodySmall, color = scheme.error)
-            Text("Gib den genauen Chatnamen ein. Es gibt kein öffentliches Verzeichnis – dein Kontakt nimmt die Anfrage an, bevor ihr schreibt.",
+            Text(stringResource(R.string.direct_chat_request_dialog_enter_the_exact_chat),
                 style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
             if (error != null) SelectionContainer { Text(error, style = MaterialTheme.typography.bodySmall, color = scheme.error) }
         }
@@ -67,5 +69,5 @@ fun DirectChatRequestDialog(recipient: String, ownHandle: String?, busy: Boolean
             Text(if (busy) "Anfrage wird gesendet …" else "Anfrage senden", modifier = Modifier.padding(start = 10.dp))
         }
     }, dismissButton = { TextButton(onClick = { if (!busy) onClose() }, enabled = !busy,
-        modifier = Modifier.heightIn(min = 48.dp)) { Text("Abbrechen") } })
+        modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.video_action_cancel)) } })
 }

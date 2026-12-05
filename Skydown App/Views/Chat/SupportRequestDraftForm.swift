@@ -37,13 +37,13 @@ struct SupportRequestDraftForm: View {
                     message: "Beschreibe kurz, wobei du Hilfe brauchst. Bitte keine Passwörter oder Zahlungsdaten senden.",
                     world: .connection, role: .workspace) { EmptyView() }
                     .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
-                Section("Dein Anliegen") {
+                Section(AppLocalized.text("chat.support_request_draft_form.your_request", fallback: "Dein Anliegen")) {
                     SkydownTextInput(title: "Worum geht es? (Pflichtfeld)", text: $title, colorScheme: scheme, placeholder: "Kurzer Betreff", errorMessage: titleIssue, showsKeyboardDone: false)
                     Text("\(title.utf16.count) / 120").font(.inter(.caption)).foregroundStyle(title.utf16.count > 120 ? AppColors.error(for: scheme) : AppColors.secondaryText(for: scheme))
                     SkydownTextInput(title: "Dein Anliegen (Pflichtfeld)", text: $details, colorScheme: scheme, placeholder: "Was ist passiert?", errorMessage: detailsIssue, axis: .vertical, visibleLines: 4...10, showsKeyboardDone: false)
                     Text("\(details.utf16.count) / 2000").font(.inter(.caption)).foregroundStyle(details.utf16.count > 2000 ? AppColors.error(for: scheme) : AppColors.secondaryText(for: scheme))
-                    Toggle("Live-Unterstützung anfragen", isOn: $wantsLive)
-                    Text("Die Anfrage wartet auf Übernahme. Eine sofortige Antwort ist nicht garantiert.").font(.inter(.caption)).foregroundStyle(.secondary)
+                    Toggle(AppLocalized.text("chat.support_request_draft_form.request_live_support", fallback: "Live-Unterstützung anfragen"), isOn: $wantsLive)
+                    Text(AppLocalized.text("chat.support_request_draft_form.the_request_is_waiting", fallback: "Die Anfrage wartet auf Übernahme. Eine sofortige Antwort ist nicht garantiert.")).font(.inter(.caption)).foregroundStyle(.secondary)
                 }
                 if busy || error != nil {
                     SupportOperationFeedback(busy: busy, error: error, colorScheme: scheme,
@@ -60,17 +60,17 @@ struct SupportRequestDraftForm: View {
                     UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                     onSend()
                 }
-                Text("Beim Schließen bleiben deine Eingaben in dieser Übersicht erhalten.")
+                Text(AppLocalized.text("chat.support_request_draft_form.when_you_close_your", fallback: "Beim Schließen bleiben deine Eingaben in dieser Übersicht erhalten."))
                     .font(.inter(.caption)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .disabled(busy).scrollContentBackground(.hidden)
             .background(SkydownScreenBackground(colorScheme: scheme, world: .connection))
             .scrollDismissesKeyboard(.interactively).skydownKeyboardDismissToolbar()
-            .navigationTitle("Support anfragen").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle(AppLocalized.text("chat.support_request_draft_form.request_support", fallback: "Support anfragen")).navigationBarTitleDisplayMode(.inline)
             .skydownNavigationChrome(colorScheme: scheme)
             .toolbar { ToolbarItem(placement: .cancellationAction) {
-                Button("Schließen") {
+                Button(AppLocalized.text("common.close", fallback: "Schließen")) {
                     UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                     onClose()
                 }.disabled(busy)

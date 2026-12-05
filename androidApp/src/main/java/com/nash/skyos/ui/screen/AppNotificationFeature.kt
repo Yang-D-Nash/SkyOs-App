@@ -124,9 +124,9 @@ fun AppNotificationFeature(uid: String?, directChatModel: (String) -> DirectChat
         Surface(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             if (uid == null || canonicalUser?.id != uid || (request.uid != null && request.uid != uid)) {
                 Column(Modifier.padding(24.dp)) {
-                    Text("Bitte anmelden", style = MaterialTheme.typography.titleLarge)
-                    Text("Deine Benachrichtigungen sind nur in deinem angemeldeten Konto sichtbar.")
-                    TextButton(onClick = AppNotificationCoordinator::close) { Text("Schließen") }
+                    Text(stringResource(R.string.app_notification_feature_please_sign_in), style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.app_notification_feature_your_notifications_are_only))
+                    TextButton(onClick = AppNotificationCoordinator::close) { Text(stringResource(R.string.auth_close)) }
                 }
             } else key(uid, sessionEpoch) {
                 val lease = remember(uid, sessionEpoch) { AppSessionStore.captureSession(uid) }
@@ -194,10 +194,10 @@ private fun AppNotificationScreen(model: AppNotificationViewModel, initialEvent:
         }
     }
     state.readWarning?.let { warning ->
-        AlertDialog(onDismissRequest = model::cancelPendingTarget, title = { Text("Lesestatus nicht bestätigt") },
+        AlertDialog(onDismissRequest = model::cancelPendingTarget, title = { Text(stringResource(R.string.app_notification_feature_read_status_not_confirmed)) },
             text = { Text(warning) }, confirmButton = {
-                TextButton(onClick = { model.takePendingTarget()?.let(navigate) }) { Text("Ziel öffnen") }
-            }, dismissButton = { TextButton(onClick = model::cancelPendingTarget) { Text("In Übersicht bleiben") } })
+                TextButton(onClick = { model.takePendingTarget()?.let(navigate) }) { Text(stringResource(R.string.app_notification_feature_open_target)) }
+            }, dismissButton = { TextButton(onClick = model::cancelPendingTarget) { Text(stringResource(R.string.app_notification_feature_stay_in_overview)) } })
     }
     Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, topBar = { TopAppBar(title = { com.nash.skyos.ui.component.SkydownTopBarTitle(title = "Benachrichtigungen") }, colors = skydownTopBarColors(), navigationIcon = {
         IconButton(onClick = AppNotificationCoordinator::close) { Icon(Icons.Default.Close, "Schließen") }
@@ -219,7 +219,7 @@ private fun AppNotificationScreen(model: AppNotificationViewModel, initialEvent:
             state.error?.let { message -> item {
                 SkydownPremiumStatePanel(title = stringResource(R.string.feedback_state_error), body = message,
                     tone = SkydownFeedbackTone.Error)
-                TextButton(onClick = { model.load() }, enabled = !state.busy && !state.hasUnsavedPreferences) { Text("Erneut laden") }
+                TextButton(onClick = { model.load() }, enabled = !state.busy && !state.hasUnsavedPreferences) { Text(stringResource(R.string.order_action_reload)) }
             } }
             item {
                 TextButton(onClick = { showsCategories = !showsCategories }, modifier = Modifier.fillMaxWidth()
@@ -249,18 +249,18 @@ private fun AppNotificationScreen(model: AppNotificationViewModel, initialEvent:
                         body = "Die Schalter zeigen deine Auswahl. Erst Speichern übernimmt sie für dein Konto.", tone = SkydownFeedbackTone.Warning)
                     BrandActionButton("Einstellungen speichern", onClick = model::save, accent = MaterialTheme.colorScheme.primary,
                         enabled = state.loaded && !state.busy && state.hasUnsavedPreferences, modifier = Modifier.fillMaxWidth())
-                    TextButton(onClick = model::discardPreferences, enabled = !state.busy) { Text("Änderungen verwerfen") }
+                    TextButton(onClick = model::discardPreferences, enabled = !state.busy) { Text(stringResource(R.string.project_draft_discard_action)) }
                 } else state.feedback?.let {
                     SkydownPremiumStatePanel(title = it,
                         body = "Deine Kategorien wurden übernommen. Die Systemerlaubnis und Serverfreigabe gelten weiterhin zusätzlich.", tone = SkydownFeedbackTone.Success)
                 }
-                Text("Erinnerungen bleiben bei deinen Aufgaben. Werbung und Releases werden nicht automatisch aktiviert. Vorschauen bleiben neutral.", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.app_notification_feature_reminders_stay_with_your), style = MaterialTheme.typography.bodySmall)
             }
-            item { Text("Deine Benachrichtigungen", style = MaterialTheme.typography.titleMedium) }
+            item { Text(stringResource(R.string.app_notification_feature_your_notifications), style = MaterialTheme.typography.titleMedium) }
             item {
                 com.nash.skyos.ui.component.SkydownEditorChoiceField(label = "Verlauf filtern", value = filter,
                     choices = filters, onChange = { filter = it })
-                Text("${state.items.count { !it.read }} ungelesen in ${state.items.size} geladenen Einträgen.", style = MaterialTheme.typography.labelSmall)
+                Text(stringResource(R.string.app_notification_feature_unread_in_loaded_entries, state.items.count { !it.read }, state.items.size), style = MaterialTheme.typography.labelSmall)
             }
             if (state.busy) item {
                 SkydownPremiumStatePanel(title = if (state.loaded) "Bitte kurz warten" else "Mitteilungen werden geladen",
@@ -292,7 +292,7 @@ private fun AppNotificationScreen(model: AppNotificationViewModel, initialEvent:
                     }
                 }
             }
-            if (state.before != null) item { TextButton(onClick = { model.load(true) }, enabled = !state.busy) { Text("Weitere laden") } }
+            if (state.before != null) item { TextButton(onClick = { model.load(true) }, enabled = !state.busy) { Text(stringResource(R.string.app_notification_feature_load_more)) } }
         }
     }
 }

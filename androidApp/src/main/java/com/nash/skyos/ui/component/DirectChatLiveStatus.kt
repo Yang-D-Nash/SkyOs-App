@@ -25,6 +25,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.nash.skyos.ui.theme.skydownCardBackground
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 /** This app's subscription only; never the peer's presence or message delivery. */
 @Composable
@@ -52,7 +54,7 @@ internal fun DirectChatLiveStatus(connected: Boolean, error: String?, onReconnec
     }
     val retry: @Composable () -> Unit = {
         if (error != null) TextButton(onClick = onReconnect,
-            modifier = Modifier.heightIn(min = 48.dp)) { Text("Verbinden") }
+            modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.settings_payments_action_connect)) }
     }
     Surface(color = scheme.skydownCardBackground().copy(alpha = 0.94f)) {
         if (LocalDensity.current.fontScale >= 1.5f) {

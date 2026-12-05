@@ -39,7 +39,7 @@ internal fun ArtistPageCreateCard(
     SkydownCard {
         Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingRelaxed)) {
             Text(
-                text = "Neue Artist-Seite",
+                text = stringResource(R.string.settings_artist_create_card_new_artist_page),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
             )

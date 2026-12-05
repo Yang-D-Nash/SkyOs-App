@@ -2208,17 +2208,17 @@ struct SettingsView: View {
 
                     }
                     if commerceArea == .protection {
-                    Text("Margenschutz")
+                    Text(AppLocalized.text("settings.settings.margin_protection", fallback: "Margenschutz"))
                         .font(.inter(.headline))
                         .foregroundColor(AppColors.text(for: effectiveColorScheme))
 
-                    Text("Der Server berechnet den Deckungsbeitrag aus Bruttopreis minus enthaltener MwSt., Stückkosten, Zahlungsgebühr und realen Fulfillment-Versandkosten. Bei fehlenden Kosten oder zu wenig Gewinn wird der Checkout gestoppt.")
+                    Text(AppLocalized.text("settings.settings.the_server_calculates_the", fallback: "Der Server berechnet den Deckungsbeitrag aus Bruttopreis minus enthaltener MwSt., Stückkosten, Zahlungsgebühr und realen Fulfillment-Versandkosten. Bei fehlenden Kosten oder zu wenig Gewinn wird der Checkout gestoppt."))
                         .font(.inter(.footnote))
                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
-                    Toggle("Margenschutz aktiv", isOn: $profitProtectionEnabledDraft)
+                    Toggle(AppLocalized.text("settings.settings.margin_protection_active", fallback: "Margenschutz aktiv"), isOn: $profitProtectionEnabledDraft)
                         .toggleStyle(SkydownPremiumToggleStyle(colorScheme: effectiveColorScheme, accent: AppColors.accentHighlight(for: effectiveColorScheme)))
-                    Toggle("Checkout bei fehlenden Stückkosten stoppen", isOn: $requireCostDataDraft)
+                    Toggle(AppLocalized.text("settings.settings.stop_checkout_when_unit", fallback: "Checkout bei fehlenden Stückkosten stoppen"), isOn: $requireCostDataDraft)
                         .toggleStyle(SkydownPremiumToggleStyle(colorScheme: effectiveColorScheme, accent: AppColors.accentHighlight(for: effectiveColorScheme)))
 
                     HStack(spacing: SkydownLayout.stackSpacingPill) {
@@ -2243,7 +2243,7 @@ struct SettingsView: View {
             case .visuals:
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
                     Toggle(
-                        "Visual Reference Pack aktiv",
+                        AppLocalized.text("settings.settings.visual_reference_pack_active", fallback: "Visual Reference Pack aktiv"),
                         isOn: Binding(
                             get: { aiVisualReferenceLibrary.settings.isEnabled },
                             set: { isEnabled in
@@ -2326,7 +2326,7 @@ struct SettingsView: View {
                     Toggle(isOwnerUser ? "Globalen Activepieces-Flow aktivieren" : "Eigenen Workflow aktivieren", isOn: $automationEnabledDraft)
                         .toggleStyle(SkydownPremiumToggleStyle(colorScheme: effectiveColorScheme, accent: AppColors.accentHighlight(for: effectiveColorScheme)))
 
-                    Toggle("App-User-Kontext mitsenden", isOn: $automationSendsUserContextDraft)
+                    Toggle(AppLocalized.text("settings.settings.send_app_user_context", fallback: "App-User-Kontext mitsenden"), isOn: $automationSendsUserContextDraft)
                         .toggleStyle(SkydownPremiumToggleStyle(colorScheme: effectiveColorScheme, accent: AppColors.accentHighlight(for: effectiveColorScheme)))
 
                     if !isOwnerUser {
@@ -2451,7 +2451,7 @@ struct SettingsView: View {
                         .font(.inter(.footnote))
                         .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
-                    Toggle("Eigenen Manus-Account verwenden", isOn: $manusByosEnabledDraft)
+                    Toggle(AppLocalized.text("settings.settings.use_your_own_manus", fallback: "Eigenen Manus-Account verwenden"), isOn: $manusByosEnabledDraft)
                         .toggleStyle(SkydownPremiumToggleStyle(colorScheme: effectiveColorScheme, accent: AppColors.accentMystic(for: effectiveColorScheme)))
 
                     HStack(spacing: SkydownLayout.stackSpacingPill) {
@@ -5218,7 +5218,7 @@ private struct SettingsAdminUserCard: View {
                             choices: UserRole.allCases.filter { $0 == draftRole || !isRoleSelectionDisabled($0) }.map { .init(id: $0.rawValue, title: $0.displayTitle) },
                             enabled: !isSaving && !user.isPlatformOwner && !isCurrentUser,
                             onChange: { raw in if let role = UserRole(rawValue: raw), !isRoleSelectionDisabled(role) { draftRole = role } }, colorScheme: colorScheme)
-                        Text("Ein Rollenwechsel setzt die vorgeschlagenen Limits und das Kontingent zurück. Bestehende bezahlte Abos werden dadurch nicht gekündigt.")
+                        Text(AppLocalized.text("settings.settings.changing_the_role_resets", fallback: "Ein Rollenwechsel setzt die vorgeschlagenen Limits und das Kontingent zurück. Bestehende bezahlte Abos werden dadurch nicht gekündigt."))
                             .font(AppTypography.bodyCaption).foregroundStyle(.secondary)
 
                         if user.isPlatformOwner {

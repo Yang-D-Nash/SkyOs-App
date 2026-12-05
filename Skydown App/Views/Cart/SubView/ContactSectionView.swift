@@ -14,7 +14,7 @@ struct ContactSectionView: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        Section("Deine Kontaktdaten") {
+        Section(AppLocalized.text("cart.contact_section.your_contact_details", fallback: "Deine Kontaktdaten")) {
             SkydownPremiumTextInput(
                 title: "Name*",
                 text: $name,

@@ -56,13 +56,13 @@ struct AppSupportRequestSheet: View {
                 )
                 .ignoresSafeArea()
             )
-            .navigationTitle("Support")
+            .navigationTitle(AppLocalized.text("support.app_support_request_sheet.support", fallback: "Support"))
             .background(SkydownScreenBackground(colorScheme: colorScheme))
             .navigationBarTitleDisplayMode(.inline)
             .skydownNavigationChrome(colorScheme: colorScheme)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("App-Hilfe", systemImage: "questionmark.circle") { showingFAQ = true }
+                    Button(AppLocalized.text("ai.workspace.help", fallback: "App-Hilfe"), systemImage: "questionmark.circle") { showingFAQ = true }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     SkydownToolbarActionButton(
@@ -95,18 +95,18 @@ struct AppSupportRequestSheet: View {
             HStack(spacing: SkydownLayout.stackSpacingMicro) {
                 Image(systemName: "message.badge.fill")
                     .font(.caption.weight(.bold))
-                Text("Direkte Anfrage")
+                Text(AppLocalized.text("support.app_support_request_sheet.direct_request", fallback: "Direkte Anfrage"))
                     .font(AppTypography.sectionEyebrow)
                     .textCase(.uppercase)
             }
             .foregroundColor(AppColors.accentHighlight(for: colorScheme))
 
-            Text("Wie können wir helfen?")
+            Text(AppLocalized.text("support.app_support_request_sheet.how_can_we_help", fallback: "Wie können wir helfen?"))
                 .font(AppTypography.sectionTitle).skydownLineHeight(.display)
                 .foregroundColor(AppColors.text(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
 
-            Text("Nach bestätigtem Senden wird dein Anliegen mit Konto-Kontext hinterlegt. Eine sofortige Antwort oder Live-Verbindung ist nicht zugesagt.")
+            Text(AppLocalized.text("support.app_support_request_sheet.after_you_confirm_sending", fallback: "Nach bestätigtem Senden wird dein Anliegen mit Konto-Kontext hinterlegt. Eine sofortige Antwort oder Live-Verbindung ist nicht zugesagt."))
                 .font(AppTypography.editorialCaption)
                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)

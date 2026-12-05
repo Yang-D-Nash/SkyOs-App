@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import com.nash.skyos.ui.model.VideoCatalogMetadata
 import com.nash.skyos.ui.model.VideoHubItem
 import com.nash.skyos.ui.theme.skydownIsDarkPalette
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 @Composable
 fun VideoCatalogEditor(value: VideoCatalogMetadata, videos: List<VideoHubItem>, onChange: (VideoCatalogMetadata) -> Unit) {
@@ -45,14 +47,14 @@ fun VideoCatalogEditor(value: VideoCatalogMetadata, videos: List<VideoHubItem>, 
             .heightIn(min = 48.dp).semantics { stateDescription = if (expanded) "Ausgeklappt" else "Eingeklappt" }) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(Icons.Default.GridView, contentDescription = null, modifier = Modifier.size(20.dp))
-                Text("Katalog-Zuordnung", modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.video_catalog_editor_catalog_assignment), modifier = Modifier.weight(1f))
                 SkydownAnimatedIcon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null)
             }
         }
         AnimatedVisibility(expanded, enter = expandVertically(animationSpec = skydownTween(if (reduceMotion) 0 else SkydownMotionTokens.statusEnterDurationMillis)),
             exit = shrinkVertically(animationSpec = skydownTween(if (reduceMotion) 0 else SkydownMotionTokens.statusEnterDurationMillis))) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Lokale Zuordnung · über den Videoeditor speichern. Aufheben lässt Titel und Artistnamen stehen.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.video_catalog_editor_local_assignment_save_via), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 val songs = videos.filter { it.catalogSongId.isNotBlank() }.distinctBy { it.catalogSongId }
                     .sortedBy { it.catalogSongTitle }
                 if (songs.isNotEmpty() || value.songId.isNotBlank()) {
@@ -78,7 +80,7 @@ fun VideoCatalogEditor(value: VideoCatalogMetadata, videos: List<VideoHubItem>, 
                     label = "Artistnamen, mit Komma getrennt", modifier = Modifier.fillMaxWidth())
                 SkydownPremiumTextField(value = value.songTitle, onValueChange = { onChange(value.copy(songTitle = it)) },
                     label = "Songtitel (optional)", modifier = Modifier.fillMaxWidth())
-                Text("Die Zuordnung dient dem Katalog. Sie vergibt keine Kontorechte.", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.video_catalog_editor_the_assignment_is_for), style = MaterialTheme.typography.bodySmall)
             }
         }
     }

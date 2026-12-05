@@ -39,7 +39,7 @@ struct DirectChatConversationView: View {
                     } }, onBlock: { confirmingBlock = true }).listRowBackground(Color.clear).listRowSeparator(.hidden)
             } else {
                 if isSelected && store.messageCursor != nil {
-                    Button("Ältere Nachrichten laden") { Task { await store.open(chat, older: true) } }
+                    Button(AppLocalized.text("ai.history.older_messages", fallback: "Ältere Nachrichten laden")) { Task { await store.open(chat, older: true) } }
                         .disabled(store.busy).listRowBackground(Color.clear)
                 }
                 if !scopedMessages.isEmpty && store.busy && !store.sending {
@@ -116,26 +116,26 @@ struct DirectChatConversationView: View {
                 }.accessibilityElement(children: .combine)
             }
             ToolbarItem(placement: .primaryAction) {
-                Menu("Chataktionen", systemImage: "ellipsis.circle") {
-                    Button("Aktualisieren", systemImage: "arrow.clockwise") { Task { await store.refreshMessages(chat) } }
-                    if let onInfo { Button("Chat-Info & Hilfe", systemImage: "info.circle", action: onInfo) }
+                Menu(AppLocalized.text("chat.direct_chat_conversation.chat_actions", fallback: "Chataktionen"), systemImage: "ellipsis.circle") {
+                    Button(AppLocalized.text("home.dailyops.refresh", fallback: "Aktualisieren"), systemImage: "arrow.clockwise") { Task { await store.refreshMessages(chat) } }
+                    if let onInfo { Button(AppLocalized.text("chat.direct_chat_conversation.chat_info_help", fallback: "Chat-Info & Hilfe"), systemImage: "info.circle", action: onInfo) }
                     Divider()
-                    Button("Blockieren", systemImage: "hand.raised", role: .destructive) { confirmingBlock = true }
-                    Button("Melden und blockieren", systemImage: "flag", role: .destructive) { reporting = true }
+                    Button(AppLocalized.text("chat.direct_chat_conversation.block", fallback: "Blockieren"), systemImage: "hand.raised", role: .destructive) { confirmingBlock = true }
+                    Button(AppLocalized.text("chat.direct_chat_conversation.report_and_block", fallback: "Melden und blockieren"), systemImage: "flag", role: .destructive) { reporting = true }
                 }.disabled(store.busy)
             }
         }
-        .confirmationDialog("Kontakt blockieren?", isPresented: $confirmingBlock, titleVisibility: .visible) {
-            Button("Blockieren", role: .destructive) { Task { _ = await store.act("block", chat: chat) } }
-        } message: { Text("Weitere Nachrichten werden gesperrt. Entsperren ist derzeit noch nicht verfügbar.") }
-        .alert("Melden und blockieren", isPresented: $reporting) {
-            TextField("Grund der Meldung", text: $reportReason)
-            Button("Meldung senden", role: .destructive) {
+        .confirmationDialog(AppLocalized.text("chat.direct_chat_conversation.block_contact", fallback: "Kontakt blockieren?"), isPresented: $confirmingBlock, titleVisibility: .visible) {
+            Button(AppLocalized.text("chat.direct_chat_conversation.block", fallback: "Blockieren"), role: .destructive) { Task { _ = await store.act("block", chat: chat) } }
+        } message: { Text(AppLocalized.text("chat.direct_chat_conversation.further_messages_will_be", fallback: "Weitere Nachrichten werden gesperrt. Entsperren ist derzeit noch nicht verfügbar.")) }
+        .alert(AppLocalized.text("chat.direct_chat_conversation.report_and_block", fallback: "Melden und blockieren"), isPresented: $reporting) {
+            TextField(AppLocalized.text("chat.direct_chat_conversation.reason_for_report", fallback: "Grund der Meldung"), text: $reportReason)
+            Button(AppLocalized.text("chat.direct_chat_conversation.send_report", fallback: "Meldung senden"), role: .destructive) {
                 Task { _ = await store.act("report", chat: chat, reason: reportReason) }
             }.disabled(store.busy || reportReason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || reportReason.utf16.count > 500)
-            Button("Abbrechen", role: .cancel) {}
+            Button(AppLocalized.text("common.cancel", fallback: "Abbrechen"), role: .cancel) {}
         } message: {
-            Text("Dein Grund und bis zu fünf letzte Nachrichten werden zur Prüfung übermittelt. Der Kontakt wird blockiert.")
+            Text(AppLocalized.text("chat.direct_chat_conversation.your_reason_and_up", fallback: "Dein Grund und bis zu fünf letzte Nachrichten werden zur Prüfung übermittelt. Der Kontakt wird blockiert."))
         }
         }
     }

@@ -339,12 +339,12 @@ struct HomeViewContent: View {
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     if let onOpenChats {
-                        Button("Chats", systemImage: "message") {
+                        Button(AppLocalized.text("ai.sessions.list_title", fallback: "Chats"), systemImage: "message") {
                             onOpenChats()
                         }
                         .labelStyle(.iconOnly)
                         .frame(minWidth: 44, minHeight: 44)
-                        .accessibilityHint("Öffnet deine persönlichen Gespräche und Kontaktanfragen")
+                        .accessibilityHint(AppLocalized.text("home.home.opens_your_personal_conversations", fallback: "Öffnet deine persönlichen Gespräche und Kontaktanfragen"))
                     }
                     if let onOpenWorkflow {
                         // Gleiches ruhiges Icon wie die Nachbarn; vorher eine leere weiße Kachel.

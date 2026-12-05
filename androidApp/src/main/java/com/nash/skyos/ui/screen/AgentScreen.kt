@@ -2490,7 +2490,7 @@ private fun AgentMessageBubble(
                     stringResource(R.string.agent_streaming_status), MaterialTheme.colorScheme.tertiary)
             } else {
                 if (!isUser && message.resultType == AgentResultType.Error) Text(
-                    "Abschluss nicht bestätigt", style = MaterialTheme.typography.titleSmall,
+                    stringResource(R.string.agent_completion_not_confirmed), style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.error,
                 )
                 if (!isUser && message.workflowSummary != null) {

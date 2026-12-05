@@ -13,12 +13,14 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 /** Orientation only. Does not claim presence or read/unread counts. */
 @Composable
 fun DirectChatInboxHeader(canCompose: Boolean, compact: Boolean = false, onCompose: () -> Unit) {
     if (compact) {
-        Text("Deine Gespräche", style = SkydownSectionTitleTextStyle,
+        Text(stringResource(R.string.direct_chat_inbox_header_your_conversations), style = SkydownSectionTitleTextStyle,
             color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(16.dp).semantics { heading() })
         return
     }

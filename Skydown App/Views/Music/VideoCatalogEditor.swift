@@ -31,7 +31,7 @@ struct VideoCatalogEditor: View {
     var body: some View {
         DisclosureGroup(isExpanded: $expanded.animation(reduceMotion ? nil : SkydownMotion.statusTransition)) {
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
-                Text("Lokale Zuordnung · über den Videoeditor speichern. Aufheben lässt Titel und Artistnamen stehen.")
+                Text(AppLocalized.text("music.video_catalog_editor.local_assignment_save_via", fallback: "Lokale Zuordnung · über den Videoeditor speichern. Aufheben lässt Titel und Artistnamen stehen."))
                     .font(.inter(.caption)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
                 if !linkedSongs.isEmpty || !metadata.songID.isEmpty {
                     SkydownEditorChoiceField(label: AppLocalized.text("video.catalog.song_filter", fallback: "Song"),

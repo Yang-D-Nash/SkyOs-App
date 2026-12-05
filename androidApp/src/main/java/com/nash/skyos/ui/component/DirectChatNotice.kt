@@ -27,6 +27,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 /**
  * Premium-Audit 04.12.: ohne Kasten, Meldung im Fluss. Ein Ladefehler heißt nicht
@@ -47,13 +49,13 @@ fun DirectChatNotice(message: String, loadFailure: Boolean = false) {
                 Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.heightIn(max = 160.dp).verticalScroll(rememberScrollState()))
             } }
-            if (!loadFailure) Text("Prüfe die Erklärung, bevor du erneut sendest oder eine Aktion wiederholst.",
+            if (!loadFailure) Text(stringResource(R.string.direct_chat_notice_check_the_explanation_before),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             TextButton(onClick = { expanded = true }, modifier = Modifier.heightIn(min = 48.dp),
-                contentPadding = PaddingValues(horizontal = 0.dp)) { Text("Details anzeigen") }
+                contentPadding = PaddingValues(horizontal = 0.dp)) { Text(stringResource(R.string.order_details_show)) }
         }
     }
     if (expanded) AlertDialog(onDismissRequest = { expanded = false }, title = { Text(title) },
         text = { SelectionContainer { Text(message, modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) } },
-        confirmButton = { TextButton(onClick = { expanded = false }) { Text("Schließen") } })
+        confirmButton = { TextButton(onClick = { expanded = false }) { Text(stringResource(R.string.auth_close)) } })
 }

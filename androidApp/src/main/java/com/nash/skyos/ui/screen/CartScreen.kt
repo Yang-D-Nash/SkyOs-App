@@ -340,20 +340,20 @@ fun CartScreen(
                     SkydownCard {
                         var discardCart by rememberSaveable { mutableStateOf(false) }
                         if (discardCart) androidx.compose.material3.AlertDialog(
-                            onDismissRequest = { discardCart = false }, title = { Text("Gesicherte Warenkorbauswahl verwerfen?") },
-                            text = { Text("Nur die Warenkorbauswahl wird geleert. Offene Checkouts und bestehende Bestellungen bleiben erhalten.") },
+                            onDismissRequest = { discardCart = false }, title = { Text(stringResource(R.string.cart_discard_saved_cart_selection)) },
+                            text = { Text(stringResource(R.string.cart_only_the_cart_selection)) },
                             confirmButton = { androidx.compose.material3.TextButton(onClick = {
                                 discardCart = false; viewModel.discardSavedCart()
-                            }) { Text("Auswahl verwerfen") } },
-                            dismissButton = { androidx.compose.material3.TextButton(onClick = { discardCart = false }) { Text("Abbrechen") } })
-                        Text("Warenkorbsicherung", style = MaterialTheme.typography.titleMedium)
+                            }) { Text(stringResource(R.string.cart_resume_discard_confirm)) } },
+                            dismissButton = { androidx.compose.material3.TextButton(onClick = { discardCart = false }) { Text(stringResource(R.string.video_action_cancel)) } })
+                        Text(stringResource(R.string.cart_cart_backup), style = MaterialTheme.typography.titleMedium)
                         Text(if (uiState.cartRestoring) "Gesicherte Auswahl wird mit aktuellen Katalogdaten geprüft."
                             else uiState.cartPersistenceMessage.orEmpty())
                         if (uiState.cartRestoring) androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
                         else {
                             BrandActionButton(text = "Erneut prüfen / sichern", onClick = viewModel::retryCartPersistence,
                                 accent = MaterialTheme.colorScheme.primary, modifier = Modifier.fillMaxWidth())
-                            androidx.compose.material3.TextButton(onClick = { discardCart = true }) { Text("Gesicherte Auswahl verwerfen") }
+                            androidx.compose.material3.TextButton(onClick = { discardCart = true }) { Text(stringResource(R.string.cart_resume_discard)) }
                         }
                     }
                 }

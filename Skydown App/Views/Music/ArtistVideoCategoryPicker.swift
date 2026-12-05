@@ -29,7 +29,7 @@ struct ArtistVideoCategoryPicker: View {
         if showsCategoryChoice {
             Menu {
                 Button { selection = "" } label: {
-                    Label("Alle Kategorien (\(videos.count))", systemImage: selection.isEmpty ? "checkmark" : "film")
+                    Label(AppLocalized.format("music.artist_video_category_picker.all_categories", fallback: "Alle Kategorien (%@)", "\(videos.count)"), systemImage: selection.isEmpty ? "checkmark" : "film")
                 }
                 ForEach(VideoCatalogCategory.allCases.filter { value in
                     value.rawValue == selection || count(value.rawValue) > 0
@@ -51,7 +51,7 @@ struct ArtistVideoCategoryPicker: View {
                 .frame(maxWidth: .infinity, minHeight: SkydownLayout.minimumTouchTarget, alignment: .leading)
                 .skydownPanelSurface(colorScheme: colorScheme, appearance: .quiet)
             }
-            .accessibilityLabel("Videokategorie: \(title)")
+            .accessibilityLabel(AppLocalized.format("music.artist_video_category_picker.video_category", fallback: "Videokategorie: %@", "\(title)"))
             .accessibilityValue("\(selectedCount) Videos im geladenen Artist-Katalog")
             .accessibilityIdentifier("artist.catalog.category")
         }

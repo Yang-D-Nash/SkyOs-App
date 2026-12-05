@@ -17,7 +17,7 @@ struct MerchEditorAreaPicker: View {
 
     var body: some View {
         HStack {
-            Picker("Bearbeitungsbereich", selection: $selection) {
+            Picker(AppLocalized.text("shop.merch_editor_area_picker.editing_area", fallback: "Bearbeitungsbereich"), selection: $selection) {
                 ForEach(MerchEditorArea.allCases) { area in
                     Text(area == .variants ? "Varianten (\(variantCount))" : area.rawValue).tag(area)
                 }
@@ -26,7 +26,7 @@ struct MerchEditorAreaPicker: View {
             Spacer(minLength: 8)
             Text("\((MerchEditorArea.allCases.firstIndex(of: selection) ?? 0) + 1) / \(MerchEditorArea.allCases.count)")
                 .font(.inter(.caption).monospacedDigit()).foregroundStyle(.secondary)
-                .accessibilityLabel("Bereich \((MerchEditorArea.allCases.firstIndex(of: selection) ?? 0) + 1) von \(MerchEditorArea.allCases.count)")
+                .accessibilityLabel(AppLocalized.format("shop.merch_editor_area_picker.area_of", fallback: "Bereich %1$@ von %2$@", "\((MerchEditorArea.allCases.firstIndex(of: selection) ?? 0) + 1)", "\(MerchEditorArea.allCases.count)"))
         }
         .padding(.horizontal)
         .frame(minHeight: SkydownLayout.minimumTouchTarget)

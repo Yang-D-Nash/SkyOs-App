@@ -31,7 +31,7 @@ struct GuidedToolsPractice: View {
                 VStack(alignment: .leading, spacing: 16) {
                     Text(titles[step]).font(AppTypography.workspaceTitle).foregroundStyle(AppColors.text(for: colorScheme))
                         .lineLimit(1).minimumScaleFactor(0.85)
-                    Text("Übungsfeld – wird beim Beenden verworfen. Bitte keine vertraulichen Daten eingeben.")
+                    Text(AppLocalized.text("support.guided_tools_practice.practice_field_discarded_when", fallback: "Übungsfeld – wird beim Beenden verworfen. Bitte keine vertraulichen Daten eingeben."))
                         .font(.inter(.footnote)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
                     if !isEmpty {
                         AIIntentChip(intent: intent, colorScheme: colorScheme) {}
@@ -60,7 +60,7 @@ struct GuidedToolsPractice: View {
                 .padding().frame(maxWidth: .infinity, alignment: .leading)
             }.id(step).scrollDismissesKeyboard(.interactively)
         } else if step == GuidedToolsTour.doneStep {
-            Text("Übung abgeschlossen. Nach „Fertig“ bist du zurück im Chat. Dort gelten die tatsächlichen Freigaben und Kontingente.")
+            Text(AppLocalized.text("support.guided_tools_practice.exercise_complete_after_done", fallback: "Übung abgeschlossen. Nach „Fertig“ bist du zurück im Chat. Dort gelten die tatsächlichen Freigaben und Kontingente."))
                 .font(AppTypography.body).foregroundStyle(AppColors.secondaryText(for: colorScheme))
                 .padding().frame(maxWidth: .infinity, alignment: .leading)
         }

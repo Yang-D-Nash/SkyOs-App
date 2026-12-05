@@ -16,14 +16,14 @@ struct ProductionPackageHero: View {
                 }
                 .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.heroCornerRadius))
                 .accessibilityHidden(true)
-            Text("SKYDOWN · PRODUKTION")
+            Text(AppLocalized.text("production_calculator.production_package_hero.skydown_production", fallback: "SKYDOWN · PRODUKTION"))
                 .font(.inter(.caption).weight(.semibold))
                 .tracking(1.2)
                 .foregroundStyle(AppColors.secondaryText(for: colorScheme))
-            Text("Filmproduktion")
+            Text(AppLocalized.text("production_calculator.production_package_hero.film_production", fallback: "Filmproduktion"))
                 .font(AppTypography.cinemaEditorialTitle).skydownLineHeight(.display)
                 .accessibilityAddTraits(.isHeader)
-            Text("Wir filmen vor Ort oder arbeiten mit deinem Material.")
+            Text(AppLocalized.text("production_calculator.production_package_hero.we_film_on_location", fallback: "Wir filmen vor Ort oder arbeiten mit deinem Material."))
                 .foregroundStyle(AppColors.secondaryText(for: colorScheme))
         }
     }

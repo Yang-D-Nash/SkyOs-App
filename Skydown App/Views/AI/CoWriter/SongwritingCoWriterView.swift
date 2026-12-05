@@ -40,7 +40,7 @@ struct SongwritingCoWriterView: View {
                         CoWriterMaterialSection(model: model, colorScheme: colorScheme)
                         profileLine
                         Toggle(isOn: $model.useLibrary) {
-                            Text("Passendes aus meiner Bibliothek nutzen").font(.inter(.subheadline).weight(.semibold)).lineLimit(1)
+                            Text(AppLocalized.text("ai.songwriting_co_writer.use_matching_items_from", fallback: "Passendes aus meiner Bibliothek nutzen")).font(.inter(.subheadline).weight(.semibold)).lineLimit(1)
                         }
                         .tint(AppColors.accent(for: colorScheme))
                         .foregroundStyle(AppColors.text(for: colorScheme))
@@ -80,16 +80,16 @@ struct SongwritingCoWriterView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     // Premium-Audit 04.12.: X statt abgeschnittenem „S…“ im runden Toolbar-Feld (wie Chats/Einstellungen).
-                    Button("Schließen", systemImage: "xmark", action: onClose)
+                    Button(AppLocalized.text("common.close", fallback: "Schließen"), systemImage: "xmark", action: onClose)
                         .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
                 }
                 ToolbarItem(placement: .primaryAction) {
-                    Button("Dein Gedächtnis", systemImage: "brain.head.profile") { showingMemory = true }
+                    Button(AppLocalized.text("ai.songwriting_co_writer.your_memory", fallback: "Dein Gedächtnis"), systemImage: "brain.head.profile") { showingMemory = true }
                         .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
                         .accessibilityIdentifier("ai.cowriter.memory")
                 }
                 ToolbarItem(placement: .primaryAction) {
-                    Button("So funktioniert’s", systemImage: "questionmark.circle") { guideSeen.toggle() }
+                    Button(AppLocalized.text("ai.songwriting_co_writer.how_it_works", fallback: "So funktioniert’s"), systemImage: "questionmark.circle") { guideSeen.toggle() }
                         .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
                         .accessibilityIdentifier("ai.cowriter.guide.toggle")
                 }
@@ -122,9 +122,9 @@ struct SongwritingCoWriterView: View {
             HStack(spacing: SkydownLayout.stackSpacingSnug) {
                 Toggle(isOn: $model.useProfile) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("In meinem Stil schreiben").font(.inter(.subheadline).weight(.semibold)).lineLimit(1)
+                        Text(AppLocalized.text("ai.songwriting_co_writer.write_in_my_style", fallback: "In meinem Stil schreiben")).font(.inter(.subheadline).weight(.semibold)).lineLimit(1)
                         if let date = profile.updatedAt {
-                            Text("Stil gelernt \(date.formatted(.relative(presentation: .named)))")
+                            Text(AppLocalized.format("ai.songwriting_co_writer.style_learned", fallback: "Stil gelernt %@", "\(date.formatted(.relative(presentation: .named)))"))
                                 .font(.inter(.caption)).foregroundStyle(AppColors.secondaryText(for: colorScheme)).lineLimit(1)
                         }
                     }
@@ -132,19 +132,19 @@ struct SongwritingCoWriterView: View {
                 .tint(AppColors.accent(for: colorScheme))
                 .sensoryFeedback(.selection, trigger: model.useProfile)
                 Menu {
-                    Button("Ansehen und bearbeiten") { showingMemory = true }
-                    Button("Stil ergänzen") { model.mode = .style }
-                    Button("Stil löschen", role: .destructive) { model.clearProfile() }
+                    Button(AppLocalized.text("ai.songwriting_co_writer.view_and_edit", fallback: "Ansehen und bearbeiten")) { showingMemory = true }
+                    Button(AppLocalized.text("ai.songwriting_co_writer.add_to_style", fallback: "Stil ergänzen")) { model.mode = .style }
+                    Button(AppLocalized.text("ai.songwriting_co_writer.delete_style", fallback: "Stil löschen"), role: .destructive) { model.clearProfile() }
                 } label: {
                     Image(systemName: "ellipsis").frame(width: SkydownLayout.minimumTouchTarget,
                                                         height: SkydownLayout.minimumTouchTarget)
                 }
-                .accessibilityLabel("Stil verwalten")
+                .accessibilityLabel(AppLocalized.text("ai.songwriting_co_writer.manage_style", fallback: "Stil verwalten"))
             }
             .foregroundStyle(AppColors.text(for: colorScheme))
         } else if model.mode != .style {
             Button { model.mode = .style } label: {
-                Label("Noch kein Stil gelernt – zeig mir ein paar deiner Zeilen", systemImage: "person.text.rectangle")
+                Label(AppLocalized.text("ai.songwriting_co_writer.no_style_learned_yet", fallback: "Noch kein Stil gelernt – zeig mir ein paar deiner Zeilen"), systemImage: "person.text.rectangle")
                     .font(.inter(.footnote)).lineLimit(2).multilineTextAlignment(.leading)
             }
             .buttonStyle(SkydownTactileButtonStyle())
@@ -163,7 +163,7 @@ struct SongwritingCoWriterView: View {
         }
         .overlay(alignment: .trailing) {
             if model.phase == .working {
-                Button("Stopp") { model.cancel() }
+                Button(AppLocalized.text("ai.songwriting_co_writer.stop", fallback: "Stopp")) { model.cancel() }
                     .font(.inter(.subheadline).weight(.semibold))
                     .padding(.trailing, 16)
                     .foregroundStyle(AppColors.text(for: colorScheme))

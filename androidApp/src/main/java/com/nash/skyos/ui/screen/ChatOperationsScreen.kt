@@ -39,6 +39,8 @@ import com.nash.skyos.ui.viewmodel.ChatAdministrationViewModel
 import com.nash.skyos.ui.component.SkydownPremiumStatePanel
 import com.nash.skyos.ui.component.SkydownFeedbackTone
 import com.nash.skyos.model.chat.ChatDraftEligibility
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 @Composable
 fun ChatOperationsScreen(model: ChatAdministrationViewModel, onClose: () -> Unit) {
@@ -63,8 +65,8 @@ fun ChatOperationsScreen(model: ChatAdministrationViewModel, onClose: () -> Unit
     Column(Modifier.fillMaxSize().skydownAtmosphereBackground(world = SkydownAtmosphereWorld.Administration)
         .safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row {
-            Text("Chatbetrieb", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-            TextButton(onClick = onClose) { Text("Zurück") }
+            Text(stringResource(R.string.chat_operations_chat_operations), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            TextButton(onClick = onClose) { Text(stringResource(R.string.video_cd_back)) }
         }
         SkydownWorkspaceHeader(section = "Owner · Chatbetrieb", title = "Freigabe & Tagesgrenzen",
             message = "Serverstand prüfen → Änderung begründen → ausdrücklich bestätigen. Aktionsgrenzen sind keine Kostenabrechnung.")
@@ -76,11 +78,11 @@ fun ChatOperationsScreen(model: ChatAdministrationViewModel, onClose: () -> Unit
             Text("Chatfreigabe: ${if (snapshot.enabled) "Aktiviert" else "Pausiert / nicht freigegeben"}")
             Text("Moderation bereit: ${if (snapshot.moderationReady) "Ja" else "Nein"}")
             Text("Löschung bereit: ${if (snapshot.deletionReady) "Ja" else "Nein"}")
-            if (snapshot.lockdown) Text("Übergeordnete Schreibsperre aktiv")
-            Text("Verbrauch · ${snapshot.day} UTC", style = MaterialTheme.typography.titleMedium)
+            if (snapshot.lockdown) Text(stringResource(R.string.chat_operations_global_write_lock_active))
+            Text(stringResource(R.string.chat_operations_usage_utc, snapshot.day), style = MaterialTheme.typography.titleMedium)
             Text("Zugelassene Aktionen: ${snapshot.actions?.toString() ?: "Unbekannt"}")
             Text("Sendeversuche: ${snapshot.sendAttempts?.toString() ?: "Unbekannt"}")
-            Text("Aktionszahlen, keine Kostenabrechnung. Sicherheitsaktionen, abgewiesene Aufrufe und direkte Live-Lesezugriffe sind nicht enthalten.", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.chat_operations_action_counts_not_a), style = MaterialTheme.typography.bodySmall)
             if (values != snapshot.policy.mapValues { it.value.toString() } || note.isNotEmpty()) {
                 SkydownPremiumStatePanel(title = "Lokaler Entwurf",
                     body = "Die Eingaben sind noch keine bestätigte Änderung. Speichern übernimmt die Grenzen erst nach Serverprüfung.", tone = SkydownFeedbackTone.Warning)
@@ -92,7 +94,7 @@ fun ChatOperationsScreen(model: ChatAdministrationViewModel, onClose: () -> Unit
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { endEditing() }),
                 modifier = Modifier.fillMaxWidth())
-            Text("Grenzen greifen mit bis zu 15 Sekunden Cacheverzögerung. Der heutige Verbrauch wird nicht zurückgesetzt.", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.chat_operations_limits_take_effect_with), style = MaterialTheme.typography.bodySmall)
             SkydownPremiumTextField(note, { note = it }, label = "Begründung (Pflicht)", singleLine = false,
                 minLines = 2, enabled = !state.busy, modifier = Modifier.fillMaxWidth(), isError = note.length > 300,
                 supportingText = if (note.length > 300) "Begründung auf maximal 300 Zeichen kürzen." else "${note.length} / 300")
@@ -100,18 +102,18 @@ fun ChatOperationsScreen(model: ChatAdministrationViewModel, onClose: () -> Unit
                 note = ""; confirmedValues = values; confirmation = "Grenzen gespeichert. Der geladene Betriebsstand zeigt die aktuellen Werte."
             } }, accent = MaterialTheme.colorScheme.primary, enabled = valid && !state.busy, modifier = Modifier.fillMaxWidth())
             TextButton(onClick = { endEditing(); pause = true }, enabled = ChatDraftEligibility.operationReason(note, state.busy)) {
-                Text("Chat pausieren", color = MaterialTheme.colorScheme.error)
+                Text(stringResource(R.string.chat_operations_pause_chat), color = MaterialTheme.colorScheme.error)
             }
-            Text("Kein KI-/Activepieces-Lauf pro Nachricht. Firebasekosten sind nicht angebunden; kein Eurodeckel. Erstfreischaltung ist hier bewusst nicht möglich.", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.chat_operations_no_ai_activepieces_run), style = MaterialTheme.typography.bodySmall)
         }
-        Text("Neuladen ersetzt lokal geänderte Grenzwerte. Eine Kontingentgrenze ist kein garantierter Eurodeckel.", style = MaterialTheme.typography.bodySmall)
-        TextButton(onClick = ::reload, enabled = !state.busy) { Text("Serverstand neu laden") }
+        Text(stringResource(R.string.chat_operations_reloading_replaces_locally_changed), style = MaterialTheme.typography.bodySmall)
+        TextButton(onClick = ::reload, enabled = !state.busy) { Text(stringResource(R.string.chat_administration_reload_server_status)) }
     }
-    if (pause) AlertDialog(onDismissRequest = { pause = false }, title = { Text("Neue Chataktionen pausieren?") },
-        text = { Text("Moderation und Kontolöschung bleiben erreichbar. Laufende Aufrufe können noch abschließen.") },
+    if (pause) AlertDialog(onDismissRequest = { pause = false }, title = { Text(stringResource(R.string.chat_operations_pause_new_chat_actions)) },
+        text = { Text(stringResource(R.string.chat_operations_moderation_and_account_deletion)) },
         confirmButton = { TextButton(onClick = { model.operations("pause", note = note) {
             note = ""; confirmedValues = values
             confirmation = if (!it.enabled) "Chatpause vom Server bestätigt. Bereits laufende Aufrufe können noch abschließen." else "Serverstand aktualisiert. Prüfe die angezeigte Chatfreigabe."
-        }; pause = false }, enabled = !state.busy) { Text("Pausieren", color = MaterialTheme.colorScheme.error) } },
-        dismissButton = { TextButton(onClick = { pause = false }) { Text("Abbrechen") } })
+        }; pause = false }, enabled = !state.busy) { Text(stringResource(R.string.chat_operations_pause), color = MaterialTheme.colorScheme.error) } },
+        dismissButton = { TextButton(onClick = { pause = false }) { Text(stringResource(R.string.video_action_cancel)) } })
 }

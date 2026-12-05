@@ -60,6 +60,8 @@ import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nash.skyos.ui.viewmodel.MerchCatalogMaintenanceViewModel
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 @Composable
 fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
@@ -91,23 +93,23 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
             it.coverImage != state.coverImage || it.sizeGuide != state.sizeGuide } == true
     val close = { returnsToCatalog = false; if (dirty) confirmClose = true else onClose() }
     if (confirmArchive && !state.invalidated) AlertDialog(onDismissRequest = { if (!state.busy) confirmArchive = false },
-        title = { Text("Piece archivieren?") },
-        text = { Text("Das Piece wird ausgeblendet und der Verkauf gesperrt. Bestellungen und vorhandene Daten bleiben erhalten.") },
-        confirmButton = { TextButton(onClick = { confirmArchive = false; model.archive() }, enabled = !state.busy) { Text("Archivieren") } },
-        dismissButton = { TextButton(onClick = { confirmArchive = false }, enabled = !state.busy) { Text("Abbrechen") } })
+        title = { Text(stringResource(R.string.merch_catalog_maintenance_dialog_archive_piece)) },
+        text = { Text(stringResource(R.string.merch_catalog_maintenance_dialog_the_piece_is_hidden)) },
+        confirmButton = { TextButton(onClick = { confirmArchive = false; model.archive() }, enabled = !state.busy) { Text(stringResource(R.string.merch_catalog_maintenance_dialog_archive)) } },
+        dismissButton = { TextButton(onClick = { confirmArchive = false }, enabled = !state.busy) { Text(stringResource(R.string.video_action_cancel)) } })
     if (confirmClose) AlertDialog(onDismissRequest = { confirmClose = false },
-        title = { Text("Änderungen verwerfen?") }, text = { Text("Ungespeicherte Texte gehen verloren.") },
+        title = { Text(stringResource(R.string.merch_category_maintenance_discard_changes)) }, text = { Text(stringResource(R.string.merch_catalog_maintenance_dialog_unsaved_texts_will_be)) },
         confirmButton = { TextButton(onClick = {
             confirmClose = false
             if (returnsToCatalog) model.edit(null) else onClose()
-        }) { Text("Verwerfen") } },
-        dismissButton = { TextButton(onClick = { confirmClose = false }) { Text("Weiter bearbeiten") } })
+        }) { Text(stringResource(R.string.settings_membership_ops_reject)) } },
+        dismissButton = { TextButton(onClick = { confirmClose = false }) { Text(stringResource(R.string.project_draft_keep)) } })
     Dialog(onDismissRequest = { if (!state.busy) close() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize()) {
             LazyColumn(Modifier.fillMaxSize().skydownAtmosphereBackground(world = SkydownAtmosphereWorld.Shop).safeDrawingPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        TextButton(onClick = close, enabled = !state.busy) { Text("Schließen") }
+                        TextButton(onClick = close, enabled = !state.busy) { Text(stringResource(R.string.auth_close)) }
                     }
                     SkydownCinemaHorizon(world = SkydownAtmosphereWorld.Shop)
                     SkydownWorkspaceHeader(section = "Shop · Verwaltung",
@@ -124,7 +126,7 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                     item {
                         BrandActionButton("Preise & private Kosten bearbeiten", { pricingProduct = state.editing?.id }, MaterialTheme.colorScheme.primary,
                             enabled = !state.busy && !dirty, filled = false, maxLines = 1, modifier = Modifier.fillMaxWidth())
-                        if (dirty) Text("Vor der Preisverwaltung zuerst den Text-/Bildentwurf speichern oder verwerfen.", style = MaterialTheme.typography.bodySmall)
+                        if (dirty) Text(stringResource(R.string.merch_catalog_maintenance_dialog_save_or_discard_the), style = MaterialTheme.typography.bodySmall)
                         SkydownPremiumTextField(state.name, { model.text(it, state.description) }, label = "Name",
                             enabled = !state.busy, modifier = Modifier.fillMaxWidth())
                         SkydownPremiumTextField(state.description, { model.text(state.name, it) }, label = "Beschreibung",
@@ -142,26 +144,26 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                         TextButton(onClick = {
                             returnsToCatalog = true
                             if (dirty) confirmClose = true else model.edit(null)
-                        }, enabled = !state.busy) { Text("Zurück zum Bestand") }
+                        }, enabled = !state.busy) { Text(stringResource(R.string.merch_catalog_maintenance_dialog_back_to_inventory)) }
                     }
                     item {
                         com.nash.skyos.ui.component.MerchSizeGuideMaintenance(state.sizeGuide, state.busy, model::sizeGuide,
                             onReset = if (state.sizeGuide != state.editing?.sizeGuide) model::resetSizeGuide else null)
                     }
                     item {
-                        Text("Produktgalerie", style = MaterialTheme.typography.titleLarge)
-                        Text("Das erste Bild führt die Galerie an. Ein bestehendes separates Titelbild bleibt erhalten. Änderungen werden erst mit Speichern übernommen.")
+                        Text(stringResource(R.string.merch_catalog_maintenance_dialog_product_gallery), style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(R.string.merch_catalog_maintenance_dialog_the_first_image_leads))
                         if (state.coverImage.isNotBlank()) {
-                            Text("Separates Titelbild aktiv")
+                            Text(stringResource(R.string.merch_catalog_maintenance_dialog_separate_cover_image_active))
                             coil3.compose.AsyncImage(model = state.coverImage, contentDescription = "Aktuelles Titelbild",
                                 modifier = Modifier.fillMaxWidth().height(160.dp))
-                            TextButton(onClick = { model.cover("") }, enabled = !state.busy) { Text("Stattdessen erstes Galeriebild verwenden") }
+                            TextButton(onClick = { model.cover("") }, enabled = !state.busy) { Text(stringResource(R.string.merch_catalog_maintenance_dialog_use_first_gallery_image)) }
                         }
                         TextButton(onClick = {
                             pendingImageProduct = state.editing?.id
                             pendingImageOption = null
                             imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                        }, enabled = !state.busy && state.productImages.size < 8) { Text("Produktbild hinzufügen") }
+                        }, enabled = !state.busy && state.productImages.size < 8) { Text(stringResource(R.string.merch_catalog_maintenance_dialog_add_product_image)) }
                     }
                     items(state.productImages.indices.toList(), key = { "product-image-$it" }) { index ->
                         coil3.compose.AsyncImage(model = state.productImages[index], contentDescription = "Produktbild ${index + 1}",
@@ -174,26 +176,26 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                                 val images = state.productImages.toMutableList()
                                 val previous = images[index - 1]; images[index - 1] = images[index]; images[index] = previous
                                 model.images(images)
-                            }, enabled = !state.busy && index > 0) { Text("Nach vorne") }
+                            }, enabled = !state.busy && index > 0) { Text(stringResource(R.string.merch_catalog_maintenance_dialog_move_to_front)) }
                             TextButton(onClick = { model.images(state.productImages.filterIndexed { position, _ -> position != index }) },
-                                enabled = !state.busy) { Text("Zuordnung entfernen") }
+                                enabled = !state.busy) { Text(stringResource(R.string.merch_catalog_maintenance_dialog_remove_assignment)) }
                         }
                     }
                     item {
-                        Text("Varianten", style = MaterialTheme.typography.titleLarge)
-                        Text("Variante aufklappen, um Farbe, Größe, SKU und Bilder zu pflegen. Uploads werden erst nach Speichern zugeordnet.")
+                        Text(stringResource(R.string.merch_catalog_maintenance_dialog_variants), style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(R.string.merch_catalog_maintenance_dialog_expand_a_variant_to))
                         var newColor by rememberSaveable(state.editing?.id) { mutableStateOf("") }
                         var newSize by rememberSaveable(state.editing?.id) { mutableStateOf("") }
                         var showVariantCreation by rememberSaveable(state.editing?.id) { mutableStateOf(false) }
-                        TextButton(onClick = { showVariantCreation = !showVariantCreation }) { Text("Weitere Variante vorbereiten") }
+                        TextButton(onClick = { showVariantCreation = !showVariantCreation }) { Text(stringResource(R.string.merch_catalog_maintenance_dialog_prepare_another_variant)) }
                         if (showVariantCreation) {
-                            OutlinedTextField(newColor, { newColor = it }, label = { Text("Farbe") },
+                            OutlinedTextField(newColor, { newColor = it }, label = { Text(stringResource(R.string.shop_selection_color)) },
                                 enabled = !state.busy, modifier = Modifier.fillMaxWidth())
-                            OutlinedTextField(newSize, { newSize = it }, label = { Text("Größe") },
+                            OutlinedTextField(newSize, { newSize = it }, label = { Text(stringResource(R.string.shop_selection_size)) },
                                 enabled = !state.busy, modifier = Modifier.fillMaxWidth())
-                            Text("Nur die eingegebene Kombination wird ergänzt. Sie startet ohne Preis und gesperrt.")
+                            Text(stringResource(R.string.merch_catalog_maintenance_dialog_only_the_entered_combination))
                             TextButton(onClick = { model.addOption(newColor, newSize) },
-                                enabled = !state.busy && newSize.isNotBlank() && state.options.size < 200) { Text("Zum Entwurf hinzufügen") }
+                                enabled = !state.busy && newSize.isNotBlank() && state.options.size < 200) { Text(stringResource(R.string.merch_catalog_maintenance_dialog_add_to_draft)) }
                         }
                     }
                     items(state.options, key = { it.id }) { option ->
@@ -205,27 +207,27 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                                 }
                                 if (expanded) {
                                     if (state.editing?.options?.none { it.id == option.id } == true) {
-                                        Text("Neue Variante · Preis fehlt · Verkauf gesperrt")
+                                        Text(stringResource(R.string.merch_catalog_maintenance_dialog_new_variant_price_missing))
                                         TextButton(onClick = { model.removeUnsavedOption(option.id) }, enabled = !state.busy) {
-                                            Text("Ungespeicherte Variante entfernen")
+                                            Text(stringResource(R.string.merch_catalog_maintenance_dialog_remove_unsaved_variant))
                                         }
                                     }
                                     OutlinedTextField(option.color, { model.option(option.copy(color = it)) },
-                                        label = { Text("Farbe") }, enabled = !state.busy, modifier = Modifier.fillMaxWidth())
+                                        label = { Text(stringResource(R.string.shop_selection_color)) }, enabled = !state.busy, modifier = Modifier.fillMaxWidth())
                                     OutlinedTextField(option.size, { model.option(option.copy(size = it)) },
-                                        label = { Text("Größe") }, enabled = !state.busy, modifier = Modifier.fillMaxWidth())
+                                        label = { Text(stringResource(R.string.shop_selection_size)) }, enabled = !state.busy, modifier = Modifier.fillMaxWidth())
                                     OutlinedTextField(option.sku, { model.option(option.copy(sku = it)) },
                                         label = { Text("SKU") }, enabled = !state.busy, modifier = Modifier.fillMaxWidth())
                                     OutlinedTextField(option.images.joinToString("\n"), { value ->
                                         model.option(option.copy(images = value.split('\n').map(String::trim)))
-                                    }, label = { Text("HTTPS-Bildadressen · eine pro Zeile") },
+                                    }, label = { Text(stringResource(R.string.merch_catalog_maintenance_dialog_https_image_addresses_one)) },
                                         enabled = !state.busy, minLines = 2, modifier = Modifier.fillMaxWidth())
                                     TextButton(onClick = {
                                         pendingImageOption = option.id
                                         pendingImageProduct = state.editing?.id
                                         imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                                     }, enabled = !state.busy && option.images.filter(String::isNotBlank).size < 8) {
-                                        Text("Bild aus Mediathek hinzufügen")
+                                        Text(stringResource(R.string.merch_catalog_maintenance_dialog_add_image_from_library))
                                     }
                                     option.images.filter(String::isNotBlank).forEachIndexed { index, image ->
                                         coil3.compose.AsyncImage(model = image, contentDescription = "Variantenbild ${index + 1}",
@@ -236,11 +238,11 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                                                 val images = option.images.filter(String::isNotBlank).toMutableList()
                                                 val previous = images[index - 1]; images[index - 1] = images[index]; images[index] = previous
                                                 model.option(option.copy(images = images))
-                                            }, enabled = !state.busy && index > 0) { Text("Nach vorne") }
+                                            }, enabled = !state.busy && index > 0) { Text(stringResource(R.string.merch_catalog_maintenance_dialog_move_to_front)) }
                                             TextButton(onClick = {
                                                 model.option(option.copy(images = option.images.filter(String::isNotBlank)
                                                     .filterIndexed { position, _ -> position != index }))
-                                            }, enabled = !state.busy) { Text("Zuordnung entfernen") }
+                                            }, enabled = !state.busy) { Text(stringResource(R.string.merch_catalog_maintenance_dialog_remove_assignment)) }
                                         }
                                     }
                                 }
@@ -259,8 +261,8 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                             }, onUpload = { id, uri, completed -> model.uploadCategoryImage(id, uri, resolver, completed) })
                     }
                     item {
-                        OutlinedTextField(query, { query = it; page = 0 }, label = { Text("Piece oder Kollektion suchen") }, modifier = Modifier.fillMaxWidth())
-                        TextButton(onClick = model::reload, enabled = !state.busy) { Text("Serverbestand neu laden") }
+                        OutlinedTextField(query, { query = it; page = 0 }, label = { Text(stringResource(R.string.merch_catalog_maintenance_dialog_search_piece_or_collection)) }, modifier = Modifier.fillMaxWidth())
+                        TextButton(onClick = model::reload, enabled = !state.busy) { Text(stringResource(R.string.merch_catalog_maintenance_dialog_reload_server_inventory)) }
                     }
                     val results = state.records.filter { "${it.name} ${it.category}".contains(query, ignoreCase = true) }
                     val last = (results.size - 1).coerceAtLeast(0) / 6
@@ -281,7 +283,7 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             Text(record.name, style = MaterialTheme.typography.titleMedium)
-                            Text("${record.colors} Farben · ${record.variants} Varianten · ${record.images} Variantenbilder")
+                            Text(stringResource(R.string.merch_catalog_maintenance_dialog_colors_variants_variant_images, record.colors, record.variants, record.images))
                             Text(
                                 if (record.archived) "Archiviert" else if (record.visible) "Sichtbar" else "Entwurf",
                                 style = MaterialTheme.typography.labelMedium,
@@ -291,11 +293,11 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     }
                     item {
-                        if (!state.busy && results.isEmpty()) Text("Keine Pieces gefunden.")
+                        if (!state.busy && results.isEmpty()) Text(stringResource(R.string.merch_catalog_maintenance_dialog_no_pieces_found))
                         Row {
-                            TextButton(onClick = { page = current - 1 }, enabled = current > 0) { Text("Zurück") }
+                            TextButton(onClick = { page = current - 1 }, enabled = current > 0) { Text(stringResource(R.string.video_cd_back)) }
                             Text("${current + 1} / ${last + 1}")
-                            TextButton(onClick = { page = current + 1 }, enabled = current < last) { Text("Weiter") }
+                            TextButton(onClick = { page = current + 1 }, enabled = current < last) { Text(stringResource(R.string.production_calculator_next)) }
                         }
                     }
                 }

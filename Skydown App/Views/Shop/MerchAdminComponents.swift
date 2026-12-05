@@ -18,7 +18,7 @@ struct MerchAdminProductRow: View {
                 Text("\(product.category.isEmpty ? "Ohne Kategorie" : product.category) · \(product.price, format: .currency(code: product.currency))")
                     .font(.inter(.subheadline)).foregroundStyle(.secondary)
                 if product.unitCost == nil {
-                    Label("Kosten fehlen", systemImage: "exclamationmark.circle")
+                    Label(AppLocalized.text("shop.merch_admin_components.costs_missing", fallback: "Kosten fehlen"), systemImage: "exclamationmark.circle")
                         .font(.inter(.subheadline)).foregroundStyle(.orange)
                 }
                 if !product.isLegacyShopifyImport, let issue = product.adminPublicationIssues.first {
@@ -66,10 +66,10 @@ struct MerchAdminCategoryRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(category.name).font(.inter(.headline))
                 Text(category.subtitle.isEmpty ? category.slug : category.subtitle).font(.inter(.subheadline)).foregroundStyle(.secondary)
-                Text("\(ownPieceCount) eigene Pieces · Position \(category.sortOrder)")
+                Text(AppLocalized.format("shop.merch_admin_components.own_pieces_position", fallback: "%1$@ eigene Pieces · Position %2$@", "\(ownPieceCount)", "\(category.sortOrder)"))
                     .font(.inter(.caption2)).foregroundStyle(.secondary)
                 if legacyPieceCount > 0 {
-                    Text("\(legacyPieceCount) alte Importe zusätzlich zugeordnet")
+                    Text(AppLocalized.format("shop.merch_admin_components.old_imports_also_assigned", fallback: "%@ alte Importe zusätzlich zugeordnet", "\(legacyPieceCount)"))
                         .font(.inter(.caption2)).foregroundStyle(.secondary)
                 }
             }

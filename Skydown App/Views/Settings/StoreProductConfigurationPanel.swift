@@ -28,7 +28,7 @@ struct StoreProductConfigurationPanel: View {
             }
             if store.busy { ProgressView("Serverabgleich läuft") }
             if let message = store.message { Text(message).font(.inter(.footnote)).textSelection(.enabled) }
-            Button("Serverstand neu laden") {
+            Button(AppLocalized.text("chat.chat_operations.reload_server_status", fallback: "Serverstand neu laden")) {
                 if store.dirty { confirmsReload = true } else { Task { await store.load() } }
             }.disabled(store.busy || store.invalidated)
         }
@@ -36,9 +36,9 @@ struct StoreProductConfigurationPanel: View {
         .padding(SkydownLayout.cardPadding)
         .skydownPanelSurface(colorScheme: colorScheme, appearance: .quiet)
         .task { if store.loaded == nil && store.message == nil { await store.load() } }
-        .confirmationDialog("Entwurf durch Serverstand ersetzen?", isPresented: $confirmsReload, titleVisibility: .visible) {
-            Button("Entwurf verwerfen und neu laden", role: .destructive) { Task { await store.load(discard: true) } }
-            Button("Weiter bearbeiten", role: .cancel) {}
+        .confirmationDialog(AppLocalized.text("settings.store_product_configuration_panel.replace_draft_with_server", fallback: "Entwurf durch Serverstand ersetzen?"), isPresented: $confirmsReload, titleVisibility: .visible) {
+            Button(AppLocalized.text("settings.store_product_configuration_panel.discard_draft_and_reload", fallback: "Entwurf verwerfen und neu laden"), role: .destructive) { Task { await store.load(discard: true) } }
+            Button(AppLocalized.text("project.draft.keep", fallback: "Weiter bearbeiten"), role: .cancel) {}
         }
     }
 }

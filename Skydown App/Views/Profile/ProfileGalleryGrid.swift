@@ -50,8 +50,8 @@ struct ProfileMediaGridTile: View {
                         else if phase.error != nil {
                             VStack(spacing: 8) {
                                 Image(systemName: "photo")
-                                Text("Vorschau nicht geladen").font(.inter(.caption))
-                                Text("Tippen zum Öffnen").font(.inter(.caption2))
+                                Text(AppLocalized.text("profile.profile_gallery_grid.preview_not_loaded", fallback: "Vorschau nicht geladen")).font(.inter(.caption))
+                                Text(AppLocalized.text("landing.home.tap", fallback: "Tippen zum Öffnen")).font(.inter(.caption2))
                             }.multilineTextAlignment(.center).padding(12)
                                 .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -109,7 +109,7 @@ struct ProfileMediaGridTile: View {
             }
             .buttonStyle(SkydownTactileButtonStyle())
             .accessibilityLabel(item.title)
-            .accessibilityHint("Öffnet die Bildvorschau. Ein Ladefehler verändert die Galerie nicht.")
+            .accessibilityHint(AppLocalized.text("profile.profile_gallery_grid.opens_the_image_preview", fallback: "Öffnet die Bildvorschau. Ein Ladefehler verändert die Galerie nicht."))
             .accessibilityIdentifier("profile.gallery.item.\(item.id ?? "unknown")")
 
             if canDelete, let onDelete {

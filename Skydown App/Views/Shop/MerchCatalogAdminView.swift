@@ -83,17 +83,17 @@ struct MerchCatalogAdminView: View {
                                 .listRowBackground(Color.clear).listRowSeparator(.hidden)
                         }
                         if !store.isCatalogReady {
-                            Label("Bearbeitung pausiert – vollständige Serverdaten fehlen.", systemImage: "wifi.exclamationmark")
+                            Label(AppLocalized.text("shop.merch_catalog_admin.editing_paused_complete_server", fallback: "Bearbeitung pausiert – vollständige Serverdaten fehlen."), systemImage: "wifi.exclamationmark")
                                 .font(.inter(.caption))
                                 .foregroundStyle(.secondary)
                         }
                         if dynamicTypeSize.isAccessibilitySize {
-                            Picker("Bereich", selection: $section) {
+                            Picker(AppLocalized.text("shop.lane.metric.type", fallback: "Bereich"), selection: $section) {
                                 ForEach(Section.allCases) { Text($0.rawValue).tag($0) }
                             }
                             .pickerStyle(.menu)
                         } else {
-                            Picker("Bereich", selection: $section) {
+                            Picker(AppLocalized.text("shop.lane.metric.type", fallback: "Bereich"), selection: $section) {
                                 ForEach(Section.allCases) { Text($0.rawValue).tag($0) }
                             }
                             .pickerStyle(.segmented)
@@ -116,7 +116,7 @@ struct MerchCatalogAdminView: View {
                     }
                 }
             }
-            .navigationTitle("Shop verwalten")
+            .navigationTitle(AppLocalized.text("shop.merch_catalog_admin.manage_shop", fallback: "Shop verwalten"))
             .scrollContentBackground(.hidden)
             .background(SkydownScreenBackground(colorScheme: colorScheme, world: .shop))
             .skydownNavigationChrome(colorScheme: colorScheme)
@@ -143,7 +143,7 @@ struct MerchCatalogAdminView: View {
                     // Schwebender Status als Glas-Kapsel (iOS 26+), darunter Material – kein Kasten mit Kante.
                     HStack(spacing: 10) {
                         ProgressView()
-                        Text("Reihenfolge wird gespeichert …").font(.inter(.subheadline).weight(.semibold)).lineLimit(1)
+                        Text(AppLocalized.text("shop.merch_catalog_admin.saving_order", fallback: "Reihenfolge wird gespeichert …")).font(.inter(.subheadline).weight(.semibold)).lineLimit(1)
                     }
                     .padding(.horizontal, 18).padding(.vertical, 12)
                     .skydownGlass(in: Capsule(), interactive: false)
@@ -155,14 +155,14 @@ struct MerchCatalogAdminView: View {
                     Button { isImportPresented = true } label: {
                         Image(systemName: "square.and.arrow.down")
                     }
-                    .accessibilityLabel("Geprüfte Kollektion importieren")
+                    .accessibilityLabel(AppLocalized.text("shop.merch_catalog_admin.import_verified_collection", fallback: "Geprüfte Kollektion importieren"))
                     .disabled(!store.isCatalogReady || store.isReordering || store.isImporting)
                 }
                 ToolbarItem(placement: .bottomBar) {
                     if section != .finances { EditButton().disabled(store.isReordering || !store.isCatalogReady) }
                 }
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Schließen") { dismiss() }.disabled(store.isReordering)
+                    Button(AppLocalized.text("common.close", fallback: "Schließen")) { dismiss() }.disabled(store.isReordering)
                 }
                 ToolbarItem(placement: .primaryAction) {
                     Button {
@@ -193,17 +193,17 @@ struct MerchCatalogAdminView: View {
                     try await store.save(category: updated)
                 }
             }
-            .confirmationDialog("Pieces archivieren?", isPresented: Binding(
+            .confirmationDialog(AppLocalized.text("shop.merch_catalog_admin.archive_pieces", fallback: "Pieces archivieren?"), isPresented: Binding(
                 get: { !pendingProducts.isEmpty },
                 set: { if !$0 { pendingProducts = [] } }
             ), titleVisibility: .visible) {
-                Button("Archivieren", role: .destructive) { confirmDeletion() }
+                Button(AppLocalized.text("shop.merch_catalog_admin.archive", fallback: "Archivieren"), role: .destructive) { confirmDeletion() }
                     .accessibilityIdentifier("shop.admin.confirm_delete")
-                Button("Abbrechen", role: .cancel) { pendingProducts = [] }
+                Button(AppLocalized.text("common.cancel", fallback: "Abbrechen"), role: .cancel) { pendingProducts = [] }
             } message: {
                 Text(pendingRemovalMessage)
             }
-            .alert("Katalog konnte nicht aktualisiert werden", isPresented: Binding(
+            .alert(AppLocalized.text("shop.merch_catalog_admin.catalog_could_not_be", fallback: "Katalog konnte nicht aktualisiert werden"), isPresented: Binding(
                 get: { store.errorMessage != nil },
                 set: { if !$0 { store.errorMessage = nil } }
             )) { Button("OK", role: .cancel) {} } message: {
@@ -219,26 +219,26 @@ struct MerchCatalogAdminView: View {
     }
 
     @ViewBuilder private var productRows: some View {
-        Text("\(filteredProducts.count) Pieces · Änderungen werden direkt gespeichert")
+        Text(AppLocalized.format("shop.merch_catalog_admin.pieces_changes_are_saved", fallback: "%@ Pieces · Änderungen werden direkt gespeichert", "\(filteredProducts.count)"))
             .font(.inter(.caption)).foregroundStyle(.secondary)
-        Picker("Kategorie filtern", selection: $selectedCategory) {
-            Text("Alle Kategorien").tag("all")
-            Text("Ohne Kategorie").tag("")
+        Picker(AppLocalized.text("shop.merch_catalog_admin.filter_category", fallback: "Kategorie filtern"), selection: $selectedCategory) {
+            Text(AppLocalized.text("shop.merch_catalog_admin.all_categories", fallback: "Alle Kategorien")).tag("all")
+            Text(AppLocalized.text("shop.merch_catalog_admin.no_category", fallback: "Ohne Kategorie")).tag("")
             ForEach(store.categories) { Text($0.name).tag($0.id) }
         }
-        Picker("Sichtbarkeit", selection: $selectedStatus) {
-            Text("Alle").tag("all")
-            Text("Sichtbar").tag("visible")
-            Text("Ausgeblendet").tag("hidden")
+        Picker(AppLocalized.text("shop.merch_catalog_admin.visibility", fallback: "Sichtbarkeit"), selection: $selectedStatus) {
+            Text(AppLocalized.text("shop.lane.kind.all", fallback: "Alle")).tag("all")
+            Text(AppLocalized.text("shop.detail.badge.visible", fallback: "Sichtbar")).tag("visible")
+            Text(AppLocalized.text("shop.merch_catalog_admin.hidden", fallback: "Ausgeblendet")).tag("hidden")
         }
         SkydownToggleRow(title: "Alte Importe anzeigen", isOn: $showLegacyImports, colorScheme: colorScheme)
         SkydownToggleRow(title: "Archiv anzeigen", isOn: $showArchived, colorScheme: colorScheme)
         if showArchived {
-            Text("Archivierte Pieces bleiben gespeichert, sind aber nicht im Verkauf. Per Langdruck als ausgeblendeten Entwurf wiederherstellen.")
+            Text(AppLocalized.text("shop.merch_catalog_admin.archived_pieces_stay_saved", fallback: "Archivierte Pieces bleiben gespeichert, sind aber nicht im Verkauf. Per Langdruck als ausgeblendeten Entwurf wiederherstellen."))
                 .font(.inter(.caption)).foregroundStyle(.secondary)
         }
         if showLegacyImports {
-            Text("Archivierte Importprodukte erscheinen nicht mehr im Shop. Historische Zuordnungen bleiben erhalten. Neue Pieces bitte im eigenen Katalog anlegen.")
+            Text(AppLocalized.text("shop.merch_catalog_admin.archived_import_products_no", fallback: "Archivierte Importprodukte erscheinen nicht mehr im Shop. Historische Zuordnungen bleiben erhalten. Neue Pieces bitte im eigenen Katalog anlegen."))
                 .font(.inter(.caption)).foregroundStyle(.secondary)
         }
         ForEach(filteredProducts) { product in
@@ -249,7 +249,7 @@ struct MerchCatalogAdminView: View {
             .listRowBackground(Color.clear)
             .contextMenu {
                 if product.isArchived {
-                    Button("Als Entwurf wiederherstellen") {
+                    Button(AppLocalized.text("shop.merch_catalog_admin.restore_as_draft", fallback: "Als Entwurf wiederherstellen")) {
                         Task {
                             do { try await store.archive(product: product, restore: true) }
                             catch { store.errorMessage = error.localizedDescription }
@@ -260,7 +260,7 @@ struct MerchCatalogAdminView: View {
                     Button {
                         productDraft = product.adminNewDraftCopy
                     } label: {
-                        Label("Als neues Piece duplizieren", systemImage: "doc.on.doc")
+                        Label(AppLocalized.text("shop.merch_catalog_admin.duplicate_as_new_piece", fallback: "Als neues Piece duplizieren"), systemImage: "doc.on.doc")
                     }
                 }
             }
@@ -269,9 +269,9 @@ struct MerchCatalogAdminView: View {
         .onMove { offsets, destination in moveProducts(from: offsets, to: destination) }
         .deleteDisabled(showArchived)
         .moveDisabled(!canReorderProducts)
-        Text("Über Bearbeiten an den Griffen sortieren. Dafür Suche und Filter zurücksetzen. Featured-Pieces bleiben im Kundenshop bevorzugt.")
+        Text(AppLocalized.text("shop.merch_catalog_admin.sort_via_edit_using", fallback: "Über Bearbeiten an den Griffen sortieren. Dafür Suche und Filter zurücksetzen. Featured-Pieces bleiben im Kundenshop bevorzugt."))
             .font(.inter(.caption)).foregroundStyle(.secondary)
-        Text("Piece länger drücken → Als neues Piece duplizieren. Bilder, Beschreibung und Varianten dienen als Vorlage. SKUs, Kosten und Bestände musst du für die Kopie neu einpflegen; sie startet ausgeblendet und nicht verkäuflich.")
+        Text(AppLocalized.text("shop.merch_catalog_admin.long_press_a_piece", fallback: "Piece länger drücken → Als neues Piece duplizieren. Bilder, Beschreibung und Varianten dienen als Vorlage. SKUs, Kosten und Bestände musst du für die Kopie neu einpflegen; sie startet ausgeblendet und nicht verkäuflich."))
             .font(.inter(.caption)).foregroundStyle(.secondary)
         if filteredProducts.isEmpty {
             Text(query.isEmpty ? "Noch keine Pieces angelegt." : "Keine passenden Pieces. Name, Kategorie oder SKU prüfen.")
@@ -298,16 +298,16 @@ struct MerchCatalogAdminView: View {
                     search = ""
                     section = .products
                 } label: {
-                    Label("Zugeordnete Pieces anzeigen", systemImage: "shippingbox")
+                    Label(AppLocalized.text("shop.merch_catalog_admin.show_assigned_pieces", fallback: "Zugeordnete Pieces anzeigen"), systemImage: "shippingbox")
                 }
             }
         }
         .onMove { offsets, destination in moveCategories(from: offsets, to: destination) }
         .moveDisabled(!query.isEmpty || store.isReordering)
-        Text("Über Bearbeiten Kategorien an den Griffen sortieren. Änderungen werden gemeinsam gespeichert.")
+        Text(AppLocalized.text("shop.merch_catalog_admin.sort_categories_via_edit", fallback: "Über Bearbeiten Kategorien an den Griffen sortieren. Änderungen werden gemeinsam gespeichert."))
             .font(.inter(.caption)).foregroundStyle(.secondary)
         Text(CategoryReferenceSummary.deletionBlocked).font(.inter(.caption)).foregroundStyle(.secondary)
-        Text("Kategorie länger drücken, um ihre eigenen Pieces anzuzeigen. Die Anzahl enthält auch ausgeblendete Pieces und ist keine Zahl verkäuflicher Produkte.")
+        Text(AppLocalized.text("shop.merch_catalog_admin.long_press_a_category", fallback: "Kategorie länger drücken, um ihre eigenen Pieces anzuzeigen. Die Anzahl enthält auch ausgeblendete Pieces und ist keine Zahl verkäuflicher Produkte."))
             .font(.inter(.caption)).foregroundStyle(.secondary)
         if filteredCategories.isEmpty {
             Text(query.isEmpty ? "Noch keine Kategorien angelegt." : "Keine passenden Kategorien.")
@@ -323,7 +323,7 @@ struct MerchCatalogAdminView: View {
         NavigationLink {
             ManualMerchOrdersView()
         } label: {
-            Label("Bestellungen manuell abwickeln", systemImage: "shippingbox")
+            Label(AppLocalized.text("shop.merch_catalog_admin.process_orders_manually", fallback: "Bestellungen manuell abwickeln"), systemImage: "shippingbox")
         }
         NavigationLink {
             SubscriptionReviewAdminView()
@@ -340,16 +340,16 @@ struct MerchCatalogAdminView: View {
             exportDocument = MerchFinanceCSV(rows: filteredFinancials)
             isExportPresented = true
         } label: {
-            Label("Angezeigte Kalkulationen als CSV exportieren", systemImage: "square.and.arrow.up")
+            Label(AppLocalized.text("shop.merch_catalog_admin.export_displayed_calculations_as", fallback: "Angezeigte Kalkulationen als CSV exportieren"), systemImage: "square.and.arrow.up")
         }
         .disabled(filteredFinancials.isEmpty)
-        Text("Exportiert die aktuell geladenen Treffer einschließlich offener Fälle. Keine Kundenadressen, kein DATEV-Export und kein Ersatz für Rechnungen oder Lieferantenbelege. Gebühren und Lieferantenversand bleiben Schätzwerte.")
+        Text(AppLocalized.text("shop.merch_catalog_admin.exports_the_currently_loaded", fallback: "Exportiert die aktuell geladenen Treffer einschließlich offener Fälle. Keine Kundenadressen, kein DATEV-Export und kein Ersatz für Rechnungen oder Lieferantenbelege. Gebühren und Lieferantenversand bleiben Schätzwerte."))
             .font(.inter(.caption)).foregroundStyle(.secondary)
         ForEach(filteredFinancials) { financial in
             MerchFinancialRow(financial: financial)
         }
         if !query.isEmpty && filteredFinancials.isEmpty {
-            Text("Keine Bestellung mit dieser ID gefunden.")
+            Text(AppLocalized.text("shop.merch_catalog_admin.no_order_found_with", fallback: "Keine Bestellung mit dieser ID gefunden."))
                 .foregroundStyle(.secondary)
         }
     }

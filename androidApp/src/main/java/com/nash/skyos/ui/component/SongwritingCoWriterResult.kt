@@ -42,6 +42,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.nash.skyos.data.CoWriterResult
 import kotlinx.coroutines.launch
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 /** Ergebnis: Zeilen untereinander, Reimsilben in [Klammern] leuchten; Tippen kopiert. iOS: CoWriterResultView. */
 @Composable
@@ -68,7 +70,7 @@ fun CoWriterResultBlock(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(result.mode.title.uppercase(), style = MaterialTheme.typography.labelMedium, color = accent)
-                if (result.usedProfile) Text("in deinem Stil", style = MaterialTheme.typography.bodySmall,
+                if (result.usedProfile) Text(stringResource(R.string.songwriting_co_writer_result_in_your_style), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             IconButton(onClick = { copy(allText, -1) }) {
@@ -98,7 +100,7 @@ fun CoWriterResultBlock(
             color = MaterialTheme.colorScheme.tertiary)
         if (result.notes.isNotEmpty()) Text(result.notes, style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (result.usedLibrary.isNotEmpty()) Text("Aus deiner Bibliothek: ${result.usedLibrary.joinToString()}",
+        if (result.usedLibrary.isNotEmpty()) Text(stringResource(R.string.songwriting_co_writer_result_from_your_library, result.usedLibrary.joinToString()),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (onSaveToLibrary != null && result.mode != com.nash.skyos.data.CoWriterMode.Style) {
             val saved = librarySave == com.nash.skyos.ui.viewmodel.CoWriterLibrarySave.Saved
@@ -108,7 +110,7 @@ fun CoWriterResultBlock(
             }
             librarySaveError?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
-        if (result.missingMaterial.isNotEmpty()) Text("Nicht gelesen: ${result.missingMaterial.joinToString()}. Der Rest wurde genutzt.",
+        if (result.missingMaterial.isNotEmpty()) Text(stringResource(R.string.songwriting_co_writer_result_not_read_the_rest, result.missingMaterial.joinToString()),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

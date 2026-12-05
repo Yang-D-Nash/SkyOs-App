@@ -49,17 +49,17 @@ struct MerchProductEditor: View {
                     colorScheme: colorScheme, world: .shop)
                     .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
                 if editorArea == .piece {
-                Section("Piece") {
+                Section(AppLocalized.text("shop.merch_product_editor.piece", fallback: "Piece")) {
                     SkydownTextInput(title: "Name", text: $draft.name, colorScheme: colorScheme, placeholder: "Name", showsKeyboardDone: false)
                     SkydownTextInput(title: "Beschreibung", text: $draft.description, colorScheme: colorScheme, placeholder: "Beschreibung", axis: .vertical, visibleLines: 3...8, showsKeyboardDone: false)
                     SkydownTextInput(title: "Kundenpreis brutto (inkl. MwSt.)", text: $priceText, colorScheme: colorScheme, placeholder: "0,00", keyboardType: .decimalPad, errorMessage: priceText.adminMoneyInputError, showsKeyboardDone: false)
                     SkydownTextInput(title: "Währung", text: $draft.currency, colorScheme: colorScheme, placeholder: "EUR", keyboardType: .asciiCapable, capitalization: .characters, showsKeyboardDone: false)
                     SkydownTextInput(title: "SKU", text: Binding(get: { draft.sku ?? "" }, set: { draft.sku = $0 }), colorScheme: colorScheme, placeholder: "SKU", keyboardType: .asciiCapable, showsKeyboardDone: false)
                     SkydownTextInput(title: "Badge", text: $draft.customBadge, colorScheme: colorScheme, placeholder: "Badge", showsKeyboardDone: false)
-                    Stepper("Sortierung: \(draft.sortOrder)", value: $draft.sortOrder, in: 0...10_000)
-                    TextField("Position", value: $draft.sortOrder, format: .number)
+                    Stepper(AppLocalized.format("shop.merch_category_editor.sort_order", fallback: "Sortierung: %@", "\(draft.sortOrder)"), value: $draft.sortOrder, in: 0...10_000)
+                    TextField(AppLocalized.text("shop.merch_product_editor.position", fallback: "Position"), value: $draft.sortOrder, format: .number)
                         .keyboardType(.numberPad)
-                    Text("Kleine Zahl = weiter vorne. Featured-Pieces stehen vor anderen Pieces.")
+                    Text(AppLocalized.text("shop.merch_product_editor.smaller_number_further_up", fallback: "Kleine Zahl = weiter vorne. Featured-Pieces stehen vor anderen Pieces."))
                         .font(.inter(.caption)).foregroundStyle(.secondary)
                 }
                 }
@@ -76,9 +76,9 @@ struct MerchProductEditor: View {
                 }
 
                 if editorArea == .piece {
-                Section("Kategorie") {
-                    Picker("Kategorie", selection: $draft.categoryId) {
-                        Text("Ohne Kategorie").tag("")
+                Section(AppLocalized.text("video.catalog.category", fallback: "Kategorie")) {
+                    Picker(AppLocalized.text("video.catalog.category", fallback: "Kategorie"), selection: $draft.categoryId) {
+                        Text(AppLocalized.text("shop.merch_catalog_admin.no_category", fallback: "Ohne Kategorie")).tag("")
                         ForEach(categories) { Text($0.name).tag($0.id) }
                     }
                     SkydownTextInput(title: "Collab-Partner", text: $draft.collabPartner, colorScheme: colorScheme, placeholder: "Collab-Partner", showsKeyboardDone: false)
@@ -86,7 +86,7 @@ struct MerchProductEditor: View {
                 }
 
                 if editorArea == .images {
-                Section("Bilder") {
+                Section(AppLocalized.text("profile.images", fallback: "Bilder")) {
                     PhotosPicker(selection: $selectedPhoto, matching: .images) {
                         Label(isUploadingImage ? "Bild wird hochgeladen …" : "Bild aus Fotos hinzufügen", systemImage: "photo.badge.plus")
                     }
@@ -97,7 +97,7 @@ struct MerchProductEditor: View {
                             VStack(alignment: .leading) {
                                 Text(index == 0 ? "Titelbild" : "Bild \(index + 1)").font(.inter(.caption))
                                 if index > 0 || !draft.customImageOverride.trimmedAdmin.isEmpty {
-                                    Button("Als Titelbild") {
+                                    Button(AppLocalized.text("shop.merch_product_editor.set_as_cover_image", fallback: "Als Titelbild")) {
                                         var images = editorImageURLs
                                         let chosen = images.remove(at: index)
                                         images.insert(chosen, at: 0)
@@ -115,23 +115,23 @@ struct MerchProductEditor: View {
                                 if draft.customImageOverride == url { draft.customImageOverride = "" }
                             } label: { Image(systemName: "minus.circle") }
                             .buttonStyle(.borderless)
-                            .accessibilityLabel("Bild \(index + 1) aus Piece entfernen")
+                            .accessibilityLabel(AppLocalized.format("shop.merch_product_editor.remove_image_from_piece", fallback: "Bild %@ aus Piece entfernen", "\(index + 1)"))
                         }
                         .disabled(isUploadingImage || isSaving)
                     }
-                    Text("Bilder werden beim Hinzufügen hochgeladen. Sichtbar im Shop wird die Änderung erst nach dem Speichern. Nicht gespeicherte Uploads können im Speicher verbleiben.")
+                    Text(AppLocalized.text("shop.merch_product_editor.images_are_uploaded_when", fallback: "Bilder werden beim Hinzufügen hochgeladen. Sichtbar im Shop wird die Änderung erst nach dem Speichern. Nicht gespeicherte Uploads können im Speicher verbleiben."))
                         .font(.inter(.caption)).foregroundStyle(.secondary)
                     if let firstImage = imageURLsText.components(separatedBy: .newlines).map(\.trimmedAdmin).first(where: { !$0.isEmpty }) {
                         MerchAdminImage(urlString: firstImage).frame(height: 220)
                     }
                     SkydownTextInput(title: "Bild-URLs", text: $imageURLsText, colorScheme: colorScheme, placeholder: "Eine URL pro Zeile", keyboardType: .URL, axis: .vertical, visibleLines: 3...10, showsKeyboardDone: false)
-                    Text("Die erste URL ist das Titelbild. Weitere URLs erscheinen als zusätzliche Produktbilder.")
+                    Text(AppLocalized.text("shop.merch_product_editor.the_first_url_is", fallback: "Die erste URL ist das Titelbild. Weitere URLs erscheinen als zusätzliche Produktbilder."))
                         .font(.inter(.caption)).foregroundStyle(.secondary)
                 }
                 }
 
                 if editorArea == .publication {
-                Section("Veröffentlichung") {
+                Section(AppLocalized.text("shop.merch_product_editor.publishing", fallback: "Veröffentlichung")) {
                     SkydownStatusCard(
                         title: publicationDraft.adminPublicationIssues.isEmpty ? "Lokale Basisangaben vollständig" : "Angaben vor Veröffentlichung prüfen",
                         message: "Diese Prüfung bestätigt weder Lieferfähigkeit noch Zahlung, Steuerkonfiguration oder fertige POD-Anbindung.",
@@ -143,15 +143,15 @@ struct MerchProductEditor: View {
                     if !draft.categoryId.isEmpty {
                         if let category = categories.first(where: { $0.id == draft.categoryId }) {
                             if !category.isVisibleInApp {
-                                Label("Die Kategorie ist ausgeblendet; Kunden sehen dieses Piece nicht.", systemImage: "eye.slash")
+                                Label(AppLocalized.text("shop.merch_product_editor.the_category_is_hidden", fallback: "Die Kategorie ist ausgeblendet; Kunden sehen dieses Piece nicht."), systemImage: "eye.slash")
                                     .font(.inter(.caption)).foregroundStyle(.orange)
                             }
                         } else {
-                            Label("Die zugeordnete Kategorie fehlt. Bitte neu zuordnen.", systemImage: "exclamationmark.triangle")
+                            Label(AppLocalized.text("shop.merch_product_editor.the_assigned_category_is", fallback: "Die zugeordnete Kategorie fehlt. Bitte neu zuordnen."), systemImage: "exclamationmark.triangle")
                                 .font(.inter(.caption)).foregroundStyle(.orange)
                         }
                     }
-                    Text("Ausgeblendet = Entwurf. Sichtbar und verkäuflich = Verkaufsangebot. Speichern wirkt direkt auf den Katalog; die POD-Automatisierung ist noch nicht verfügbar.")
+                    Text(AppLocalized.text("shop.merch_product_editor.hidden_draft_visible_and", fallback: "Ausgeblendet = Entwurf. Sichtbar und verkäuflich = Verkaufsangebot. Speichern wirkt direkt auf den Katalog; die POD-Automatisierung ist noch nicht verfügbar."))
                         .font(.inter(.caption)).foregroundStyle(.secondary)
                     SkydownToggleRow(title: "In der App sichtbar", isOn: $draft.isVisibleInApp, colorScheme: colorScheme)
                     SkydownToggleRow(title: "Verkäuflich", isOn: $draft.availableForSale, colorScheme: colorScheme)
@@ -161,20 +161,20 @@ struct MerchProductEditor: View {
                 }
 
                 if editorArea == .pricing {
-                Section("Fulfillment & Kalkulation") {
+                Section(AppLocalized.text("shop.merch_product_editor.fulfillment_calculation", fallback: "Fulfillment & Kalkulation")) {
                     if let reference = draft.costReference, !reference.isEmpty {
                         Text(reference).font(.inter(.caption)).foregroundStyle(.secondary)
                             .textSelection(.enabled)
                     }
-                    Picker("Abwicklung", selection: $draft.fulfillmentProvider) {
-                        Text("Manuell").tag("manual")
-                        Text("POD – noch nicht verfügbar").tag("podpartner")
+                    Picker(AppLocalized.text("shop.manual_merch_order_card.fulfillment", fallback: "Abwicklung"), selection: $draft.fulfillmentProvider) {
+                        Text(AppLocalized.text("shop.merch_product_editor.manual", fallback: "Manuell")).tag("manual")
+                        Text(AppLocalized.text("shop.merch_product_editor.pod_not_available_yet", fallback: "POD – noch nicht verfügbar")).tag("podpartner")
                     }
                     if draft.fulfillmentProvider == "podpartner" {
-                        Text("Die direkte Lieferantenanbindung ist noch nicht freigegeben. Dieses Piece nicht zum Verkauf veröffentlichen.")
+                        Text(AppLocalized.text("shop.merch_product_editor.the_direct_supplier_connection", fallback: "Die direkte Lieferantenanbindung ist noch nicht freigegeben. Dieses Piece nicht zum Verkauf veröffentlichen."))
                             .font(.inter(.caption)).foregroundStyle(.orange)
                     }
-                    DisclosureGroup("Private Basiskosten (optional)", isExpanded: $showsPrivateCosts) {
+                    DisclosureGroup(AppLocalized.text("shop.merch_product_editor.private_base_costs_optional", fallback: "Private Basiskosten (optional)"), isExpanded: $showsPrivateCosts) {
                         SkydownTextInput(title: "Stückkosten (netto)", text: $costText, colorScheme: colorScheme, placeholder: "Unbekannt", keyboardType: .decimalPad, errorMessage: costText.adminMoneyInputError, showsKeyboardDone: false)
                         SkydownTextInput(title: "Mindest-Deckungsbeitrag je Stück", text: $minimumProfitText, colorScheme: colorScheme, placeholder: "Unbekannt", keyboardType: .decimalPad, errorMessage: minimumProfitText.adminMoneyInputError, showsKeyboardDone: false)
                         SkydownTextInput(title: "Kostenwährung", text: $draft.costCurrency, colorScheme: colorScheme, placeholder: "EUR", keyboardType: .asciiCapable, capitalization: .characters, showsKeyboardDone: false)
@@ -184,36 +184,36 @@ struct MerchProductEditor: View {
                         SkydownTextInput(title: "Bestand", text: $stockText, colorScheme: colorScheme, placeholder: "Bestand", keyboardType: .numberPad, errorMessage: stockText.adminStockInputError, showsKeyboardDone: false)
                     }
                     if costText.adminNonNegativeAmount == nil {
-                        Label("Ohne Stückkosten kann der Margenschutz nicht sicher rechnen.", systemImage: "exclamationmark.triangle.fill")
+                        Label(AppLocalized.text("shop.merch_product_editor.without_unit_costs_margin", fallback: "Ohne Stückkosten kann der Margenschutz nicht sicher rechnen."), systemImage: "exclamationmark.triangle.fill")
                             .font(.inter(.caption)).foregroundStyle(.orange)
                     }
                 }
 
-                Section("Interne Preisvorschau · Deutschland, 19 %") {
+                Section(AppLocalized.text("shop.merch_product_editor.internal_price_preview_germany", fallback: "Interne Preisvorschau · Deutschland, 19 %")) {
                     if draft.currency.uppercased() == "EUR", let gross = priceText.adminNonNegativeAmount {
                         let grossCents = (gross * 100).rounded()
                         let netCents = (grossCents / 1.19).rounded()
-                        LabeledContent("Kundenpreis brutto", value: (grossCents / 100).formatted(.currency(code: "EUR")))
-                        LabeledContent("Darin Umsatzsteuer (19 %)", value: ((grossCents - netCents) / 100).formatted(.currency(code: "EUR")))
-                        LabeledContent("Erlös netto", value: (netCents / 100).formatted(.currency(code: "EUR")))
+                        LabeledContent(AppLocalized.text("shop.merch_product_editor.customer_price_gross", fallback: "Kundenpreis brutto"), value: (grossCents / 100).formatted(.currency(code: "EUR")))
+                        LabeledContent(AppLocalized.text("shop.merch_product_editor.including_vat_19", fallback: "Darin Umsatzsteuer (19 %)"), value: ((grossCents - netCents) / 100).formatted(.currency(code: "EUR")))
+                        LabeledContent(AppLocalized.text("shop.merch_product_editor.net_revenue", fallback: "Erlös netto"), value: (netCents / 100).formatted(.currency(code: "EUR")))
                         if let cost = costText.adminNonNegativeAmount, draft.costCurrency.uppercased() == "EUR" {
                             let remaining = (netCents - (cost * 100).rounded()) / 100
-                            LabeledContent("Nach Stückkosten, vor weiteren Kosten", value: remaining.formatted(.currency(code: "EUR")))
+                            LabeledContent(AppLocalized.text("shop.merch_product_editor.after_unit_costs_before", fallback: "Nach Stückkosten, vor weiteren Kosten"), value: remaining.formatted(.currency(code: "EUR")))
                             if remaining <= 0 {
-                                Label("Bereits ohne Versand und Gebühren kein positiver Beitrag.", systemImage: "exclamationmark.triangle.fill")
+                                Label(AppLocalized.text("shop.merch_product_editor.no_positive_contribution_even", fallback: "Bereits ohne Versand und Gebühren kein positiver Beitrag."), systemImage: "exclamationmark.triangle.fill")
                                     .font(.inter(.caption)).foregroundStyle(.orange)
                             }
                         } else {
-                            Label("Stückkosten fehlen oder Kostenwährung weicht ab. Keine belastbare Marge berechenbar.", systemImage: "exclamationmark.triangle.fill")
+                            Label(AppLocalized.text("shop.merch_product_editor.unit_costs_are_missing", fallback: "Stückkosten fehlen oder Kostenwährung weicht ab. Keine belastbare Marge berechenbar."), systemImage: "exclamationmark.triangle.fill")
                                 .font(.inter(.caption)).foregroundStyle(.orange)
                         }
                     } else {
-                        Text("Für diese Vorschau einen gültigen EUR-Bruttopreis angeben.")
+                        Text(AppLocalized.text("shop.merch_product_editor.enter_a_valid_gross", fallback: "Für diese Vorschau einen gültigen EUR-Bruttopreis angeben."))
                             .foregroundStyle(.secondary)
                     }
-                    Text("Planungsbeispiel für ein Stück zum Basispreis bei deutschem Verkauf mit 19 % Umsatzsteuer. Varianten, Rabatte, Kundenversand, Lieferantenversand, Zahlungsgebühren, Einfuhrkosten, Erstattungen und weitere Betriebskosten sind hier noch nicht eingerechnet. Keine Gewinn- oder Steuerabrechnung und keine Änderung der Checkout-Steuerkonfiguration.")
+                    Text(AppLocalized.text("shop.merch_product_editor.planning_example_for_one", fallback: "Planungsbeispiel für ein Stück zum Basispreis bei deutschem Verkauf mit 19 % Umsatzsteuer. Varianten, Rabatte, Kundenversand, Lieferantenversand, Zahlungsgebühren, Einfuhrkosten, Erstattungen und weitere Betriebskosten sind hier noch nicht eingerechnet. Keine Gewinn- oder Steuerabrechnung und keine Änderung der Checkout-Steuerkonfiguration."))
                         .font(.inter(.caption)).foregroundStyle(.secondary)
-                    Text("Stückkosten sind deine wirtschaftlichen Kosten: abziehbare Vorsteuer nicht als Kosten zählen, nicht abziehbare Steuern und Abgaben dagegen berücksichtigen. Maßgeblich sind die tatsächlichen Lieferantenbelege.")
+                    Text(AppLocalized.text("shop.merch_product_editor.unit_costs_are_your", fallback: "Stückkosten sind deine wirtschaftlichen Kosten: abziehbare Vorsteuer nicht als Kosten zählen, nicht abziehbare Steuern und Abgaben dagegen berücksichtigen. Maßgeblich sind die tatsächlichen Lieferantenbelege."))
                         .font(.inter(.caption)).foregroundStyle(.secondary)
                 }
 
@@ -245,10 +245,10 @@ struct MerchProductEditor: View {
                    draft.currency.trimmedAdmin.uppercased() == "EUR",
                    !draft.isVisibleInApp, !draft.available, !draft.availableForSale, !draft.isArchived,
                    let guide = draft.sizeGuide, guide.isValid {
-                    Section("Full-Zip vervollständigen") {
-                        Text("Hellgrau, Graublau und Rot · Größen aus der hinterlegten Tabelle · 89,90 € brutto. Neue Varianten bleiben bis zur Verkaufsfreigabe gesperrt.")
+                    Section(AppLocalized.text("shop.merch_product_editor.complete_full_zip", fallback: "Full-Zip vervollständigen")) {
+                        Text(AppLocalized.text("shop.merch_product_editor.light_grey_grey_blue", fallback: "Hellgrau, Graublau und Rot · Größen aus der hinterlegten Tabelle · 89,90 € brutto. Neue Varianten bleiben bis zur Verkaufsfreigabe gesperrt."))
                             .font(.inter(.caption)).foregroundStyle(.secondary)
-                        Button("Drei Colorways und Größen vorbereiten") {
+                        Button(AppLocalized.text("shop.merch_product_editor.prepare_three_colorways_and", fallback: "Drei Colorways und Größen vorbereiten")) {
                             guard let piece = MerchCollectionSeed.pieces.first(where: { $0.id == draft.id }),
                                   draft.variants.isEmpty else { return }
                             draft.variants = piece.draftVariants(sizeGuide: guide)
@@ -257,7 +257,7 @@ struct MerchProductEditor: View {
                         }
                     }
                 }
-                Section("Varianten") {
+                Section(AppLocalized.text("shop.merch_product_editor.variants", fallback: "Varianten")) {
                     ForEach($draft.variants) { $variant in
                         DisclosureGroup {
                         MerchVariantEditor(
@@ -288,10 +288,10 @@ struct MerchProductEditor: View {
                             .padding(.vertical, 6)
                         }
                     }
-                    Button("Variante hinzufügen") {
+                    Button(AppLocalized.text("shop.merch_product_editor.add_variant", fallback: "Variante hinzufügen")) {
                         draft.variants.append(MerchandiseVariant(title: "", price: priceText.adminNonNegativeAmount ?? draft.price, currency: draft.currency, availableForSale: false))
                     }
-                    Text("Jede Größe/Farbe erhält eine eigene Variante und SKU. Neue Varianten starten nicht verkäuflich. Leere Variantenkosten verwenden bei der Kalkulation die Basis-Stückkosten. Bei Bestandsüberwachung muss jeder Variantenbestand ausdrücklich angegeben werden; 0 bedeutet ausverkauft.")
+                    Text(AppLocalized.text("shop.merch_product_editor.each_size_color_gets", fallback: "Jede Größe/Farbe erhält eine eigene Variante und SKU. Neue Varianten starten nicht verkäuflich. Leere Variantenkosten verwenden bei der Kalkulation die Basis-Stückkosten. Bei Bestandsüberwachung muss jeder Variantenbestand ausdrücklich angegeben werden; 0 bedeutet ausverkauft."))
                         .font(.inter(.caption)).foregroundStyle(.secondary)
                 }
                 }
@@ -330,7 +330,7 @@ struct MerchProductEditor: View {
                     )
                 }
             }
-            .alert("Speichern fehlgeschlagen", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
+            .alert(AppLocalized.text("shop.merch_category_editor.saving_failed", fallback: "Speichern fehlgeschlagen"), isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: { Text(errorMessage ?? "Unbekannter Fehler") }
             .onChange(of: selectedPhoto) { _, photo in

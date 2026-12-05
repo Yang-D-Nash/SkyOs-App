@@ -10,7 +10,7 @@ enum SettingsCommerceArea: String, CaseIterable, Identifiable {
 struct SettingsCommerceAreaPicker: View {
     @Binding var selection: SettingsCommerceArea
     var body: some View {
-        Picker("Shop-Konfiguration", selection: $selection) {
+        Picker(AppLocalized.text("settings.settings_admin_workspace_navigation.shop_configuration", fallback: "Shop-Konfiguration"), selection: $selection) {
             ForEach(SettingsCommerceArea.allCases) { Text($0.rawValue).tag($0) }
         }
         .pickerStyle(.menu)

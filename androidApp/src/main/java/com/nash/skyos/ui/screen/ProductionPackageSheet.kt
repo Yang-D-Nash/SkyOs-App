@@ -44,6 +44,7 @@ import com.nash.skyos.ui.model.packageInquiryFieldError
 import com.nash.skyos.ui.viewmodel.ProductionPackageRequestState
 import kotlinx.coroutines.launch
 import org.json.JSONObject
+import androidx.compose.ui.res.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -262,16 +263,16 @@ private fun ProductionPackageCard(pack: ProductionPackage, shot: Int? = null, on
                 color = MaterialTheme.colorScheme.primary, modifier = Modifier.clearAndSetSemantics {})
             Text(pack.name, style = com.nash.skyos.ui.theme.SkydownCardTitleTextStyle, modifier = Modifier.semantics { heading() })
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                if (pack.ab) Text("ab", fontStyle = FontStyle.Italic)
+                if (pack.ab) Text(stringResource(R.string.production_package_sheet_from), fontStyle = FontStyle.Italic)
                 Text(pack.amount, style = com.nash.skyos.ui.theme.SkydownFigureTextStyle)
             }
             if (pack.steuer.isNotEmpty()) Text(pack.steuer, color = MaterialTheme.colorScheme.skydownSecondaryText())
-            Text("Du bekommst", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.production_package_sheet_you_get), style = MaterialTheme.typography.labelLarge)
             Text(pack.lieferung)
-            Text("Umfang", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 6.dp))
+            Text(stringResource(R.string.production_package_sheet_scope), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 6.dp))
             Text(pack.umfang)
             val corrections = if (pack.korrekturen == "–") "wird im konkreten Angebot festgelegt" else pack.korrekturen
-            Text("Korrekturen: $corrections")
+            Text(stringResource(R.string.production_package_sheet_corrections, corrections))
             if (pack.hinweis.isNotEmpty()) Text(pack.hinweis, style = MaterialTheme.typography.bodySmall)
             if (onSelect != null) {
                 BrandActionButton("Paket auswählen", onClick = onSelect, accent = MaterialTheme.colorScheme.primary, modifier = Modifier.fillMaxWidth())

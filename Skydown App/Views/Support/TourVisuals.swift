@@ -34,16 +34,16 @@ struct TourTopicIcon: View {
 struct TourPracticePreview: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("Fragen · der Chip zeigt den erkannten Weg", systemImage: "text.bubble")
-            Label("Bilder · „Mach ein Bild von …“", systemImage: "camera.aperture")
-            Label("Aufgaben · Erinnerungen über den Agent", systemImage: "bolt.fill")
+            Label(AppLocalized.text("support.tour_visuals.questions_the_chip_shows", fallback: "Fragen · der Chip zeigt den erkannten Weg"), systemImage: "text.bubble")
+            Label(AppLocalized.text("support.tour_visuals.images_make_a_picture", fallback: "Bilder · „Mach ein Bild von …“"), systemImage: "camera.aperture")
+            Label(AppLocalized.text("support.tour_visuals.tasks_reminders_via_the", fallback: "Aufgaben · Erinnerungen über den Agent"), systemImage: "bolt.fill")
         }.font(.inter(.subheadline)).lineLimit(1).minimumScaleFactor(0.85).frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
 struct TourReadingMode: View {
     var body: some View {
-        Label("Nachlesen · keine Ausführung", systemImage: "book")
+        Label(AppLocalized.text("support.tour_visuals.read_up_no_execution", fallback: "Nachlesen · keine Ausführung"), systemImage: "book")
             .font(.inter(.subheadline).weight(.semibold)).foregroundStyle(.secondary)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -68,6 +68,6 @@ struct TourProgressLine: View {
                                      .init(color: .black, location: 0.96), .init(color: .clear, location: 1)],
                              startPoint: .leading, endPoint: .trailing))
         .animation(reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.86), value: value)
-        .accessibilityElement().accessibilityLabel("Fortschritt").accessibilityValue("\(Int(value * 100)) Prozent")
+        .accessibilityElement().accessibilityLabel(AppLocalized.text("support.tour_visuals.progress", fallback: "Fortschritt")).accessibilityValue("\(Int(value * 100)) Prozent")
     }
 }

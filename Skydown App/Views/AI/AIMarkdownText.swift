@@ -108,7 +108,7 @@ private struct AIMarkdownCodeBlock: View {
                 .buttonStyle(.plain)
                 .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                 .accessibilityLabel(copied ? "Kopiert" : "Code kopieren")
-                .help("Code kopieren")
+                .help(AppLocalized.text("ai.ai_markdown_text.copy_code", fallback: "Code kopieren"))
             }
             .padding(.leading, 12).padding(.trailing, 6).padding(.vertical, 2)
             Rectangle().fill(AppColors.hairline(for: colorScheme)).frame(height: 1)

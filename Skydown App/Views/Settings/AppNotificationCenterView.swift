@@ -46,7 +46,7 @@ struct AppNotificationCenterView: View {
                 if let error = store.error { Section {
                     SkydownStatePanel(title: AppLocalized.text("feedback.state.error", fallback: "Error"),
                         message: error, colorScheme: scheme, tone: .error)
-                    Button("Erneut laden", systemImage: "arrow.clockwise") { Task { await store.load() } }
+                    Button(AppLocalized.text("shop.error.reload", fallback: "Erneut laden"), systemImage: "arrow.clockwise") { Task { await store.load() } }
                         .disabled(store.busy || store.hasUnsavedPreferences)
                 } }
                 Section {
@@ -67,20 +67,20 @@ struct AppNotificationCenterView: View {
                             accent: AppColors.accent(for: scheme), colorScheme: scheme,
                             isEnabled: store.loaded && !store.busy && store.hasUnsavedPreferences,
                             action: { Task { await store.save() } })
-                        Button("Änderungen verwerfen", role: .destructive) { store.discardPreferences() }.disabled(store.busy)
+                        Button(AppLocalized.text("project.draft.discard_action", fallback: "Änderungen verwerfen"), role: .destructive) { store.discardPreferences() }.disabled(store.busy)
                     } else if let feedback = store.feedback {
                         SkydownStatePanel(title: feedback,
                             message: "Deine Kategorien wurden übernommen. Die Systemerlaubnis und Serverfreigabe gelten weiterhin zusätzlich.",
                             colorScheme: scheme, tone: .success)
                     }
-                } header: { Text("Was möchtest du erhalten?") }
-                footer: { Text("Erinnerungen bleiben bei deinen Aufgaben. Werbung und Releases werden nicht automatisch aktiviert. Vorschauen bleiben neutral.") }
-                Section("Deine Benachrichtigungen") {
+                } header: { Text(AppLocalized.text("settings.app_notification_center.what_would_you_like", fallback: "Was möchtest du erhalten?")) }
+                footer: { Text(AppLocalized.text("settings.app_notification_center.reminders_stay_with_your", fallback: "Erinnerungen bleiben bei deinen Aufgaben. Werbung und Releases werden nicht automatisch aktiviert. Vorschauen bleiben neutral.")) }
+                Section(AppLocalized.text("settings.app_notification_center.your_notifications", fallback: "Deine Benachrichtigungen")) {
                     SkydownEditorChoiceField(label: "Verlauf filtern", selection: $filter,
                         choices: [.init(id: "all", title: "Alle"), .init(id: "unread", title: "Ungelesen"),
                             .init(id: "chats", title: "Chats"), .init(id: "orders", title: "Bestellungen"),
                             .init(id: "support", title: "Support")], colorScheme: scheme)
-                    Text("\(store.items.filter { !$0.read }.count) ungelesen in \(store.items.count) geladenen Einträgen.")
+                    Text(AppLocalized.format("settings.app_notification_center.unread_in_loaded_entries", fallback: "%1$@ ungelesen in %2$@ geladenen Einträgen.", "\(store.items.filter { !$0.read }.count)", "\(store.items.count)"))
                         .font(.inter(.caption)).foregroundStyle(.secondary)
                     if store.busy {
                         SkydownStatePanel(title: store.loaded ? "Bitte kurz warten" : "Mitteilungen werden geladen",
@@ -105,17 +105,17 @@ struct AppNotificationCenterView: View {
                             }.padding(.vertical, 6)
                         }.buttonStyle(.borderless).disabled(store.busy)
                         .contextMenu {
-                            Button("Als gelesen markieren", systemImage: "checkmark.circle") { Task { await store.markRead(id: item.id) } }.disabled(store.busy || item.read)
+                            Button(AppLocalized.text("settings.app_notification_center.mark_as_read", fallback: "Als gelesen markieren"), systemImage: "checkmark.circle") { Task { await store.markRead(id: item.id) } }.disabled(store.busy || item.read)
                         }
                         Spacer(minLength: 8)
                         if !item.read {
                             Button { Task { await store.markRead(id: item.id) } } label: {
                                 Image(systemName: "checkmark.circle").frame(minWidth: 44, minHeight: 44)
-                            }.buttonStyle(.borderless).accessibilityLabel("Als gelesen markieren").disabled(store.busy)
+                            }.buttonStyle(.borderless).accessibilityLabel(AppLocalized.text("settings.app_notification_center.mark_as_read", fallback: "Als gelesen markieren")).disabled(store.busy)
                         }
                         }
                     }
-                    if store.before != nil { Button("Weitere laden") { Task { await store.load(more: true) } }.disabled(store.busy) }
+                    if store.before != nil { Button(AppLocalized.text("settings.app_notification_center.load_more", fallback: "Weitere laden")) { Task { await store.load(more: true) } }.disabled(store.busy) }
                 }
             }
             } else {
@@ -127,8 +127,8 @@ struct AppNotificationCenterView: View {
             .background(SkydownScreenBackground(colorScheme: scheme, world: .connection))
             .skydownSelectionFeedback(trigger: filter)
             .animation(reduceMotion ? nil : SkydownMotion.statusTransition, value: filter)
-            .navigationTitle("Benachrichtigungen")
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Schließen", systemImage: "xmark") { dismiss() } } }
+            .navigationTitle(AppLocalized.text("settings.notifications.title", fallback: "Benachrichtigungen"))
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(AppLocalized.text("common.close", fallback: "Schließen"), systemImage: "xmark") { dismiss() } } }
             .refreshable { await store.load() }
             .task(id: authManager.currentSessionIdentity) {
                 let identity = authManager.currentSessionIdentity
@@ -148,11 +148,11 @@ struct AppNotificationCenterView: View {
             }
             .onDisappear { store.invalidate(); target = nil; opening = false; showsReadWarning = false }
             .onChange(of: authManager.currentSessionIdentity) { _, _ in target = nil; opening = false; showsReadWarning = false }
-            .alert("Lesestatus nicht bestätigt", isPresented: $showsReadWarning) {
-                Button("Ziel öffnen") {
+            .alert(AppLocalized.text("settings.app_notification_center.read_status_not_confirmed", fallback: "Lesestatus nicht bestätigt"), isPresented: $showsReadWarning) {
+                Button(AppLocalized.text("settings.app_notification_center.open_target", fallback: "Ziel öffnen")) {
                     if let confirmed = store.takePendingTarget() { target = confirmed; opening = true }
                 }
-                Button("In Übersicht bleiben", role: .cancel) { store.cancelPendingTarget() }
+                Button(AppLocalized.text("settings.app_notification_center.stay_in_overview", fallback: "In Übersicht bleiben"), role: .cancel) { store.cancelPendingTarget() }
             } message: { Text(store.readWarning ?? "Das Ziel ist verfügbar. Das Markieren als gelesen ist nicht bestätigt.") }
             .sheet(isPresented: $opening) {
                 if let target, store.isCurrentSession, authManager.userSession?.id == uid {

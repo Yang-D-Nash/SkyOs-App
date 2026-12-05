@@ -31,20 +31,20 @@ struct SupportConversationView: View {
                 .id(item.id)
                 .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
             Section {
-                Button("Aktualisieren") { Task { await store.load() } }.disabled(store.busy)
+                Button(AppLocalized.text("home.dailyops.refresh", fallback: "Aktualisieren")) { Task { await store.load() } }.disabled(store.busy)
                 if store.busy || store.error != nil {
                     SupportOperationFeedback(busy: store.busy, error: store.error, colorScheme: scheme,
                         busyTitle: sending ? "Nachricht wird verarbeitet" : "Verlauf wird geladen",
                         busyMessage: "Bitte warte auf die Rückmeldung. Eine sofortige Supportantwort ist nicht zugesagt.",
                         recoveryMessage: "Prüfe zuerst den Verlauf. Wenn die Nachricht bereits als gesendet bestätigt wurde, sende sie nicht erneut. Bei unklarer Bestätigung erst aktualisieren.")
                 }
-                Link("Alternativ per E-Mail", destination: URL(string: "mailto:skydownent@gmail.com")!)
+                Link(AppLocalized.text("chat.support_conversation.alternatively_by_email", fallback: "Alternativ per E-Mail"), destination: URL(string: "mailto:skydownent@gmail.com")!)
             }
             if !store.busy && store.error == nil && store.messages.isEmpty && store.status == "in_progress" {
                 SkydownStatePanel(title: "Noch keine Nachrichten sichtbar", message: "Die Anfrage ist übernommen. Eine laufende Live-Verbindung oder ständige Besetzung ist damit nicht bestätigt.", colorScheme: scheme, systemImage: "bubble.left.and.bubble.right")
             }
             if store.cursor != nil {
-                Button("Ältere Nachrichten laden") { Task { await store.load(older: true) } }.disabled(store.busy)
+                Button(AppLocalized.text("ai.history.older_messages", fallback: "Ältere Nachrichten laden")) { Task { await store.load(older: true) } }.disabled(store.busy)
             }
             ForEach(store.messages) { message in
                 DirectChatMessageBubble(message: message, peerName: "Gesprächspartner", startsDay: false)
@@ -54,11 +54,11 @@ struct SupportConversationView: View {
         .scrollContentBackground(.hidden)
         .background(SkydownScreenBackground(colorScheme: scheme, world: world))
         .skydownNavigationChrome(colorScheme: scheme)
-        .navigationTitle("Supportunterhaltung")
+        .navigationTitle(AppLocalized.text("chat.support_conversation.support_conversation", fallback: "Supportunterhaltung"))
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .interactiveDismissDisabled(sending || !draft.isEmpty)
-        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Zurück", action: leave).disabled(sending) } }
+        .toolbar { ToolbarItem(placement: .cancellationAction) { Button(AppLocalized.text("videohub.viewer.back", fallback: "Zurück"), action: leave).disabled(sending) } }
         .scrollDismissesKeyboard(.interactively)
         .background(ChatWorkspaceDiscardConfirmation(pending: $pendingLeave, busy: sending,
             canDiscard: { $0.canDiscard(context: context, draft: draft, busy: sending) },

@@ -102,7 +102,7 @@ struct MusicPreviewTrackRow: View {
                 } else {
                     Button(action: onOpenRelatedVideo) { relatedVideoLabel }
                     .buttonStyle(SkydownTactileButtonStyle())
-                    .accessibilityHint("Öffnet das verknüpfte Musikvideo in der App")
+                    .accessibilityHint(AppLocalized.text("music.music_preview_track_row.opens_the_linked_music", fallback: "Öffnet das verknüpfte Musikvideo in der App"))
                 }
             }
         }

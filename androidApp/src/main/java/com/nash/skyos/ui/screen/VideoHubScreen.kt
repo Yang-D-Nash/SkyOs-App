@@ -2641,8 +2641,8 @@ private fun VideoLibraryCard(
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        androidx.compose.material3.TextButton(onClick = { libraryPage = currentPage - 1 }, enabled = currentPage > 0 && editingVideoId == null) { Text("Zurück") }
-                        androidx.compose.material3.TextButton(onClick = { libraryPage = currentPage + 1 }, enabled = currentPage < lastPage && editingVideoId == null) { Text("Weiter") }
+                        androidx.compose.material3.TextButton(onClick = { libraryPage = currentPage - 1 }, enabled = currentPage > 0 && editingVideoId == null) { Text(stringResource(R.string.video_cd_back)) }
+                        androidx.compose.material3.TextButton(onClick = { libraryPage = currentPage + 1 }, enabled = currentPage < lastPage && editingVideoId == null) { Text(stringResource(R.string.production_calculator_next)) }
                     }
                 }
             }

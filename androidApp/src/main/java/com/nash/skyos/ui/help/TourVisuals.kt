@@ -49,6 +49,8 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import com.nash.skyos.ui.component.rememberSkydownReduceMotion
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 /** Bundled vector cues only; no network media or execution. */
 internal fun quickStartReadingPage(proposed: Int, count: Int): Int =
@@ -96,7 +98,7 @@ fun TourReadingMode() {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, modifier = Modifier.size(20.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text("Nachlesen · keine Ausführung", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.tour_visuals_read_up_no_execution), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

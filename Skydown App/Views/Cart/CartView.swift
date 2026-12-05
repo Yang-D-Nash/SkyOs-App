@@ -1500,8 +1500,8 @@ private struct CartItemCard: View {
                     expandToFullWidth: false,
                     action: onRemove
                 )
-                .accessibilityLabel("Artikel entfernen")
-                .accessibilityHint("Entfernt den Artikel aus dem Warenkorb")
+                .accessibilityLabel(AppLocalized.text("cart.cart.remove_item", fallback: "Artikel entfernen"))
+                .accessibilityHint(AppLocalized.text("cart.cart.removes_the_item_from", fallback: "Entfernt den Artikel aus dem Warenkorb"))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

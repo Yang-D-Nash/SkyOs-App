@@ -2324,7 +2324,7 @@ private struct AgentMessageBubble: View {
                         accent: AppColors.accentMystic(for: colorScheme), colorScheme: colorScheme)
                 } else {
                     if !isUser && message.resultType == .error {
-                        Label("Abschluss nicht bestätigt", systemImage: "exclamationmark.triangle")
+                        Label(AppLocalized.text("ai.agent.completion_not_confirmed", fallback: "Abschluss nicht bestätigt"), systemImage: "exclamationmark.triangle")
                             .font(.inter(.subheadline).weight(.semibold)).foregroundStyle(AppColors.error(for: colorScheme))
                             .accessibilityAddTraits(.isHeader)
                     }

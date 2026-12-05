@@ -78,6 +78,8 @@ import com.nash.skyos.ui.viewmodel.DirectChatViewModel
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -167,11 +169,11 @@ fun DirectChatScreen(viewModel: DirectChatViewModel, onOpenSupport: (String) -> 
                 } else Box {
                     IconButton(onClick = { menu = true }, enabled = !state.busy) { Icon(Icons.Default.MoreVert, "Chataktionen") }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        DropdownMenuItem(text = { Text("Aktualisieren") }, enabled = !state.busy,
+                        DropdownMenuItem(text = { Text(stringResource(R.string.common_refresh)) }, enabled = !state.busy,
                             onClick = { menu = false; viewModel.refreshMessages() })
                         HorizontalDivider()
-                        DropdownMenuItem(text = { Text("Blockieren") }, onClick = { menu = false; action = "block" })
-                        DropdownMenuItem(text = { Text("Melden und blockieren") }, onClick = { menu = false; action = "report" })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.direct_chat_block)) }, onClick = { menu = false; action = "block" })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.direct_chat_report_and_block)) }, onClick = { menu = false; action = "report" })
                     }
                 }
             })
@@ -216,7 +218,7 @@ fun DirectChatScreen(viewModel: DirectChatViewModel, onOpenSupport: (String) -> 
                         }
                     }
                     if (state.messageCursor != null) item {
-                        TextButton(onClick = { viewModel.refreshMessages(older = true) }, enabled = !state.busy) { Text("Ältere Nachrichten laden") }
+                        TextButton(onClick = { viewModel.refreshMessages(older = true) }, enabled = !state.busy) { Text(stringResource(R.string.direct_chat_load_older_messages)) }
                     }
                     if (state.messages.isNotEmpty() && state.busy && !state.sending) item(key = "chat.history.activity") {
                         com.nash.skyos.ui.component.DirectChatHistoryActivity()
@@ -238,18 +240,18 @@ fun DirectChatScreen(viewModel: DirectChatViewModel, onOpenSupport: (String) -> 
                 }
                 else if (state.ready && state.profile == null) item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Dein Chatprofil", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.direct_chat_your_chat_profile), style = MaterialTheme.typography.titleMedium)
                         com.nash.skyos.ui.component.SkydownPremiumTextField(name, { name = it }, Modifier.fillMaxWidth(), label = "Anzeigename")
                         com.nash.skyos.ui.component.SkydownPremiumTextField(handle, { handle = it }, Modifier.fillMaxWidth(), label = "Chatname, z. B. skydown_22")
-                        Text("Teile deinen Chatnamen. Er ist zunächst nicht änderbar. E-Mail und Telefonnummer bleiben verborgen.", style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.direct_chat_share_your_chat_name), style = MaterialTheme.typography.bodySmall)
                         com.nash.skyos.ui.component.BrandActionButton("Chatprofil erstellen", onClick = { viewModel.setup(handle, name) },
                             accent = MaterialTheme.colorScheme.primary, enabled = !state.busy && name.isNotBlank() && handle.length >= 4,
                             isLoading = state.busy, maxLines = 1, modifier = Modifier.fillMaxWidth())
                     }
                 } else {
                     item {
-                        if (state.profile?.disabled == true) Text("Dein Chatkonto ist gesperrt. Bitte kontaktiere den Support.")
-                        OutlinedTextField(query, { query = it }, label = { Text("Chats durchsuchen") },
+                        if (state.profile?.disabled == true) Text(stringResource(R.string.direct_chat_info_sheet_your_chat_account_is))
+                        OutlinedTextField(query, { query = it }, label = { Text(stringResource(R.string.ai_sidebar_search)) },
                             singleLine = true, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp))
                     }
                     val term = query.trim()
@@ -278,7 +280,7 @@ fun DirectChatScreen(viewModel: DirectChatViewModel, onOpenSupport: (String) -> 
                             com.nash.skyos.ui.component.DirectChatInboxRow(row, !state.drafts[row.id].isNullOrEmpty()) { viewModel.open(row) }
                         }
                     }
-                    if (state.inboxCursor != null) item { TextButton(onClick = viewModel::moreChats, enabled = !state.busy) { Text("Weitere Chats laden") } }
+                    if (state.inboxCursor != null) item { TextButton(onClick = viewModel::moreChats, enabled = !state.busy) { Text(stringResource(R.string.direct_chat_load_more_chats)) } }
                 }
             }
         }
@@ -291,8 +293,8 @@ fun DirectChatScreen(viewModel: DirectChatViewModel, onOpenSupport: (String) -> 
         onClose = { composing = false })
     action?.let { selected -> AlertDialog(onDismissRequest = { action = null }, title = { Text(if (selected == "report") "Melden und blockieren" else "Kontakt blockieren?") }, text = {
         Column { Text(if (selected == "report") "Dein Grund und bis zu fünf letzte Nachrichten werden zur Prüfung übermittelt." else "Weitere Nachrichten werden gesperrt. Entsperren ist derzeit nicht verfügbar.")
-            if (selected == "report") OutlinedTextField(reason, { reason = it }, label = { Text("Grund der Meldung") }) }
+            if (selected == "report") OutlinedTextField(reason, { reason = it }, label = { Text(stringResource(R.string.direct_chat_reason_for_report)) }) }
     }, confirmButton = { TextButton(onClick = { viewModel.act(selected, reason.takeIf { selected == "report" }); action = null },
-        enabled = !state.busy && (selected != "report" || (reason.isNotBlank() && reason.length <= 500))) { Text("Bestätigen") } },
-        dismissButton = { TextButton(onClick = { action = null }) { Text("Abbrechen") } }) }
+        enabled = !state.busy && (selected != "report" || (reason.isNotBlank() && reason.length <= 500))) { Text(stringResource(R.string.shop_admin_confirm_action)) } },
+        dismissButton = { TextButton(onClick = { action = null }) { Text(stringResource(R.string.video_action_cancel)) } }) }
 }

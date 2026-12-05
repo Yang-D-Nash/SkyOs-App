@@ -15,6 +15,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 @Composable
 fun CartContactDraftCard(saved: Boolean, busy: Boolean, message: String?, onSave: () -> Unit,
@@ -32,17 +34,17 @@ fun CartContactDraftCard(saved: Boolean, busy: Boolean, message: String?, onSave
         confirmButton = { TextButton(onClick = {
             confirm = null
             when (action) { "save" -> onSave(); "restore" -> onRestore(); else -> onRemove() }
-        }, enabled = !busy) { Text("Bestätigen") } },
-        dismissButton = { TextButton(onClick = { confirm = null }) { Text("Abbrechen") } })
+        }, enabled = !busy) { Text(stringResource(R.string.shop_admin_confirm_action)) } },
+        dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.video_action_cancel)) } })
     SkydownCard(appearance = SkydownPanelAppearance.Quiet) {
         VideoDisclosureSection("Kontakt & Lieferadresse merken", expanded, { expanded = !expanded }) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Optional, kontogebunden und nur auf diesem Gerät. Keine Zahlungsdaten.")
+            Text(stringResource(R.string.cart_contact_draft_card_optional_tied_to_your))
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-            TextButton(onClick = { confirm = "save" }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Aktuelle Angaben speichern") }
+            TextButton(onClick = { confirm = "save" }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.cart_contact_draft_card_save_current_details)) }
             if (saved) {
-                TextButton(onClick = { confirm = "restore" }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Gesicherte Angaben übernehmen") }
-                TextButton(onClick = { confirm = "remove" }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Lokale Sicherung löschen") }
+                TextButton(onClick = { confirm = "restore" }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.cart_contact_draft_card_apply_saved_details)) }
+                TextButton(onClick = { confirm = "remove" }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.cart_contact_draft_card_delete_local_backup)) }
             }
         }
         }

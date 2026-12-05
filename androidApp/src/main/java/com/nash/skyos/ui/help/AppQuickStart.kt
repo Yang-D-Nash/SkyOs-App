@@ -51,6 +51,8 @@ import com.nash.skyos.ui.component.SkydownPremiumTextField
 import com.nash.skyos.ui.component.skydownPressable
 import com.nash.skyos.ui.component.rememberSkydownReduceMotion
 import com.nash.skyos.ui.component.SkydownMotionTokens
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 /** Local optional guide, never a permission prompt or an AI request. */
 @Composable
@@ -80,33 +82,33 @@ fun AppQuickStart(onClose: () -> Unit) {
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.safeDrawingPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("Deine Welt. Dein Einstieg.", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.app_quick_start_your_world_your_start), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                     BrandActionButton("Schließen", onClick = onClose, accent = MaterialTheme.colorScheme.primary, filled = false, compact = true, maxLines = 1)
                 }
                 if (!started && entries.isNotEmpty()) {
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Text("Wie möchtest du starten?", style = MaterialTheme.typography.headlineMedium)
-                        Text("Lass dir die App erklären oder übe den KI-Chat mit Beispielen. Alles ist freiwillig.", style = MaterialTheme.typography.bodyLarge)
+                        Text(stringResource(R.string.app_quick_start_how_would_you_like), style = MaterialTheme.typography.headlineMedium)
+                        Text(stringResource(R.string.app_quick_start_let_the_app_explain), style = MaterialTheme.typography.bodyLarge)
                         BrandActionButton(if (showPractice) "KI-Übung einklappen" else "KI-Übung ansehen", onClick = { showPractice = !showPractice },
                             accent = MaterialTheme.colorScheme.primary, filled = false, icon = Icons.Default.AutoAwesome, maxLines = 1, modifier = Modifier.fillMaxWidth())
                         if (showPractice) {
-                            Text("3 kurze Übungen im KI-Chat. Es wird nichts gesendet oder ausgeführt.")
+                            Text(stringResource(R.string.app_quick_start_3_short_exercises_in))
                             TourPracticePreview()
-                            Text("Die Tour öffnet den KI-Bereich. Sichere vorher ungesendete Texte und Anhänge.", style = MaterialTheme.typography.bodySmall,
+                            Text(stringResource(R.string.app_quick_start_the_tour_opens_the), style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                             BrandActionButton("Den KI-Chat üben", onClick = { onClose(); GuidedToolsTour.start() }, accent = MaterialTheme.colorScheme.primary,
                                 icon = Icons.Default.AutoAwesome, maxLines = 1, modifier = Modifier.fillMaxWidth())
                         }
-                        Text("In Ruhe nachlesen", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+                        Text(stringResource(R.string.app_quick_start_read_at_your_own), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
                         BrandActionButton("Alle Themen der Reihe nach lesen", onClick = { page = 0; readingAll = true; started = true },
                             accent = MaterialTheme.colorScheme.primary, filled = false, icon = Icons.AutoMirrored.Filled.MenuBook, maxLines = 1, modifier = Modifier.fillMaxWidth())
-                        Text("Oder wähle direkt, was dich interessiert:")
+                        Text(stringResource(R.string.app_quick_start_or_choose_directly_what))
                         SkydownPremiumTextField(value = query, onValueChange = { query = it.take(120) }, label = "Thema suchen", leadingIcon = Icons.Default.Search,
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }), modifier = Modifier.fillMaxWidth())
                         if (query.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                            Text("${matchingIndices.size} passende Themen", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                            Text(stringResource(R.string.app_quick_start_matching_topics, matchingIndices.size), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
                             BrandActionButton("Suche zurücksetzen", onClick = { query = "" }, accent = MaterialTheme.colorScheme.primary, filled = false, compact = true, maxLines = 1) }
-                        if (matchingIndices.isEmpty()) Text("Keine passenden Themen. Probiere zum Beispiel Chat, Musik oder Versand.")
+                        if (matchingIndices.isEmpty()) Text(stringResource(R.string.app_quick_start_no_matching_topics_try))
                         matchingIndices.forEach { index ->
                             val entry = entries[index]
                             val interaction = remember(index) { MutableInteractionSource() }
@@ -139,7 +141,7 @@ fun AppQuickStart(onClose: () -> Unit) {
                             }
                         }
                     }
-                    Text("Optional, jederzeit erneut aufrufbar. Keine KI-Anfrage und kein Kauf durch diese Tour.", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.app_quick_start_optional_can_be_opened), style = MaterialTheme.typography.bodySmall)
                     if (readingAll) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             BrandActionButton("Zurück", onClick = { page = readingPage - 1 }, accent = MaterialTheme.colorScheme.primary, enabled = readingPage > 0,

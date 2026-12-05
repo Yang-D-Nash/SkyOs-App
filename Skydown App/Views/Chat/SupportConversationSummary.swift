@@ -24,7 +24,7 @@ struct SupportConversationSummary: View {
             DisclosureGroup(isExpanded: $expanded.animation(reduceMotion ? nil : SkydownMotion.statusTransition)) {
                 ScrollView { Text(details).font(AppTypography.body).foregroundStyle(AppColors.text(for: scheme))
                     .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }.frame(maxHeight: 160)
-            } label: { Label("Anliegen anzeigen", systemImage: "text.alignleft").frame(minHeight: 44) }
+            } label: { Label(AppLocalized.text("chat.support_conversation_summary.show_request", fallback: "Anliegen anzeigen"), systemImage: "text.alignleft").frame(minHeight: 44) }
         }
         .padding(16).skydownPanelSurface(colorScheme: scheme, cornerRadius: SkydownLayout.elevatedPanelRadius, appearance: .quiet)
     }

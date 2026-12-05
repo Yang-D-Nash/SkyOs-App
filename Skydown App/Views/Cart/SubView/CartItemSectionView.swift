@@ -11,9 +11,9 @@ struct CartItemSectionView: View {
     @ObservedObject var cartVM: CartViewModel
 
     var body: some View {
-        Section("Dein Warenkorb") {
+        Section(AppLocalized.text("cart.cart_item_section.your_cart", fallback: "Dein Warenkorb")) {
             if cartVM.items.isEmpty {
-                Text("Warenkorb leer.").foregroundColor(.gray)
+                Text(AppLocalized.text("cart.cart_item_section.cart_is_empty", fallback: "Warenkorb leer.")).foregroundColor(.gray)
             } else {
                 ForEach(cartVM.items) { cartItem in
                     HStack {

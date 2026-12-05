@@ -13,19 +13,21 @@ import androidx.compose.runtime.setValue
 import com.nash.skyos.ui.component.SkydownUiTokens
 import com.nash.skyos.ui.theme.SkydownBodyCaptionTextStyle
 import com.nash.skyos.ui.theme.SkydownSectionHeadlineTextStyle
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 /** Explicit local replacement only; does not read the server or write a profile. */
 @Composable
 internal fun SettingsManagedReloadAction(onReload: () -> Unit) {
     var asksToReload by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
-        Text("Profilstand aktualisiert", style = SkydownSectionHeadlineTextStyle)
-        Text("Dein Entwurf bleibt erhalten. Übernimm den zuletzt geladenen Profilstand ausdrücklich, bevor du weiter speicherst.", style = SkydownBodyCaptionTextStyle)
-        TextButton(onClick = { asksToReload = true }) { Text("Geladenen Profilstand übernehmen") }
+        Text(stringResource(R.string.settings_managed_reload_action_profile_state_updated), style = SkydownSectionHeadlineTextStyle)
+        Text(stringResource(R.string.settings_managed_reload_action_your_draft_is_kept), style = SkydownBodyCaptionTextStyle)
+        TextButton(onClick = { asksToReload = true }) { Text(stringResource(R.string.settings_managed_reload_action_apply_loaded_profile_state)) }
     }
     if (asksToReload) AlertDialog(onDismissRequest = { asksToReload = false },
-        title = { Text("Entwurf durch geladenen Profilstand ersetzen?") },
-        text = { Text("Nicht gespeicherte Änderungen dieses Kontos werden ersetzt. Es wird kein Abo gekauft und keine Serveränderung ausgelöst.") },
-        confirmButton = { TextButton(onClick = { asksToReload = false; onReload() }) { Text("Entwurf verwerfen und übernehmen") } },
-        dismissButton = { TextButton(onClick = { asksToReload = false }) { Text("Weiter ansehen") } })
+        title = { Text(stringResource(R.string.settings_managed_reload_action_replace_draft_with_loaded)) },
+        text = { Text(stringResource(R.string.settings_managed_reload_action_unsaved_changes_for_this)) },
+        confirmButton = { TextButton(onClick = { asksToReload = false; onReload() }) { Text(stringResource(R.string.settings_managed_reload_action_discard_draft_and_apply)) } },
+        dismissButton = { TextButton(onClick = { asksToReload = false }) { Text(stringResource(R.string.settings_managed_reload_action_keep_viewing)) } })
 }

@@ -41,6 +41,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.nash.skyos.ui.component.BrandActionButton
 import com.nash.skyos.ui.component.SkydownLottieAccent
 import com.nash.skyos.ui.component.SkydownLottieCue
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 /** UI only: no prompts, permissions, execution or persistence. */
 object GuidedToolsTour {
@@ -86,7 +88,7 @@ fun GuidedToolsCoach(showsEntry: Boolean = true) {
             }
             TourProgressLine(minOf(step + 1, done) / done.toFloat())
             Text(instructions[step], style = MaterialTheme.typography.bodyMedium)
-            Text("Nur eine Übung – nichts wird gesendet oder ausgeführt.", style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 1)
+            Text(stringResource(R.string.guided_tools_tour_just_an_exercise_nothing), style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 1)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (step > 0) IconButton(onClick = { go(step - 1) }) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Vorherige Übung", tint = accent)
@@ -106,7 +108,7 @@ fun GuidedToolsCoach(showsEntry: Boolean = true) {
             }.padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = null, tint = muted, modifier = Modifier.size(18.dp))
-            Text("Den KI-Chat üben", style = MaterialTheme.typography.labelLarge, color = muted, maxLines = 1)
+            Text(stringResource(R.string.guided_tools_tour_practice_the_ai_chat), style = MaterialTheme.typography.labelLarge, color = muted, maxLines = 1)
         }
     }
 }

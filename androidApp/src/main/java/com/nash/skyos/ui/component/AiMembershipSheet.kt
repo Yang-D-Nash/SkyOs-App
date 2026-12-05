@@ -17,6 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nash.skyos.data.AiMembershipUiState
 import com.nash.skyos.data.membershipOffer
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 /** One price/period surface for bot and agent; callbacks retain purchase ownership. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -30,9 +32,9 @@ import com.nash.skyos.data.membershipOffer
                 message = "Creator und Studio. Verbindlich sind Storepreis, Laufzeit und anschließend geprüfter Kontostatus – kein Kauf allein durch Antippen.")
             AiMembershipFeedback(state)
             MembershipRecoveryPanel(state.recovery, isBusy = state.isPurchasing, onCheck = onRestore)
-            TextButton(onClick = onReload, enabled = !state.isPurchasing && !state.isLoading) { Text("Storepreise neu laden") }
+            TextButton(onClick = onReload, enabled = !state.isPurchasing && !state.isLoading) { Text(stringResource(R.string.ai_membership_sheet_reload_store_prices)) }
             Text("Aktuelles Kontingent: " + state.currentPlan)
-            Row { Text("Jährliche Laufzeit", Modifier.weight(1f)); SkydownPremiumSwitch(state.selectedAnnual, onToggleAnnual, enabled = !state.isPurchasing && !state.isLoading) }
+            Row { Text(stringResource(R.string.ai_membership_sheet_yearly_term), Modifier.weight(1f)); SkydownPremiumSwitch(state.selectedAnnual, onToggleAnnual, enabled = !state.isPurchasing && !state.isLoading) }
             for ((plan, action) in listOf("Creator" to onUpgradeCreator, "Studio" to onUpgradeStudio)) {
                 val product = state.products.singleOrNull { it.planLabel == plan }?.let { if (state.selectedAnnual) it.yearly else it.monthly }
                 val offer = product?.membershipOffer(state.selectedAnnual)
@@ -46,8 +48,8 @@ import com.nash.skyos.data.membershipOffer
                 modifier = Modifier.fillMaxWidth(), filled = false, enabled = !state.isPurchasing && !state.isLoading)
             BrandActionButton("Abo im Play Store verwalten", onManage, MaterialTheme.colorScheme.primary,
                 modifier = Modifier.fillMaxWidth(), filled = false, enabled = !state.isPurchasing)
-            Text("Keine automatische andere Laufzeit bei fehlendem Angebot. Bestehende Käufe bleiben auch bei pausiertem Neuverkauf wiederherstellbar.", style = MaterialTheme.typography.bodySmall)
-            TextButton(onClick = onDismiss) { Text("Später entscheiden") }
+            Text(stringResource(R.string.ai_membership_sheet_no_automatic_switch_to), style = MaterialTheme.typography.bodySmall)
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.membership_decide_later)) }
         }
     }
 }

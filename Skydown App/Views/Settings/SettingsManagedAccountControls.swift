@@ -21,9 +21,9 @@ struct SettingsManagedLimitFields: View {
     let colorScheme: ColorScheme
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
-            Text("Tageslimits · Entwurf").font(AppTypography.sectionHeadline)
+            Text(AppLocalized.text("settings.settings_managed_account_controls.daily_limits_draft", fallback: "Tageslimits · Entwurf")).font(AppTypography.sectionHeadline)
             field("Bot", $text); field("Visuals", $visual); field("Agent", $agent)
-            Text("Ganze Zahlen von 1 bis 100.000. Ungültige Eingaben werden nicht still durch Standardwerte ersetzt. Nutzungsgrenzen sind kein Eurodeckel.")
+            Text(AppLocalized.text("settings.settings_managed_account_controls.whole_numbers_from_1", fallback: "Ganze Zahlen von 1 bis 100.000. Ungültige Eingaben werden nicht still durch Standardwerte ersetzt. Nutzungsgrenzen sind kein Eurodeckel."))
                 .font(AppTypography.bodyCaption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
         }
     }
@@ -42,11 +42,11 @@ struct SettingsManagedAccountSummary: View {
     let colorScheme: ColorScheme
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-            Text("Gespeicherter Profilstand").font(AppTypography.bodyCaption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+            Text(AppLocalized.text("settings.settings_managed_account_controls.saved_profile_state", fallback: "Gespeicherter Profilstand")).font(AppTypography.bodyCaption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
             Text("\(savedRole) · \(savedPlan)").font(AppTypography.listTitle)
-            Text("Dein Entwurf").font(AppTypography.bodyCaption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+            Text(AppLocalized.text("settings.settings_managed_account_controls.your_draft", fallback: "Dein Entwurf")).font(AppTypography.bodyCaption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
             Text("\(draftRole) · \(draftPlan)").font(AppTypography.listTitle)
-            Text("Rolle und Kontingent sind keine Abo-Bestellung. Creator/Studio benötigen eine gültige serverbestätigte Berechtigung. Ein Speichervorgang kauft, kündigt oder erstattet kein Abo.")
+            Text(AppLocalized.text("settings.settings_managed_account_controls.role_and_quota_are", fallback: "Rolle und Kontingent sind keine Abo-Bestellung. Creator/Studio benötigen eine gültige serverbestätigte Berechtigung. Ein Speichervorgang kauft, kündigt oder erstattet kein Abo."))
                 .font(AppTypography.bodyCaption).foregroundStyle(AppColors.secondaryText(for: colorScheme))
         }
         .frame(maxWidth: .infinity, alignment: .leading).padding(16)

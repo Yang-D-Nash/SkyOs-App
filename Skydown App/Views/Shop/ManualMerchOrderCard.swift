@@ -22,14 +22,14 @@ struct ManualMerchOrderCard: View {
                 ForEach(Array(entry.items.enumerated()), id: \.offset) { _, item in
                     Text(item).font(.inter(.body)).textSelection(.enabled)
                 }
-                LabeledContent("Zahlung", value: entry.payment)
-                LabeledContent("Abwicklung", value: entry.provider)
-                LabeledContent("Lieferstatus", value: entry.fulfillmentLabel)
+                LabeledContent(AppLocalized.text("orders.scene.payment", fallback: "Zahlung"), value: entry.payment)
+                LabeledContent(AppLocalized.text("shop.manual_merch_order_card.fulfillment", fallback: "Abwicklung"), value: entry.provider)
+                LabeledContent(AppLocalized.text("shop.manual_merch_order_card.delivery_status", fallback: "Lieferstatus"), value: entry.fulfillmentLabel)
                 if entry.provider == "manual", entry.payment == "confirmed" {
                     NavigationLink {
                         ManualMerchFulfillmentEditor(orderID: entry.id)
                     } label: {
-                        Label("Abwicklung und Ist-Kosten pflegen", systemImage: "square.and.pencil")
+                        Label(AppLocalized.text("shop.manual_merch_order_card.manage_fulfillment_and_actual", fallback: "Abwicklung und Ist-Kosten pflegen"), systemImage: "square.and.pencil")
                             .font(.inter(.subheadline).weight(.semibold))
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(minHeight: SkydownLayout.minimumTouchTarget)

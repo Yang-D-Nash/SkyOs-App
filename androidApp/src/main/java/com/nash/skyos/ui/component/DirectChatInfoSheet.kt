@@ -20,6 +20,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.nash.skyos.model.chat.ChatProfile
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 /** Secondary account/help/legal details stay accessible without preceding actual conversations. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -32,7 +34,7 @@ internal fun DirectChatInfoSheet(profile: ChatProfile?, canSupport: Boolean, own
         containerColor = skydownPremiumSheetContainerColor(), dragHandle = { SkydownPremiumSheetDragHandle() }) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)
             .padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Hilfe & Chat-Infos", style = MaterialTheme.typography.titleLarge,
+            Text(stringResource(R.string.direct_chat_info_sheet_help_chat_info), style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.semantics { heading() })
             profile?.let { own ->
                 Text(own.name, style = MaterialTheme.typography.titleMedium)
@@ -40,10 +42,10 @@ internal fun DirectChatInfoSheet(profile: ChatProfile?, canSupport: Boolean, own
                     context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"; putExtra(Intent.EXTRA_TEXT, own.handle)
                     }, "Chatname teilen"))
-                }) { Text("@${own.handle} · Teilen") }
-                Text("Mit deinem Chatnamen können andere dir eine Anfrage senden. E-Mail und Telefonnummer bleiben verborgen.",
+                }) { Text(stringResource(R.string.direct_chat_info_sheet_share, own.handle)) }
+                Text(stringResource(R.string.direct_chat_info_sheet_with_your_chat_name),
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (own.disabled) Text("Dein Chatkonto ist gesperrt. Bitte kontaktiere den Support.",
+                if (own.disabled) Text(stringResource(R.string.direct_chat_info_sheet_your_chat_account_is),
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
             }
             HorizontalDivider()
@@ -51,7 +53,7 @@ internal fun DirectChatInfoSheet(profile: ChatProfile?, canSupport: Boolean, own
                 onFAQ = { onClose(); onFAQ() }, onSupport = { onClose(); onSupport(it) },
                 onModeration = { onClose(); onModeration() })
             HorizontalDivider()
-            Text("Datenschutz & Nachrichten", style = MaterialTheme.typography.titleSmall,
+            Text(stringResource(R.string.direct_chat_info_sheet_privacy_messages), style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.semantics { heading() })
             Text("Cloud-Chat · nicht Ende-zu-Ende-verschlüsselt. Neue Nachrichten erscheinen live bei geöffneter Ansicht. " +
                 "Das einzelne Häkchen bestätigt den Serverempfang, nicht die Zustellung oder das Lesen beim Kontakt.",

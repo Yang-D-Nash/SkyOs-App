@@ -15,6 +15,8 @@ import com.nash.skyos.data.ManualFulfillmentHistory
 import com.nash.skyos.data.ManualFulfillmentPresentation
 import java.text.DateFormat
 import java.util.Date
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 /** Read-only operational detail. Refresh actions do not replace the editor draft. */
 @Composable
@@ -27,19 +29,19 @@ internal fun ManualFulfillmentHistorySection(entries: List<ManualFulfillmentHist
                 if (loading) SkydownPremiumStatePanel(title = "Bearbeitungshistorie wird geladen",
                     body = "Vorhandene Einträge bleiben sichtbar. Dein Entwurf und die Bestellung werden nicht geändert.", loading = true)
                 message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                if (entries.isEmpty() && !loading && message == null) Text("Noch keine dokumentierte Bearbeitung sichtbar. Das ist kein Beleg für eine fehlende externe Bestellung.")
+                if (entries.isEmpty() && !loading && message == null) Text(stringResource(R.string.manual_fulfillment_auxiliary_sections_no_documented_edits_visible))
                 entries.forEach { entry ->
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Revision ${entry.revision} · ${ManualFulfillmentPresentation.title(entry.status)}")
+                        Text(stringResource(R.string.manual_fulfillment_auxiliary_sections_revision, entry.revision, ManualFulfillmentPresentation.title(entry.status)))
                         Text(entry.timestamp?.let { DateFormat.getDateTimeInstance().format(Date(it)) } ?: "Zeit unbekannt",
                             style = MaterialTheme.typography.bodySmall)
-                        Text("Bearbeiter-ID: ${entry.actor}", style = MaterialTheme.typography.bodySmall)
-                        if (entry.reference.isNotBlank()) Text("PODpartner: ${entry.reference}")
-                        if (entry.tracking.isNotBlank()) Text("Sendung: ${entry.tracking}")
+                        Text(stringResource(R.string.manual_fulfillment_auxiliary_sections_editor_id, entry.actor), style = MaterialTheme.typography.bodySmall)
+                        if (entry.reference.isNotBlank()) Text(stringResource(R.string.manual_fulfillment_auxiliary_sections_podpartner, entry.reference))
+                        if (entry.tracking.isNotBlank()) Text(stringResource(R.string.manual_fulfillment_auxiliary_sections_shipment, entry.tracking))
                     }
                 }
-                TextButton(onClick = onRefresh, enabled = enabled && !loading) { Text("Historie aktualisieren") }
-                Text("Dokumentiert Eingaben in der App, nicht die tatsächliche Ausführung beim Lieferanten.", style = MaterialTheme.typography.bodySmall)
+                TextButton(onClick = onRefresh, enabled = enabled && !loading) { Text(stringResource(R.string.manual_fulfillment_auxiliary_sections_refresh_history)) }
+                Text(stringResource(R.string.manual_fulfillment_auxiliary_sections_documents_entries_in_the), style = MaterialTheme.typography.bodySmall)
             }
         }
     }
@@ -56,8 +58,8 @@ internal fun ManualFulfillmentNotificationSection(status: String, loading: Boole
                 if (loading) SkydownPremiumStatePanel(title = "Zustellprotokoll wird geladen",
                     body = "Es wird nur der gespeicherte Versandstatus gelesen, keine Nachricht erneut versendet.", loading = true)
                 message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                TextButton(onClick = onRefresh, enabled = enabled && !loading) { Text("Zustellstatus prüfen") }
-                Text("Keine Nachsendung durch Aktualisieren. Bei unklarer Antwort Zustellung manuell klären.", style = MaterialTheme.typography.bodySmall)
+                TextButton(onClick = onRefresh, enabled = enabled && !loading) { Text(stringResource(R.string.manual_fulfillment_auxiliary_sections_check_delivery_status)) }
+                Text(stringResource(R.string.manual_fulfillment_auxiliary_sections_refreshing_doesn_t_resend), style = MaterialTheme.typography.bodySmall)
             }
         }
     }

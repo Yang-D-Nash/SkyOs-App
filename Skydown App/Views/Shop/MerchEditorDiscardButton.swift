@@ -13,9 +13,9 @@ struct MerchEditorDiscardButton: View {
             if hasChanges { asksToDiscard = true } else { onDiscard() }
         }
         .disabled(isBusy)
-        .confirmationDialog("Ungespeicherte Änderungen verwerfen?", isPresented: $asksToDiscard, titleVisibility: .visible) {
-            Button("Änderungen verwerfen", role: .destructive) { onDiscard() }
-            Button("Weiter bearbeiten", role: .cancel) {}
+        .confirmationDialog(AppLocalized.text("project.draft.discard", fallback: "Ungespeicherte Änderungen verwerfen?"), isPresented: $asksToDiscard, titleVisibility: .visible) {
+            Button(AppLocalized.text("project.draft.discard_action", fallback: "Änderungen verwerfen"), role: .destructive) { onDiscard() }
+            Button(AppLocalized.text("project.draft.keep", fallback: "Weiter bearbeiten"), role: .cancel) {}
         } message: {
             Text(discardMessage)
         }

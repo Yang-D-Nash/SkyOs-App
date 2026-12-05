@@ -48,6 +48,8 @@ import com.nash.skyos.ui.component.SkydownPremiumStatePanel
 import com.nash.skyos.ui.component.SkydownPremiumTextField
 import com.nash.skyos.ui.component.skydownAtmosphereBackground
 import com.nash.skyos.ui.viewmodel.MerchPriceEditorViewModel
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 @Composable
 fun MerchPriceEditorDialog(productId: String, onClose: (Boolean) -> Unit) {
@@ -76,11 +78,11 @@ fun MerchPriceEditorDialog(productId: String, onClose: (Boolean) -> Unit) {
             LazyColumn(Modifier.fillMaxSize().skydownAtmosphereBackground(world = SkydownAtmosphereWorld.Shop)
                 .safeDrawingPadding().imePadding(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item {
-                    TextButton(onClick = { close() }, enabled = !saving) { Text("Schließen") }
+                    TextButton(onClick = { close() }, enabled = !saving) { Text(stringResource(R.string.auth_close)) }
                     SkydownCinemaHorizon(world = SkydownAtmosphereWorld.Shop)
                     SkydownWorkspaceHeader(section = "Shop · Preise & Kosten", title = "Preise & private Kosten",
                         message = state.window?.name ?: "Vollständiger Serverstand erforderlich", world = SkydownAtmosphereWorld.Shop)
-                    Text("Kundenpreise sind brutto. Kosten bleiben privat. Speichern ändert keine Bestände oder Verkaufsfreigaben.", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.merch_price_editor_dialog_customer_prices_are_gross), style = MaterialTheme.typography.bodySmall)
                 }
                 if (state.busy) item { SkydownPremiumStatePanel(title = "Serverabgleich läuft", body = "Bitte auf die Bestätigung warten. Bei einem Konflikt bleibt der Entwurf erhalten.", loading = true) }
                 if (state.window == null) state.error?.let { message -> item { SkydownPremiumStatePanel(title = "Aktion nicht bestätigt", body = message, tone = SkydownFeedbackTone.Error) } }
@@ -89,20 +91,20 @@ fun MerchPriceEditorDialog(productId: String, onClose: (Boolean) -> Unit) {
                 val editable = !state.busy && !state.saved && !state.invalidated
                 if (window != null && draft != null && !state.invalidated) {
                     item {
-                        Text("Kundenpreis · ${window.currency}", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.merch_price_editor_dialog_customer_price, window.currency), style = MaterialTheme.typography.titleMedium)
                         SkydownPremiumTextField(draft.gross, { text -> model.edit { it.copy(gross = text) } }, label = "Grundpreis brutto (${window.currency})",
                             enabled = editable, keyboardOptions = moneyKeyboard, modifier = Modifier.fillMaxWidth())
-                        Text("Maximal zwei Nachkommastellen, ohne Tausendertrennzeichen. Die bestehende Währung wird nicht umgerechnet.", style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.merch_price_editor_dialog_at_most_two_decimal), style = MaterialTheme.typography.bodySmall)
                         if (draft.variants.isNotEmpty()) TextButton(onClick = { confirmation = "apply" },
-                            enabled = editable && runCatching { MerchPriceAmount.minor(draft.gross) }.isSuccess) { Text("Grundpreis auf Varianten gleicher Währung übernehmen") }
+                            enabled = editable && runCatching { MerchPriceAmount.minor(draft.gross) }.isSuccess) { Text(stringResource(R.string.merch_price_editor_dialog_apply_base_price_to)) }
                     }
                     item {
                         com.nash.skyos.ui.component.VideoDisclosureSection("Private Basiskosten (optional)", showsPrivateCosts, { showsPrivateCosts = !showsPrivateCosts }) {
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("Nur Owner · ${window.costCurrency}", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.merch_price_editor_dialog_owner_only, window.costCurrency), style = MaterialTheme.typography.titleMedium)
                         SkydownPremiumTextField(draft.unitCost, { text -> model.edit { it.copy(unitCost = text) } }, label = "Interne Stückkosten (${window.costCurrency}, optional)", enabled = editable, keyboardOptions = moneyKeyboard, modifier = Modifier.fillMaxWidth())
                         SkydownPremiumTextField(draft.minimumContribution, { text -> model.edit { it.copy(minimumContribution = text) } }, label = "Mindestdeckungsbeitrag (${window.costCurrency}, optional)", enabled = editable, keyboardOptions = moneyKeyboard, modifier = Modifier.fillMaxWidth())
-                        Text("Leer = unbekannt, 0 = ausdrücklich keine Kosten. Vorhandene Preisplanung bleibt unverändert; Kosten, Versand, Gebühren und Steuern vor Verkauf neu prüfen. Kein endgültiger Gewinnnachweis.", style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.merch_price_editor_dialog_empty_unknown_0_explicitly), style = MaterialTheme.typography.bodySmall)
                         }
                         }
                     }
@@ -124,7 +126,7 @@ fun MerchPriceEditorDialog(productId: String, onClose: (Boolean) -> Unit) {
                             isLoading = saving, modifier = Modifier.fillMaxWidth())
                     }
                 }
-                item { TextButton(onClick = { if (state.dirty) confirmation = "reload" else model.reload() }, enabled = !state.busy && !state.invalidated) { Text("Gespeicherten Stand neu laden") } }
+                item { TextButton(onClick = { if (state.dirty) confirmation = "reload" else model.reload() }, enabled = !state.busy && !state.invalidated) { Text(stringResource(R.string.merch_price_editor_dialog_reload_saved_state)) } }
             }
         }
         confirmation?.let { action -> AlertDialog(onDismissRequest = { confirmation = null },
@@ -134,6 +136,6 @@ fun MerchPriceEditorDialog(productId: String, onClose: (Boolean) -> Unit) {
             confirmButton = { TextButton(onClick = { confirmation = null; when (action) {
                 "apply" -> model.applyBaseToVariants(); "reload" -> model.discardAndReload(); else -> onClose(committed || state.saved)
             } }) { Text(if (action == "apply") "Im Entwurf übernehmen" else "Verwerfen") } },
-            dismissButton = { TextButton(onClick = { confirmation = null }) { Text("Abbrechen") } }) }
+            dismissButton = { TextButton(onClick = { confirmation = null }) { Text(stringResource(R.string.video_action_cancel)) } }) }
     }
 }

@@ -162,7 +162,7 @@ fun HomeBrandChapters(onOpenMerch: () -> Unit, onOpenStudio: (() -> Unit)?, onPr
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
                                         Icon(Icons.Default.Mic, contentDescription = null, modifier = Modifier.size(20.dp), tint = accent)
-                                        Text("Recording · Yang D. Nash (Inhaber)", style = MaterialTheme.typography.bodyMedium,
+                                        Text(stringResource(R.string.home_brand_chapters_recording_yang_d_nash), style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.Medium, color = scheme.skydownText())
                                     }
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
@@ -193,7 +193,7 @@ fun HomeBrandChapters(onOpenMerch: () -> Unit, onOpenStudio: (() -> Unit)?, onPr
                                 else -> "Lokaler Entwurf · kein Versand, keine Buchung."
                             }, style = MaterialTheme.typography.bodySmall, color = scheme.skydownSecondaryText())
                             if (id == "studio" && onOpenStudio != null) TextButton(onClick = onPrepareProject) {
-                                Text("Eigenes Projekt vorbereiten")
+                                Text(stringResource(R.string.home_brand_chapters_prepare_your_own_project))
                             }
                         }
                     }

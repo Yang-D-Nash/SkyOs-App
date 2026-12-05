@@ -32,29 +32,29 @@ struct ChatModerationView: View {
                     NavigationLink {
                         SupportRequestsView(uid: uid, queue: true)
                     } label: {
-                        Label("Support-Eingang", systemImage: "tray")
+                        Label(AppLocalized.text("support.inbox.queue", fallback: "Support-Eingang"), systemImage: "tray")
                     }
                     NavigationLink {
                         ChatOperationsView(uid: uid)
                     } label: {
-                        Label("Chatbetrieb & Tageslimits", systemImage: "slider.horizontal.3")
+                        Label(AppLocalized.text("chat.chat_moderation.chat_operations_daily_limits", fallback: "Chatbetrieb & Tageslimits"), systemImage: "slider.horizontal.3")
                     }
                 }
                 Section {
-                    Label("Nur ausdrücklich gemeldete Ausschnitte", systemImage: "hand.raised")
+                    Label(AppLocalized.text("chat.chat_moderation.only_explicitly_reported_excerpts", fallback: "Nur ausdrücklich gemeldete Ausschnitte"), systemImage: "hand.raised")
                         .font(.inter(.footnote)).foregroundStyle(.secondary)
-                    Picker("Meldungen", selection: $showResolved) {
-                        Text("Zu prüfen").tag(false)
-                        Text("Bearbeitet").tag(true)
+                    Picker(AppLocalized.text("chat.chat_moderation.reports", fallback: "Meldungen"), selection: $showResolved) {
+                        Text(AppLocalized.text("chat.chat_moderation.to_review", fallback: "Zu prüfen")).tag(false)
+                        Text(AppLocalized.text("chat.chat_moderation.processed", fallback: "Bearbeitet")).tag(true)
                     }.pickerStyle(.segmented)
-                } footer: { Text("Filter beziehen sich auf geladene Meldungen. Kein Zugriff auf vollständige private Chats.") }
+                } footer: { Text(AppLocalized.text("chat.chat_moderation.filters_apply_to_loaded", fallback: "Filter beziehen sich auf geladene Meldungen. Kein Zugriff auf vollständige private Chats.")) }
                 if let error = store.error {
                     Section {
                         SkydownStatePanel(title: store.resolutionConfirmed ? "Prüfergebnis gespeichert" : "Aktion nicht bestätigt",
                             message: store.resolutionConfirmed ? "Die Entscheidung wurde bestätigt. Die Übersicht konnte noch nicht aktualisiert werden. Lade sie erneut; bestätige die Entscheidung nicht nochmals."
                                 : error + "\n\nPrüfe den Serverstand, bevor du ein Prüfergebnis erneut bestätigst.",
                             colorScheme: scheme, tone: store.resolutionConfirmed ? .warning : .error)
-                        Button("Erneut laden") { Task { await store.load() } }
+                        Button(AppLocalized.text("shop.error.reload", fallback: "Erneut laden")) { Task { await store.load() } }
                     }
                 }
                 if store.loaded && !store.busy && store.error == nil && filtered.isEmpty {
@@ -72,15 +72,15 @@ struct ChatModerationView: View {
                     .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
                 }
                 if store.cursor != nil {
-                    Button("Weitere Meldungen laden") { Task { await store.load(more: true) } }
+                    Button(AppLocalized.text("chat.chat_moderation.load_more_reports", fallback: "Weitere Meldungen laden")) { Task { await store.load(more: true) } }
                 }
             }
             .scrollContentBackground(.hidden)
             .background(SkydownScreenBackground(colorScheme: scheme, world: .administration))
             .skydownNavigationChrome(colorScheme: scheme)
-            .navigationTitle("Chat-Meldungen")
+            .navigationTitle(AppLocalized.text("chat.chat_moderation.chat_reports", fallback: "Chat-Meldungen"))
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Schließen") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(AppLocalized.text("common.close", fallback: "Schließen")) { dismiss() } }
             }
             .skydownSelectionFeedback(trigger: showResolved)
             .animation(reduceMotion ? nil : SkydownMotion.statusTransition, value: showResolved)
@@ -124,9 +124,9 @@ private struct ChatReportDetailView: View {
                 message: "Nur der eingereichte Ausschnitt ist sichtbar. Eine Sperre betrifft den Chat, nicht Shop oder übrige App.", colorScheme: scheme)
                 .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
             Section {
-                Label("Prüfen → begründen → bestätigen", systemImage: "checklist")
+                Label(AppLocalized.text("chat.chat_moderation.review_justify_confirm", fallback: "Prüfen → begründen → bestätigen"), systemImage: "checklist")
                     .font(.inter(.subheadline).weight(.semibold))
-                Text("Deine Begründung ist zunächst ein Entwurf. Erst das bestätigte Prüfergebnis wird übermittelt.")
+                Text(AppLocalized.text("chat.chat_moderation.your_justification_is_a", fallback: "Deine Begründung ist zunächst ein Entwurf. Erst das bestätigte Prüfergebnis wird übermittelt."))
                     .font(.inter(.caption)).foregroundStyle(.secondary)
             }
             if store.busy {
@@ -138,12 +138,12 @@ private struct ChatReportDetailView: View {
                     colorScheme: scheme, tone: .error)
             }
             if let report = store.detail, report.id == reportID {
-                Section("Meldung") {
+                Section(AppLocalized.text("chat.chat_moderation.report", fallback: "Meldung")) {
                     Text(report.reason).textSelection(.enabled)
                     Text(report.createdAt, style: .date).foregroundStyle(.secondary)
                 }
-                Section("Übermittelter Ausschnitt · maximal 5 Nachrichten") {
-                    if report.excerpt.isEmpty { Text("Keine Nachrichten übermittelt.").foregroundStyle(.secondary) }
+                Section(AppLocalized.text("chat.chat_moderation.submitted_excerpt_up_to", fallback: "Übermittelter Ausschnitt · maximal 5 Nachrichten")) {
+                    if report.excerpt.isEmpty { Text(AppLocalized.text("chat.chat_moderation.no_messages_submitted", fallback: "Keine Nachrichten übermittelt.")).foregroundStyle(.secondary) }
                     ForEach(report.excerpt) { message in
                         VStack(alignment: .leading, spacing: 6) {
                             Text(message.fromReportedContact ? "Gemeldeter Kontakt" : "Meldende Person")
@@ -159,19 +159,19 @@ private struct ChatReportDetailView: View {
                     Section {
                         SkydownTextInput(title: "Begründung dokumentieren", text: $note, colorScheme: scheme,
                             placeholder: "Was wurde geprüft?", axis: .vertical, visibleLines: 3...6, showsKeyboardDone: false).disabled(store.busy)
-                        Text("\(note.utf16.count) / 500 · Noch nicht gespeichert")
+                        Text(AppLocalized.format("chat.chat_moderation.500_not_saved_yet", fallback: "%@ / 500 · Noch nicht gespeichert", "\(note.utf16.count)"))
                             .font(.inter(.caption)).foregroundStyle(note.utf16.count > 500 ? AppColors.error(for: scheme) : AppColors.secondaryText(for: scheme))
                         Group {
                             SkydownBrandActionButton(title: "Ohne Kontosperre abschließen", accent: AppColors.accent(for: scheme),
                                 colorScheme: scheme) { prepare("dismiss", report: report) }
-                            Button("Chatkonto sperren und abschließen", role: .destructive) { prepare("suspend", report: report) }
+                            Button(AppLocalized.text("chat.chat_moderation.block_chat_account_and", fallback: "Chatkonto sperren und abschließen"), role: .destructive) { prepare("suspend", report: report) }
                                 .frame(minHeight: SkydownActionTokens.minimumTarget)
                         }
                         .disabled(store.busy || note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || note.utf16.count > 500)
                     } header: {
-                        Text("Prüfergebnis")
+                        Text(AppLocalized.text("chat.chat_moderation.review_result", fallback: "Prüfergebnis"))
                     } footer: {
-                        Text("Eine Chatkontosperre verhindert neue Kontaktanfragen und Nachrichten dieses Kontos. Shop und übrige App bleiben unverändert. Entsperren benötigt derzeit Support.")
+                        Text(AppLocalized.text("chat.chat_moderation.a_chat_account_block", fallback: "Eine Chatkontosperre verhindert neue Kontaktanfragen und Nachrichten dieses Kontos. Shop und übrige App bleiben unverändert. Entsperren benötigt derzeit Support."))
                     }
                 } else {
                     Section(report.status == "resolved" ? "Abgeschlossen" : "Serverstatus prüfen") {
@@ -183,20 +183,20 @@ private struct ChatReportDetailView: View {
                     }
                 }
             }
-            Button("Stand neu laden") { Task { await store.open(id: reportID) } }.disabled(store.busy)
+            Button(AppLocalized.text("chat.chat_moderation.reload_status", fallback: "Stand neu laden")) { Task { await store.open(id: reportID) } }.disabled(store.busy)
         }
         .scrollContentBackground(.hidden)
         .background(SkydownScreenBackground(colorScheme: scheme, world: .administration))
         .scrollDismissesKeyboard(.interactively).skydownKeyboardDismissToolbar()
         .skydownNavigationChrome(colorScheme: scheme)
-        .navigationTitle("Meldung prüfen")
+        .navigationTitle(AppLocalized.text("chat.chat_moderation_report_card.review_report", fallback: "Meldung prüfen"))
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .interactiveDismissDisabled(store.busy || !note.isEmpty)
-        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Zurück", action: leave).disabled(store.busy) } }
+        .toolbar { ToolbarItem(placement: .cancellationAction) { Button(AppLocalized.text("videohub.viewer.back", fallback: "Zurück"), action: leave).disabled(store.busy) } }
         .task(id: reportID) { await store.open(id: reportID) }
         .onChange(of: store.accessRevision) { _, _ in note = ""; decision = nil; pendingLeave = nil; dismiss() }
-        .confirmationDialog("Prüfergebnis speichern?", isPresented: Binding(
+        .confirmationDialog(AppLocalized.text("chat.chat_moderation.save_review_result", fallback: "Prüfergebnis speichern?"), isPresented: Binding(
             get: { decision != nil }, set: { if !$0 { decision = nil } }
         ), titleVisibility: .visible) {
             if let pending = decision {
@@ -211,7 +211,7 @@ private struct ChatReportDetailView: View {
                 }
                 .disabled(store.busy)
             }
-            Button("Abbrechen", role: .cancel) { decision = nil }
+            Button(AppLocalized.text("common.cancel", fallback: "Abbrechen"), role: .cancel) { decision = nil }
         }
         .background(ChatWorkspaceDiscardConfirmation(pending: $pendingLeave, busy: store.busy,
             canDiscard: { $0.canDiscard(context: context, draft: note, busy: store.busy) },

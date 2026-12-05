@@ -86,7 +86,7 @@ struct ToastView: View {
                         )
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Hinweis schließen")
+                .accessibilityLabel(AppLocalized.text("toast.toast.close_hint", fallback: "Hinweis schließen"))
                 .skydownInteractiveFeedback()
             }
         }

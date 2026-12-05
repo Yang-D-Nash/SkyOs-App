@@ -20,6 +20,8 @@ import com.nash.skyos.ui.model.ManagedAccountEditorInput
 import com.nash.skyos.ui.theme.SkydownBodyCaptionTextStyle
 import com.nash.skyos.ui.theme.SkydownListTitleTextStyle
 import com.nash.skyos.ui.theme.SkydownSectionHeadlineTextStyle
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 /** Supplied selections/values only; permission filtering stays in the account editor. */
 @Composable
@@ -31,7 +33,7 @@ internal fun SettingsManagedRoleSelection(value: String, choices: List<Pair<Stri
 internal fun SettingsManagedPlanSelection(role: String, value: String, title: (String) -> String, summary: (String) -> String,
     enabled: Boolean, onChange: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
-        Text("KI-Kontingent · kein Abo-Kauf", style = SkydownSectionHeadlineTextStyle)
+        Text(stringResource(R.string.settings_managed_account_controls_ai_quota_not_a), style = SkydownSectionHeadlineTextStyle)
         val choices = ManagedAccountEditorInput.planChoices(role)
         val selected = ManagedAccountEditorInput.plan(role, value)
         if (choices.size == 1) Text(title(choices.first()), style = SkydownListTitleTextStyle)
@@ -44,7 +46,7 @@ internal fun SettingsManagedPlanSelection(role: String, value: String, title: (S
 internal fun SettingsManagedLimitFields(text: String, visual: String, agent: String, enabled: Boolean,
     onText: (String) -> Unit, onVisual: (String) -> Unit, onAgent: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
-        Text("Tageslimits · Entwurf", style = SkydownSectionHeadlineTextStyle)
+        Text(stringResource(R.string.settings_managed_account_controls_daily_limits_draft), style = SkydownSectionHeadlineTextStyle)
         @Composable fun field(title: String, value: String, onChange: (String) -> Unit) {
             val error = when (ManagedAccountEditorInput.issue(value)) {
                 ManagedAccountEditorInput.Issue.Required -> "Bitte ein Tageslimit eingeben."
@@ -56,7 +58,7 @@ internal fun SettingsManagedLimitFields(text: String, visual: String, agent: Str
                 isError = error != null, supportingText = error, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth())
         }
         field("Bot", text, onText); field("Visuals", visual, onVisual); field("Agent", agent, onAgent)
-        Text("Ganze Zahlen von 1 bis 100.000. Ungültige Eingaben werden nicht still durch Standardwerte ersetzt. Nutzungsgrenzen sind kein Eurodeckel.",
+        Text(stringResource(R.string.settings_managed_account_controls_whole_numbers_from_1),
             style = SkydownBodyCaptionTextStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -65,11 +67,11 @@ internal fun SettingsManagedLimitFields(text: String, visual: String, agent: Str
 internal fun SettingsManagedAccountSummary(savedRole: String, savedPlan: String, draftRole: String, draftPlan: String) {
     SkydownCard(appearance = SkydownPanelAppearance.Quiet, contentPadding = PaddingValues(16.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
-            Text("Gespeicherter Profilstand", style = SkydownBodyCaptionTextStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.settings_managed_account_controls_saved_profile_state), style = SkydownBodyCaptionTextStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text("$savedRole · $savedPlan", style = SkydownListTitleTextStyle)
-            Text("Dein Entwurf", style = SkydownBodyCaptionTextStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.settings_managed_account_controls_your_draft), style = SkydownBodyCaptionTextStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text("$draftRole · $draftPlan", style = SkydownListTitleTextStyle)
-            Text("Rolle und Kontingent sind keine Abo-Bestellung. Creator/Studio benötigen eine gültige serverbestätigte Berechtigung. Ein Speichervorgang kauft, kündigt oder erstattet kein Abo.",
+            Text(stringResource(R.string.settings_managed_account_controls_role_and_quota_are),
                 style = SkydownBodyCaptionTextStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }

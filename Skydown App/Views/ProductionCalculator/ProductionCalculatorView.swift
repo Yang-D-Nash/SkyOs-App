@@ -56,7 +56,7 @@ struct ProductionCalculatorView: View {
                 onPrimary: handlePrimaryAction
             )
         }
-        .navigationTitle("Produktionskalkulator")
+        .navigationTitle(AppLocalized.text("production_calculator.production_calculator.production_calculator", fallback: "Produktionskalkulator"))
         .navigationBarTitleDisplayMode(.inline)
         .skydownNavigationChrome(colorScheme: colorScheme)
         .toolbar {
@@ -95,7 +95,7 @@ struct ProductionCalculatorView: View {
                 )
             }
         }
-        .alert("Anfrage gesendet", isPresented: $showingLeadConfirmation) {
+        .alert(AppLocalized.text("production_calculator.production_calculator.request_sent", fallback: "Anfrage gesendet"), isPresented: $showingLeadConfirmation) {
             Button("OK", role: .cancel) {}
         } message: {
             Text(leadConfirmationMessage)
@@ -243,7 +243,7 @@ private struct ProductionCalculatorProgressHeader: View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
-                    Text("Brutto-Budget")
+                    Text(AppLocalized.text("production_calculator.production_calculator.gross_budget", fallback: "Brutto-Budget"))
                         .font(AppTypography.sectionEyebrow)
                         .textCase(.uppercase)
                         .foregroundColor(AppColors.accent(for: colorScheme))
@@ -431,7 +431,7 @@ private struct ProductionCalculatorQuestionHeader: View {
                     accent: AppColors.accentMystic(for: colorScheme)
                 )
             } else {
-                Text("Bereit für ein präzises Beratungsgespräch mit klarem Brutto-Richtwert, sauberem Kontext und ohne Kaufdruck.")
+                Text(AppLocalized.text("production_calculator.production_calculator.ready_for_a_focused", fallback: "Bereit für ein präzises Beratungsgespräch mit klarem Brutto-Richtwert, sauberem Kontext und ohne Kaufdruck."))
                     .font(AppTypography.editorialCaption)
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
@@ -617,11 +617,11 @@ private struct ProductionSegmentInsightCard: View {
                 )
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
-                Text("\(segment.badge)-Scope aktiv")
+                Text(AppLocalized.format("production_calculator.production_calculator.scope_active", fallback: "%@-Scope aktiv", "\(segment.badge)"))
                     .font(AppTypography.bodyCaption)
                     .foregroundColor(AppColors.text(for: colorScheme))
 
-                Text("Die nächsten Optionen, Brutto-Tagessätze und Kontaktfelder sind auf diesen Kontext abgestimmt.")
+                Text(AppLocalized.text("production_calculator.production_calculator.the_next_options_gross", fallback: "Die nächsten Optionen, Brutto-Tagessätze und Kontaktfelder sind auf diesen Kontext abgestimmt."))
                     .font(AppTypography.listMeta)
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
@@ -792,7 +792,7 @@ private struct ProductionShootDaysStep: View {
                     Text(ProductionPriceFormatter.euro(dayRate))
                         .font(AppTypography.metricLabel)
                         .foregroundColor(AppColors.text(for: colorScheme))
-                    Text("pro Drehtag · \(ProductionPricingDisclosure.vatIncludedShort)")
+                    Text(AppLocalized.format("production_calculator.production_calculator.per_shooting_day", fallback: "pro Drehtag · %@", "\(ProductionPricingDisclosure.vatIncludedShort)"))
                         .font(AppTypography.listMeta)
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 }
@@ -803,7 +803,7 @@ private struct ProductionShootDaysStep: View {
                     Text(ProductionPriceFormatter.euro(shootDaysPrice))
                         .font(AppTypography.metricLabel)
                         .foregroundColor(AppColors.accent(for: colorScheme))
-                    Text("Drehkosten")
+                    Text(AppLocalized.text("production_calculator.production_calculator.shooting_costs", fallback: "Drehkosten"))
                         .font(AppTypography.listMeta)
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                 }
@@ -1073,7 +1073,7 @@ private struct ProductionResultStep: View {
                     colorScheme: colorScheme
                 )
 
-                Text("\(ProductionPricingDisclosure.grossEstimateDetail) Im kostenlosen Briefing kann der Scope bewusst schlanker oder hochwertiger geplant werden.")
+                Text(AppLocalized.format("production_calculator.production_calculator.in_the_free_briefing", fallback: "%@ Im kostenlosen Briefing kann der Scope bewusst schlanker oder hochwertiger geplant werden.", "\(ProductionPricingDisclosure.grossEstimateDetail)"))
                     .font(AppTypography.editorialCaption)
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
@@ -1096,7 +1096,7 @@ private struct ProductionResultStep: View {
             ProductionBudgetComfortCard(colorScheme: colorScheme)
 
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
-                Text("Brutto-Preisaufschlüsselung")
+                Text(AppLocalized.text("production_calculator.production_calculator.gross_price_breakdown", fallback: "Brutto-Preisaufschlüsselung"))
                     .font(AppTypography.cardTitle)
                     .foregroundColor(AppColors.text(for: colorScheme))
 
@@ -1158,10 +1158,10 @@ private struct ProductionBudgetComfortCard: View {
                     )
 
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingHairline) {
-                    Text("Budget bleibt formbar")
+                    Text(AppLocalized.text("production_calculator.production_calculator.budget_stays_flexible", fallback: "Budget bleibt formbar"))
                         .font(AppTypography.cardTitle)
                         .foregroundColor(AppColors.text(for: colorScheme))
-                    Text("Der Kalkulator startet das Gespräch. Final wird nach Aufwand, Location, Nutzungsrechten und Prioritäten angepasst.")
+                    Text(AppLocalized.text("production_calculator.production_calculator.the_calculator_starts_the", fallback: "Der Kalkulator startet das Gespräch. Final wird nach Aufwand, Location, Nutzungsrechten und Prioritäten angepasst."))
                         .font(AppTypography.listMeta)
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
                         .fixedSize(horizontal: false, vertical: true)
@@ -1220,7 +1220,7 @@ private struct ProductionNextStepsCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {
-            Text("Was danach passiert")
+            Text(AppLocalized.text("production_calculator.production_calculator.what_happens_next", fallback: "Was danach passiert"))
                 .font(AppTypography.cardTitle)
                 .foregroundColor(AppColors.text(for: colorScheme))
 
@@ -1481,7 +1481,7 @@ private struct ProductionCalculatorStickyCTA: View {
                     }
                     .buttonStyle(.plain)
                     .skydownTactileAction()
-                    .accessibilityLabel("Zurück")
+                    .accessibilityLabel(AppLocalized.text("videohub.viewer.back", fallback: "Zurück"))
                 }
             }
 

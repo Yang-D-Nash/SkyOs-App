@@ -15,7 +15,7 @@ struct OwnerHubView: View {
                     title: AppLocalized.text("owner.hub.title", fallback: "Owner hub"),
                     message: AppLocalized.text("owner.hub.subtitle", fallback: "Health, growth, quality, and release at a glance."),
                     world: .administration, role: .workspace) {
-                    Label("Öffnen ist noch keine Systemänderung", systemImage: "lock.shield")
+                    Label(AppLocalized.text("settings.owner_hub.opening_doesn_t_change", fallback: "Öffnen ist noch keine Systemänderung"), systemImage: "lock.shield")
                         .font(.inter(.caption))
                         .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                         .fixedSize(horizontal: false, vertical: true)
@@ -29,10 +29,10 @@ struct OwnerHubView: View {
                     Text(AppLocalized.text("owner.hub.briefing.body", fallback: "Opens AI → Agent with a structured briefing in the draft. Tap compose to send, refine the reply, then capture follow-ups in Tasks or Notes from the productivity dock—or reminders from Home."))
                         .font(.inter(.footnote))
                         .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                    Label("Öffnet nur einen Entwurf. Erst dein Senden startet die Anfrage und kann Kontingent verbrauchen.", systemImage: "square.and.pencil")
+                    Label(AppLocalized.text("settings.owner_hub.only_opens_a_draft", fallback: "Öffnet nur einen Entwurf. Erst dein Senden startet die Anfrage und kann Kontingent verbrauchen."), systemImage: "square.and.pencil")
                         .font(.inter(.footnote)).foregroundStyle(.secondary)
                     if onOpenAgentWithPrompt == nil {
-                        Text("Der Agent-Einstieg ist für diesen Zugang gerade nicht verfügbar. Die Übersicht ändert keine Freigaben.")
+                        Text(AppLocalized.text("settings.owner_hub.the_agent_entry_is", fallback: "Der Agent-Einstieg ist für diesen Zugang gerade nicht verfügbar. Die Übersicht ändert keine Freigaben."))
                             .font(.inter(.footnote)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
                     }
                     Divider()
@@ -61,7 +61,7 @@ struct OwnerHubView: View {
                     Text(AppLocalized.text("owner.hub.roadmap.title", fallback: "Next on the roadmap"))
                         .font(.inter(.subheadline).weight(.semibold))
                         .foregroundColor(AppColors.text(for: colorScheme))
-                    Text("Geplant · noch nicht aktiv").font(.inter(.caption)).foregroundStyle(.secondary)
+                    Text(AppLocalized.text("settings.owner_hub.planned_not_active_yet", fallback: "Geplant · noch nicht aktiv")).font(.inter(.caption)).foregroundStyle(.secondary)
                     Label(
                         AppLocalized.text("owner.hub.roadmap.action_queue", fallback: "Action queue — apply agent suggestions to tasks & notes"),
                         systemImage: "checklist"
@@ -107,7 +107,7 @@ struct OwnerHubView: View {
                     subtitleKey: "owner.hub.card.release.subtitle", subtitleFallback: "Ship cadence", accent: AppColors.accentMystic(for: colorScheme))
             }
         } label: {
-            Label("Kennzahlen · noch nicht angebunden", systemImage: "chart.bar")
+            Label(AppLocalized.text("settings.owner_hub.metrics_not_connected_yet", fallback: "Kennzahlen · noch nicht angebunden"), systemImage: "chart.bar")
                 .font(.inter(.subheadline).weight(.semibold)).frame(minHeight: 44)
         }
         .padding(14).background(AppColors.cardBackground(for: colorScheme), in: RoundedRectangle(cornerRadius: SkydownLayout.elevatedPanelRadius))
@@ -152,7 +152,7 @@ private struct OwnerHubMetricCard: View {
             Text(AppLocalized.text("owner.hub.metric.placeholder", fallback: "—"))
                 .font(.inter(.title).weight(.bold))
                 .foregroundColor(AppColors.text(for: colorScheme))
-            Text("Noch kein Messwert").font(.inter(.caption)).foregroundStyle(.secondary)
+            Text(AppLocalized.text("settings.owner_hub.no_measurement_yet", fallback: "Noch kein Messwert")).font(.inter(.caption)).foregroundStyle(.secondary)
         }
         .padding(12)
         .frame(maxWidth: .infinity, minHeight: 120, alignment: .topLeading)

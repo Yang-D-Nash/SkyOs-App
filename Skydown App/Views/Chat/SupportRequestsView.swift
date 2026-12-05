@@ -41,7 +41,7 @@ struct SupportRequestsView: View {
                         role: .muted, isEnabled: !store.busy, isLoading: store.busy && !store.loaded,
                         action: { Task { await store.load() } }
                     )
-                    Link("Alternativ per E-Mail kontaktieren", destination: URL(string: "mailto:skydownent@gmail.com")!)
+                    Link(AppLocalized.text("chat.support_requests.contact_by_email_instead", fallback: "Alternativ per E-Mail kontaktieren"), destination: URL(string: "mailto:skydownent@gmail.com")!)
                         .frame(minHeight: SkydownActionTokens.minimumTarget)
                 }
                 .listRowBackground(Color.clear)
@@ -66,7 +66,7 @@ struct SupportRequestsView: View {
                     .listRowBackground(Color.clear)
             }
             Section {
-                Text("Letzte 30 Anfragen, manuell aktualisiert. Nachrichten nach Übernahme; noch keine automatische Aktualisierung, Push- oder Wartezeitgarantie.")
+                Text(AppLocalized.text("chat.support_requests.last_30_requests_updated", fallback: "Letzte 30 Anfragen, manuell aktualisiert. Nachrichten nach Übernahme; noch keine automatische Aktualisierung, Push- oder Wartezeitgarantie."))
                     .font(.inter(.footnote)).foregroundStyle(.secondary)
             }
         }
@@ -82,12 +82,12 @@ struct SupportRequestsView: View {
         .navigationDestination(isPresented: $opening) {
             if let selected { SupportConversationView(uid: uid, item: selected, world: world).id(uid + selected.id) }
         }
-        .confirmationDialog("Anfrage schließen?", isPresented: Binding(get: { closing != nil }, set: { if !$0 { closing = nil } }), titleVisibility: .visible) {
+        .confirmationDialog(AppLocalized.text("chat.support_requests.close_request", fallback: "Anfrage schließen?"), isPresented: Binding(get: { closing != nil }, set: { if !$0 { closing = nil } }), titleVisibility: .visible) {
             if let item = closing {
-                Button("Anfrage schließen", role: .destructive) { closing = nil; Task { await store.change("close", item: item) } }
+                Button(AppLocalized.text("chat.support_request_card.close_request", fallback: "Anfrage schließen"), role: .destructive) { closing = nil; Task { await store.change("close", item: item) } }
             }
-            Button("Abbrechen", role: .cancel) { closing = nil }
-        } message: { Text("Die Anfrage wird geschlossen. Der vorhandene Verlauf wird dadurch nicht gelöscht.") }
+            Button(AppLocalized.text("common.cancel", fallback: "Abbrechen"), role: .cancel) { closing = nil }
+        } message: { Text(AppLocalized.text("chat.support_requests.the_request_will_be", fallback: "Die Anfrage wird geschlossen. Der vorhandene Verlauf wird dadurch nicht gelöscht.")) }
         .sheet(isPresented: $composing) {
             SupportRequestDraftForm(title: $title, details: $details, wantsLive: $wantsLive, busy: store.busy, error: store.error,
                 onSend: {

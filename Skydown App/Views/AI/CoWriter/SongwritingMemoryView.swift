@@ -27,7 +27,7 @@ struct SongwritingMemoryView: View {
         NavigationStack {
             List {
                 Section {
-                    Text("Der Co-Writer nutzt dein Stil-Profil und sucht pro Anfrage bis zu 6 passende Einträge aus deiner Bibliothek heraus. Nur Text wird gespeichert, keine Fotos oder Aufnahmen.")
+                    Text(AppLocalized.text("ai.songwriting_memory.the_co_writer_uses", fallback: "Der Co-Writer nutzt dein Stil-Profil und sucht pro Anfrage bis zu 6 passende Einträge aus deiner Bibliothek heraus. Nur Text wird gespeichert, keine Fotos oder Aufnahmen."))
                         .font(.inter(.footnote))
                         .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                 }
@@ -39,14 +39,14 @@ struct SongwritingMemoryView: View {
             }
             .searchable(text: $query, prompt: "Bibliothek durchsuchen")
             .refreshable { await model.reload() }
-            .navigationTitle("Dein Gedächtnis")
+            .navigationTitle(AppLocalized.text("ai.songwriting_co_writer.your_memory", fallback: "Dein Gedächtnis"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Schließen", systemImage: "xmark") { dismiss() }.labelStyle(.iconOnly)
+                    Button(AppLocalized.text("common.close", fallback: "Schließen"), systemImage: "xmark") { dismiss() }.labelStyle(.iconOnly)
                 }
                 ToolbarItem(placement: .primaryAction) {
-                    Button("Eintrag hinzufügen", systemImage: "plus") { editing = .init(entry: nil) }
+                    Button(AppLocalized.text("ai.songwriting_memory.add_entry", fallback: "Eintrag hinzufügen"), systemImage: "plus") { editing = .init(entry: nil) }
                         .labelStyle(.iconOnly)
                         .disabled(model.isFull || model.isSaving)
                 }
@@ -61,12 +61,12 @@ struct SongwritingMemoryView: View {
         .sheet(isPresented: $editingProfile) {
             SongwritingProfileEditor(model: model).skydownSheet(.form)
         }
-        .confirmationDialog("Ganze Bibliothek löschen?", isPresented: $confirmClearLibrary, titleVisibility: .visible) {
-            Button("Alles löschen", role: .destructive) { Task { await model.clearLibrary() } }
-        } message: { Text("Alle Einträge werden endgültig gelöscht. Dein Stil-Profil bleibt.") }
-        .confirmationDialog("Stil-Profil löschen?", isPresented: $confirmClearProfile, titleVisibility: .visible) {
-            Button("Löschen", role: .destructive) { Task { await model.clearProfile() } }
-        } message: { Text("Der Co-Writer schreibt danach wieder ohne deinen Stil, bis du ihn neu lernen lässt.") }
+        .confirmationDialog(AppLocalized.text("ai.songwriting_memory.delete_entire_library", fallback: "Ganze Bibliothek löschen?"), isPresented: $confirmClearLibrary, titleVisibility: .visible) {
+            Button(AppLocalized.text("ai.songwriting_memory.delete_all", fallback: "Alles löschen"), role: .destructive) { Task { await model.clearLibrary() } }
+        } message: { Text(AppLocalized.text("ai.songwriting_memory.all_entries_will_be", fallback: "Alle Einträge werden endgültig gelöscht. Dein Stil-Profil bleibt.")) }
+        .confirmationDialog(AppLocalized.text("ai.songwriting_memory.delete_style_profile", fallback: "Stil-Profil löschen?"), isPresented: $confirmClearProfile, titleVisibility: .visible) {
+            Button(AppLocalized.text("common.delete", fallback: "Löschen"), role: .destructive) { Task { await model.clearProfile() } }
+        } message: { Text(AppLocalized.text("ai.songwriting_memory.the_co_writer_will", fallback: "Der Co-Writer schreibt danach wieder ohne deinen Stil, bis du ihn neu lernen lässt.")) }
     }
 
     @ViewBuilder private var profileSection: some View {
@@ -75,16 +75,16 @@ struct SongwritingMemoryView: View {
                 Text(profile.text)
                     .font(.inter(.subheadline))
                     .lineLimit(8)
-                Button("Bearbeiten", systemImage: "pencil") { editingProfile = true }
-                Button("Profil löschen", systemImage: "trash", role: .destructive) { confirmClearProfile = true }
+                Button(AppLocalized.text("common.edit", fallback: "Bearbeiten"), systemImage: "pencil") { editingProfile = true }
+                Button(AppLocalized.text("ai.songwriting_memory.delete_profile", fallback: "Profil löschen"), systemImage: "trash", role: .destructive) { confirmClearProfile = true }
             } else {
-                Text("Noch kein Stil gelernt. Wähle im Co-Writer „Mein Stil“ und füge ein paar eigene Zeilen ein.")
+                Text(AppLocalized.text("ai.songwriting_memory.no_style_learned_yet", fallback: "Noch kein Stil gelernt. Wähle im Co-Writer „Mein Stil“ und füge ein paar eigene Zeilen ein."))
                     .font(.inter(.footnote))
                     .foregroundStyle(AppColors.secondaryText(for: colorScheme))
             }
         } header: {
             HStack {
-                Text("Stil-Profil")
+                Text(AppLocalized.text("ai.songwriting_memory.style_profile", fallback: "Stil-Profil"))
                 Spacer()
                 if let date = model.profile?.updatedAt {
                     Text(date.formatted(.relative(presentation: .named))).lineLimit(1)
@@ -96,7 +96,7 @@ struct SongwritingMemoryView: View {
     @ViewBuilder private var librarySection: some View {
         Section {
             if model.entries.isEmpty && !model.isLoading {
-                Text("Noch leer. Sichere Ergebnisse mit „In meine Bibliothek“ oder füge eigene Texte, Ideen und Notizen über + hinzu.")
+                Text(AppLocalized.text("ai.songwriting_memory.still_empty_save_results", fallback: "Noch leer. Sichere Ergebnisse mit „In meine Bibliothek“ oder füge eigene Texte, Ideen und Notizen über + hinzu."))
                     .font(.inter(.footnote))
                     .foregroundStyle(AppColors.secondaryText(for: colorScheme))
             }
@@ -116,22 +116,22 @@ struct SongwritingMemoryView: View {
                     .foregroundStyle(AppColors.text(for: colorScheme))
                 }
                 .swipeActions {
-                    Button("Löschen", systemImage: "trash", role: .destructive) { Task { await model.delete(entry) } }
+                    Button(AppLocalized.text("common.delete", fallback: "Löschen"), systemImage: "trash", role: .destructive) { Task { await model.delete(entry) } }
                 }
             }
             if !model.entries.isEmpty {
-                Button("Ganze Bibliothek löschen", systemImage: "trash", role: .destructive) { confirmClearLibrary = true }
+                Button(AppLocalized.text("ai.songwriting_memory.delete_entire_library_2", fallback: "Ganze Bibliothek löschen"), systemImage: "trash", role: .destructive) { confirmClearLibrary = true }
                     .disabled(model.isSaving)
             }
         } header: {
             HStack {
-                Text("Bibliothek")
+                Text(AppLocalized.text("ai.songwriting_memory.library", fallback: "Bibliothek"))
                 Spacer()
                 Text(model.countLabel).monospacedDigit().lineLimit(1)
             }
         } footer: {
             if model.isFull {
-                Text("Deine Bibliothek ist voll. Lösche alte Einträge oder wechsle den Tarif für mehr Platz.")
+                Text(AppLocalized.text("ai.songwriting_memory.your_library_is_full", fallback: "Deine Bibliothek ist voll. Lösche alte Einträge oder wechsle den Tarif für mehr Platz."))
             }
         }
     }
@@ -155,32 +155,32 @@ private struct SongwritingMemoryEntryEditor: View {
     var body: some View {
         NavigationStack {
             Form {
-                Picker("Art", selection: $kind) {
+                Picker(AppLocalized.text("ai.songwriting_memory.type", fallback: "Art"), selection: $kind) {
                     ForEach(CoWriterLibraryEntry.Kind.allCases) { Label($0.title, systemImage: $0.systemImage).tag($0) }
                 }
-                TextField("Titel (optional)", text: Binding(get: { title }, set: { title = String($0.prefix(CoWriterLibraryEntry.titleMax)) }))
+                TextField(AppLocalized.text("ai.songwriting_memory.title_optional", fallback: "Titel (optional)"), text: Binding(get: { title }, set: { title = String($0.prefix(CoWriterLibraryEntry.titleMax)) }))
                 Section {
-                    TextField("Dein Text, deine Idee oder Notiz", text: Binding(get: { text },
+                    TextField(AppLocalized.text("ai.songwriting_memory.your_text_idea_or", fallback: "Dein Text, deine Idee oder Notiz"), text: Binding(get: { text },
                               set: { text = String($0.prefix(CoWriterLibraryEntry.textMax)) }), axis: .vertical)
                         .lineLimit(6...16)
                 } footer: {
                     Text("\(text.count)/\(CoWriterLibraryEntry.textMax)").monospacedDigit()
                 }
                 Section {
-                    TextField("Tags, mit Komma getrennt (z. B. nacht, hamburg)", text: $tags)
+                    TextField(AppLocalized.text("ai.songwriting_memory.tags_separated_by_commas", fallback: "Tags, mit Komma getrennt (z. B. nacht, hamburg)"), text: $tags)
                         .textInputAutocapitalization(.never)
                 } footer: {
-                    Text("Tags helfen dem Co-Writer, den Eintrag zur passenden Anfrage zu finden.")
+                    Text(AppLocalized.text("ai.songwriting_memory.tags_help_the_co", fallback: "Tags helfen dem Co-Writer, den Eintrag zur passenden Anfrage zu finden."))
                 }
                 if let message = model.errorMessage { Text(message).font(.inter(.footnote)).foregroundStyle(.secondary) }
             }
             .navigationTitle(existing == nil ? "Neuer Eintrag" : "Eintrag")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Abbrechen") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(AppLocalized.text("common.cancel", fallback: "Abbrechen")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     if model.isSaving { ProgressView() } else {
-                        Button("Sichern") {
+                        Button(AppLocalized.text("ai.songwriting_memory.save", fallback: "Sichern")) {
                             let parsed = tags.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
                             Task {
                                 if await model.save(existing, kind: kind, title: title, text: text, tags: Array(parsed.prefix(8))) { dismiss() }
@@ -208,20 +208,20 @@ private struct SongwritingProfileEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Stil-Profil", text: Binding(get: { text }, set: { text = String($0.prefix(4000)) }), axis: .vertical)
+                    TextField(AppLocalized.text("ai.songwriting_memory.style_profile", fallback: "Stil-Profil"), text: Binding(get: { text }, set: { text = String($0.prefix(4000)) }), axis: .vertical)
                         .lineLimit(8...24)
                 } footer: {
-                    Text("Korrigiere, was nicht stimmt, z. B. Themen oder Tabus. Eine neue Stil-Analyse ergänzt dieses Profil, statt es zu ersetzen.")
+                    Text(AppLocalized.text("ai.songwriting_memory.correct_what_s_wrong", fallback: "Korrigiere, was nicht stimmt, z. B. Themen oder Tabus. Eine neue Stil-Analyse ergänzt dieses Profil, statt es zu ersetzen."))
                 }
                 if let message = model.errorMessage { Text(message).font(.inter(.footnote)).foregroundStyle(.secondary) }
             }
-            .navigationTitle("Stil-Profil")
+            .navigationTitle(AppLocalized.text("ai.songwriting_memory.style_profile", fallback: "Stil-Profil"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Abbrechen") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(AppLocalized.text("common.cancel", fallback: "Abbrechen")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     if model.isSaving { ProgressView() } else {
-                        Button("Sichern") { Task { if await model.saveProfile(text) { dismiss() } } }
+                        Button(AppLocalized.text("ai.songwriting_memory.save", fallback: "Sichern")) { Task { if await model.saveProfile(text) { dismiss() } } }
                             .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
                 }

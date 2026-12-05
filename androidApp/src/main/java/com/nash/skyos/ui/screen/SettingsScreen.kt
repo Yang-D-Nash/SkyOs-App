@@ -2252,13 +2252,13 @@ fun SettingsScreen(
                 )
 
                 Text(
-                    text = "AI Studio Ideen & Inspiration (Owner)",
+                    text = stringResource(R.string.settings_ai_studio_ideas_inspiration),
                     modifier = Modifier.padding(top = 12.dp),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    text = "Nur Published-Einträge gehen in den Agent-Kontext. Hier pflegst du kreative Richtungen und aktuelle Inspiration.",
+                    text = stringResource(R.string.settings_only_published_entries_go),
                     modifier = Modifier.padding(top = 4.dp),
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
                     style = MaterialTheme.typography.bodySmall,
@@ -5405,7 +5405,7 @@ private fun AdminManagedUserCard(
                     val role = UserRole.entries.firstOrNull { it.rawValue == raw }
                     if (role != null && !isSaving && !isCurrentUser && !user.isPlatformOwner && (role != UserRole.Owner || canAssignOwnerRoleToUser)) selectedRole = raw
                 }
-                Text("Ein Rollenwechsel setzt die vorgeschlagenen Limits und das Kontingent zurück. Bestehende bezahlte Abos werden dadurch nicht gekündigt.", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.settings_changing_the_role_resets), style = MaterialTheme.typography.bodySmall)
 
                 if (user.isPlatformOwner) {
                     Text(

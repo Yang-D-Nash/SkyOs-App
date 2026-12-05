@@ -51,7 +51,7 @@ struct ProductionPackageView: View {
                                     }
                                 }
                             }
-                            DisclosureGroup("Was im Paket nicht enthalten ist") {
+                            DisclosureGroup(AppLocalized.text("production_calculator.production_package.what_the_package_doesn", fallback: "Was im Paket nicht enthalten ist")) {
                                 ForEach(catalog.inJedemPaket, id: \.titel) { condition in
                                     VStack(alignment: .leading) {
                                         Text(condition.titel).bold()
@@ -99,18 +99,18 @@ struct ProductionPackageView: View {
             }
             Text(package.name).font(AppTypography.cardTitle).accessibilityAddTraits(.isHeader)
             HStack(alignment: .firstTextBaseline, spacing: 5) {
-                if package.ab { Text("ab").italic().font(.inter(.caption)) }
+                if package.ab { Text(AppLocalized.text("production_calculator.production_package.from", fallback: "ab")).italic().font(.inter(.caption)) }
                 Text(package.amount).font(AppTypography.figure)
             }
             if !package.steuer.isEmpty {
                 Text(package.steuer).font(.inter(.caption)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
             }
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-                Text("Du bekommst").bold()
+                Text(AppLocalized.text("production_calculator.production_package.you_get", fallback: "Du bekommst")).bold()
                 Text(package.lieferung)
             }
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-                Text("Umfang").bold()
+                Text(AppLocalized.text("production_calculator.production_package.scope", fallback: "Umfang")).bold()
                 Text(package.umfang)
                 Text("Korrekturen: \(package.korrekturen == "–" ? "wird im konkreten Angebot festgelegt" : package.korrekturen)")
                 if !package.hinweis.isEmpty { Text(package.hinweis).font(.inter(.footnote)) }
@@ -118,7 +118,7 @@ struct ProductionPackageView: View {
             if let select {
                 SkydownBrandActionButton(title: "Paket auswählen", accent: AppColors.accent(for: colorScheme),
                                          colorScheme: colorScheme, action: select)
-                    .accessibilityLabel("Paket auswählen: \(package.name)")
+                    .accessibilityLabel(AppLocalized.format("production_calculator.production_package.select_package", fallback: "Paket auswählen: %@", "\(package.name)"))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

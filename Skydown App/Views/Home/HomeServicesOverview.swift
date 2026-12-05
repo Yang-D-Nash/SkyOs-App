@@ -193,7 +193,7 @@ struct HomeServicesOverview: View {
                         .fixedSize(horizontal: false, vertical: true)
                     if chapter == .studio {
                         VStack(alignment: .leading, spacing: 8) {
-                            Label("Recording · Yang D. Nash (Inhaber)", systemImage: "mic")
+                            Label(AppLocalized.text("home.home_services_overview.recording_yang_d_nash", fallback: "Recording · Yang D. Nash (Inhaber)"), systemImage: "mic")
                             Label("Mixing & Mastering · Nicma", systemImage: "slider.horizontal.3")
                         }
                         .font(.inter(.subheadline).weight(.medium))
@@ -233,7 +233,7 @@ struct HomeServicesOverview: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     if chapter == .studio, onOpenStudio != nil {
-                        Button("Eigenes Projekt vorbereiten") { showsProjectDraft = true }
+                        Button(AppLocalized.text("home.home_services_overview.prepare_your_own_project", fallback: "Eigenes Projekt vorbereiten")) { showsProjectDraft = true }
                             .font(.inter(.subheadline))
                             .frame(minHeight: SkydownLayout.minimumTouchTarget)
                             .accessibilityIdentifier("home.services.prepare_studio_project")

@@ -32,18 +32,18 @@ struct SubmitSectionView: View {
                 action: { showConfirmationDialog = true }
             )
             .confirmationDialog(
-                "Bestätigung senden",
+                AppLocalized.text("cart.submit_section.send_confirmation", fallback: "Bestätigung senden"),
                 isPresented: $showConfirmationDialog,
                 titleVisibility: .visible
             ) {
-                Button("Einverstanden") {
+                Button(AppLocalized.text("cart.submit_section.agree", fallback: "Einverstanden")) {
                     Task {
                         await submitAction()
                     }
                 }
-                Button("Abbrechen", role: .cancel) {}
+                Button(AppLocalized.text("common.cancel", fallback: "Abbrechen"), role: .cancel) {}
             } message: {
-                Text("Sie werden in den nächsten Minuten per E-Mail oder WhatsApp kontaktiert.")
+                Text(AppLocalized.text("cart.submit_section.you_will_be_contacted", fallback: "Sie werden in den nächsten Minuten per E-Mail oder WhatsApp kontaktiert."))
             }
         }
     }

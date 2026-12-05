@@ -51,6 +51,8 @@ import com.nash.skyos.model.catalog.CategoryReferenceSummary
 import java.util.UUID
 import com.nash.skyos.ui.model.CatalogEditorAttempt
 import com.nash.skyos.ui.model.CatalogImageDraftCheckpoint
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 /** Only a confirmed save callback closes the editor; never infer success from busy=false. */
 @Composable
@@ -93,7 +95,7 @@ fun MerchCategoryMaintenance(categories: List<MerchMaintenanceCategory>, busy: B
     }
     VideoDisclosureSection("Kategorien pflegen · ${categories.size}", expanded, { expanded = !expanded }) {
         Column {
-            TextButton(onClick = { open(MerchMaintenanceCategory(UUID.randomUUID().toString(), "", false), true) }, enabled = !busy) { Text("Kategorie anlegen") }
+            TextButton(onClick = { open(MerchMaintenanceCategory(UUID.randomUUID().toString(), "", false), true) }, enabled = !busy) { Text(stringResource(R.string.merch_category_maintenance_create_category)) }
             categories.forEach { category -> TextButton(onClick = { open(category, false) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
                 Text("${category.sortOrder} · ${category.name}" + if (!category.visible) " · ausgeblendet" else "")
             } }
@@ -116,7 +118,7 @@ fun MerchCategoryMaintenance(categories: List<MerchMaintenanceCategory>, busy: B
             Surface(Modifier.fillMaxSize()) {
                 Column(Modifier.fillMaxSize().skydownAtmosphereBackground(world = SkydownAtmosphereWorld.Shop).safeDrawingPadding().imePadding()
                     .verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    TextButton(onClick = { dismiss() }, enabled = !busy) { Text("Abbrechen") }
+                    TextButton(onClick = { dismiss() }, enabled = !busy) { Text(stringResource(R.string.video_action_cancel)) }
                     SkydownCinemaHorizon(world = SkydownAtmosphereWorld.Shop)
                     SkydownWorkspaceHeader(section = "Shop · Kategorien", title = if (creating) "Neue Kategorie" else "Kategorie bearbeiten",
                         message = "Name, Bild und Reihenfolge gestalten deinen Katalog. Sichtbarkeit vor dem Speichern prüfen.", world = SkydownAtmosphereWorld.Shop)
@@ -129,8 +131,8 @@ fun MerchCategoryMaintenance(categories: List<MerchMaintenanceCategory>, busy: B
                         modifier = Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(10.dp)))
                     TextButton(onClick = { endEditing(); pickedFor = original.id
                         pickedCheckpoint = CatalogImageDraftCheckpoint(CatalogEditorAttempt(original.id, editorToken), image)
-                        picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, enabled = !busy) { Text("Kategoriebild auswählen") }
-                    Text("Der Upload startet sofort. Die Kategorie ändert sich erst beim Speichern; unzugeordnete Bilder können im Speicher verbleiben.", style = MaterialTheme.typography.bodySmall)
+                        picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, enabled = !busy) { Text(stringResource(R.string.merch_category_maintenance_choose_category_image)) }
+                    Text(stringResource(R.string.merch_category_maintenance_the_upload_starts_immediately), style = MaterialTheme.typography.bodySmall)
                     SkydownPremiumTextField(image, { image = it }, label = "HTTPS-Bildadresse", enabled = !busy, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth())
                     SkydownPremiumTextField(order, { order = it }, label = "Sortierung · kleinere Zahl zuerst", enabled = !busy,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
@@ -138,7 +140,7 @@ fun MerchCategoryMaintenance(categories: List<MerchMaintenanceCategory>, busy: B
                     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = visible,
                         enabled = !busy && summary.complete, role = Role.Switch, onValueChange = { visible = it }),
                         verticalAlignment = Alignment.CenterVertically) {
-                        Text("In der App sichtbar", Modifier.weight(1f))
+                        Text(stringResource(R.string.merch_category_maintenance_visible_in_the_app), Modifier.weight(1f))
                         Switch(visible, onCheckedChange = null, enabled = !busy && summary.complete,
                             modifier = Modifier.clearAndSetSemantics {})
                     }
@@ -156,14 +158,14 @@ fun MerchCategoryMaintenance(categories: List<MerchMaintenanceCategory>, busy: B
                 }
             }
             pendingHide?.let { submitted -> AlertDialog(onDismissRequest = { pendingHide = null },
-                title = { Text("Kategorie mit ihren Pieces ausblenden?") },
+                title = { Text(stringResource(R.string.merch_category_maintenance_hide_category_with_its)) },
                 text = { Text("Zugeordnete Pieces verschwinden aus dem Kundenshop. Produkte, Zuordnungen und Bestellungen werden nicht gelöscht. " + summary.message) },
-                confirmButton = { TextButton(onClick = { pendingHide = null; persist(submitted) }, enabled = !busy && summary.complete) { Text("Kategorie ausblenden") } },
-                dismissButton = { TextButton(onClick = { pendingHide = null }) { Text("Weiter bearbeiten") } }) }
-            if (confirmDiscard) AlertDialog(onDismissRequest = { confirmDiscard = false }, title = { Text("Änderungen verwerfen?") },
-                text = { Text("Bereits hochgeladene Bilder werden dadurch nicht aus dem Speicher gelöscht.") },
-                confirmButton = { TextButton(onClick = { confirmDiscard = false; selected = null }) { Text("Verwerfen") } },
-                dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text("Weiter bearbeiten") } })
+                confirmButton = { TextButton(onClick = { pendingHide = null; persist(submitted) }, enabled = !busy && summary.complete) { Text(stringResource(R.string.merch_category_maintenance_hide_category)) } },
+                dismissButton = { TextButton(onClick = { pendingHide = null }) { Text(stringResource(R.string.project_draft_keep)) } }) }
+            if (confirmDiscard) AlertDialog(onDismissRequest = { confirmDiscard = false }, title = { Text(stringResource(R.string.merch_category_maintenance_discard_changes)) },
+                text = { Text(stringResource(R.string.merch_category_maintenance_images_already_uploaded_are)) },
+                confirmButton = { TextButton(onClick = { confirmDiscard = false; selected = null }) { Text(stringResource(R.string.settings_membership_ops_reject)) } },
+                dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text(stringResource(R.string.project_draft_keep)) } })
         }
     }
 }

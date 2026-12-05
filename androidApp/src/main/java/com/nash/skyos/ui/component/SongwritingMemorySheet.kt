@@ -48,6 +48,8 @@ import com.nash.skyos.data.CoWriterLibraryEntry
 import com.nash.skyos.data.CoWriterLibraryKind
 import com.nash.skyos.data.CoWriterStyleProfile
 import com.nash.skyos.ui.viewmodel.SongwritingMemoryViewModel
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 private sealed interface MemoryScreen {
     data object List : MemoryScreen
@@ -98,17 +100,17 @@ fun SongwritingMemorySheet(
         }
     }
     if (confirmClearLibrary) AlertDialog(onDismissRequest = { confirmClearLibrary = false },
-        title = { Text("Ganze Bibliothek löschen?") },
-        text = { Text("Alle Einträge werden endgültig gelöscht. Dein Stil-Profil bleibt.") },
+        title = { Text(stringResource(R.string.songwriting_memory_sheet_delete_entire_library)) },
+        text = { Text(stringResource(R.string.songwriting_memory_sheet_all_entries_will_be)) },
         confirmButton = { TextButton(onClick = { confirmClearLibrary = false; model.clearLibrary() }) {
-            Text("Alles löschen", color = MaterialTheme.colorScheme.error) } },
-        dismissButton = { TextButton(onClick = { confirmClearLibrary = false }) { Text("Abbrechen") } })
+            Text(stringResource(R.string.songwriting_memory_sheet_delete_all), color = MaterialTheme.colorScheme.error) } },
+        dismissButton = { TextButton(onClick = { confirmClearLibrary = false }) { Text(stringResource(R.string.video_action_cancel)) } })
     if (confirmClearProfile) AlertDialog(onDismissRequest = { confirmClearProfile = false },
-        title = { Text("Stil-Profil löschen?") },
-        text = { Text("Der Co-Writer schreibt danach wieder ohne deinen Stil, bis du ihn neu lernen lässt.") },
+        title = { Text(stringResource(R.string.songwriting_memory_sheet_delete_style_profile)) },
+        text = { Text(stringResource(R.string.songwriting_memory_sheet_the_co_writer_will)) },
         confirmButton = { TextButton(onClick = { confirmClearProfile = false; model.clearProfile() }) {
-            Text("Löschen", color = MaterialTheme.colorScheme.error) } },
-        dismissButton = { TextButton(onClick = { confirmClearProfile = false }) { Text("Abbrechen") } })
+            Text(stringResource(R.string.common_delete), color = MaterialTheme.colorScheme.error) } },
+        dismissButton = { TextButton(onClick = { confirmClearProfile = false }) { Text(stringResource(R.string.video_action_cancel)) } })
 }
 
 @Composable
@@ -126,27 +128,27 @@ private fun MemoryList(
 ) {
     val secondary = MaterialTheme.colorScheme.onSurfaceVariant
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("Dein Gedächtnis", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.songwriting_memory_sheet_your_memory), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
         IconButton(onClick = onAdd, enabled = !state.isFull && !state.isSaving) { Icon(Icons.Default.Add, "Eintrag hinzufügen") }
         IconButton(onClick = onClose) { Icon(Icons.Default.Close, "Schließen") }
     }
     Text("Der Co-Writer nutzt dein Stil-Profil und sucht pro Anfrage bis zu 6 passende Einträge aus deiner Bibliothek heraus. " +
         "Nur Text wird gespeichert, keine Fotos oder Aufnahmen.", style = MaterialTheme.typography.bodySmall, color = secondary)
 
-    Text("Stil-Profil", style = MaterialTheme.typography.titleSmall)
+    Text(stringResource(R.string.songwriting_memory_sheet_style_profile), style = MaterialTheme.typography.titleSmall)
     val profile = state.profile
     if (profile != null) {
         Text(profile.text, style = MaterialTheme.typography.bodyMedium, maxLines = 8, overflow = TextOverflow.Ellipsis)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = onEditProfile) { Text("Bearbeiten", maxLines = 1) }
-            TextButton(onClick = onClearProfile) { Text("Profil löschen", color = MaterialTheme.colorScheme.error, maxLines = 1) }
+            TextButton(onClick = onEditProfile) { Text(stringResource(R.string.common_edit), maxLines = 1) }
+            TextButton(onClick = onClearProfile) { Text(stringResource(R.string.songwriting_memory_sheet_delete_profile), color = MaterialTheme.colorScheme.error, maxLines = 1) }
         }
-    } else Text("Noch kein Stil gelernt. Wähle im Co-Writer „Mein Stil“ und füge ein paar eigene Zeilen ein.",
+    } else Text(stringResource(R.string.songwriting_memory_sheet_no_style_learned_yet),
         style = MaterialTheme.typography.bodySmall, color = secondary)
     HorizontalDivider()
 
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("Bibliothek", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.songwriting_memory_sheet_library), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
         Text(state.countLabel, style = MaterialTheme.typography.labelMedium, color = secondary, maxLines = 1)
     }
     SkydownPremiumTextField(value = query, onValueChange = onQuery, label = "Bibliothek durchsuchen", modifier = Modifier.fillMaxWidth())
@@ -166,10 +168,10 @@ private fun MemoryList(
             IconButton(onClick = { onDelete(entry) }, enabled = !state.isSaving) { Icon(Icons.Outlined.Delete, "Löschen") }
         }
     }
-    if (state.isFull) Text("Deine Bibliothek ist voll. Lösche alte Einträge oder wechsle den Tarif für mehr Platz.",
+    if (state.isFull) Text(stringResource(R.string.songwriting_memory_sheet_your_library_is_full),
         style = MaterialTheme.typography.bodySmall, color = secondary)
     if (state.entries.isNotEmpty()) TextButton(onClick = onClearLibrary, enabled = !state.isSaving) {
-        Text("Ganze Bibliothek löschen", color = MaterialTheme.colorScheme.error, maxLines = 1)
+        Text(stringResource(R.string.songwriting_memory_sheet_delete_entire_library_2), color = MaterialTheme.colorScheme.error, maxLines = 1)
     }
     state.error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
 }
@@ -221,6 +223,6 @@ private fun EditorHeader(title: String, isSaving: Boolean, canSave: Boolean, onB
         IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") }
         Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f))
-        if (isSaving) CircularProgressIndicator() else Button(onClick = onSave, enabled = canSave) { Text("Sichern", maxLines = 1) }
+        if (isSaving) CircularProgressIndicator() else Button(onClick = onSave, enabled = canSave) { Text(stringResource(R.string.ai_workspace_save), maxLines = 1) }
     }
 }

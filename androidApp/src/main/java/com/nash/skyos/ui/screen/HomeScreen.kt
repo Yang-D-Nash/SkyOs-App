@@ -1266,7 +1266,7 @@ fun HomeScreen(
                             )
                         }
                         Text(
-                            "Momentaufnahme, kein Livebericht. Quelldaten können älter sein; spätere Änderungen sind nicht enthalten.",
+                            stringResource(R.string.home_snapshot_not_a_live),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

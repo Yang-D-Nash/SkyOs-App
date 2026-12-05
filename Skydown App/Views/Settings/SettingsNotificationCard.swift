@@ -33,7 +33,7 @@ struct SettingsNotificationCard: View {
                 isLoading: state == .checking || isBusy,
                 tone: state == .denied || state == .unknown ? .warning : .neutral
             )
-            Text("Die Systemerlaubnis allein bestätigt keinen Pushversand. Deine Kategorien und die Serverfreigabe gelten zusätzlich.")
+            Text(AppLocalized.text("settings.settings_notification_card.system_permission_alone_doesn", fallback: "Die Systemerlaubnis allein bestätigt keinen Pushversand. Deine Kategorien und die Serverfreigabe gelten zusätzlich."))
                 .font(.inter(.caption)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
             if requestFailed {
                 SkydownStatePanel(title: "Anfrage nicht bestätigt",

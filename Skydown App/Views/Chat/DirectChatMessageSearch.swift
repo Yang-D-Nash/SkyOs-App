@@ -40,7 +40,7 @@ struct DirectChatMessageSearch: ViewModifier {
             .toolbar {
                 if enabled {
                     ToolbarItem(placement: .primaryAction) {
-                        Button("Nachrichten durchsuchen", systemImage: "magnifyingglass") {
+                        Button(AppLocalized.text("chat.direct_chat_message_search.search_messages", fallback: "Nachrichten durchsuchen"), systemImage: "magnifyingglass") {
                             visible.toggle(); focused = visible
                             if !visible { query = ""; selectedID = nil }
                         }
@@ -52,8 +52,8 @@ struct DirectChatMessageSearch: ViewModifier {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack {
                             HStack(spacing: 0) {
-                                TextField("Nachrichten durchsuchen", text: $query)
-                                    .accessibilityLabel("Nachrichten durchsuchen")
+                                TextField(AppLocalized.text("chat.direct_chat_message_search.search_messages", fallback: "Nachrichten durchsuchen"), text: $query)
+                                    .accessibilityLabel(AppLocalized.text("chat.direct_chat_message_search.search_messages", fallback: "Nachrichten durchsuchen"))
                                     .textFieldStyle(.plain).focused($focused)
                                     .textInputAutocapitalization(.never).autocorrectionDisabled()
                                     .submitLabel(.search).onSubmit { jump(0) }
@@ -83,7 +83,7 @@ struct DirectChatMessageSearch: ViewModifier {
                             searchAction("Älterer Treffer", symbol: "chevron.down", enabled: !matches.isEmpty && index < matches.count - 1) { jump(1) }
                             if !matches.isEmpty && selectedIndex == nil {
                                 Button { jump(0) } label: {
-                                    Text("Zeigen").frame(minWidth: 48, minHeight: 48).contentShape(Rectangle())
+                                    Text(AppLocalized.text("chat.direct_chat_message_search.show", fallback: "Zeigen")).frame(minWidth: 48, minHeight: 48).contentShape(Rectangle())
                                 }
                             }
                             }

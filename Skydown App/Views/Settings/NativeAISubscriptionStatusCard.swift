@@ -144,7 +144,7 @@ struct NativeAISubscriptionStatusCard: View {
                     accent: AppColors.error(for: colorScheme), colorScheme: colorScheme
                 )
             }
-            Button("Storepreise neu laden", action: onReload).disabled(isSyncing || isLoadingProducts || activePurchasePlan != nil)
+            Button(AppLocalized.text("ai.nativeai_membership_sheet.reload_store_prices", fallback: "Storepreise neu laden"), action: onReload).disabled(isSyncing || isLoadingProducts || activePurchasePlan != nil)
 
             SkydownActionGroup {
                 SkydownBrandActionButton(

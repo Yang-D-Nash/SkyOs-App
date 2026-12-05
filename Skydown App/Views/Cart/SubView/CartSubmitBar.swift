@@ -23,7 +23,7 @@ struct CartSubmitBar: View {
             Divider().overlay(AppColors.accent(for: colorScheme).opacity(0.12))
             layout {
                 VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingSubtle) {
-                    Text("Checkout").font(AppTypography.bodyCaption)
+                    Text(AppLocalized.text("cart.cart_submit_bar.checkout", fallback: "Checkout")).font(AppTypography.bodyCaption)
                         .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                     Text(itemCount > 0 ? totalPrice.formatted(.currency(code: "EUR"))
                         : AppLocalized.text("cart.footer.empty", fallback: "Noch leer"))

@@ -63,6 +63,8 @@ import com.nash.skyos.ui.model.ManualFulfillmentEditorIntent
 import com.nash.skyos.ui.component.SkydownPremiumStatePanel
 import com.nash.skyos.ui.component.SkydownFeedbackTone
 import java.util.UUID
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 @Composable
 fun ManualFulfillmentDialog(orderID: String, onClose: () -> Unit) {
@@ -97,7 +99,7 @@ fun ManualFulfillmentDialog(orderID: String, onClose: () -> Unit) {
         Surface(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing), color = androidx.compose.ui.graphics.Color.Transparent) {
             Column(Modifier.fillMaxSize().skydownAtmosphereBackground(world = SkydownAtmosphereWorld.Shop).imePadding()) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Abwicklung pflegen", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.fulfillment_context_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                     IconButton(onClick = { close() }, enabled = !state.busy) { Icon(Icons.Default.Close, "Schließen") }
                 }
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -113,7 +115,7 @@ fun ManualFulfillmentDialog(orderID: String, onClose: () -> Unit) {
                         FulfillmentEditorSection("Manuelle PODpartner-Abwicklung") {
                             com.nash.skyos.ui.component.ManualFulfillmentStatusPicker(state.draft.status, state.saved?.status, state.loaded && !state.busy) { value -> model.edit { it.copy(status = value) } }
                             field("PODpartner-Bestellnummer", state.draft.reference) { value -> model.edit { it.copy(reference = value) } }
-                            Text("Erst die externe Bestellung prüfen und dann dokumentieren. Schritte einzeln speichern; keine Rücksetzung und keine neue Bestellung durch diese Ansicht.",
+                            Text(stringResource(R.string.manual_fulfillment_dialog_first_check_the_external),
                                 style = com.nash.skyos.ui.theme.SkydownBodyCaptionTextStyle)
                         }
                         FulfillmentEditorSection("Versand") {
@@ -130,7 +132,7 @@ fun ManualFulfillmentDialog(orderID: String, onClose: () -> Unit) {
                                     field("Produktion", state.draft.production, KeyboardType.Decimal) { value -> model.edit { it.copy(production = value) } }
                                     field("Lieferantenversand", state.draft.shipping, KeyboardType.Decimal) { value -> model.edit { it.copy(shipping = value) } }
                                     field("Weitere Kosten / Abgaben", state.draft.other, KeyboardType.Decimal) { value -> model.edit { it.copy(other = value) } }
-                                    Text("Leer = unbekannt, 0 = ausdrücklich keine Kosten. Belegwährung verwenden. Keine Vorsteueraufteilung oder endgültige Gewinnabrechnung.",
+                                    Text(stringResource(R.string.manual_fulfillment_dialog_empty_unknown_0_explicitly),
                                         style = com.nash.skyos.ui.theme.SkydownBodyCaptionTextStyle)
                                 }
                             }
@@ -172,8 +174,8 @@ fun ManualFulfillmentDialog(orderID: String, onClose: () -> Unit) {
             }
         }
         if (confirmation != null && !state.invalidated) AlertDialog(
-            onDismissRequest = { confirmation = null }, title = { Text("Eingaben verwerfen?") },
-            text = { Text("Nicht gespeicherte Änderungen gehen verloren. Eine externe PODpartner-Bestellung wird dadurch nicht storniert.") },
+            onDismissRequest = { confirmation = null }, title = { Text(stringResource(R.string.manual_fulfillment_dialog_discard_entries)) },
+            text = { Text(stringResource(R.string.manual_fulfillment_dialog_unsaved_changes_will_be)) },
             confirmButton = { TextButton(onClick = {
                 val pending = confirmation
                 confirmation = null
@@ -184,8 +186,8 @@ fun ManualFulfillmentDialog(orderID: String, onClose: () -> Unit) {
                     ManualFulfillmentEditorIntent.Close -> onClose()
                     ManualFulfillmentEditorIntent.Reload -> currentModel.load()
                 }
-            }, enabled = !state.busy && !state.invalidated) { Text("Verwerfen") } },
-            dismissButton = { TextButton(onClick = { confirmation = null }) { Text("Abbrechen") } },
+            }, enabled = !state.busy && !state.invalidated) { Text(stringResource(R.string.settings_membership_ops_reject)) } },
+            dismissButton = { TextButton(onClick = { confirmation = null }) { Text(stringResource(R.string.video_action_cancel)) } },
         )
     }
 }

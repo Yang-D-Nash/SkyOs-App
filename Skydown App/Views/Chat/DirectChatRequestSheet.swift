@@ -31,7 +31,7 @@ struct DirectChatRequestSheet: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } footer: {
-                    Text("Gib den genauen Chatnamen ein. Es gibt kein öffentliches Verzeichnis – dein Kontakt nimmt die Anfrage an, bevor ihr schreibt.")
+                    Text(AppLocalized.text("chat.direct_chat_request_sheet.enter_the_exact_chat", fallback: "Gib den genauen Chatnamen ein. Es gibt kein öffentliches Verzeichnis – dein Kontakt nimmt die Anfrage an, bevor ihr schreibt."))
                 }
                 Section {
                     if let error { DirectChatNotice(message: error) }
@@ -58,10 +58,10 @@ struct DirectChatRequestSheet: View {
             .scrollContentBackground(.hidden)
             .background(SkydownScreenBackground(colorScheme: scheme, world: .connection))
             .skydownNavigationChrome(colorScheme: scheme)
-            .navigationTitle("Neuer Chat")
+            .navigationTitle(AppLocalized.text("ai.sessions.new", fallback: "Neuer Chat"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) {
-                Button("Abbrechen") { guard !busy else { return }; onClose() }.disabled(busy)
+                Button(AppLocalized.text("common.cancel", fallback: "Abbrechen")) { guard !busy else { return }; onClose() }.disabled(busy)
             } }
         }.skydownSheet(.browse)
         .interactiveDismissDisabled(busy)

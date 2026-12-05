@@ -31,9 +31,9 @@ struct DirectChatLiveStatus: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .accessibilityElement(children: .combine)
-                .accessibilityHint("Status der App-Verbindung, nicht der Online-Status deines Kontakts.")
+                .accessibilityHint(AppLocalized.text("chat.direct_chat_live_status.status_of_the_app", fallback: "Status der App-Verbindung, nicht der Online-Status deines Kontakts."))
                 if error != nil {
-                    Button("Verbinden") { guard error != nil else { return }; onReconnect() }
+                    Button(AppLocalized.text("chat.direct_chat_live_status.connect", fallback: "Verbinden")) { guard error != nil else { return }; onReconnect() }
                         .font(.caption.weight(.semibold)).frame(minHeight: 44)
                         .buttonStyle(SkydownTactileButtonStyle())
                 }

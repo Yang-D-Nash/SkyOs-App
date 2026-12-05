@@ -425,7 +425,7 @@ struct MusicView: View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingCompact) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Songs")
+                    Text(AppLocalized.text("artist.workspace.songs", fallback: "Songs"))
                         .font(.inter(.headline).weight(.semibold))
                         .foregroundStyle(AppColors.text(for: colorScheme))
                     Text(viewModel.isLoadingTracks ? "Wird geladen …" : "Hörprobe, wenn verfügbar · Spotify für den ganzen Song")
@@ -434,7 +434,7 @@ struct MusicView: View {
                 }
                 Spacer(minLength: 0)
                 if brand.showsArtistPages {
-                    Button("Alle") { presentSheet(.artistPage) }
+                    Button(AppLocalized.text("shop.lane.kind.all", fallback: "Alle")) { presentSheet(.artistPage) }
                         .font(.inter(.subheadline).weight(.semibold))
                         .foregroundStyle(AppColors.spotify(for: colorScheme))
                         .frame(minHeight: 44)

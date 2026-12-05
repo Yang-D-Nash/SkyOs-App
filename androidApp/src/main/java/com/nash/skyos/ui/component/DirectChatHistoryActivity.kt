@@ -13,6 +13,8 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 /** Actual foreground history activity, never peer typing, delivery or estimated progress. */
 @Composable
@@ -20,7 +22,7 @@ internal fun DirectChatHistoryActivity() {
     Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill), verticalAlignment = Alignment.CenterVertically) {
         SkydownLottieAccent(SkydownLottieCue.Pending, MaterialTheme.colorScheme.primary, Modifier.size(20.dp))
-        Text("Nachrichten werden aktualisiert …", style = MaterialTheme.typography.bodySmall,
+        Text(stringResource(R.string.direct_chat_history_activity_updating_messages), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
     }
 }

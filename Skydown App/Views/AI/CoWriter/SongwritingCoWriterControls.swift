@@ -89,12 +89,12 @@ struct CoWriterMaterialSection: View {
             .disabled(model.isBusy)
 
             if showsNotes || !model.notes.isEmpty {
-                TextField("Notizen, Gedanken, Stichworte …", text: $model.notes, axis: .vertical)
+                TextField(AppLocalized.text("ai.songwriting_co_writer_controls.notes_thoughts_keywords", fallback: "Notizen, Gedanken, Stichworte …"), text: $model.notes, axis: .vertical)
                     .lineLimit(3...8)
                     .padding(12)
                     .background(AppColors.secondaryBackground(for: colorScheme).opacity(0.7),
                                 in: RoundedRectangle(cornerRadius: SkydownLayout.buttonCornerRadius, style: .continuous))
-                    .accessibilityLabel("Notizen")
+                    .accessibilityLabel(AppLocalized.text("notes.title", fallback: "Notizen"))
             }
 
             ForEach(model.media) { item in
@@ -112,13 +112,13 @@ struct CoWriterMaterialSection: View {
                     }
                     .buttonStyle(SkydownTactileButtonStyle())
                     .foregroundStyle(AppColors.secondaryText(for: colorScheme))
-                    .accessibilityLabel("\(item.label) entfernen")
+                    .accessibilityLabel(AppLocalized.format("ai.songwriting_co_writer_controls.remove", fallback: "%@ entfernen", "\(item.label)"))
                 }
                 .transition(.opacity.combined(with: .move(edge: .leading)))
             }
 
             if model.phase == .preparing {
-                Label("Material wird vorbereitet …", systemImage: "hourglass")
+                Label(AppLocalized.text("ai.songwriting_co_writer_controls.preparing_material", fallback: "Material wird vorbereitet …"), systemImage: "hourglass")
                     .font(.inter(.footnote)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
             }
             if let notice = model.attachmentNotice {
@@ -142,10 +142,10 @@ struct CoWriterMaterialSection: View {
             pill(short ? "Medien" : "Foto oder Video", systemImage: "photo.on.rectangle")
         }
         .buttonStyle(SkydownTactileButtonStyle())
-        .accessibilityLabel("Foto oder Video")
+        .accessibilityLabel(AppLocalized.text("ai.songwriting_co_writer_controls.photo_or_video", fallback: "Foto oder Video"))
         Button { importsAudio = true } label: { pill(short ? "Memo" : "Sprachmemo", systemImage: "waveform") }
             .buttonStyle(SkydownTactileButtonStyle())
-            .accessibilityLabel("Sprachmemo")
+            .accessibilityLabel(AppLocalized.text("ai.songwriting_co_writer_controls.voice_memo", fallback: "Sprachmemo"))
         Button { withAnimation(.snappy) { showsNotes.toggle() } } label: {
             pill("Notizen", systemImage: showsNotes ? "note.text.badge.plus" : "note.text")
         }

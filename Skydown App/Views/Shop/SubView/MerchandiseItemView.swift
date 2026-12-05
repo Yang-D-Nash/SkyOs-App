@@ -352,7 +352,7 @@ private struct MerchandiseFullscreenGalleryView: View {
 
                 Spacer()
 
-                Text("\(selectedImageIndex + 1) von \(max(imageURLs.count, 1))")
+                Text(AppLocalized.format("shop.merchandise_item.of", fallback: "%1$@ von %2$@", "\(selectedImageIndex + 1)", "\(max(imageURLs.count, 1))"))
                     .font(.inter(.subheadline))
                     .foregroundColor(.white.opacity(0.76))
             }

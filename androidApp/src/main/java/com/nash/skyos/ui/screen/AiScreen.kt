@@ -411,7 +411,7 @@ fun AiScreen(
                     },
                     colors = skydownTopBarColors(),
                     actions = {
-                        androidx.compose.material3.TextButton(onClick = { showAppFAQ = true }) { Text("App-Hilfe") }
+                        androidx.compose.material3.TextButton(onClick = { showAppFAQ = true }) { Text(stringResource(R.string.ai_workspace_help)) }
                     },
                     scrollBehavior = scrollBehavior,
                 )
@@ -647,7 +647,7 @@ fun AiScreen(
                                     androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.ai_workspace_help)) },
                                         leadingIcon = { Icon(Icons.AutoMirrored.Filled.HelpOutline, null) },
                                         onClick = { showsHelpMenu = false; showAppFAQ = true })
-                                    androidx.compose.material3.DropdownMenuItem(text = { Text("Den KI-Chat üben") },
+                                    androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.guided_tools_tour_practice_the_ai_chat)) },
                                         leadingIcon = { Icon(Icons.Default.School, null) },
                                         onClick = { showsHelpMenu = false; com.nash.skyos.ui.help.GuidedToolsTour.start() },
                                         modifier = Modifier.testTag("tour.start"))

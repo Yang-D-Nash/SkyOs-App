@@ -53,15 +53,15 @@ struct DirectChatView: View {
                 if !store.ready && !store.inboxLoaded {
                     if store.error == nil { DirectChatInboxSkeleton() }
                 } else if store.ready && store.profile == nil {
-                    Section("Dein Chatprofil") {
-                        TextField("Anzeigename", text: $name)
+                    Section(AppLocalized.text("chat.direct_chat.your_chat_profile", fallback: "Dein Chatprofil")) {
+                        TextField(AppLocalized.text("chat.direct_chat.display_name", fallback: "Anzeigename"), text: $name)
                             .textContentType(.nickname)
-                        TextField("Chatname, z. B. skydown_22", text: $handle)
+                        TextField(AppLocalized.text("chat.direct_chat.chat_name_e_g", fallback: "Chatname, z. B. skydown_22"), text: $handle)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
-                        Text("Dein Chatname ist zum Teilen bestimmt. Er ist hier zunächst nicht änderbar. Deine E-Mail und Telefonnummer werden nicht angezeigt.")
+                        Text(AppLocalized.text("chat.direct_chat.your_chat_name_is", fallback: "Dein Chatname ist zum Teilen bestimmt. Er ist hier zunächst nicht änderbar. Deine E-Mail und Telefonnummer werden nicht angezeigt."))
                             .font(.footnote).foregroundStyle(.secondary)
-                        Button("Chatprofil erstellen") {
+                        Button(AppLocalized.text("chat.direct_chat.create_chat_profile", fallback: "Chatprofil erstellen")) {
                             Task { await store.setup(handle: handle, name: name) }
                         }
                         .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || handle.count < 4)
@@ -69,7 +69,7 @@ struct DirectChatView: View {
                 } else {
                     if let profile = store.profile {
                         if profile.disabled {
-                            Label("Dein Chatkonto ist gesperrt. Bitte kontaktiere den Support.", systemImage: "hand.raised")
+                            Label(AppLocalized.text("chat.direct_chat.your_chat_account_is", fallback: "Dein Chatkonto ist gesperrt. Bitte kontaktiere den Support."), systemImage: "hand.raised")
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -93,7 +93,7 @@ struct DirectChatView: View {
                     chatSection("Gesendete Anfragen", items: filtered.filter { $0.status == "pending" && !$0.incoming })
                     chatSection("Blockiert", items: filtered.filter { $0.status == "blocked" })
                     if store.inboxCursor != nil {
-                        Button("Weitere Chats laden") { Task { await store.moreChats() } }
+                        Button(AppLocalized.text("chat.direct_chat.load_more_chats", fallback: "Weitere Chats laden")) { Task { await store.moreChats() } }
                     }
                 }
             }
@@ -102,19 +102,19 @@ struct DirectChatView: View {
             .scrollContentBackground(.hidden)
             .background(SkydownScreenBackground(colorScheme: scheme, world: .connection))
             .containerBackground(AppColors.primaryBackground(for: scheme), for: .navigation)
-            .navigationTitle("Chats").skydownNavigationChrome(colorScheme: scheme)
+            .navigationTitle(AppLocalized.text("ai.sessions.list_title", fallback: "Chats")).skydownNavigationChrome(colorScheme: scheme)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Schließen", systemImage: "xmark") { dismiss() }
+                    Button(AppLocalized.text("common.close", fallback: "Schließen"), systemImage: "xmark") { dismiss() }
                         .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
                 }
                 ToolbarItem(placement: .primaryAction) {
-                    Button("Neuer Chat", systemImage: "square.and.pencil") { store.prepareRequest(); composing = true }
+                    Button(AppLocalized.text("ai.sessions.new", fallback: "Neuer Chat"), systemImage: "square.and.pencil") { store.prepareRequest(); composing = true }
                         .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
                         .disabled(store.busy || store.profile == nil || store.profile?.disabled == true)
                 }
                 ToolbarItem(placement: .primaryAction) {
-                    Button("Chat-Info & Hilfe", systemImage: "info.circle") { showingInfo = true }
+                    Button(AppLocalized.text("chat.direct_chat_conversation.chat_info_help", fallback: "Chat-Info & Hilfe"), systemImage: "info.circle") { showingInfo = true }
                         .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
                 }
             }

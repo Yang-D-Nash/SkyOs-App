@@ -32,6 +32,8 @@ import com.nash.skyos.ui.component.SkydownPremiumTextField
 import com.nash.skyos.ui.model.AiChatIntent
 import com.nash.skyos.ui.model.AiIntentRouter
 import com.nash.skyos.ui.component.rememberSkydownReduceMotion
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 /**
  * Exercise state only: never delegates to real drafts, payments or automation.
@@ -67,7 +69,7 @@ fun GuidedToolsPractice() {
         }
         Column(Modifier.fillMaxWidth().verticalScroll(scroll).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(titles[step], style = MaterialTheme.typography.headlineSmall)
-            Text("Übungsfeld – wird beim Beenden verworfen. Bitte keine vertraulichen Daten eingeben.",
+            Text(stringResource(R.string.guided_tools_practice_practice_field_discarded_when),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             val springIn = spring<Float>(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow)
             AnimatedVisibility(
@@ -91,7 +93,7 @@ fun GuidedToolsPractice() {
                 modifier = Modifier.fillMaxWidth().testTag("tour.practice.next"))
         }
     } else if (step == GuidedToolsTour.DONE_STEP) {
-        Text("Übung abgeschlossen. Nach „Fertig“ bist du zurück im Chat. Dort gelten die tatsächlichen Freigaben und Kontingente.",
+        Text(stringResource(R.string.guided_tools_practice_exercise_complete_after_done),
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp))
     }
 }

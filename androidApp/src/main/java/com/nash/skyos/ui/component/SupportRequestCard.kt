@@ -24,6 +24,8 @@ import com.nash.skyos.ui.model.SupportRequestActions
 import com.nash.skyos.ui.theme.SkydownSectionHeadlineTextStyle
 import java.text.DateFormat
 import java.util.Date
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 @Composable
 fun SupportRequestCard(item: SupportTicket, queue: Boolean, assigned: Boolean, busy: Boolean,
@@ -39,7 +41,7 @@ fun SupportRequestCard(item: SupportTicket, queue: Boolean, assigned: Boolean, b
         Text(item.title, style = SkydownSectionHeadlineTextStyle)
         Text(when (item.status) { "requested" -> "Eingegangen"; "assigned" -> "Zugewiesen"; "in_progress" -> "In Bearbeitung";
             "closed" -> "Geschlossen"; else -> "Status unbekannt" }, style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
-        if (item.liveRequested) Text("Live-Unterstützung angefragt · noch keine Verbindungszusage", style = MaterialTheme.typography.bodySmall)
+        if (item.liveRequested) Text(stringResource(R.string.support_request_card_live_support_requested_no), style = MaterialTheme.typography.bodySmall)
         Text(DateFormat.getDateInstance().format(Date(item.createdAt)), style = MaterialTheme.typography.bodySmall)
         VideoDisclosureSection("Anliegen anzeigen", showsDetails, { showsDetails = !showsDetails }) {
             androidx.compose.foundation.text.selection.SelectionContainer { Text(item.body, style = MaterialTheme.typography.bodyLarge) }
@@ -50,13 +52,13 @@ fun SupportRequestCard(item: SupportTicket, queue: Boolean, assigned: Boolean, b
             AnimatedVisibility(expanded, enter = expandVertically(animationSpec = skydownTween(if (reduceMotion) 0 else 240)),
                 exit = shrinkVertically(animationSpec = skydownTween(if (reduceMotion) 0 else 240))) {
                 Column {
-                    TextButton(onClick = { onAssign(null) }, enabled = !busy) { Text("Mir zuweisen") }
+                    TextButton(onClick = { onAssign(null) }, enabled = !busy) { Text(stringResource(R.string.support_request_card_assign_to_me)) }
                     SkydownPremiumTextField(value = target, onValueChange = { target = it }, label = "Supportkonto-ID", enabled = !busy, modifier = Modifier.fillMaxWidth())
-                    TextButton(onClick = { onAssign(target.trim()) }, enabled = !busy && target.isNotBlank()) { Text("Diesem Supportkonto zuweisen") }
+                    TextButton(onClick = { onAssign(target.trim()) }, enabled = !busy && target.isNotBlank()) { Text(stringResource(R.string.support_request_card_assign_to_this_support)) }
                 }
             }
         }
-        if ((queue || assigned) && item.status == "assigned") TextButton(onClick = onTake, enabled = !busy) { Text("Bearbeitung übernehmen") }
-        if (SupportRequestActions.canManage(item.status)) TextButton(onClick = onClose, enabled = !busy) { Text("Anfrage schließen", color = scheme.error) }
+        if ((queue || assigned) && item.status == "assigned") TextButton(onClick = onTake, enabled = !busy) { Text(stringResource(R.string.support_request_card_take_over_handling)) }
+        if (SupportRequestActions.canManage(item.status)) TextButton(onClick = onClose, enabled = !busy) { Text(stringResource(R.string.support_request_card_close_request), color = scheme.error) }
     }
 }

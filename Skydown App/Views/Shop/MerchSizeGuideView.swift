@@ -5,12 +5,12 @@ struct MerchSizeGuideView: View {
 
     var body: some View {
         if guide.isValid {
-            DisclosureGroup("Größentabelle · cm") {
+            DisclosureGroup(AppLocalized.text("shop.merch_size_guide_editor.size_chart_cm", fallback: "Größentabelle · cm")) {
                 VStack(alignment: .leading, spacing: 16) {
                     ScrollView(.horizontal) {
                         Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 14) {
                             GridRow {
-                                Text("Maß in cm").fontWeight(.semibold)
+                                Text(AppLocalized.text("shop.merch_size_guide.measurement_in_cm", fallback: "Maß in cm")).fontWeight(.semibold)
                                 ForEach(guide.sizes, id: \.self) { size in
                                     Text(size).fontWeight(.semibold).frame(minWidth: 44)
                                 }
@@ -21,7 +21,7 @@ struct MerchSizeGuideView: View {
                                     ForEach(row.values.indices, id: \.self) { index in
                                         Text(row.values[index].replacingOccurrences(of: ".", with: ","))
                                             .monospacedDigit()
-                                            .accessibilityLabel("\(row.label), \(guide.sizes[index]): \(row.values[index]) Zentimeter")
+                                            .accessibilityLabel(AppLocalized.format("shop.merch_size_guide.centimeters", fallback: "%1$@, %2$@: %3$@ Zentimeter", "\(row.label)", "\(guide.sizes[index])", "\(row.values[index])"))
                                     }
                                 }
                             }
@@ -31,7 +31,7 @@ struct MerchSizeGuideView: View {
                     }
                     Text(guide.note).font(.inter(.callout)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text("Herstellermaße · Stand \(guide.verifiedOn)")
+                    Text(AppLocalized.format("shop.merch_size_guide.manufacturer_measurements_as_of", fallback: "Herstellermaße · Stand %@", "\(guide.verifiedOn)"))
                         .font(.inter(.caption)).foregroundStyle(.secondary)
                 }
                 .padding(.top, 12)

@@ -31,6 +31,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.nash.skyos.model.chat.ChatDraftEligibility
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 /** Stateless draft editing. The parent owns request IDs and confirmed success. */
 @Composable
@@ -54,7 +56,7 @@ fun SupportRequestComposerDialog(title: String, details: String, wantsLive: Bool
         Surface(color = Color.Transparent, modifier = Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().skydownAtmosphereBackground(world = SkydownAtmosphereWorld.Connection)
                 .safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                TextButton(onClick = close, enabled = !busy) { Text("Schließen") }
+                TextButton(onClick = close, enabled = !busy) { Text(stringResource(R.string.auth_close)) }
                 SkydownWorldSectionHeader(section = "Support", title = "Support anfragen",
                     message = "Beschreibe kurz, wobei du Hilfe brauchst. Bitte keine Passwörter oder Zahlungsdaten senden.",
                     world = SkydownAtmosphereWorld.Connection, role = SkydownWorldHeaderRole.Workspace) {}
@@ -68,17 +70,17 @@ fun SupportRequestComposerDialog(title: String, details: String, wantsLive: Bool
                 Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
                     .toggleable(value = wantsLive, enabled = !busy, role = Role.Switch, onValueChange = onLive),
                     verticalAlignment = Alignment.CenterVertically) {
-                    Text("Live-Unterstützung anfragen", Modifier.weight(1f))
+                    Text(stringResource(R.string.support_request_composer_dialog_request_live_support), Modifier.weight(1f))
                     Switch(wantsLive, onCheckedChange = null, enabled = !busy, modifier = Modifier.clearAndSetSemantics {})
                 }
-                Text("Die Anfrage wartet auf Übernahme. Eine sofortige Antwort ist nicht garantiert.", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.support_request_composer_dialog_the_request_is_waiting), style = MaterialTheme.typography.bodySmall)
                 SupportOperationFeedback(busy, error, busyTitle = "Anfrage wird verarbeitet",
                     busyMessage = "Bitte nicht mehrfach senden. Noch ist kein Eingang bestätigt.", failureTitle = "Anfrage nicht bestätigt",
                     recoveryMessage = "Deine Eingaben bleiben erhalten. Prüfe zuerst die Übersicht, bevor du erneut sendest.")
                 if (!busy) Text(completionHint, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
                 BrandActionButton("Anfrage senden", { focus.clearFocus(force = true); keyboard?.hide(); onSend() },
                     scheme.primary, icon = Icons.Default.ArrowUpward, enabled = valid, isLoading = busy, modifier = Modifier.fillMaxWidth())
-                Text("Beim Schließen bleiben deine Eingaben in dieser Übersicht erhalten.",
+                Text(stringResource(R.string.support_request_composer_dialog_when_you_close_your),
                     style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
             }
         }

@@ -5,13 +5,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import com.nash.skyos.ui.model.ChatWorkspaceLeaveRequest
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 /** Roots consume against their latest context/draft before executing the discard. */
 @Composable
 fun ChatWorkspaceDiscardConfirmation(pending: ChatWorkspaceLeaveRequest?, busy: Boolean, onCancel: () -> Unit, onConfirm: () -> Unit) {
     if (pending != null) AlertDialog(onDismissRequest = onCancel,
-        title = { Text("Ungespeicherten Text verwerfen?") },
-        text = { Text("Der Text wurde noch nicht gesendet oder gespeichert. Beim Verwerfen geht nur dieser Entwurf verloren.") },
-        confirmButton = { TextButton(onClick = onConfirm, enabled = !busy) { Text("Verwerfen und zurück") } },
-        dismissButton = { TextButton(onClick = onCancel) { Text("Weiter bearbeiten") } })
+        title = { Text(stringResource(R.string.chat_workspace_discard_confirmation_discard_unsaved_text)) },
+        text = { Text(stringResource(R.string.chat_workspace_discard_confirmation_the_text_hasn_t)) },
+        confirmButton = { TextButton(onClick = onConfirm, enabled = !busy) { Text(stringResource(R.string.chat_workspace_discard_confirmation_discard_and_go_back)) } },
+        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.project_draft_keep)) } })
 }

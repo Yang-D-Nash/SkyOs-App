@@ -80,7 +80,7 @@ internal fun AiRequestStatusNotice(title: String, message: String, loading: Bool
                     modifier = Modifier.fillMaxWidth().heightIn(min = SkydownActionTokens.minimumTarget).semantics {
                         contentDescription = "$title, Arbeitsdetails"; stateDescription = if (expanded) "Ausgeklappt" else "Eingeklappt"
                     }) { header() }
-                Text("Bitte nicht erneut senden.", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                Text(stringResource(R.string.ai_request_status_notice_please_don_t_send), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             } else header()
             if (!presentation.allowsDetailsCollapse || expanded) SelectionContainer {
                 Text(message, style = if (presentation.allowsDetailsCollapse) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyLarge,

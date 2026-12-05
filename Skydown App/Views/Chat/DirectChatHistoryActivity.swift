@@ -8,7 +8,7 @@ struct DirectChatHistoryActivity: View {
         HStack(spacing: SkydownLayout.stackSpacingPill) {
             SkydownLottieAccent(kind: .pending, tint: AppColors.accent(for: scheme))
                 .frame(width: 20, height: 20).transaction { $0.animation = nil }
-            Text("Nachrichten werden aktualisiert …")
+            Text(AppLocalized.text("chat.direct_chat_history_activity.updating_messages", fallback: "Nachrichten werden aktualisiert …"))
                 .font(AppTypography.bodyCaption).foregroundStyle(AppColors.secondaryText(for: scheme))
                 .fixedSize(horizontal: false, vertical: true)
         }

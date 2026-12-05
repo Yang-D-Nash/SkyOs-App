@@ -360,17 +360,17 @@ struct ArtistPageView: View {
             }
         }
         .interactiveDismissDisabled(isEditing || isEditorBusy)
-        .confirmationDialog("Änderungen verwerfen?", isPresented: $confirmsDiscard, titleVisibility: .visible) {
-            Button("Änderungen verwerfen", role: .destructive) {
+        .confirmationDialog(AppLocalized.text("music.artist_page.discard_changes", fallback: "Änderungen verwerfen?"), isPresented: $confirmsDiscard, titleVisibility: .visible) {
+            Button(AppLocalized.text("project.draft.discard_action", fallback: "Änderungen verwerfen"), role: .destructive) {
                 guard !isEditorBusy else { return }
                 let shouldLeave = leavesAfterDiscard
                 leavesAfterDiscard = false
                 discardEditing()
                 if shouldLeave { leavePage() }
             }
-            Button("Weiter bearbeiten", role: .cancel) { leavesAfterDiscard = false }
+            Button(AppLocalized.text("project.draft.keep", fallback: "Weiter bearbeiten"), role: .cancel) { leavesAfterDiscard = false }
         } message: {
-            Text("Deine nicht gespeicherten Änderungen an dieser Artist-Seite gehen verloren. Bereits veröffentlichte Inhalte bleiben unverändert.")
+            Text(AppLocalized.text("music.artist_page.your_unsaved_changes_to", fallback: "Deine nicht gespeicherten Änderungen an dieser Artist-Seite gehen verloren. Bereits veröffentlichte Inhalte bleiben unverändert."))
         }
         .fancyToast(
             isPresented: $showToast,
@@ -1192,7 +1192,7 @@ struct ArtistPageView: View {
                     placeholder: "z. B. JANNO",
                     colorScheme: colorScheme
                 )
-                Text("Ändert Anzeigenamen und Artist-Page-Adresse.")
+                Text(AppLocalized.text("music.artist_page.changes_display_name_and", fallback: "Ändert Anzeigenamen und Artist-Page-Adresse."))
                     .font(.inter(.caption))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
             }

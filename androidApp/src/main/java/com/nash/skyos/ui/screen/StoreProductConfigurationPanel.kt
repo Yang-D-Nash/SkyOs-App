@@ -27,6 +27,8 @@ import com.nash.skyos.ui.component.SkydownPremiumStatePanel
 import com.nash.skyos.ui.component.SkydownPremiumTextField
 import com.nash.skyos.ui.component.SkydownUiTokens
 import com.nash.skyos.ui.component.SkydownWorkspaceHeader
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 /** Values and explicit callbacks only; no provider, auth or database ownership. */
 @Composable internal fun StoreProductConfigurationPanel(state: StoreProductEditorState,
@@ -51,9 +53,9 @@ import com.nash.skyos.ui.component.SkydownWorkspaceHeader
         }
         if (state.busy) SkydownPremiumStatePanel(title = "Serverabgleich läuft", body = "Bitte auf die Bestätigung warten.", loading = true)
         state.message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-        TextButton(onClick = { if (state.dirty) confirmsReload = true else onLoad(false) }, enabled = enabled) { Text("Serverstand neu laden") }
+        TextButton(onClick = { if (state.dirty) confirmsReload = true else onLoad(false) }, enabled = enabled) { Text(stringResource(R.string.chat_administration_reload_server_status)) }
     }
-    if (confirmsReload) AlertDialog(onDismissRequest = { confirmsReload = false }, title = { Text("Entwurf durch Serverstand ersetzen?") },
-        confirmButton = { TextButton(onClick = { confirmsReload = false; onLoad(true) }, enabled = enabled) { Text("Entwurf verwerfen und neu laden") } },
-        dismissButton = { TextButton(onClick = { confirmsReload = false }) { Text("Weiter bearbeiten") } })
+    if (confirmsReload) AlertDialog(onDismissRequest = { confirmsReload = false }, title = { Text(stringResource(R.string.store_product_configuration_panel_replace_draft_with_server)) },
+        confirmButton = { TextButton(onClick = { confirmsReload = false; onLoad(true) }, enabled = enabled) { Text(stringResource(R.string.store_product_configuration_panel_discard_draft_and_reload)) } },
+        dismissButton = { TextButton(onClick = { confirmsReload = false }) { Text(stringResource(R.string.project_draft_keep)) } })
 }

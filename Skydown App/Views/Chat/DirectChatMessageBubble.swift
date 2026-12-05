@@ -37,8 +37,8 @@ struct DirectChatMessageBubble: View {
                         }
                         if message.own {
                             Image(systemName: "checkmark").font(.caption2.weight(.semibold))
-                                .accessibilityLabel("Vom Server bestätigt")
-                                .accessibilityHint("Vom Server bestätigt. Keine Zustell- oder Lesebestätigung.")
+                                .accessibilityLabel(AppLocalized.text("chat.direct_chat_message_bubble.confirmed_by_server", fallback: "Vom Server bestätigt"))
+                                .accessibilityHint(AppLocalized.text("chat.direct_chat_message_bubble.confirmed_by_server_no", fallback: "Vom Server bestätigt. Keine Zustell- oder Lesebestätigung."))
                         }
                     }
                     .foregroundStyle(AppColors.secondaryText(for: scheme))

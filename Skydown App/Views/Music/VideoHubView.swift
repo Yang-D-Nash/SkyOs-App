@@ -1911,7 +1911,7 @@ private struct VideoHubLibraryRow: View {
                             .font(.inter(.caption).weight(.semibold))
                             .foregroundStyle(AppColors.spotify(for: colorScheme))
                             .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
-                            .accessibilityLabel("Zugehöriger Song: \(video.catalogMetadata.songTitle)")
+                            .accessibilityLabel(AppLocalized.format("music.video_hub.related_song", fallback: "Zugehöriger Song: %@", "\(video.catalogMetadata.songTitle)"))
                     }
 
                     if isAdmin, !video.fileName.isEmpty, presentation == .secondary {

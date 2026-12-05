@@ -59,20 +59,20 @@ struct ChatOperationsView: View {
                 }
             }
             if let snapshot = store.snapshot {
-                Section("Betriebsstand") {
-                    LabeledContent("Chatfreigabe", value: snapshot.enabled ? "Aktiviert" : "Pausiert / nicht freigegeben")
-                    LabeledContent("Moderation bereit", value: snapshot.moderationReady ? "Ja" : "Nein")
-                    LabeledContent("Löschung bereit", value: snapshot.deletionReady ? "Ja" : "Nein")
-                    if snapshot.lockdown { Label("Übergeordnete Schreibsperre aktiv", systemImage: "lock") }
+                Section(AppLocalized.text("chat.chat_operations.operating_status", fallback: "Betriebsstand")) {
+                    LabeledContent(AppLocalized.text("chat.chat_operations.chat_access", fallback: "Chatfreigabe"), value: snapshot.enabled ? "Aktiviert" : "Pausiert / nicht freigegeben")
+                    LabeledContent(AppLocalized.text("chat.chat_operations.moderation_ready", fallback: "Moderation bereit"), value: snapshot.moderationReady ? "Ja" : "Nein")
+                    LabeledContent(AppLocalized.text("chat.chat_operations.deletion_ready", fallback: "Löschung bereit"), value: snapshot.deletionReady ? "Ja" : "Nein")
+                    if snapshot.lockdown { Label(AppLocalized.text("chat.chat_operations.global_write_lock_active", fallback: "Übergeordnete Schreibsperre aktiv"), systemImage: "lock") }
                     Text(snapshot.observedAt, style: .time).foregroundStyle(.secondary)
                 }
-                Section("Verbrauch · \(snapshot.day) UTC") {
-                    LabeledContent("Zugelassene Aktionen", value: snapshot.actions.map(String.init) ?? "Unbekannt")
-                    LabeledContent("Sendeversuche", value: snapshot.sendAttempts.map(String.init) ?? "Unbekannt")
-                    Text("Aktionszahlen, keine Kostenabrechnung. Sicherheitsaktionen und abgewiesene Aufrufe sind hier nicht enthalten.")
+                Section(AppLocalized.format("chat.chat_operations.usage_utc", fallback: "Verbrauch · %@ UTC", "\(snapshot.day)")) {
+                    LabeledContent(AppLocalized.text("chat.chat_operations.allowed_actions", fallback: "Zugelassene Aktionen"), value: snapshot.actions.map(String.init) ?? "Unbekannt")
+                    LabeledContent(AppLocalized.text("chat.chat_operations.send_attempts", fallback: "Sendeversuche"), value: snapshot.sendAttempts.map(String.init) ?? "Unbekannt")
+                    Text(AppLocalized.text("chat.chat_operations.action_counts_not_a", fallback: "Aktionszahlen, keine Kostenabrechnung. Sicherheitsaktionen und abgewiesene Aufrufe sind hier nicht enthalten."))
                         .font(.inter(.footnote)).foregroundStyle(.secondary)
                 }
-                Section("Tagesgrenzen") {
+                Section(AppLocalized.text("chat.chat_operations.daily_limits", fallback: "Tagesgrenzen")) {
                     if values != snapshot.policy.mapValues(String.init) || !note.isEmpty {
                         SkydownStatePanel(title: "Lokaler Entwurf", message: "Die Eingaben sind noch keine bestätigte Änderung. Speichern übernimmt die Grenzen erst nach Serverprüfung.",
                             colorScheme: scheme, tone: .warning)
@@ -85,10 +85,10 @@ struct ChatOperationsView: View {
                             get: { values[key, default: ""] }, set: { values[key] = $0 }),
                             colorScheme: scheme, placeholder: "Nicht konfiguriert", keyboardType: .numberPad)
                     }
-                    Text("Grenzen gelten ab dem nächsten serverseitigen Aufruf, mit bis zu 15 Sekunden Cacheverzögerung. Niedrigere Grenzen setzen den heutigen Verbrauch nicht zurück.")
+                    Text(AppLocalized.text("chat.chat_operations.limits_apply_from_the", fallback: "Grenzen gelten ab dem nächsten serverseitigen Aufruf, mit bis zu 15 Sekunden Cacheverzögerung. Niedrigere Grenzen setzen den heutigen Verbrauch nicht zurück."))
                         .font(.inter(.footnote)).foregroundStyle(.secondary)
                 }
-                Section("Änderung dokumentieren") {
+                Section(AppLocalized.text("chat.chat_operations.document_change", fallback: "Änderung dokumentieren")) {
                     SkydownTextInput(title: "Begründung (Pflicht)", text: $note, colorScheme: scheme,
                         placeholder: "Begründung", errorMessage: note.utf16.count > 300 ? "Begründung auf maximal 300 Zeichen kürzen." : nil,
                         axis: .vertical, visibleLines: 2...6)
@@ -104,19 +104,19 @@ struct ChatOperationsView: View {
                             }
                         }
                     }
-                    Button("Chat pausieren", role: .destructive) { endEditing(); confirmsPause = true }
+                    Button(AppLocalized.text("chat.chat_operations.pause_chat", fallback: "Chat pausieren"), role: .destructive) { endEditing(); confirmsPause = true }
                         .disabled(!ChatDraftEligibility.operationReason(note, busy: store.busy))
                 }
                 Section {
-                    Text("Textchat bleibt für Nutzer kostenlos. Kein KI- oder Activepieces-Lauf pro Nachricht. Tatsächliche Firebasekosten sind hier noch nicht angebunden; diese Grenzen garantieren keinen Eurodeckel.")
-                    Text("Eine Erstfreischaltung ist hier bewusst nicht möglich. Moderation, Löschung und Rollout müssen separat bestätigt werden.")
+                    Text(AppLocalized.text("chat.chat_operations.text_chat_stays_free", fallback: "Textchat bleibt für Nutzer kostenlos. Kein KI- oder Activepieces-Lauf pro Nachricht. Tatsächliche Firebasekosten sind hier noch nicht angebunden; diese Grenzen garantieren keinen Eurodeckel."))
+                    Text(AppLocalized.text("chat.chat_operations.a_first_activation_is", fallback: "Eine Erstfreischaltung ist hier bewusst nicht möglich. Moderation, Löschung und Rollout müssen separat bestätigt werden."))
                 }.font(.inter(.footnote)).foregroundStyle(.secondary)
             }
-            Text("Neuladen ersetzt lokal geänderte Grenzwerte. Eine Kontingentgrenze ist kein garantierter Eurodeckel.")
+            Text(AppLocalized.text("chat.chat_operations.reloading_replaces_locally_changed", fallback: "Neuladen ersetzt lokal geänderte Grenzwerte. Eine Kontingentgrenze ist kein garantierter Eurodeckel."))
                 .font(.inter(.footnote)).foregroundStyle(.secondary)
-            Button("Serverstand neu laden") { Task { await reload() } }
+            Button(AppLocalized.text("chat.chat_operations.reload_server_status", fallback: "Serverstand neu laden")) { Task { await reload() } }
         }
-        .navigationTitle("Chatbetrieb")
+        .navigationTitle(AppLocalized.text("chat.chat_operations.chat_operations", fallback: "Chatbetrieb"))
         .scrollContentBackground(.hidden)
         .background(SkydownScreenBackground(colorScheme: scheme, world: .administration))
         .skydownNavigationChrome(colorScheme: scheme)
@@ -128,8 +128,8 @@ struct ChatOperationsView: View {
             values = [:]; confirmedValues = [:]; note = ""; confirmsPause = false; confirmation = nil
             dismiss()
         }
-        .confirmationDialog("Neue Chataktionen pausieren?", isPresented: $confirmsPause, titleVisibility: .visible) {
-            Button("Pausieren", role: .destructive) {
+        .confirmationDialog(AppLocalized.text("chat.chat_operations.pause_new_chat_actions", fallback: "Neue Chataktionen pausieren?"), isPresented: $confirmsPause, titleVisibility: .visible) {
+            Button(AppLocalized.text("chat.chat_operations.pause", fallback: "Pausieren"), role: .destructive) {
                 Task {
                     if await store.perform("pause", note: note) {
                         note = ""; confirmedValues = values
@@ -137,6 +137,6 @@ struct ChatOperationsView: View {
                     }
                 }
             }
-        } message: { Text("Moderation und Kontolöschung bleiben über ihre eigenen Dienste erreichbar. Laufende Aufrufe können noch abschließen.") }
+        } message: { Text(AppLocalized.text("chat.chat_operations.moderation_and_account_deletion", fallback: "Moderation und Kontolöschung bleiben über ihre eigenen Dienste erreichbar. Laufende Aufrufe können noch abschließen.")) }
     }
 }

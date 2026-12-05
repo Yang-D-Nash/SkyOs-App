@@ -89,7 +89,7 @@ fun SupportChatScreen(model: SupportChatViewModel, mode: String, uid: String,
             Text(if (state.selected != null) "Supportunterhaltung" else when (mode) {
                 "queue" -> "Support-Eingang"; "assigned" -> "Mir zugewiesen"; else -> "Kontakt & Support"
             }, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
-            TextButton(onClick = { leave() }, enabled = !state.sending) { Text("Zurück") }
+            TextButton(onClick = { leave() }, enabled = !state.sending) { Text(stringResource(R.string.video_cd_back)) }
         }
         val selected = state.selected
         if (selected == null) {
@@ -117,7 +117,7 @@ fun SupportChatScreen(model: SupportChatViewModel, mode: String, uid: String,
                             onClick = { context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:skydownent@gmail.com"))) },
                             modifier = Modifier.fillMaxWidth(),
                             enabled = !state.busy,
-                        ) { Text("Alternativ per E-Mail kontaktieren") }
+                        ) { Text(stringResource(R.string.support_chat_contact_by_email_instead)) }
                     }
                 }
                 if (state.busy || state.error != null) item("support.feedback") {
@@ -136,14 +136,14 @@ fun SupportChatScreen(model: SupportChatViewModel, mode: String, uid: String,
                         onAssign = { model.change("assign", item, it ?: uid) }, onTake = { model.change("take", item) },
                         onClose = { closing = item }, onOpen = { model.open(item) })
                 }
-                item { Text("Letzte 30 Anfragen, manuell aktualisiert. Nachrichten nach Übernahme; noch keine automatische Aktualisierung, Push- oder Wartezeitgarantie.", style = MaterialTheme.typography.bodySmall) }
+                item { Text(stringResource(R.string.support_chat_last_30_requests_updated), style = MaterialTheme.typography.bodySmall) }
             }
         } else {
             LazyColumn(Modifier.weight(1f).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 item("support.context:${selected.id}") {
                     key(selected.id) { SupportConversationSummary(selected.title, selected.body, state.status) }
-                    TextButton(onClick = { model.messages() }, enabled = !state.busy) { Text("Aktualisieren") }
-                    TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:skydownent@gmail.com"))) }) { Text("Alternativ per E-Mail kontaktieren") }
+                    TextButton(onClick = { model.messages() }, enabled = !state.busy) { Text(stringResource(R.string.common_refresh)) }
+                    TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:skydownent@gmail.com"))) }) { Text(stringResource(R.string.support_chat_contact_by_email_instead)) }
                 }
                 if (state.busy || state.error != null) item("support.feedback") {
                     SupportOperationFeedback(state.busy, state.error,
@@ -155,7 +155,7 @@ fun SupportChatScreen(model: SupportChatViewModel, mode: String, uid: String,
                     SkydownPremiumStatePanel(title = "Noch keine Nachrichten sichtbar",
                         body = "Die Anfrage ist übernommen. Eine laufende Live-Verbindung oder ständige Besetzung ist damit nicht bestätigt.")
                 }
-                if (state.cursor != null) item { TextButton(onClick = { model.messages(true) }, enabled = !state.busy) { Text("Ältere Nachrichten laden") } }
+                if (state.cursor != null) item { TextButton(onClick = { model.messages(true) }, enabled = !state.busy) { Text(stringResource(R.string.direct_chat_load_older_messages)) } }
                 items(state.messages, key = { it.id }) { DirectChatMessageBubble(it, "Gesprächspartner") }
             }
             if (state.canSend) DirectChatComposer(draft, busy = state.busy, sending = state.sending, onDraft = { draft = it },
@@ -165,10 +165,10 @@ fun SupportChatScreen(model: SupportChatViewModel, mode: String, uid: String,
     if (composing) SupportRequestComposerDialog(title, body, live, state.busy, state.error,
         onTitle = { title = it }, onDetails = { body = it }, onLive = { live = it },
         onSend = { model.create(title, body, live) { composing = false; title = ""; body = "" } }, onClose = { composing = false })
-    closing?.let { item -> AlertDialog(onDismissRequest = { closing = null }, title = { Text("Anfrage schließen?") },
-        text = { Text("Die Anfrage wird geschlossen. Der vorhandene Verlauf wird dadurch nicht gelöscht.") },
-        confirmButton = { TextButton(onClick = { closing = null; model.change("close", item) }, enabled = !state.busy) { Text("Anfrage schließen", color = MaterialTheme.colorScheme.error) } },
-        dismissButton = { TextButton(onClick = { closing = null }) { Text("Abbrechen") } }) }
+    closing?.let { item -> AlertDialog(onDismissRequest = { closing = null }, title = { Text(stringResource(R.string.support_chat_close_request)) },
+        text = { Text(stringResource(R.string.support_chat_the_request_will_be)) },
+        confirmButton = { TextButton(onClick = { closing = null; model.change("close", item) }, enabled = !state.busy) { Text(stringResource(R.string.support_request_card_close_request), color = MaterialTheme.colorScheme.error) } },
+        dismissButton = { TextButton(onClick = { closing = null }) { Text(stringResource(R.string.video_action_cancel)) } }) }
     ChatWorkspaceDiscardConfirmation(pendingLeave, state.sending, onCancel = { pendingLeave = null }, onConfirm = {
         val pending = pendingLeave; pendingLeave = null
         val latest = model.state.value

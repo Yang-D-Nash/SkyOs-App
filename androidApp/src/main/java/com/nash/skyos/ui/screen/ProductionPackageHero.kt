@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.semantics
 import com.nash.skyos.R
 import com.nash.skyos.ui.component.SkydownUiTokens
 import com.nash.skyos.ui.theme.skydownSecondaryText
+import androidx.compose.ui.res.stringResource
 
 @Composable
 internal fun ProductionPackageHero() {
@@ -27,9 +28,9 @@ internal fun ProductionPackageHero() {
             modifier = Modifier.fillMaxWidth().aspectRatio(2.4f)
                 .clip(RoundedCornerShape(SkydownUiTokens.heroCornerRadius)),
         )
-        Text("SKYDOWN · PRODUKTION", style = MaterialTheme.typography.labelMedium, color = secondary)
-        Text("Filmproduktion", style = MaterialTheme.typography.headlineLarge,
+        Text(stringResource(R.string.production_package_hero_skydown_production), style = MaterialTheme.typography.labelMedium, color = secondary)
+        Text(stringResource(R.string.production_package_hero_film_production), style = MaterialTheme.typography.headlineLarge,
             modifier = Modifier.semantics { heading() })
-        Text("Wir filmen vor Ort oder arbeiten mit deinem Material.", color = secondary)
+        Text(stringResource(R.string.production_package_hero_we_film_on_location), color = secondary)
     }
 }

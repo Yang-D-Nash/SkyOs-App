@@ -23,6 +23,8 @@ import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import com.nash.skyos.data.repository.ChatMessageActions
 import kotlinx.coroutines.delay
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 /** Message actions use long press and assistive actions, not a button in every row. */
 @Composable
@@ -63,8 +65,8 @@ fun DirectChatMessageActions(text: String, content: @Composable (copied: Boolean
         }) {
         content(copied)
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuItem(text = { Text("Kopieren") }, onClick = { expanded = false; copy() })
-            DropdownMenuItem(text = { Text("Teilen") }, onClick = { expanded = false; share() })
+            DropdownMenuItem(text = { Text(stringResource(R.string.ai_action_copy)) }, onClick = { expanded = false; copy() })
+            DropdownMenuItem(text = { Text(stringResource(R.string.ai_action_share)) }, onClick = { expanded = false; share() })
         }
     }
 }

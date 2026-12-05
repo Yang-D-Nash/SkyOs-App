@@ -491,8 +491,8 @@ struct MainTabView: View {
             if let uid = authManager.userSession?.id {
                 AppNotificationCenterView(uid: uid, initialEventID: AppNotificationCoordinator.shared.pendingEventID).id(uid)
             } else {
-                ContentUnavailableView("Bitte anmelden", systemImage: "person.crop.circle",
-                    description: Text("Deine Benachrichtigungen sind nur in deinem angemeldeten Konto sichtbar."))
+                ContentUnavailableView(AppLocalized.text("views.main_tab.please_sign_in", fallback: "Bitte anmelden"), systemImage: "person.crop.circle",
+                    description: Text(AppLocalized.text("views.main_tab.your_notifications_are_only", fallback: "Deine Benachrichtigungen sind nur in deinem angemeldeten Konto sichtbar.")))
             }
         case .chats:
             if let uid = authManager.userSession?.id {
@@ -503,11 +503,11 @@ struct MainTabView: View {
             } else {
                 NavigationStack {
                     ContentUnavailableView {
-                        Label("Persönliche Chats", systemImage: "bubble.left.and.bubble.right")
+                        Label(AppLocalized.text("views.main_tab.personal_chats", fallback: "Persönliche Chats"), systemImage: "bubble.left.and.bubble.right")
                     } description: {
-                        Text("Melde dich an, um Kontaktanfragen und Gespräche zu verwalten.")
+                        Text(AppLocalized.text("views.main_tab.sign_in_to_manage", fallback: "Melde dich an, um Kontaktanfragen und Gespräche zu verwalten."))
                     } actions: {
-                        Button("Anmelden") { presentLogin(.standard) }
+                        Button(AppLocalized.text("auth.login.title", fallback: "Anmelden")) { presentLogin(.standard) }
                     }
                 }
             }

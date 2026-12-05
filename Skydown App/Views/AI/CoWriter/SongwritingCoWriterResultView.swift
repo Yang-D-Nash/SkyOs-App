@@ -21,7 +21,7 @@ struct CoWriterResultView: View {
                         .font(.inter(.caption).weight(.semibold)).tracking(1.6)
                         .foregroundStyle(AppColors.accent(for: colorScheme))
                     if result.usedProfile {
-                        Text("in deinem Stil").font(.inter(.caption)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                        Text(AppLocalized.text("ai.songwriting_co_writer_result.in_your_style", fallback: "in deinem Stil")).font(.inter(.caption)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
                     }
                 }
                 Spacer()
@@ -39,7 +39,7 @@ struct CoWriterResultView: View {
                     Image(systemName: "square.and.arrow.up").font(.body.weight(.semibold))
                         .frame(width: SkydownLayout.minimumTouchTarget, height: SkydownLayout.minimumTouchTarget)
                 }
-                .accessibilityLabel("Teilen")
+                .accessibilityLabel(AppLocalized.text("agent.bubble.share", fallback: "Teilen"))
             }
             .foregroundStyle(AppColors.text(for: colorScheme))
 
@@ -67,7 +67,7 @@ struct CoWriterResultView: View {
                         }
                         .buttonStyle(SkydownTactileButtonStyle())
                         .foregroundStyle(AppColors.text(for: colorScheme))
-                        .accessibilityHint("Zeile kopieren")
+                        .accessibilityHint(AppLocalized.text("ai.songwriting_co_writer_result.copy_line", fallback: "Zeile kopieren"))
                     }
                 }
             }
@@ -85,7 +85,7 @@ struct CoWriterResultView: View {
                     .foregroundStyle(AppColors.secondaryText(for: colorScheme))
             }
             if !result.usedLibrary.isEmpty {
-                Label("Aus deiner Bibliothek: \(result.usedLibrary.joined(separator: ", "))", systemImage: "brain.head.profile")
+                Label(AppLocalized.format("ai.songwriting_co_writer_result.from_your_library", fallback: "Aus deiner Bibliothek: %@", "\(result.usedLibrary.joined(separator: ", "))"), systemImage: "brain.head.profile")
                     .font(.inter(.footnote)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
             }
             if let onSaveToLibrary, result.mode != .style {
@@ -104,7 +104,7 @@ struct CoWriterResultView: View {
                 }
             }
             if !result.missingMaterial.isEmpty {
-                Text("Nicht gelesen: \(result.missingMaterial.joined(separator: ", ")). Der Rest wurde genutzt.")
+                Text(AppLocalized.format("ai.songwriting_co_writer_result.not_read_the_rest", fallback: "Nicht gelesen: %@. Der Rest wurde genutzt.", "\(result.missingMaterial.joined(separator: ", "))"))
                     .font(.inter(.footnote)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
             }
         }

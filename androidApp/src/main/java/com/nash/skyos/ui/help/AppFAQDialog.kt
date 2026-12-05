@@ -30,6 +30,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 @Composable
 fun AppFAQDialog(onDismiss: () -> Unit) {
@@ -42,15 +44,15 @@ fun AppFAQDialog(onDismiss: () -> Unit) {
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.safeDrawingPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("FAQ-Helfer", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
-                    TextButton(onClick = onDismiss) { Text("Schließen") }
+                    Text(stringResource(R.string.appfaq_dialog_faq_helper), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.auth_close)) }
                 }
-                Text("App-Hilfe ohne KI-Verbrauch. Deine Suche bleibt auf dem Gerät; keine Einsicht in persönliche Kontodaten.",
+                Text(stringResource(R.string.appfaq_dialog_app_help_without_ai),
                     style = MaterialTheme.typography.bodySmall)
                 AppQuickStartEntry()
-                OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text("Frage oder Stichwort") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text(stringResource(R.string.appfaq_dialog_question_or_keyword)) }, modifier = Modifier.fillMaxWidth())
                 LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (results.isEmpty()) item { Text("Keine passende Hilfe gefunden. Versuche Chat, Abo, Erinnerung oder Bestellung.") }
+                    if (results.isEmpty()) item { Text(stringResource(R.string.appfaq_dialog_no_matching_help_found)) }
                     items(results, key = { it.id }) { entry ->
                         Column {
                             TextButton(onClick = { expanded = if (expanded == entry.id) null else entry.id }, modifier = Modifier.fillMaxWidth()) {
@@ -68,7 +70,7 @@ fun AppFAQDialog(onDismiss: () -> Unit) {
                                         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
                                         context.startActivity(Intent.createChooser(send, "Antwort teilen"))
                                     } catch (_: android.content.ActivityNotFoundException) { feedback = "Teilen ist auf diesem Gerät nicht verfügbar." }
-                                }) { Text("Antwort teilen") }
+                                }) { Text(stringResource(R.string.appfaq_dialog_share_answer)) }
                             }
                             HorizontalDivider()
                         }
@@ -77,9 +79,9 @@ fun AppFAQDialog(onDismiss: () -> Unit) {
                         TextButton(onClick = {
                             try { context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:skydownent@gmail.com"))) }
                             catch (_: android.content.ActivityNotFoundException) { feedback = "Kein Mailprogramm verfügbar. Kontakt: skydownent@gmail.com" }
-                        }) { Text("Support per E-Mail") }
+                        }) { Text(stringResource(R.string.appfaq_dialog_support_by_email)) }
                         if (feedback != null) Text(feedback!!)
-                        Text("Wissensstand ${AppFAQCatalog.version}. Keine Zahlungs-, Bestell- oder Rechtsbestätigung.", style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.appfaq_dialog_knowledge_base_not_a, AppFAQCatalog.version), style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }

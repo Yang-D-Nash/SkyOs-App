@@ -2467,3 +2467,12 @@
 "ai.guide.assistants.body" = "Eine KI mit fester Rolle, etwa dein Social-Media-Texter.";
 "ai.guide.cowriter.title" = "Co-Writer";
 "ai.guide.cowriter.body" = "Lernt deinen Stil und nutzt deine eigenen Texte und Ideen.";
+
+/* Owner AI runtime: gateway status and agent route */
+"settings.ai_runtime.gateway.title" = "KI läuft über das Skydown-Gateway";
+"settings.ai_runtime.gateway.detail" = "Chat, Bilder, Co-Writer und Agent laufen kostenlos. Limits pro Nutzer gelten auf dem Server; Owner und Crew (Internal Team) sind ausgenommen.";
+"settings.ai_runtime.field.agent_route" = "Agent antwortet über";
+"settings.ai_runtime.route.gateway" = "Skydown";
+"settings.ai_runtime.route.manus" = "Manus";
+"settings.ai_runtime.route.hint" = "Skydown ist kostenlos. Manus braucht einen eigenen Key; ohne Antwort springt Skydown ein.";
+"settings.ai_runtime.legacy_heading" = "Erweitert: nur ohne Gateway wirksam";

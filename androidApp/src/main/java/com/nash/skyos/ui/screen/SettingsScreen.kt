@@ -91,6 +91,7 @@ import com.nash.skyos.data.AppContainer
 import com.nash.skyos.data.AiFaqOwnerReviewLoop
 import com.nash.skyos.data.AiOwnerInspirationEntry
 import com.nash.skyos.data.AiRuntimeAgentProvider
+import com.nash.skyos.ui.theme.skydownSecondaryText
 import com.nash.skyos.data.ArtistPageBrand
 import com.nash.skyos.data.ArtistPagesStore
 import com.nash.skyos.data.LegalContentSettings
@@ -316,6 +317,7 @@ fun SettingsScreen(
     var aiAgentProviderDraft by rememberSaveable { mutableStateOf(AiRuntimeAgentProvider.Grok.rawValue) }
     var aiFallbackAgentProviderDraft by rememberSaveable { mutableStateOf(AiRuntimeAgentProvider.Gemini.rawValue) }
     var aiManusEnabledDraft by rememberSaveable { mutableStateOf(false) }
+    var aiShowLegacyRuntime by rememberSaveable { mutableStateOf(false) }
     var aiManusRequestTimeoutMsDraft by rememberSaveable { mutableStateOf("") }
     var aiManusPollIntervalMsDraft by rememberSaveable { mutableStateOf("") }
     var aiManusMaxPollAttemptsDraft by rememberSaveable { mutableStateOf("") }
@@ -2699,6 +2701,8 @@ fun SettingsScreen(
                     )
                 }
 
+                SettingsAiGatewayStatusCard(modifier = Modifier.padding(top = 10.dp))
+
                 LazyRow(
                     modifier = Modifier.padding(top = 10.dp),
                     horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
@@ -2732,7 +2736,7 @@ fun SettingsScreen(
                         SettingsBadge(
                             text = stringResource(
                                 R.string.settings_ai_runtime_chip_provider,
-                                AiRuntimeAgentProvider.resolve(aiAgentProviderDraft).displayTitle,
+                                if (aiAgentProviderDraft == AiRuntimeAgentProvider.Manus.rawValue) "Manus" else "Skydown",
                             ),
                             icon = Icons.Default.Bolt,
                             isActive = true,
@@ -3169,266 +3173,197 @@ fun SettingsScreen(
                     }
                 }
 
-                SettingsPremiumTextField(
-                    value = aiBotTextPrimaryModelDraft,
-                    onValueChange = { aiBotTextPrimaryModelDraft = it.take(120) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 10.dp),
-                    label = { Text(stringResource(R.string.settings_ai_text_primary_model)) },
-                    singleLine = true,
-                )
-
-                SettingsPremiumTextField(
-                    value = aiBotTextFallbackModelDraft,
-                    onValueChange = { aiBotTextFallbackModelDraft = it.take(120) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 10.dp),
-                    label = { Text(stringResource(R.string.settings_ai_text_fallback_model)) },
-                    singleLine = true,
-                )
-
-                SettingsPremiumTextField(
-                    value = aiBotVisualPrimaryModelDraft,
-                    onValueChange = { aiBotVisualPrimaryModelDraft = it.take(120) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 10.dp),
-                    label = { Text(stringResource(R.string.settings_ai_visual_primary_model)) },
-                    singleLine = true,
-                )
-
-                SettingsPremiumTextField(
-                    value = aiBotVisualFallbackModelDraft,
-                    onValueChange = { aiBotVisualFallbackModelDraft = it.take(120) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 10.dp),
-                    label = { Text(stringResource(R.string.settings_ai_visual_fallback_model)) },
-                    singleLine = true,
-                )
-
-                SettingsPremiumTextField(
-                    value = aiBotShortAnswerMaxTokensDraft,
-                    onValueChange = { aiBotShortAnswerMaxTokensDraft = it },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 10.dp),
-                    label = { Text(stringResource(R.string.settings_ai_short_answer_max_tokens)) },
-                    singleLine = true,
-                )
-
-                SettingsPremiumTextField(
-                    value = aiBotStandardAnswerMaxTokensDraft,
-                    onValueChange = { aiBotStandardAnswerMaxTokensDraft = it },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 10.dp),
-                    label = { Text(stringResource(R.string.settings_ai_standard_answer_max_tokens)) },
-                    singleLine = true,
-                )
-
-                SettingsToggleRow(
-                    title = stringResource(R.string.settings_toggle_cost_guard_title),
-                    body = stringResource(R.string.settings_toggle_cost_guard_body),
-                    checked = aiCostGuardEnabledDraft,
-                    onCheckedChange = { aiCostGuardEnabledDraft = it },
+                SettingsAiLegacyToggle(
+                    expanded = aiShowLegacyRuntime,
+                    onToggle = { aiShowLegacyRuntime = !aiShowLegacyRuntime },
                     modifier = Modifier.padding(top = 10.dp),
                 )
+                if (aiShowLegacyRuntime) {
+                    SettingsPremiumTextField(
+                        value = aiBotTextPrimaryModelDraft,
+                        onValueChange = { aiBotTextPrimaryModelDraft = it.take(120) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 10.dp),
+                        label = { Text(stringResource(R.string.settings_ai_text_primary_model)) },
+                        singleLine = true,
+                    )
+
+                    SettingsPremiumTextField(
+                        value = aiBotTextFallbackModelDraft,
+                        onValueChange = { aiBotTextFallbackModelDraft = it.take(120) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 10.dp),
+                        label = { Text(stringResource(R.string.settings_ai_text_fallback_model)) },
+                        singleLine = true,
+                    )
+
+                    SettingsPremiumTextField(
+                        value = aiBotVisualPrimaryModelDraft,
+                        onValueChange = { aiBotVisualPrimaryModelDraft = it.take(120) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 10.dp),
+                        label = { Text(stringResource(R.string.settings_ai_visual_primary_model)) },
+                        singleLine = true,
+                    )
+
+                    SettingsPremiumTextField(
+                        value = aiBotVisualFallbackModelDraft,
+                        onValueChange = { aiBotVisualFallbackModelDraft = it.take(120) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 10.dp),
+                        label = { Text(stringResource(R.string.settings_ai_visual_fallback_model)) },
+                        singleLine = true,
+                    )
+
+                    SettingsToggleRow(
+                        title = stringResource(R.string.settings_toggle_cost_guard_title),
+                        body = stringResource(R.string.settings_toggle_cost_guard_body),
+                        checked = aiCostGuardEnabledDraft,
+                        onCheckedChange = { aiCostGuardEnabledDraft = it },
+                        modifier = Modifier.padding(top = 10.dp),
+                    )
+                }
 
                 Text(
-                    text = stringResource(R.string.settings_admin_ai_section_agent_provider),
+                    text = stringResource(R.string.settings_ai_runtime_agent_route),
                     modifier = Modifier.padding(top = 12.dp),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Medium,
                 )
 
-                LazyRow(
+                Row(
                     modifier = Modifier.padding(top = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
                 ) {
-                    items(AiRuntimeAgentProvider.entries, key = { it.rawValue }) { provider ->
-                        val isSelected = aiAgentProviderDraft == provider.rawValue
-                        BrandActionButton(
-                            text = provider.displayTitle,
-                            onClick = { aiAgentProviderDraft = provider.rawValue },
-                            accent = MaterialTheme.colorScheme.primary,
-                            filled = isSelected,
-                            compact = true,
-                        )
-                    }
+                    // Server rule: every provider except Manus answers over the free gateway.
+                    val usesManus = aiAgentProviderDraft == AiRuntimeAgentProvider.Manus.rawValue
+                    BrandActionButton(
+                        text = stringResource(R.string.settings_ai_runtime_route_gateway),
+                        onClick = { aiAgentProviderDraft = AiRuntimeAgentProvider.Grok.rawValue },
+                        accent = MaterialTheme.colorScheme.primary,
+                        filled = !usesManus,
+                        compact = true,
+                    )
+                    BrandActionButton(
+                        text = stringResource(R.string.settings_ai_runtime_route_manus),
+                        onClick = { aiAgentProviderDraft = AiRuntimeAgentProvider.Manus.rawValue },
+                        accent = MaterialTheme.colorScheme.primary,
+                        filled = usesManus,
+                        compact = true,
+                    )
                 }
 
                 Text(
-                    text = stringResource(R.string.settings_admin_ai_section_fallback_provider),
-                    modifier = Modifier.padding(top = 12.dp),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Medium,
-                )
-
-                LazyRow(
-                    modifier = Modifier.padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-                ) {
-                    items(AiRuntimeAgentProvider.entries, key = { it.rawValue }) { provider ->
-                        val isSelected = aiFallbackAgentProviderDraft == provider.rawValue
-                        BrandActionButton(
-                            text = provider.displayTitle,
-                            onClick = { aiFallbackAgentProviderDraft = provider.rawValue },
-                            accent = MaterialTheme.colorScheme.primary,
-                            filled = isSelected,
-                            compact = true,
-                        )
-                    }
-                }
-
-                SettingsToggleRow(
-                    title = stringResource(R.string.settings_toggle_manus_enable_title),
-                    body = stringResource(R.string.settings_toggle_manus_enable_body),
-                    checked = aiManusEnabledDraft,
-                    onCheckedChange = { aiManusEnabledDraft = it },
-                    modifier = Modifier.padding(top = 10.dp),
-                )
-
-                Text(
-                    text = stringResource(R.string.settings_admin_ai_manus_runtime_heading),
-                    modifier = Modifier.padding(top = 10.dp),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Medium,
-                )
-
-                Text(
-                    text = stringResource(R.string.settings_admin_ai_manus_secret_hint),
-                    modifier = Modifier.padding(top = 4.dp),
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                    text = stringResource(R.string.settings_ai_runtime_route_hint),
+                    modifier = Modifier.padding(top = 6.dp),
                     style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.skydownSecondaryText(),
                 )
 
-                SettingsPremiumTextField(
-                    value = aiManusRequestTimeoutMsDraft,
-                    onValueChange = { aiManusRequestTimeoutMsDraft = it },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 10.dp),
-                    label = { Text(stringResource(R.string.settings_ai_request_timeout_ms)) },
-                    singleLine = true,
-                )
-                SettingsPremiumTextField(
-                    value = aiManusPollIntervalMsDraft,
-                    onValueChange = { aiManusPollIntervalMsDraft = it },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 10.dp),
-                    label = { Text(stringResource(R.string.settings_ai_poll_interval_ms)) },
-                    singleLine = true,
-                )
-                SettingsPremiumTextField(
-                    value = aiManusMaxPollAttemptsDraft,
-                    onValueChange = { aiManusMaxPollAttemptsDraft = it },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 10.dp),
-                    label = { Text(stringResource(R.string.settings_ai_max_poll_attempts)) },
-                    singleLine = true,
-                )
-                SettingsPremiumTextField(
-                    value = aiManusListMessagesLimitDraft,
-                    onValueChange = { aiManusListMessagesLimitDraft = it },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 10.dp),
-                    label = { Text(stringResource(R.string.settings_ai_list_messages_limit)) },
-                    singleLine = true,
-                )
-                SettingsPremiumTextField(
-                    value = aiManusMaxPromptCharsDraft,
-                    onValueChange = { aiManusMaxPromptCharsDraft = it },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 10.dp),
-                    label = { Text(stringResource(R.string.settings_ai_max_prompt_chars)) },
-                    singleLine = true,
-                )
-                SettingsPremiumTextField(
-                    value = aiManusMaxHistoryTurnsDraft,
-                    onValueChange = { aiManusMaxHistoryTurnsDraft = it },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 10.dp),
-                    label = { Text(stringResource(R.string.settings_ai_max_history_turns)) },
-                    singleLine = true,
-                )
+                if (aiAgentProviderDraft == AiRuntimeAgentProvider.Manus.rawValue) {
+                    SettingsToggleRow(
+                        title = stringResource(R.string.settings_toggle_manus_enable_title),
+                        body = stringResource(R.string.settings_toggle_manus_enable_body),
+                        checked = aiManusEnabledDraft,
+                        onCheckedChange = { aiManusEnabledDraft = it },
+                        modifier = Modifier.padding(top = 10.dp),
+                    )
 
-                SettingsToggleRow(
-                    title = stringResource(R.string.settings_toggle_manus_autostop_title),
-                    body = stringResource(R.string.settings_toggle_manus_autostop_body),
-                    checked = aiManusAutoStopOnWaitingDraft,
-                    onCheckedChange = { aiManusAutoStopOnWaitingDraft = it },
-                    modifier = Modifier.padding(top = 10.dp),
-                )
-                SettingsToggleRow(
-                    title = stringResource(R.string.settings_toggle_manus_block_high_credit_title),
-                    body = stringResource(R.string.settings_toggle_manus_block_high_credit_body),
-                    checked = aiManusBlockHighCreditEventsDraft,
-                    onCheckedChange = { aiManusBlockHighCreditEventsDraft = it },
-                    modifier = Modifier.padding(top = 8.dp),
-                )
-                SettingsToggleRow(
-                    title = stringResource(R.string.settings_toggle_manus_verbose_title),
-                    body = stringResource(R.string.settings_toggle_manus_verbose_body),
-                    checked = aiManusIncludeVerboseEventsDraft,
-                    onCheckedChange = { aiManusIncludeVerboseEventsDraft = it },
-                    modifier = Modifier.padding(top = 8.dp),
-                )
+                    Text(
+                        text = stringResource(R.string.settings_admin_ai_manus_runtime_heading),
+                        modifier = Modifier.padding(top = 10.dp),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Medium,
+                    )
 
-                Text(
-                    text = "Knowledge / Google Drive (adminConfig/aiRuntime.knowledge.googleDrive)",
-                    modifier = Modifier.padding(top = 14.dp),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                SettingsToggleRow(
-                    title = "Google Drive Knowledge aktiv",
-                    body = "Aktiviert Drive als zulässige Knowledge-Quelle.",
-                    checked = aiKnowledgeGoogleDriveEnabledDraft,
-                    onCheckedChange = { aiKnowledgeGoogleDriveEnabledDraft = it },
-                    modifier = Modifier.padding(top = 8.dp),
-                )
-                SettingsToggleRow(
-                    title = "Strict Source Mode",
-                    body = "Antworten nur auf Basis zugelassener Quellen.",
-                    checked = aiKnowledgeGoogleDriveStrictSourceModeDraft,
-                    onCheckedChange = { aiKnowledgeGoogleDriveStrictSourceModeDraft = it },
-                    modifier = Modifier.padding(top = 8.dp),
-                )
-                SettingsToggleRow(
-                    title = "Source Citations erzwingen",
-                    body = "Antworten müssen Quellenzitate enthalten.",
-                    checked = aiKnowledgeGoogleDriveRequireSourceCitationsDraft,
-                    onCheckedChange = { aiKnowledgeGoogleDriveRequireSourceCitationsDraft = it },
-                    modifier = Modifier.padding(top = 8.dp),
-                )
-                SettingsPremiumTextField(
-                    value = aiKnowledgeGoogleDriveAllowedSharedDriveIdsDraft,
-                    onValueChange = { aiKnowledgeGoogleDriveAllowedSharedDriveIdsDraft = it },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 10.dp),
-                    label = { Text(stringResource(R.string.settings_knowledge_drive_ids_label)) },
-                    supportingText = { Text(stringResource(R.string.settings_knowledge_drive_ids_hint)) },
-                    minLines = 3,
-                )
-                SettingsPremiumTextField(
-                    value = aiKnowledgeGoogleDriveAllowedFolderIdsDraft,
-                    onValueChange = { aiKnowledgeGoogleDriveAllowedFolderIdsDraft = it },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 10.dp),
-                    label = { Text(stringResource(R.string.settings_knowledge_folder_ids_label)) },
-                    supportingText = { Text(stringResource(R.string.settings_knowledge_folder_ids_hint)) },
-                    minLines = 3,
-                )
+                    Text(
+                        text = stringResource(R.string.settings_admin_ai_manus_secret_hint),
+                        modifier = Modifier.padding(top = 4.dp),
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+
+                    SettingsPremiumTextField(
+                        value = aiManusRequestTimeoutMsDraft,
+                        onValueChange = { aiManusRequestTimeoutMsDraft = it },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 10.dp),
+                        label = { Text(stringResource(R.string.settings_ai_request_timeout_ms)) },
+                        singleLine = true,
+                    )
+                    SettingsPremiumTextField(
+                        value = aiManusPollIntervalMsDraft,
+                        onValueChange = { aiManusPollIntervalMsDraft = it },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 10.dp),
+                        label = { Text(stringResource(R.string.settings_ai_poll_interval_ms)) },
+                        singleLine = true,
+                    )
+                    SettingsPremiumTextField(
+                        value = aiManusMaxPollAttemptsDraft,
+                        onValueChange = { aiManusMaxPollAttemptsDraft = it },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 10.dp),
+                        label = { Text(stringResource(R.string.settings_ai_max_poll_attempts)) },
+                        singleLine = true,
+                    )
+                    SettingsPremiumTextField(
+                        value = aiManusListMessagesLimitDraft,
+                        onValueChange = { aiManusListMessagesLimitDraft = it },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 10.dp),
+                        label = { Text(stringResource(R.string.settings_ai_list_messages_limit)) },
+                        singleLine = true,
+                    )
+                    SettingsPremiumTextField(
+                        value = aiManusMaxPromptCharsDraft,
+                        onValueChange = { aiManusMaxPromptCharsDraft = it },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 10.dp),
+                        label = { Text(stringResource(R.string.settings_ai_max_prompt_chars)) },
+                        singleLine = true,
+                    )
+                    SettingsPremiumTextField(
+                        value = aiManusMaxHistoryTurnsDraft,
+                        onValueChange = { aiManusMaxHistoryTurnsDraft = it },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 10.dp),
+                        label = { Text(stringResource(R.string.settings_ai_max_history_turns)) },
+                        singleLine = true,
+                    )
+
+                    SettingsToggleRow(
+                        title = stringResource(R.string.settings_toggle_manus_autostop_title),
+                        body = stringResource(R.string.settings_toggle_manus_autostop_body),
+                        checked = aiManusAutoStopOnWaitingDraft,
+                        onCheckedChange = { aiManusAutoStopOnWaitingDraft = it },
+                        modifier = Modifier.padding(top = 10.dp),
+                    )
+                    SettingsToggleRow(
+                        title = stringResource(R.string.settings_toggle_manus_block_high_credit_title),
+                        body = stringResource(R.string.settings_toggle_manus_block_high_credit_body),
+                        checked = aiManusBlockHighCreditEventsDraft,
+                        onCheckedChange = { aiManusBlockHighCreditEventsDraft = it },
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                    SettingsToggleRow(
+                        title = stringResource(R.string.settings_toggle_manus_verbose_title),
+                        body = stringResource(R.string.settings_toggle_manus_verbose_body),
+                        checked = aiManusIncludeVerboseEventsDraft,
+                        onCheckedChange = { aiManusIncludeVerboseEventsDraft = it },
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
 
                 SettingsPremiumTextField(
                     value = aiHardTextLimitDraft,

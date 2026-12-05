@@ -195,6 +195,7 @@ struct SettingsView: View {
     @State private var aiAgentProviderDraft: AIRuntimeAgentProvider = .grok
     @State private var aiFallbackAgentProviderDraft: AIRuntimeAgentProvider = .gemini
     @State private var aiManusEnabledDraft = false
+    @State private var aiShowLegacyRuntime = false
     @State private var aiManusRequestTimeoutMsDraft = ""
     @State private var aiManusPollIntervalMsDraft = ""
     @State private var aiManusMaxPollAttemptsDraft = ""
@@ -233,6 +234,14 @@ struct SettingsView: View {
     @State private var profileInstagramHandleDraft = ""
     @State private var isSavingProfile = false
     private let editableImageUploadService = EditableImageAssetUploadService()
+
+    /// Server rule: every provider except Manus answers over the free gateway, so the owner only picks Skydown or Manus.
+    private var aiAgentRouteSelection: Binding<AIRuntimeAgentProvider> {
+        Binding(
+            get: { aiAgentProviderDraft == .manus ? .manus : .grok },
+            set: { aiAgentProviderDraft = $0 == .manus ? .manus : .grok }
+        )
+    }
 
     private var effectiveColorScheme: ColorScheme {
         switch colorScheme {
@@ -3006,6 +3015,8 @@ struct SettingsView: View {
                         .font(.inter(.headline))
                         .foregroundColor(AppColors.text(for: effectiveColorScheme))
 
+                    SettingsAIGatewayStatusCard(colorScheme: effectiveColorScheme)
+
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
                         HStack {
                             Text(AppLocalized.text("settings.ai_runtime.faq_review_loop_title", fallback: "FAQ review loop (30d)"))
@@ -3249,7 +3260,7 @@ struct SettingsView: View {
                             SettingsBadge(
                                 text: String(
                                     format: AppLocalized.text("settings.ai_runtime.badge_provider", fallback: "Provider %@"),
-                                    aiAgentProviderDraft.displayTitle
+                                    aiAgentProviderDraft == .manus ? "Manus" : "Skydown"
                                 ),
                                 colorScheme: effectiveColorScheme
                             )
@@ -3467,84 +3478,70 @@ struct SettingsView: View {
                         )
                     }
 
-                    SettingsFormInputField(
-                        title: AppLocalized.text("settings.ai_runtime.bot_field.text_primary_model", fallback: "Text primary model"),
-                        text: $aiBotTextPrimaryModelDraft,
-                        colorScheme: effectiveColorScheme,
-                        placeholder: "gemini-2.5-flash-lite"
-                    )
+                    DisclosureGroup(isExpanded: $aiShowLegacyRuntime) {
+                        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
+                            SettingsFormInputField(
+                                title: AppLocalized.text("settings.ai_runtime.bot_field.text_primary_model", fallback: "Text primary model"),
+                                text: $aiBotTextPrimaryModelDraft,
+                                colorScheme: effectiveColorScheme,
+                                placeholder: "gemini-2.5-flash-lite"
+                            )
 
-                    SettingsFormInputField(
-                        title: AppLocalized.text("settings.ai_runtime.bot_field.text_fallback_model", fallback: "Text fallback model"),
-                        text: $aiBotTextFallbackModelDraft,
-                        colorScheme: effectiveColorScheme,
-                        placeholder: "gemini-2.5-flash-lite"
-                    )
+                            SettingsFormInputField(
+                                title: AppLocalized.text("settings.ai_runtime.bot_field.text_fallback_model", fallback: "Text fallback model"),
+                                text: $aiBotTextFallbackModelDraft,
+                                colorScheme: effectiveColorScheme,
+                                placeholder: "gemini-2.5-flash-lite"
+                            )
 
-                    SettingsFormInputField(
-                        title: AppLocalized.text("settings.ai_runtime.bot_field.visual_primary_model", fallback: "Visual primary model"),
-                        text: $aiBotVisualPrimaryModelDraft,
-                        colorScheme: effectiveColorScheme,
-                        placeholder: "gemini-2.5-flash-image"
-                    )
+                            SettingsFormInputField(
+                                title: AppLocalized.text("settings.ai_runtime.bot_field.visual_primary_model", fallback: "Visual primary model"),
+                                text: $aiBotVisualPrimaryModelDraft,
+                                colorScheme: effectiveColorScheme,
+                                placeholder: "gemini-2.5-flash-image"
+                            )
 
-                    SettingsFormInputField(
-                        title: AppLocalized.text("settings.ai_runtime.bot_field.visual_fallback_model", fallback: "Visual fallback model"),
-                        text: $aiBotVisualFallbackModelDraft,
-                        colorScheme: effectiveColorScheme,
-                        placeholder: "imagen-3.0-generate-002"
-                    )
+                            SettingsFormInputField(
+                                title: AppLocalized.text("settings.ai_runtime.bot_field.visual_fallback_model", fallback: "Visual fallback model"),
+                                text: $aiBotVisualFallbackModelDraft,
+                                colorScheme: effectiveColorScheme,
+                                placeholder: "imagen-3.0-generate-002"
+                            )
 
-                    SettingsFormInputField(
-                        title: AppLocalized.text("settings.ai_runtime.bot_field.short_answer_max_tokens", fallback: "Short answer max tokens"),
-                        text: $aiBotShortAnswerMaxTokensDraft,
-                        colorScheme: effectiveColorScheme,
-                        placeholder: "240",
-                        keyboardType: .numberPad
-                    )
 
-                    SettingsFormInputField(
-                        title: AppLocalized.text("settings.ai_runtime.bot_field.standard_answer_max_tokens", fallback: "Standard answer max tokens"),
-                        text: $aiBotStandardAnswerMaxTokensDraft,
-                        colorScheme: effectiveColorScheme,
-                        placeholder: "768",
-                        keyboardType: .numberPad
-                    )
+                            Toggle(AppLocalized.text("settings.ai_runtime.toggle_cost_guard", fallback: "Cost guard enabled"), isOn: $aiCostGuardEnabledDraft)
+                                .toggleStyle(SkydownPremiumToggleStyle(colorScheme: effectiveColorScheme))
+                        }
+                        .padding(.top, SkydownLayout.stackSpacingMicro)
+                    } label: {
+                        Text(AppLocalized.text("settings.ai_runtime.legacy_heading", fallback: "Erweitert: nur ohne Gateway wirksam"))
+                            .font(.inter(.subheadline).weight(.semibold))
+                            .foregroundColor(AppColors.text(for: effectiveColorScheme))
+                    }
+                    .tint(AppColors.secondaryText(for: effectiveColorScheme))
 
-                    Divider()
-                        .padding(.vertical, 4)
-
-                    Toggle(AppLocalized.text("settings.ai_runtime.toggle_cost_guard", fallback: "Cost guard enabled"), isOn: $aiCostGuardEnabledDraft)
-                        .toggleStyle(SkydownPremiumToggleStyle(colorScheme: effectiveColorScheme))
 
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
                         SettingsFieldTitle(
-                            title: AppLocalized.text("settings.ai_runtime.field.agent_provider", fallback: "Agent provider"),
+                            title: AppLocalized.text("settings.ai_runtime.field.agent_route", fallback: "Agent antwortet über"),
                             colorScheme: effectiveColorScheme
                         )
                         SkydownPremiumSegmentedPicker(
-                            title: AppLocalized.text("settings.ai_runtime.field.agent_provider", fallback: "Agent provider"),
-                            selection: $aiAgentProviderDraft,
-                            options: AIRuntimeAgentProvider.allCases.map { ($0, $0.displayTitle) },
+                            title: AppLocalized.text("settings.ai_runtime.field.agent_route", fallback: "Agent antwortet über"),
+                            selection: aiAgentRouteSelection,
+                            options: [
+                                (AIRuntimeAgentProvider.grok, AppLocalized.text("settings.ai_runtime.route.gateway", fallback: "Skydown")),
+                                (AIRuntimeAgentProvider.manus, AppLocalized.text("settings.ai_runtime.route.manus", fallback: "Manus"))
+                            ],
                             colorScheme: effectiveColorScheme,
                             accent: AppColors.accentMystic(for: effectiveColorScheme)
                         )
+                        Text(AppLocalized.text("settings.ai_runtime.route.hint", fallback: "Skydown ist kostenlos. Manus braucht einen eigenen Key; ohne Antwort springt Skydown ein."))
+                            .font(.inter(.footnote))
+                            .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
                     }
 
-                    VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-                        SettingsFieldTitle(
-                            title: AppLocalized.text("settings.ai_runtime.field.fallback_provider", fallback: "Fallback provider"),
-                            colorScheme: effectiveColorScheme
-                        )
-                        SkydownPremiumSegmentedPicker(
-                            title: AppLocalized.text("settings.ai_runtime.field.fallback_provider", fallback: "Fallback provider"),
-                            selection: $aiFallbackAgentProviderDraft,
-                            options: AIRuntimeAgentProvider.allCases.map { ($0, $0.displayTitle) },
-                            colorScheme: effectiveColorScheme,
-                            accent: AppColors.accentMystic(for: effectiveColorScheme)
-                        )
-                    }
-
+                    if aiAgentProviderDraft == .manus {
                     Toggle(AppLocalized.text("settings.ai_runtime.toggle_manus_enabled", fallback: "Enable Manus"), isOn: $aiManusEnabledDraft)
                         .toggleStyle(SkydownPremiumToggleStyle(colorScheme: effectiveColorScheme, accent: AppColors.accentMystic(for: effectiveColorScheme)))
 
@@ -3605,36 +3602,8 @@ struct SettingsView: View {
                         .toggleStyle(SkydownPremiumToggleStyle(colorScheme: effectiveColorScheme, accent: AppColors.accentMystic(for: effectiveColorScheme)))
                     Toggle(AppLocalized.text("settings.ai_runtime.manus.toggle_include_verbose", fallback: "Include verbose events"), isOn: $aiManusIncludeVerboseEventsDraft)
                         .toggleStyle(SkydownPremiumToggleStyle(colorScheme: effectiveColorScheme, accent: AppColors.accentMystic(for: effectiveColorScheme)))
+                    }
 
-                    Divider()
-                        .padding(.vertical, 4)
-
-                    Text(AppLocalized.text("settings.ai_runtime.knowledge.heading", fallback: "Knowledge / Google Drive (adminConfig/aiRuntime.knowledge.googleDrive)"))
-                        .font(.inter(.subheadline).weight(.semibold))
-                        .foregroundColor(AppColors.text(for: effectiveColorScheme))
-
-                    Toggle(AppLocalized.text("settings.ai_runtime.knowledge.toggle_enabled", fallback: "Google Drive knowledge enabled"), isOn: $aiKnowledgeGoogleDriveEnabledDraft)
-                        .toggleStyle(SkydownPremiumToggleStyle(colorScheme: effectiveColorScheme, accent: AppColors.accentMystic(for: effectiveColorScheme)))
-                    Toggle(AppLocalized.text("settings.ai_runtime.knowledge.toggle_strict_source_mode", fallback: "Strict source mode"), isOn: $aiKnowledgeGoogleDriveStrictSourceModeDraft)
-                        .toggleStyle(SkydownPremiumToggleStyle(colorScheme: effectiveColorScheme, accent: AppColors.accentMystic(for: effectiveColorScheme)))
-                    Toggle(AppLocalized.text("settings.ai_runtime.knowledge.toggle_require_citations", fallback: "Require source citations"), isOn: $aiKnowledgeGoogleDriveRequireSourceCitationsDraft)
-                        .toggleStyle(SkydownPremiumToggleStyle(colorScheme: effectiveColorScheme, accent: AppColors.accentMystic(for: effectiveColorScheme)))
-
-                    SettingsMultilineInputField(
-                        title: AppLocalized.text("settings.ai_runtime.knowledge.allowed_shared_drive_ids", fallback: "Allowed shared drive IDs"),
-                        text: $aiKnowledgeGoogleDriveAllowedSharedDriveIdsDraft,
-                        colorScheme: effectiveColorScheme,
-                        placeholder: AppLocalized.text("settings.ai_runtime.knowledge.ids_placeholder", fallback: "One ID per line or comma-separated."),
-                        minHeight: 100
-                    )
-
-                    SettingsMultilineInputField(
-                        title: AppLocalized.text("settings.ai_runtime.knowledge.allowed_folder_ids", fallback: "Allowed folder IDs"),
-                        text: $aiKnowledgeGoogleDriveAllowedFolderIdsDraft,
-                        colorScheme: effectiveColorScheme,
-                        placeholder: AppLocalized.text("settings.ai_runtime.knowledge.ids_placeholder", fallback: "One ID per line or comma-separated."),
-                        minHeight: 100
-                    )
 
                     Divider()
                         .padding(.vertical, 4)

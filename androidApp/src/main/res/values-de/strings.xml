@@ -2879,4 +2879,12 @@ Nachricht:
     <string name="ai_guide_assistants_body">Eine KI mit fester Rolle, etwa dein Social-Media-Texter.</string>
     <string name="ai_guide_cowriter_title">Co-Writer</string>
     <string name="ai_guide_cowriter_body">Lernt deinen Stil und nutzt deine eigenen Texte und Ideen.</string>
+    <!-- Owner AI runtime: gateway status and agent route -->
+    <string name="settings_ai_runtime_gateway_title">KI läuft über das Skydown-Gateway</string>
+    <string name="settings_ai_runtime_gateway_detail">Chat, Bilder, Co-Writer und Agent laufen kostenlos. Limits pro Nutzer gelten auf dem Server; Owner und Crew (Internal Team) sind ausgenommen.</string>
+    <string name="settings_ai_runtime_agent_route">Agent antwortet über</string>
+    <string name="settings_ai_runtime_route_gateway">Skydown</string>
+    <string name="settings_ai_runtime_route_manus">Manus</string>
+    <string name="settings_ai_runtime_route_hint">Skydown ist kostenlos. Manus braucht einen eigenen Key; ohne Antwort springt Skydown ein.</string>
+    <string name="settings_ai_runtime_legacy_heading">Erweitert: nur ohne Gateway wirksam</string>
 </resources>

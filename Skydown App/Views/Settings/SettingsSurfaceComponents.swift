@@ -130,6 +130,37 @@ struct SettingsBadge: View {
     }
 }
 
+/// Owner AI runtime: the app's AI runs over the Skydown gateway (free providers, per-user limits on the server).
+struct SettingsAIGatewayStatusCard: View {
+    let colorScheme: ColorScheme
+
+    var body: some View {
+        HStack(alignment: .top, spacing: SkydownLayout.stackSpacingMicro) {
+            Image(systemName: "checkmark.seal.fill")
+                .font(.subheadline.weight(.bold))
+                .foregroundColor(AppColors.success(for: colorScheme))
+                .padding(.top, 1)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(AppLocalized.text("settings.ai_runtime.gateway.title", fallback: "KI läuft über das Skydown-Gateway"))
+                    .font(.inter(.subheadline).weight(.semibold))
+                    .foregroundColor(AppColors.text(for: colorScheme))
+                Text(AppLocalized.text("settings.ai_runtime.gateway.detail",
+                                       fallback: "Chat, Bilder, Co-Writer und Agent laufen kostenlos. Limits pro Nutzer gelten auf dem Server; Owner und Crew (Internal Team) sind ausgenommen."))
+                    .font(AppTypography.bodyCaption)
+                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .skydownPanelSurface(colorScheme: colorScheme, accent: AppColors.success(for: colorScheme),
+                             cornerRadius: SkydownLayout.compactRadius, appearance: .quiet)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 struct SettingsLockedHintCard: View {
     let colorScheme: ColorScheme
     let text: String

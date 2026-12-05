@@ -2913,4 +2913,12 @@ Message:
     <string name="ai_guide_assistants_body">An AI with a fixed role, like your social media writer.</string>
     <string name="ai_guide_cowriter_title">Co-Writer</string>
     <string name="ai_guide_cowriter_body">Learns your style and uses your own lyrics and ideas.</string>
+    <!-- Owner AI runtime: gateway status and agent route -->
+    <string name="settings_ai_runtime_gateway_title">AI runs on the Skydown gateway</string>
+    <string name="settings_ai_runtime_gateway_detail">Chat, images, Co-Writer and agent run for free. Per-user limits apply on the server; owner and crew (Internal Team) are exempt.</string>
+    <string name="settings_ai_runtime_agent_route">Agent answers via</string>
+    <string name="settings_ai_runtime_route_gateway">Skydown</string>
+    <string name="settings_ai_runtime_route_manus">Manus</string>
+    <string name="settings_ai_runtime_route_hint">Skydown is free. Manus needs its own key; if it gives no answer, Skydown steps in.</string>
+    <string name="settings_ai_runtime_legacy_heading">Advanced: only used without the gateway</string>
 </resources>

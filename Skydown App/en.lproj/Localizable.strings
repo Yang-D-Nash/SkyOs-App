@@ -2365,3 +2365,12 @@
 "ai.guide.assistants.body" = "An AI with a fixed role, like your social media writer.";
 "ai.guide.cowriter.title" = "Co-Writer";
 "ai.guide.cowriter.body" = "Learns your style and uses your own lyrics and ideas.";
+
+/* Owner AI runtime: gateway status and agent route */
+"settings.ai_runtime.gateway.title" = "AI runs on the Skydown gateway";
+"settings.ai_runtime.gateway.detail" = "Chat, images, Co-Writer and agent run for free. Per-user limits apply on the server; owner and crew (Internal Team) are exempt.";
+"settings.ai_runtime.field.agent_route" = "Agent answers via";
+"settings.ai_runtime.route.gateway" = "Skydown";
+"settings.ai_runtime.route.manus" = "Manus";
+"settings.ai_runtime.route.hint" = "Skydown is free. Manus needs its own key; if it gives no answer, Skydown steps in.";
+"settings.ai_runtime.legacy_heading" = "Advanced: only used without the gateway";

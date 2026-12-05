@@ -33,7 +33,7 @@ struct SupportRequestDraftForm: View {
     var body: some View {
         NavigationStack {
             Form {
-                SkydownWorldSectionHeader(colorScheme: scheme, section: "Support", title: "Support anfragen",
+                SkydownWorldSectionHeader(colorScheme: scheme, section: AppLocalized.text("support.app_support_request_sheet.support", fallback: "Support"), title: AppLocalized.text("chat.support_request_draft_form.request_support", fallback: "Support anfragen"),
                     message: "Beschreibe kurz, wobei du Hilfe brauchst. Bitte keine Passwörter oder Zahlungsdaten senden.",
                     world: .connection, role: .workspace) { EmptyView() }
                     .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)

@@ -40,7 +40,7 @@ private struct AIRequestFeedback {
         case .completed: return .init(title: "Ergebnis liegt vor", message: resultMessage)
         case .externalCompleted: return .init(title: "Externer Dienst meldet Abschluss", message: "Prüfe den zurückgemeldeten Status und die Ergebnisse. Das ist keine unabhängige Bestätigung jeder Aktion.")
         case .partial: return .init(title: "Nur teilweise abgeschlossen", message: "Prüfe erledigte und offene Schritte einzeln, bevor du einen Auftrag wiederholst.", tone: .warning)
-        case .externalFailed, .failed, .retryable: return .init(title: "Abschluss nicht bestätigt", message: "Prüfe die Fehlermeldung und bereits ausgeführte Schritte. Erneutes Senden kann Aktionen oder Kosten wiederholen.", tone: .error)
+        case .externalFailed, .failed, .retryable: return .init(title: AppLocalized.text("ai.agent.completion_not_confirmed", fallback: "Abschluss nicht bestätigt"), message: "Prüfe die Fehlermeldung und bereits ausgeführte Schritte. Erneutes Senden kann Aktionen oder Kosten wiederholen.", tone: .error)
         case .cancelled: return .init(title: "Lauf abgebrochen", message: "Ein Abbruch macht bereits ausgeführte Schritte nicht automatisch rückgängig.", tone: .warning)
         case .fallbackInternal: return .init(title: "Interne Antwort statt externem Ablauf", message: "Der externe Ablauf ist damit nicht bestätigt. Prüfe die Hinweise im Ergebnis.", tone: .warning)
         case .blocked: return .init(title: "Auftrag nicht freigegeben", message: "Prüfe Zugang, Nutzungsgrenzen und die angezeigte Fehlermeldung. Erneutes Senden hebt keine Sperre auf.", tone: .warning)

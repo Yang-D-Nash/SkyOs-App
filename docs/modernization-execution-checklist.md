@@ -3578,3 +3578,50 @@ Owner: „der Umfang und das, was die KI kann – wie gut die insgesamt wird“,
 
 - [x] `docs/handoffs/2026-12-05-uebergabe-07.md` als neuer Einstieg (Regeln, Git- und Betriebsstand, Mehrsprachigkeit, offene Punkte nach Priorität, Builds). README und `docs/README.md` verweisen darauf; Übergabe 06 bleibt für den KI-Betrieb gültig.
 - [x] Übersetzungs-Pipeline aus der Sitzung ins Repo übernommen: `scripts/l10n/` (`build.py`, `check.py`, `apply.py`, `common.py`, README). Arbeitsordner `tmp/l10n-work`. Platzhalter-Erkennung ohne Leerzeichen-Flag korrigiert. Probelauf von `build.py`: 357 Resttexte, absichtlich gleich oder Rechtstexte.
+
+## Restliche feste App-Texte – Punkt 2, erster Durchgang (05.12.2026)
+
+- [x] iOS und Android: Feste Komponentenbeschriftungen und Ansagetexte in vorhandene Sprachressourcen überführt. Die KI-Textmodi und Eingabehinweise verwenden lokalisierte Anzeigetexte bei unveränderten Modus-IDs. Editor-Zählungen verwenden die nativen Pluralregeln, und Chat-Status sowie die Zusammenfassung des KI-Composers verwenden lokalisierte Werte bzw. vollständige Formate.
+- [x] 22 neue iOS- und 51 neue Android-Stringschlüssel in allen zehn Sprachen hinterlegt, zusätzlich der Editor-Plural auf beiden Plattformen. Eindeutigkeit und Platzhalter der neuen Stringschlüssel, `plutil`, `xmllint`, Shop-Grenzcheck und `git diff --check` geprüft. iOS-Simulator-Build, Android-Ressourcen und Kotlin erfolgreich kompiliert.
+- [ ] Weitere feste Texte u. a. in Modell- und ViewModel-Meldungen, Produktionsrechner und KI-Beispielprompts inventarisieren und lokalisieren. App-Store-Texte, Rechtstexte und Functions-Texte gehören zu separaten Punkten der Übergabe.
+- [ ] Sichtprüfung und Geräteabnahme offen. Keine Testsuite, Installation oder Bereitstellung ausgeführt.
+
+### KI-Chat: Beispielprompts in zehn Sprachen (05.12.2026)
+
+- [x] Alle 28 Textbeispiele des KI-Chats in sieben Modi in die Sprachdateien übernommen. Deutsch und die bisherige Reihenfolge bleiben je Plattform erhalten. Android löst die Texte erst im Composer anhand des gewählten Modus auf. Das Antippen übernimmt den angezeigten Text weiterhin als Entwurf.
+- [x] 28 von 28 Schlüsseln je Plattform und Sprache eindeutig vorhanden. Sprachdateien syntaktisch gültig, Shop-Grenzcheck und `git diff --check` grün. iOS-Simulator-Build, Android-Ressourcen und Kotlin-Kompilierung erfolgreich.
+- [ ] Offen: Beispieltexte des Agents und der Bild-Presets, weitere Modellmeldungen, Produktionsrechner und Sichtprüfung. Keine Testsuite, Installation oder Bereitstellung ausgeführt.
+
+## Artist-Referenzen für Bild-KI – Vorprüfung (05.12.2026)
+
+- [x] Lokale Sichtung auf Yotta. 15 Bildkandidaten für zehn Personen mit Auswahlstatus und Herkunft im Desktop-Ordner „SkyOS – Artist-Referenzen zur Sichtung“. Yang D. Nash ist der erste Pilot.
+- [x] Die installierte FreeLLMAPI-App meldet 0.16.55. Ihre laufende OpenAPI-Spezifikation listet bei Bildgenerierung nur `model`, `n`, `prompt`, `response_format` und `size`. Die erste bestätigte Upstream-Version mit `image` im Bildrequest ist [v0.16.64](https://github.com/tashfeenahmed/freellmapi/releases/tag/v0.16.64). Der aktuell angebundene SkyOS-Pfad sendet ausschließlich Text.
+- [ ] Owner-Entscheidung zum Upgrade von FreeLLMAPI und zum passenden Bildanbieter. Danach Fotoaufnahme tatsächlich nachweisen, Kostenpfad prüfen und iOS/Android gemeinsam anbinden. Kein Foto übertragen, keine App- oder Gateway-Änderung und kein Deploy.
+- [x] Nach ausdrücklicher Owner-Freigabe FreeLLMAPI auf 0.16.65 aktualisiert. Installationsdatei gegen GitHub-SHA-256 und App-Signatur geprüft, 0.16.55 gesichert. FreeLLMAPI `/health` und LiteLLM `/health/liveliness` antworten lokal. Die OpenAPI des laufenden FreeLLMAPI-Dienstes weist jetzt `image` im Bildrequest aus.
+- [ ] Offen nach Upgrade: authentifizierter Bildtest über einen bestätigten kostenfreien Bearbeitungspfad sowie die SkyOS-Anbindung. Die laufende SkyOS-Funktion sendet weiterhin Text. Kein Referenzfoto übertragen.
+- [x] Nach Owner-Eingabe des Unified Keys liefert die lokale FreeLLMAPI-Bild-API ein Bild aus dem synthetischen Test. Visuell grünes Quadrat, blauer Kreis und weißer Hintergrund an den erwarteten Stellen. Das Ergebnis wurde neu gerendert, keine Pixelgleichheit. Der Test lief direkt gegen FreeLLMAPI, ohne SkyOS oder LiteLLM.
+- [x] Nash-Fotopilot vom Owner lokal gestartet. Die direkte FreeLLMAPI-Bild-API hat aus dem gewählten Frontalfoto eine Studiofassung erzeugt, die der Owner visuell abgenommen hat. Ergebnis lokal unter „SkyOS – Artist-Referenzen zur Sichtung/NASH-REFERENZTEST-ERGEBNIS.jpg“.
+- [ ] Derselbe Bildbearbeitungsweg über das SkyOS-Gateway, Kostenpfad und App-Anbindung auf iOS und Android bleiben offen.
+- [x] Transportprobe mit der installierten LiteLLM-Version 1.112.2 und einer lokalen simulierten Gegenstelle: `aimage_generation` leitet `image` bei `drop_params=true` weiter. Sowohl direktes `image` als auch `extra_body.image` wurden am Testziel empfangen. Kein echtes Foto, kein externer Dienst und keine Gateway-Authentifizierung in dieser Probe.
+- [ ] Der Live-Gateway-Test braucht einen Bildbearbeitungspfad ohne Text-zu-Bild-Fallback sowie einen autorisierten SkyOS-Zugang. Die bestehenden Notfallmodelle sind für Text-zu-Bild konfiguriert.
+
+### Owner: fremde Konten löschen (05.12.2026, nicht committet)
+
+- [x] Server: `functions/src/security/account-deletion.js` – eine Löschkette für Selbstlöschung und Owner-Löschung (Bestell-Sperre, Chats, Mitteilungen, Checkout-Anfragen, Abo-Cleanup, Daten, Auth). Neues Callable `ownerDeleteUserAccount` (nur Owner; Owner-Konto und eigenes Konto gesperrt). `deleteCurrentUserAccount` nutzt dieselbe Kette, Verhalten unverändert.
+- [x] Apps: Knopf „Konto löschen“ mit Bestätigung in der Kontokarte (iOS `SettingsAdminAccountDeleteAction.swift`, Android `SettingsAdminAccountDelete.kt`), nur für Owner sichtbar. Texte in 10 Sprachen.
+- [x] Statisch: Functions-Syntax und Laden ok, Shop-Boundaries ok, Strings-Lint ok.
+- [ ] Owner: `ownerDeleteUserAccount` und `deleteCurrentUserAccount` deployen, dann die auffälligen Testkonten einzeln in der App löschen. Kein Funktionstest gelaufen.
+
+### Personen-Auswahl für Bild-KI – Umsetzung (05.12.2026, nicht committet)
+
+- [x] Server: `functions/src/ai/personas/` (Regeln, Vorlage mit 15 Entwürfen, Store mit Revisions-Prüfung, Owner-Callable `manageAiPersonas`, Auswahl `listAiPersonas`). `generateAiVisual` nimmt optional `personaId`; der Server löst das freigegebene Referenzbild auf und schickt Bild plus Szene an `skydown-image-edit`. Kein Text-zu-Bild-Fallback: fehlende Referenz, gesperrte Person oder nicht erreichbarer Bearbeitungsweg liefern klare Fehler (`persona_reference_missing`, `persona_blocked`, `persona_edit_unavailable`). Fehler vor der Quotenbuchung.
+- [x] Referenzbilder privat unter `private/aiPersonaReferences/` (Storage, ohne Download-Token) und Daten in `aiPersonaReferences` (Firestore); beide Regeln explizit gesperrt. Keine Dateien oder URLs im Artist-Katalog oder in git. App-Profil, Projektcredit und Bildfreigabe getrennt; Freigabe nur mit Gesichtsfoto, ein neues Bild setzt auf Entwurf zurück.
+- [x] Gateway: Alias `skydown-image-edit` (0 $, ohne Fallbacks), Guard erzwingt Bild nur auf diesem Alias und Kette der Länge 1. `scripts/allow-image-edit.sh` ergänzt den Alias am App-Key, `smoke-test.sh edit` prüft das Testquadrat.
+- [x] iOS und Android: Personen-Auswahl im Bild-Composer, Namensvorschlag („Nash“ → Yang D. Nash, mehrdeutig → Rückfrage), Chip im Bild-Chat, Owner-Verwaltung in den Einstellungen. Texte in DE/EN und über `scripts/l10n`-Logik in 8 weiteren Sprachen.
+- [x] Statisch geprüft: Functions-Syntax, `require(index.js)`, Shop-Grenzen, Guard `py_compile`, Shell `bash -n`, YAML, `plutil`/`xmllint`, keine doppelten Schlüssel. Kompiliert: iOS-Simulator-Build und Android `processDebugResources` + `compileDebugKotlin` ohne Fehler. Modulprobe der Handler mit In-Memory-Store bestanden. Keine Testsuite, kein Funktionstest.
+- [x] Owner-Lauf 05.12.2026: Laufzeitkopie installiert, LiteLLM neu erstellt, `allow-image-edit.sh` für den Functions-Key ausgeführt. `smoke-test.sh edit` über das Gateway: Ergebnis zeigt das Quadrat grün, Kreis blau an gleicher Stelle, Hintergrund weiß, also kam die Vorlage an (kein Pixelvergleich). Ablehnungen laut Gateway-Log korrekt (`image_required`, `image_edit_route_required`); die Testauswertung las den 400-Code nicht und ist angepasst. Wiederholung: 3 OK, 0 Fehler, Ergebnisbild erneut visuell geprüft.
+- [x] Owner-Deploy 05.12.2026: `manageAiPersonas` und `listAiPersonas` neu angelegt, `generateAiVisual` aktualisiert (us-central1, Deploy complete). Live in der App noch nicht aufgerufen.
+- [x] Owner-Rules-Deploy 05.12.2026: `firestore.rules` und `storage.rules` kompiliert und veröffentlicht (explizite Sperre für `aiPersonaReferences` und `private/aiPersonaReferences`).
+- [x] Simulator (Release-Build, Owner angemeldet) 05.12.2026: Vorlage übernommen, Nash-Gesichtsfoto (Frontal) hochgeladen, Yang D. Nash auf „Freigegeben“ (nur Owner). TENJU und MELF archiviert (gibt es laut Owner nicht) und aus `persona-seed.js` entfernt; wirkt erst nach erneutem Deploy von `manageAiPersonas`.
+- [ ] Owner: Abnahme: „Dunkles Studio, kühles Seitenlicht“ mit Yang D. Nash, Gesicht erkennbar. Die übrigen Personen bleiben Entwürfe.
+- [ ] Commit und Push erst nach ausdrücklichem „Ja“.

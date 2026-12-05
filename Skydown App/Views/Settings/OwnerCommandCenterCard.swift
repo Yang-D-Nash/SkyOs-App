@@ -40,7 +40,7 @@ struct OwnerCommandCenterCard: View {
                 SkydownActionGroup(spacing: SkydownLayout.stackSpacingPill) {
                     OwnerCommandSignalButton(
                         colorScheme: colorScheme,
-                        title: "Membership-Steuerung",
+                        title: AppLocalized.text("settings.membership_ops.title", fallback: "Membership-Steuerung"),
                         detail: membershipStatus,
                         iconName: "chart.xyaxis.line",
                         isEnabled: isOwner,
@@ -61,7 +61,7 @@ struct OwnerCommandCenterCard: View {
                 SkydownActionGroup(spacing: SkydownLayout.stackSpacingPill) {
                     OwnerCommandSignalButton(
                         colorScheme: colorScheme,
-                        title: "Zahlungen",
+                        title: AppLocalized.text("settings.command_nav_payments", fallback: "Zahlungen"),
                         detail: paymentStatus,
                         iconName: "creditcard",
                         isEnabled: isOwner,

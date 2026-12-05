@@ -104,7 +104,7 @@ fun ChatAdministrationScreen(model: ChatAdministrationViewModel, onOperations: (
             if (selected == null) {
                 item {
                     SkydownCinemaHorizon(world = SkydownAtmosphereWorld.Administration)
-                    SkydownWorkspaceHeader(section = "Chat · Moderation", title = "Chat-Meldungen",
+                    SkydownWorkspaceHeader(section = "Chat · Moderation", title = stringResource(R.string.chat_chat_moderation_chat_reports),
                         message = "Nur ausdrücklich gemeldete Ausschnitte. Kein Zugriff auf vollständige private Chats.")
                 }
                 item {
@@ -139,7 +139,7 @@ fun ChatAdministrationScreen(model: ChatAdministrationViewModel, onOperations: (
                 val report = state.detail?.takeIf { it.id == selected }
                 if (report != null) {
                     item {
-                        SkydownWorkspaceHeader(section = "Chat · Moderation", title = "Meldung prüfen",
+                        SkydownWorkspaceHeader(section = "Chat · Moderation", title = stringResource(R.string.chat_chat_moderation_report_card_review_report),
                             message = "Nur der eingereichte Ausschnitt ist sichtbar. Eine Sperre betrifft den Chat, nicht Shop oder übrige App.")
                         Text(stringResource(R.string.chat_administration_review_justify_confirm), style = MaterialTheme.typography.titleSmall)
                         Text(stringResource(R.string.chat_administration_your_justification_is_a), style = MaterialTheme.typography.bodySmall)

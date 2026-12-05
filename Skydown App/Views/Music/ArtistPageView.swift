@@ -1187,7 +1187,7 @@ struct ArtistPageView: View {
 
             if brand == .zweizwei && authManager.userSession?.isPlatformOwner == true {
                 ArtistPageInputField(
-                    title: "Artist-Name (22)",
+                    title: AppLocalized.text("settings.artist_page.create.name_placeholder", fallback: "Artist-Name (22)"),
                     text: $artistNameDraft,
                     placeholder: "z. B. JANNO",
                     colorScheme: colorScheme
@@ -1205,7 +1205,7 @@ struct ArtistPageView: View {
             )
 
             EditableImageField(
-                title: "Profilbild",
+                title: AppLocalized.text("profile.action.avatar", fallback: "Profilbild"),
                 imageURL: $profileImageURLDraft,
                 colorScheme: colorScheme,
                 isUploading: activeImageUploadTarget == .profile,

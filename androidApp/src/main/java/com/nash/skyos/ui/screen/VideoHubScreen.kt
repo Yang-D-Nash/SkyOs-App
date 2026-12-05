@@ -721,14 +721,14 @@ fun VideoHubScreen(
                     Column {
                     com.nash.skyos.ui.component.VideoSlateLinkRow("Filmproduktion entdecken", onClick = { showProductionCalculatorSheet = true })
                     com.nash.skyos.ui.component.VideoDisclosureSection(
-                        title = "Equipment & Setup", expanded = showsEquipment,
+                        title = stringResource(R.string.video_compact_equipment), expanded = showsEquipment,
                         onToggle = { showsEquipment = !showsEquipment }, drawsTopHairline = false,
                     ) {
                         VideoEquipmentCard(items = uiState.publicConfig.equipmentItems,
                             onSelectItem = { selectedEquipmentItem = it })
                     }
                     com.nash.skyos.ui.component.VideoDisclosureSection(
-                        title = "Kooperationen & Projekte", expanded = showsCollaborations,
+                        title = stringResource(R.string.video_compact_collaborations), expanded = showsCollaborations,
                         onToggle = { showsCollaborations = !showsCollaborations }, drawsTopHairline = false,
                     ) {
                         VideoCollaborationsCard(items = uiState.publicConfig.collaborationItems.filterNot { it.belongsToMainRoster },

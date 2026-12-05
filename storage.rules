@@ -231,6 +231,11 @@ service firebase.storage {
       allow write: if canManageMusicCatalog();
     }
 
+    // Private Referenzbilder der Bild-KI-Personen: kein Client-Zugriff, nur Functions (Admin-SDK).
+    match /private/aiPersonaReferences/{allPaths=**} {
+      allow read, write: if false;
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }

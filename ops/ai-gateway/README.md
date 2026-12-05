@@ -188,6 +188,22 @@ Key im Frontend steht. Testnutzer und Testschlüssel werden danach entfernt.
   Dann Neustart, `./scripts/smoke-test.sh paid` (erwartet `403 model_not_free`), Block wieder löschen und neu
   starten. Es entsteht kein Anbieteraufruf.
 
+## Bildbearbeitung mit Personen (`skydown-image-edit`)
+
+Für die Personen-Auswahl der Bild-KI schickt `generateAiVisual` das freigegebene Referenzbild plus Szene an den Alias
+`skydown-image-edit`. FreeLLMAPI leitet Anfragen mit `image` nur an Anbieter, die ein Ausgangsbild annehmen. Der Alias hat
+keine Fallbacks; `skydown_guard.py` lehnt ein Bild auf anderen Modellen (`image_edit_route_required`), einen Aufruf ohne
+Bild (`image_required`) und jede Fallback-Kette (`edit_fallback_forbidden`) ab. So fällt eine Personen-Anfrage nie auf
+Text-zu-Bild zurück.
+
+```bash
+./scripts/install-runtime.sh                       # Laufzeitkopie aktualisieren
+~/.skydown/ai-gateway/scripts/allow-image-edit.sh  # Alias am App-Key der Functions ergänzen (Key wird nicht angezeigt)
+./scripts/smoke-test.sh edit                       # Testquadrat bearbeiten, Ergebnis-PNG ansehen
+```
+`smoke-test.sh edit` speichert das Ergebnis unter `$TMPDIR/skydown-edit-test-*.png`. Nur wenn rotes Quadrat und blauer
+Kreis darin wiederzuerkennen sind, ist das Ausgangsbild tatsächlich angekommen.
+
 ## Google AI Studio (deaktiviert)
 
 Der Gemini-Notfallweg steht auskommentiert in `config.yaml`. Grund: Laut den Gemini API Additional Terms

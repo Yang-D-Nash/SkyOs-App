@@ -94,10 +94,18 @@ protocol AIChatServicing {
     func generateText(prompt: String, mode: String, aiLevel: String, workspace: AIWorkspaceSelection?,
                       onPartial: @escaping @MainActor (String) -> Void) async throws -> AITextResponse
     func generateVisual(prompt: String, aiLevel: String) async throws -> AIGeneratedVisual
+    /// Mit freigegebener Person: nur die Szene geht mit, der Server holt die Referenz selbst.
+    func generateVisual(prompt: String, aiLevel: String, personaID: String?) async throws -> AIGeneratedVisual
 }
 
 extension AIChatServicing {
     var textDelivery: AITextDelivery { .completeResponse }
+
+    func generateVisual(prompt: String, aiLevel: String, personaID: String?) async throws -> AIGeneratedVisual {
+        // Ohne Server-Bildbearbeitung nie ein Personenbild aus Text raten.
+        guard personaID == nil else { throw AIPersonaError(reason: "persona_edit_unavailable") }
+        return try await generateVisual(prompt: prompt, aiLevel: aiLevel)
+    }
     func generateText(prompt: String, mode: String, aiLevel: String,
                       onPartial: @escaping @MainActor (String) -> Void) async throws -> AITextResponse {
         let result = try await generateText(prompt: prompt, mode: mode, aiLevel: aiLevel)
@@ -166,8 +174,12 @@ struct FirebaseFunctionsAIChatService: AIChatServicing {
     }
 
     func generateVisual(prompt: String, aiLevel: String) async throws -> AIGeneratedVisual {
+        try await generateVisual(prompt: prompt, aiLevel: aiLevel, personaID: nil)
+    }
+
+    func generateVisual(prompt: String, aiLevel: String, personaID: String?) async throws -> AIGeneratedVisual {
         try Task.checkCancellation()
-        return try await generateVisualOnce(prompt: prompt, aiLevel: aiLevel)
+        return try await generateVisualOnce(prompt: prompt, aiLevel: aiLevel, personaID: personaID)
     }
 
     private func ensureConnectivity() async throws {
@@ -181,15 +193,17 @@ struct FirebaseFunctionsAIChatService: AIChatServicing {
         }
     }
 
-    private func generateVisualOnce(prompt: String, aiLevel: String) async throws -> AIGeneratedVisual {
+    private func generateVisualOnce(prompt: String, aiLevel: String, personaID: String?) async throws -> AIGeneratedVisual {
         try await ensureConnectivity()
         let result: HTTPSCallableResult
+        var payload: [String: Any] = ["prompt": prompt, "aiLevel": aiLevel]
+        if let personaID { payload["personaId"] = personaID }
         do {
-            result = try await functions.callAIOnce("generateAiVisual", payload: [
-                "prompt": prompt,
-                "aiLevel": aiLevel
-            ])
+            // Bildbearbeitung mit Referenz dauert länger als reines Text-zu-Bild.
+            result = try await functions.callAIOnce("generateAiVisual", payload: payload,
+                                                    timeout: personaID == nil ? nil : 130)
         } catch {
+            if let personaError = AIPersonaError.from(error) { throw personaError }
             if Self.serverAIIsUnavailable(error) {
                 throw AIChatServiceError.visualRequiresServerPlan
             }
@@ -489,10 +503,12 @@ private indirect enum AIStreamJSON: Decodable, Sendable {
 }
 
 private extension Functions {
-    func callAIOnce(_ name: String, payload: [String: Any]) async throws -> HTTPSCallableResult {
+    func callAIOnce(_ name: String, payload: [String: Any], timeout: TimeInterval? = nil) async throws -> HTTPSCallableResult {
         try Task.checkCancellation()
+        let callable = httpsCallable(name)
+        if let timeout { callable.timeoutInterval = timeout }
         let result: HTTPSCallableResult = try await withCheckedThrowingContinuation { continuation in
-            httpsCallable(name).call(payload) { result, error in
+            callable.call(payload) { result, error in
                 if let error { continuation.resume(throwing: error) }
                 else if let result { continuation.resume(returning: result) }
                 else { continuation.resume(throwing: AIChatServiceError.invalidResponse) }

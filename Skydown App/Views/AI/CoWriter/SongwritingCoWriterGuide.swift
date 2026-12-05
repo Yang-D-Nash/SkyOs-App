@@ -5,7 +5,7 @@ import SwiftUI
 /// Nur lokal gespeichert (`coWriterGuideSeen`), kein Konto, kein Netz. Android: `SongwritingCoWriterGuide.kt`.
 enum SongwritingCoWriterGuideContent {
     static let storageKey = "cowriter.guide.seen"
-    static let title = "So funktioniert’s"
+    static let title = AppLocalized.text("ai.songwriting_co_writer.how_it_works", fallback: "So funktioniert’s")
     static let steps: [(symbol: String, title: String, detail: String)] = [
         ("hand.tap", "Wähl, was du brauchst", "Reime, Hook, Strophe, Punchline oder ehrliches Feedback."),
         ("pencil.line", "Gib deine Idee ein", "Ein Wort, eine Zeile oder ein Gedanke. Fotos, Sprachmemos und Notizen gehen auch."),

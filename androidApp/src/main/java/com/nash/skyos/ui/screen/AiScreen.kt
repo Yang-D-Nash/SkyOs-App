@@ -158,6 +158,7 @@ import com.nash.skyos.ui.model.AiExperienceLevel
 import com.nash.skyos.ui.model.AiMessage
 import com.nash.skyos.ui.model.AiMessageRole
 import com.nash.skyos.ui.model.AiTextMode
+import com.nash.skyos.ui.model.aiStarterResources
 import com.nash.skyos.ui.model.AiVisualPrompt
 import com.nash.skyos.ui.viewmodel.AiViewModel
 import com.nash.skyos.data.AiMembershipCoordinator
@@ -176,6 +177,7 @@ fun AiScreen(
     onOpenCoWriter: (() -> Unit)? = null,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val personaState by viewModel.personaSelection.state.collectAsStateWithLifecycle()
     // Phase 9: ein Chat – Router-Vorschlag pro Entwurf; Text nach Antippen des Chips (iOS: AIView.sendRouted).
     var intentOverride by remember { mutableStateOf<com.nash.skyos.ui.model.AiChatIntent?>(null) }
     if (uiState.draft.isBlank() && intentOverride != null) intentOverride = null
@@ -426,6 +428,15 @@ fun AiScreen(
                     uiState.usageSnapshot?.let { usage ->
                         AiQuotaExceptionNotice(usage, Modifier.widthIn(max = contentMaxWidth).fillMaxWidth()
                             .padding(horizontal = SkydownUiTokens.screenHorizontalPadding))
+                    }
+                    if (routedIntent == com.nash.skyos.ui.model.AiChatIntent.Image) {
+                        com.nash.skyos.ui.component.AiPersonaInlineBar(
+                            state = personaState, draft = uiState.draft,
+                            onSelect = viewModel.personaSelection::select,
+                            onDismissSuggestions = viewModel.personaSelection::dismissSuggestions,
+                            modifier = Modifier.widthIn(max = contentMaxWidth).fillMaxWidth()
+                                .padding(horizontal = SkydownUiTokens.screenHorizontalPadding).padding(top = 8.dp),
+                        )
                     }
                     if (routedIntent != com.nash.skyos.ui.model.AiChatIntent.Text) {
                         com.nash.skyos.ui.component.AiIntentChip(routedIntent,
@@ -690,8 +701,16 @@ fun AiScreen(
                         textMode = uiState.textMode,
                         selectedLevel = uiState.selectedLevel,
                         botPhase = uiState.botPhase,
-                        quickPrompts = uiState.quickPrompts,
+                        quickPrompts = aiStarterResources(uiState.textMode).map { stringResource(it) },
                         visualPrompts = uiState.visualPrompts,
+                        personaSlot = {
+                            com.nash.skyos.ui.component.AiPersonaPickerSection(
+                                state = personaState, draft = uiState.draft, enabled = !uiState.botPhase.isBusy,
+                                onReload = viewModel.personaSelection::reload,
+                                onSelect = viewModel.personaSelection::select,
+                                onDismissSuggestions = viewModel.personaSelection::dismissSuggestions,
+                            )
+                        },
                         onDismiss = {
                             promptComposerAwaitingResult = false
                             showPromptComposer = false
@@ -1022,6 +1041,7 @@ private fun AiPromptComposerSheet(
     botPhase: BotInteractionPhase,
     quickPrompts: List<String>,
     visualPrompts: List<AiVisualPrompt>,
+    personaSlot: @Composable () -> Unit = {},
     onDismiss: () -> Unit,
     onDraftChanged: (String) -> Unit,
     onComposerModeChange: (AiComposerMode) -> Unit,
@@ -1079,7 +1099,7 @@ private fun AiPromptComposerSheet(
             placeholderContent = {
                 Text(
                     if (composerMode == AiComposerMode.Text) {
-                        textMode.placeholder
+                        stringResource(textMode.placeholderRes)
                     } else {
                         stringResource(R.string.ai_composer_visual_placeholder)
                     },
@@ -1099,10 +1119,16 @@ private fun AiPromptComposerSheet(
             }),
         )
 
+        if (composerMode == AiComposerMode.Visual) personaSlot()
+
         com.nash.skyos.ui.component.PromptOptionalSection(
             title = stringResource(R.string.ai_composer_options),
-            summary = (if (composerMode == AiComposerMode.Visual) stringResource(R.string.ai_chip_visual)
-                else stringResource(R.string.ai_chip_text) + " · " + textMode.title) + " · " + selectedLevel.title,
+            summary = if (composerMode == AiComposerMode.Visual) {
+                stringResource(R.string.ai_composer_summary_visual, stringResource(R.string.ai_chip_visual), selectedLevel.title)
+            } else {
+                stringResource(R.string.ai_composer_summary_text, stringResource(R.string.ai_chip_text),
+                    stringResource(textMode.titleRes), selectedLevel.title)
+            },
             accent = composerAccent,
         ) {
             Row(
@@ -1138,7 +1164,7 @@ private fun AiPromptComposerSheet(
                     AiTextMode.entries.forEach { mode ->
                         val isSelected = mode == textMode
                         BrandStatusChip(
-                            text = mode.title,
+                            text = stringResource(mode.titleRes),
                             accent = if (isSelected) composerAccent else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
                             isActive = isSelected,
                             onClick = if (botPhase.isBusy) null else ({ onTextModeChange(mode) }),

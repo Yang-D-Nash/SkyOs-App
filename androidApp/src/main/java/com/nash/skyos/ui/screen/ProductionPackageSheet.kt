@@ -132,7 +132,7 @@ internal fun ProductionPackageSheet(onDismiss: () -> Unit) {
                 } else if (state.receipt != null) {
                     item {
                         SkydownPremiumStatePanel(
-                            title = "Anfrage gesendet",
+                            title = stringResource(R.string.production_calculator_success_title),
                             body = "SKYDOWN bestätigt Umfang, Termin und Endpreis, bevor du verbindlich annimmst.",
                             tone = SkydownFeedbackTone.Success,
                         )

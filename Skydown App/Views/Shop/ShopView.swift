@@ -209,7 +209,7 @@ struct ShopView: View {
                                 if !viewModel.isStoreOpen {
                                     ShopInfoCard(
                                         colorScheme: colorScheme,
-                                        title: "Kollektion entdecken",
+                                        title: AppLocalized.text("home.chapter.shop", fallback: "Kollektion entdecken"),
                                         message: "Farben, Größen und Produktbilder kannst du bereits ansehen. Bestellungen sind momentan pausiert."
                                     )
                                 }

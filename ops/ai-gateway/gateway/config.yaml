@@ -4,7 +4,8 @@
 # tragen und darf nur ein garantiert kostenloses Angebot ansprechen. Der Hook skydown_guard.py lehnt
 # jedes Modell ohne ausdrückliche 0-$-Preise ab, bevor ein Anbieter aufgerufen wird (auch Fallbacks).
 #
-# Aliase für die App: skydown-chat, skydown-image. Die *-Gruppen dahinter sind nur Notfall-Fallbacks.
+# Aliase für die App: skydown-chat, skydown-image, skydown-image-edit (Personen, ohne Fallbacks).
+# Die übrigen *-Gruppen sind nur Notfall-Fallbacks.
 
 model_list:
   # ---------------- Chat ----------------
@@ -77,6 +78,25 @@ model_list:
       output_cost_per_image: 0
       skydown_free_basis: "Eigene FreeLLMAPI, nur Gratis-Keys"
 
+  # Personenbilder (Bildbearbeitung mit freigegebener Referenz). EIGENER Alias OHNE Fallbacks: Die Notfall-
+  # Bildmodelle unten sind reines Text-zu-Bild und dürfen für Personen nie greifen. FreeLLMAPI (>= 0.16.64)
+  # routet eine Anfrage mit "image" nur zu Anbietern, die ein Quellbild annehmen (sonst Fehler, kein Ersatz).
+  # skydown_guard.py erzwingt zusätzlich: hier nur mit "image", "image" nur hier, keine Fallback-Kette.
+  - model_name: skydown-image-edit
+    litellm_params:
+      model: openai/auto
+      api_base: os.environ/FREELLMAPI_BASE_URL
+      api_key: os.environ/FREELLMAPI_API_KEY
+      timeout: 110
+    model_info:
+      mode: image_generation
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+      input_cost_per_image: 0
+      output_cost_per_image: 0
+      skydown_image_edit: true
+      skydown_free_basis: "Eigene FreeLLMAPI, nur Gratis-Keys, nur Anbieter mit Quellbild"
+
   # 2. Notfall: Cloudflare Workers AI FLUX.1 schnell (eigener Handler, siehe skydown_images.py)
   - model_name: skydown-image-cloudflare
     litellm_params:
@@ -122,6 +142,7 @@ router_settings:
   fallbacks:
     - skydown-chat: ["skydown-chat-groq", "skydown-chat-cloudflare"]
     - skydown-image: ["skydown-image-cloudflare", "skydown-image-pollinations"]
+    # skydown-image-edit bewusst ohne Eintrag: Personenbilder weichen nie auf Text-zu-Bild aus.
   # Ein Anbieter, der 3× in Folge scheitert, pausiert 60 s (spart Wartezeit für die Nutzer).
   allowed_fails: 3
   cooldown_time: 60

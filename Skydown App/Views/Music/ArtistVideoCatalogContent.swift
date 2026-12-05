@@ -41,7 +41,7 @@ struct ArtistVideoCatalogContent: View {
                     colorScheme: scheme, subtitle: AppLocalized.text("artist.catalog.context", fallback: "Music videos, live moments and more clips."))
             }
             if let unavailableVideoTitle {
-                SkydownStatePanel(title: "Video nicht mehr im Katalog", message: "\(unavailableVideoTitle) ist nicht mehr in dieser geladenen Artist-Auswahl verfügbar. Deine Filter bleiben erhalten.",
+                SkydownStatePanel(title: AppLocalized.text("video.selection.unavailable.title", fallback: "Video nicht mehr im Katalog"), message: "\(unavailableVideoTitle) ist nicht mehr in dieser geladenen Artist-Auswahl verfügbar. Deine Filter bleiben erhalten.",
                     colorScheme: scheme, systemImage: "film", actionTitle: "Hinweis schließen",
                     action: { presentation.unavailableVideoTitle = nil })
             }

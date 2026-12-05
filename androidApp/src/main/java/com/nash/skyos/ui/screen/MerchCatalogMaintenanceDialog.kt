@@ -129,7 +129,7 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                         if (dirty) Text(stringResource(R.string.merch_catalog_maintenance_dialog_save_or_discard_the), style = MaterialTheme.typography.bodySmall)
                         SkydownPremiumTextField(state.name, { model.text(it, state.description) }, label = "Name",
                             enabled = !state.busy, modifier = Modifier.fillMaxWidth())
-                        SkydownPremiumTextField(state.description, { model.text(state.name, it) }, label = "Beschreibung",
+                        SkydownPremiumTextField(state.description, { model.text(state.name, it) }, label = stringResource(R.string.merch_draft_creation_description),
                             enabled = !state.busy, singleLine = false, minLines = 3, modifier = Modifier.fillMaxWidth())
                         // Gleiche Regel wie vorher: ausgeblendete Kategorien nicht für ein sichtbares Piece (nur die aktuelle bleibt sichtbar).
                         com.nash.skyos.ui.component.SkydownEditorChoiceField("Kategorie", state.categoryId,

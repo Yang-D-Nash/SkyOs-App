@@ -105,7 +105,7 @@ fun SongwritingCoWriterSheet(onClose: () -> Unit, model: SongwritingCoWriterView
                     Icon(Icons.Default.Psychology, "Dein Gedächtnis")
                 }
                 IconButton(onClick = { markGuideSeen(!guideSeen) }, modifier = Modifier.testTag("ai.cowriter.guide.toggle")) {
-                    Icon(Icons.AutoMirrored.Filled.HelpOutline, SongwritingCoWriterGuideContent.title)
+                    Icon(Icons.AutoMirrored.Filled.HelpOutline, stringResource(SongwritingCoWriterGuideContent.titleRes))
                 }
                 IconButton(onClick = { model.cancel(); onClose() }) { Icon(Icons.Default.Close, "Schließen") }
             }
@@ -155,7 +155,7 @@ fun SongwritingCoWriterSheet(onClose: () -> Unit, model: SongwritingCoWriterView
                     compact = true, icon = Icons.AutoMirrored.Filled.Notes, maxLines = 1)
             }
             if (showsNotes || state.notes.isNotEmpty()) SkydownPremiumTextField(value = state.notes, onValueChange = model::setNotes,
-                label = "Notizen, Gedanken, Stichworte …", singleLine = false, minLines = 3, maxLines = 8, modifier = Modifier.fillMaxWidth())
+                label = stringResource(R.string.ai_songwriting_co_writer_controls_notes_thoughts_keywords), singleLine = false, minLines = 3, maxLines = 8, modifier = Modifier.fillMaxWidth())
             state.media.forEach { item ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Icon(when { item.kind == CoWriterMediaKind.Audio -> Icons.Default.GraphicEq; item.fromVideo -> Icons.Default.Movie

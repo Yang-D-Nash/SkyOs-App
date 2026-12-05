@@ -64,6 +64,7 @@ const {
 } = require("./src/security/roles");
 const {bootstrapRegisteredUser} = require("./src/security/bootstrap-registered-user");
 const {createManagedUserSettingsHandler} = require("./src/security/managed-user-settings");
+const {createAccountDeletionRunner, createOwnerAccountDeletionHandler} = require("./src/security/account-deletion");
 const {createCanonicalPrivilegedAccess} = require("./src/security/canonical-privileged-access");
 const {createDirectChatHandler} = require("./src/chat/direct-chat-handler");
 const {createDirectChatModerationHandler} = require("./src/chat/direct-chat-moderation");
@@ -189,6 +190,16 @@ const {resolveAiRoute, gatewayTarget, presentAiGatewayError} = require("./src/se
 const freeAiRoute = (kind) => resolveAiRoute({kind, gatewayBaseUrl: aiGatewayBaseUrl,
   gatewayApiKey: aiGatewayBaseUrl ? aiGatewayApiKey.value() : "",
   freeLlmBaseUrl: freeLlmBaseUrl.value(), freeLlmApiKey: freeLlmApiKey.value()});
+// Person images for the image AI (owner-approved references, edit-only route). Created on first use.
+const {PERSONA_ID_PATTERN} = require("./src/ai/personas/persona-policy");
+const {createPersonaCallables} = require("./src/ai/personas/persona-callables");
+let personaCallables = null;
+const aiPersonas = () => personaCallables || (personaCallables = createPersonaCallables({admin, HttpsError, logger,
+  assertCallableSecurity, assertOwner, assertAccountWritesAllowed, privilegedAccess: canonicalPrivilegedAccess,
+  loadUserData, freeAiRoute, authorizeAiUsage, usageKinds: AI_USAGE_KINDS, featureClasses: AI_FEATURE_CLASSES,
+  levelWeight: aiLevelRequestWeightMultiplier, buildBotDecision, defaultRole: USER_ROLES.user,
+  generateImage: generateFreeLlmImage,
+  presentGatewayError: error => presentAiGatewayError(error, HttpsError, {kind: "image"})}));
 const {describeImageFreeLlm, transcribeAudioFreeLlm, IMAGE_TYPES: COWRITER_IMAGE_TYPES, AUDIO_TYPES: COWRITER_AUDIO_TYPES} =
   require("./src/security/freellmapi-media-transport");
 const aiCredits = require("./src/ai/credits");
@@ -407,6 +418,8 @@ const aiTextRequestSchema = z.object({
 const aiVisualRequestSchema = z.object({
   prompt: z.string().trim().min(1).max(12000),
   aiLevel: z.enum(["standard", "advanced", "pro"]).default("standard"),
+  // Optional: approved person from the owner-managed registry (src/ai/personas). Server resolves the reference.
+  personaId: z.string().trim().regex(PERSONA_ID_PATTERN).optional(),
 });
 
 const BOT_PROMPT_POLICY = require("./src/help/bot-prompt-policy");
@@ -14791,6 +14804,8 @@ exports.generateAiVisual = onCall({
       "Die Visual-Anfrage konnte so nicht gestartet werden.",
   );
   const aiLevel = normalizeAiExperienceLevel(input.aiLevel);
+  // Person images never use the text-to-image or paid paths below (edit route only, clear errors otherwise).
+  if (input.personaId) return aiPersonas().generateVisual({request, input, aiLevel, runtimeSettings});
   const selectedModel = resolveAiVisualModelForLevel(aiLevel, runtimeSettings);
   // Owner decision 2026-12-03: with the FreeLLMAPI gateway configured, visuals use its free image models
   // (no paid Vertex fallback). Per-user quotas and burst limits still apply.
@@ -14851,6 +14866,14 @@ exports.generateAiVisual = onCall({
     );
   }
 });
+
+// Owner registry of people for the image AI (separate from artist pages, credits and approval).
+exports.manageAiPersonas = onCall({region: "us-central1", timeoutSeconds: 60, memory: "512MiB"},
+    request => aiPersonas().manage(request));
+
+// Approved people the signed-in caller may pick in the image AI (name, aliases, approved preview only).
+exports.listAiPersonas = onCall({region: "us-central1", timeoutSeconds: 30},
+    request => aiPersonas().list(request));
 
 function responseFrameworkHint(mode, prompt) {
   if (mode === "analysis" || detectSocialAnalysisIntent({mode, prompt})) {
@@ -17761,61 +17784,34 @@ exports.bootstrapRegisteredUser = onCall({
   });
 });
 
+let accountDeletionRunner;
+function runAccountDeletion(uid, email) {
+  accountDeletionRunner ||= createAccountDeletionRunner({
+    firestore: admin.firestore(), auth: admin.auth(), HttpsError, logger,
+    beginAccountDeletion, finishAccountDeletion,
+    purgeChats: input => createDirectChatPurger({firestore: admin.firestore(), HttpsError})(input),
+    purgeNotifications: input => createNotificationPurger({firestore: admin.firestore(), HttpsError})(input),
+    cleanupCheckoutRequests: input => createMerchCheckoutRequestCleanup({firestore: admin.firestore(), HttpsError})(input),
+    cleanupSubscription: input => subscriptionPurchase.gate.cleanupDeletedAccount(input),
+    purgeAccountData: purgeCurrentUserAccountData,
+  });
+  return accountDeletionRunner(uid, email);
+}
+
 exports.deleteCurrentUserAccount = onCall({
   region: "us-central1",
   timeoutSeconds: 120,
 }, async (request) => {
   await assertCallableSecurity(request, "deleteCurrentUserAccount");
   const uid = assertRecentAccountDeletionAuth(request.auth);
-  const email = normalizeEmail(request.auth?.token?.email);
-  const firestore = admin.firestore();
-  const operation = await beginAccountDeletion(firestore, uid, email);
-  if (operation.completed) return {deleted: true, alreadyDeleted: true};
-  let deletionSummary;
-  try {
-    await createDirectChatPurger({firestore, HttpsError})({uid, operationId: operation.operationId});
-    await createNotificationPurger({firestore, HttpsError})({uid, operationId: operation.operationId});
-    await createMerchCheckoutRequestCleanup({firestore, HttpsError})({uid, operationId: operation.operationId});
-    await subscriptionPurchase.gate.cleanupDeletedAccount({uid, operationID: operation.operationId});
-    deletionSummary = await purgeCurrentUserAccountData(uid, email);
-    try {
-      await admin.auth().deleteUser(uid);
-    } catch (error) {
-      if (error?.code !== "auth/user-not-found") throw error;
-    }
-  } catch (error) {
-    try {
-      await finishAccountDeletion(firestore, uid, operation.operationId, false);
-    } catch (_) {
-      logger.error("Account cleanup state could not be finalized; checkout remains blocked.", {uid});
-    }
-    logger.error("Account cleanup incomplete; checkout remains blocked.", {uid});
-    throw new HttpsError("failed-precondition", "Die Kontoloeschung wurde nicht vollstaendig abgeschlossen. Bitte kontaktiere den Support.",
-        {reason: "account_deletion_cleanup_incomplete"});
-  }
-  let lifecycleStatus = "completed";
-  try {
-    await finishAccountDeletion(firestore, uid, operation.operationId, true);
-  } catch (_) {
-    lifecycleStatus = "completion_pending";
-    // Auth is already removed. Do not falsely report that account deletion failed.
-    logger.error("Account removed but lifecycle completion is pending.", {uid});
-  }
+  return runAccountDeletion(uid, normalizeEmail(request.auth?.token?.email));
+});
 
-  logger.info("User account deleted with server cleanup.", {
-    uid,
-    deletedOrders: deletionSummary.deletedOrders,
-    deletedStorageObjects: deletionSummary.deletedStorageObjects,
-    deletedUploadSlots: deletionSummary.deletedUploadSlots,
-    deletedAiUsageEvents: deletionSummary.deletedAiUsageEvents,
-    deletedAiMembershipEvents: deletionSummary.deletedAiMembershipEvents,
-  });
-
-  return {
-    deleted: true,
-    lifecycleStatus,
-    ...deletionSummary,
-  };
+exports.ownerDeleteUserAccount = onCall({region: "us-central1", timeoutSeconds: 120}, async request => {
+  await assertCallableSecurity(request, "ownerDeleteUserAccount");
+  await assertOwner(request.auth);
+  return createOwnerAccountDeletionHandler({firestore: admin.firestore(), auth: admin.auth(), HttpsError, logger,
+    runAccountDeletion})({actor: request.auth, data: request.data});
 });
 
 exports.setUserRole = onCall({

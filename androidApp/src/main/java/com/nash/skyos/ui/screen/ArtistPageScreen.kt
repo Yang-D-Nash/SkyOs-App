@@ -894,7 +894,7 @@ fun ArtistPageScreen(
                                     ArtistPageInput(title = stringResource(R.string.artist_field_tagline), value = taglineDraft, onValueChange = { taglineDraft = it })
                                     if (brand == ArtistPageBrand.Zweizwei) {
                                         ArtistPageInput(
-                                            title = "Artist-Name (22)",
+                                            title = stringResource(R.string.settings_artist_page_create_name_placeholder),
                                             value = artistNameDraft,
                                             onValueChange = { artistNameDraft = it.take(64) },
                                             supportingText = "Ändert den Anzeigenamen; vorhandene Song- und Videozuordnungen bleiben erhalten.",

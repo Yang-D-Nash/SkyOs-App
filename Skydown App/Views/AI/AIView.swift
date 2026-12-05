@@ -163,6 +163,7 @@ struct AIView: View {
                 interactionPhase: viewModel.phase,
                 quickPrompts: viewModel.quickPrompts,
                 visualPrompts: viewModel.visualPrompts,
+                personaStore: viewModel.personaStore,
                 onDismiss: {
                     promptComposerAwaitingResult = false
                     showingPromptComposer = false
@@ -581,6 +582,10 @@ struct AIView: View {
                         colorScheme: colorScheme
                     )
 
+                    if routedIntent == .image {
+                        AIPersonaInlineBar(store: viewModel.personaStore, draft: viewModel.draft, colorScheme: colorScheme)
+                            .frame(maxWidth: 680, alignment: .leading)
+                    }
                     if routedIntent != .text {
                         AIIntentChip(intent: routedIntent, colorScheme: colorScheme) { intentOverride = .text }
                             .frame(maxWidth: 680, alignment: .leading)
@@ -1499,6 +1504,7 @@ private struct AIPromptComposerSheet: View {
     let interactionPhase: BotInteractionPhase
     let quickPrompts: [String]
     let visualPrompts: [AIVisualPrompt]
+    let personaStore: AIPersonaSelectionStore
     let onDismiss: () -> Void
     let onSend: () -> Void
     @FocusState private var isFocused: Bool
@@ -1627,9 +1633,18 @@ private struct AIPromptComposerSheet: View {
                     }
                 }
 
+                if composerMode == .visual {
+                    AIPersonaPickerSection(store: personaStore, draft: draft, accent: composerAccent,
+                                           colorScheme: colorScheme, isDisabled: interactionPhase.isBusy)
+                }
+
                 PromptOptionalSection(
                     title: AppLocalized.text("ai.composer.section.settings", fallback: "Settings"),
-                    summary: composerMode.title + " · " + (composerMode == .text ? textMode.title + " · " : "") + selectedLevel.title,
+                    summary: composerMode == .text
+                        ? AppLocalized.format("ai.composer_summary.text", fallback: "%1$@ · %2$@ · %3$@",
+                            composerMode.title, textMode.title, selectedLevel.title)
+                        : AppLocalized.format("ai.composer_summary.visual", fallback: "%1$@ · %2$@",
+                            composerMode.title, selectedLevel.title),
                     accent: composerAccent, colorScheme: colorScheme
                 ) {
                     aiSettingsDropdownRows

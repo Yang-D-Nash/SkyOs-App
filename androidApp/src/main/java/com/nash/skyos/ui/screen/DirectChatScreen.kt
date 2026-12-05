@@ -241,8 +241,8 @@ fun DirectChatScreen(viewModel: DirectChatViewModel, onOpenSupport: (String) -> 
                 else if (state.ready && state.profile == null) item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(R.string.direct_chat_your_chat_profile), style = MaterialTheme.typography.titleMedium)
-                        com.nash.skyos.ui.component.SkydownPremiumTextField(name, { name = it }, Modifier.fillMaxWidth(), label = "Anzeigename")
-                        com.nash.skyos.ui.component.SkydownPremiumTextField(handle, { handle = it }, Modifier.fillMaxWidth(), label = "Chatname, z. B. skydown_22")
+                        com.nash.skyos.ui.component.SkydownPremiumTextField(name, { name = it }, Modifier.fillMaxWidth(), label = stringResource(R.string.chat_direct_chat_display_name))
+                        com.nash.skyos.ui.component.SkydownPremiumTextField(handle, { handle = it }, Modifier.fillMaxWidth(), label = stringResource(R.string.chat_direct_chat_chat_name_e_g))
                         Text(stringResource(R.string.direct_chat_share_your_chat_name), style = MaterialTheme.typography.bodySmall)
                         com.nash.skyos.ui.component.BrandActionButton("Chatprofil erstellen", onClick = { viewModel.setup(handle, name) },
                             accent = MaterialTheme.colorScheme.primary, enabled = !state.busy && name.isNotBlank() && handle.length >= 4,

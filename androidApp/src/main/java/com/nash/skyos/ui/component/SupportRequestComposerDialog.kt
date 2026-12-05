@@ -57,7 +57,7 @@ fun SupportRequestComposerDialog(title: String, details: String, wantsLive: Bool
             Column(Modifier.fillMaxSize().skydownAtmosphereBackground(world = SkydownAtmosphereWorld.Connection)
                 .safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 TextButton(onClick = close, enabled = !busy) { Text(stringResource(R.string.auth_close)) }
-                SkydownWorldSectionHeader(section = "Support", title = "Support anfragen",
+                SkydownWorldSectionHeader(section = stringResource(R.string.support_app_support_request_sheet_support), title = stringResource(R.string.chat_support_request_draft_form_request_support),
                     message = "Beschreibe kurz, wobei du Hilfe brauchst. Bitte keine Passwörter oder Zahlungsdaten senden.",
                     world = SkydownAtmosphereWorld.Connection, role = SkydownWorldHeaderRole.Workspace) {}
                 SkydownPremiumTextField(value = title, onValueChange = onTitle, label = "Worum geht es? (Pflichtfeld)", enabled = !busy,

@@ -80,6 +80,47 @@ final class FirestoreAdminUserManagementService: AdminUserManagementServicing {
             throw readableManagedUserUpdateError(error)
         }
     }
+
+    func deleteUser(uid: String) async throws {
+        let revision = await OwnerSessionContext.revision
+        let actorUID = Auth.auth().currentUser?.uid
+        func validate() async throws {
+            guard actorUID != nil, Auth.auth().currentUser?.uid == actorUID,
+                  await OwnerSessionContext.revision == revision else { throw CancellationError() }
+        }
+        try await validate()
+        do {
+            let response = try await functions.invokeCallable("ownerDeleteUserAccount", payload: ["uid": uid])
+            try await validate()
+            guard let data = response.data as? [String: Any], data["deleted"] as? Bool == true else {
+                throw URLError(.cannotParseResponse)
+            }
+        } catch {
+            try await validate()
+            if MerchOwnerAccessFailure.isDenied(error) { await OwnerSessionContext.invalidate() }
+            throw readableManagedUserDeleteError(error)
+        }
+    }
+}
+
+private func readableManagedUserDeleteError(_ error: Error) -> Error {
+    let nsError = error as NSError
+    guard nsError.domain == FunctionsErrorDomain, let code = FunctionsErrorCode(rawValue: nsError.code) else { return error }
+    let reason = (nsError.userInfo[FunctionsErrorDetailsKey] as? [String: Any])?["reason"] as? String
+    let message: String
+    switch (code, reason) {
+    case (.failedPrecondition, "owner_target"), (.failedPrecondition, "self_target"):
+        message = AppLocalized.text("settings.user.delete_account_protected", fallback: "This account is protected and cannot be deleted here.")
+    case (.failedPrecondition, _):
+        message = AppLocalized.text("settings.user.delete_account_incomplete", fallback: "Deletion was not completed. Accounts with orders stay protected; check the server log.")
+    case (.permissionDenied, _):
+        message = AppLocalized.text("settings.user.delete_account_owner_only", fallback: "Only the owner can delete accounts. Please sign in again as owner.")
+    case (.notFound, _):
+        message = AppLocalized.text("settings.user.delete_account_not_deployed", fallback: "Server function not available. Deploy ownerDeleteUserAccount first.")
+    default:
+        return error
+    }
+    return NSError(domain: "AdminUserManagementStore", code: code.rawValue, userInfo: [NSLocalizedDescriptionKey: message])
 }
 
 private func readableManagedUserUpdateError(_ error: Error) -> Error {

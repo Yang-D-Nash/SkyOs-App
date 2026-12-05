@@ -77,9 +77,9 @@ fun VideoCatalogEditor(value: VideoCatalogMetadata, videos: List<VideoHubItem>, 
                 }
                 SkydownPremiumTextField(value = value.artists.joinToString(", "),
                     onValueChange = { onChange(value.copy(artists = it.split(","))) },
-                    label = "Artistnamen, mit Komma getrennt", modifier = Modifier.fillMaxWidth())
+                    label = stringResource(R.string.video_catalog_artists), modifier = Modifier.fillMaxWidth())
                 SkydownPremiumTextField(value = value.songTitle, onValueChange = { onChange(value.copy(songTitle = it)) },
-                    label = "Songtitel (optional)", modifier = Modifier.fillMaxWidth())
+                    label = stringResource(R.string.video_catalog_song), modifier = Modifier.fillMaxWidth())
                 Text(stringResource(R.string.video_catalog_editor_the_assignment_is_for), style = MaterialTheme.typography.bodySmall)
             }
         }

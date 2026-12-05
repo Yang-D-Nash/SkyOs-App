@@ -21,7 +21,7 @@ struct ChatModerationView: View {
             List {
                     SkydownCinemaHorizon(colorScheme: scheme, world: .administration)
                         .listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
-                    SkydownWorkspaceHeader(section: "Chat · Moderation", title: "Chat-Meldungen",
+                    SkydownWorkspaceHeader(section: "Chat · Moderation", title: AppLocalized.text("chat.chat_moderation.chat_reports", fallback: "Chat-Meldungen"),
                         message: "Nur ausdrücklich gemeldete Ausschnitte. Kein Zugriff auf vollständige private Chats.", colorScheme: scheme)
                         .listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
                 if store.busy {
@@ -120,7 +120,7 @@ private struct ChatReportDetailView: View {
 
     var body: some View {
         Form {
-            SkydownWorkspaceHeader(section: "Chat · Moderation", title: "Meldung prüfen",
+            SkydownWorkspaceHeader(section: "Chat · Moderation", title: AppLocalized.text("chat.chat_moderation_report_card.review_report", fallback: "Meldung prüfen"),
                 message: "Nur der eingereichte Ausschnitt ist sichtbar. Eine Sperre betrifft den Chat, nicht Shop oder übrige App.", colorScheme: scheme)
                 .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
             Section {

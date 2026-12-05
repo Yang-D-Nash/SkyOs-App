@@ -61,8 +61,8 @@ struct ChatOperationsView: View {
             if let snapshot = store.snapshot {
                 Section(AppLocalized.text("chat.chat_operations.operating_status", fallback: "Betriebsstand")) {
                     LabeledContent(AppLocalized.text("chat.chat_operations.chat_access", fallback: "Chatfreigabe"), value: snapshot.enabled ? "Aktiviert" : "Pausiert / nicht freigegeben")
-                    LabeledContent(AppLocalized.text("chat.chat_operations.moderation_ready", fallback: "Moderation bereit"), value: snapshot.moderationReady ? "Ja" : "Nein")
-                    LabeledContent(AppLocalized.text("chat.chat_operations.deletion_ready", fallback: "Löschung bereit"), value: snapshot.deletionReady ? "Ja" : "Nein")
+                    LabeledContent(AppLocalized.text("chat.chat_operations.moderation_ready", fallback: "Moderation bereit"), value: snapshot.moderationReady ? AppLocalized.text("common.yes", fallback: "Ja") : AppLocalized.text("common.no", fallback: "Nein"))
+                    LabeledContent(AppLocalized.text("chat.chat_operations.deletion_ready", fallback: "Löschung bereit"), value: snapshot.deletionReady ? AppLocalized.text("common.yes", fallback: "Ja") : AppLocalized.text("common.no", fallback: "Nein"))
                     if snapshot.lockdown { Label(AppLocalized.text("chat.chat_operations.global_write_lock_active", fallback: "Übergeordnete Schreibsperre aktiv"), systemImage: "lock") }
                     Text(snapshot.observedAt, style: .time).foregroundStyle(.secondary)
                 }

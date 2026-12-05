@@ -1,5 +1,7 @@
 package com.nash.skyos.ui.component
 
+import com.nash.skyos.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,7 +30,7 @@ import androidx.compose.ui.unit.dp
  * Beispiel zum Ausprobieren, danach weg; über das Fragezeichen jederzeit wieder da. iOS: `SongwritingCoWriterGuide`.
  */
 internal object SongwritingCoWriterGuideContent {
-    const val title = "So funktioniert’s"
+    const val titleRes = R.string.ai_songwriting_co_writer_how_it_works
     val steps = listOf(
         "Wähl, was du brauchst" to "Reime, Hook, Strophe, Punchline oder ehrliches Feedback.",
         "Gib deine Idee ein" to "Ein Wort, eine Zeile oder ein Gedanke. Fotos, Sprachmemos und Notizen gehen auch.",
@@ -50,7 +52,7 @@ internal fun SongwritingCoWriterGuide(onTryExample: () -> Unit, onDismiss: () ->
             .testTag("ai.cowriter.guide"),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(SongwritingCoWriterGuideContent.title, style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
+        Text(stringResource(SongwritingCoWriterGuideContent.titleRes), style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
         SongwritingCoWriterGuideContent.steps.forEachIndexed { index, (title, detail) ->
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.semantics(mergeDescendants = true) {}) {

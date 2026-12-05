@@ -4,6 +4,7 @@ import Combine
 protocol AdminUserManagementServicing {
     func observeUsers(_ onChange: @escaping @MainActor (Result<[User], Error>) -> Void) -> () -> Void
     func updateUser(_ user: User) async throws
+    func deleteUser(uid: String) async throws
 }
 
 @MainActor
@@ -61,6 +62,17 @@ final class AdminUserManagementStore: ObservableObject {
         guard isObserving else { throw CancellationError() }
         let attempt = generation
         do { try await service.updateUser(user) }
+        catch {
+            guard isObserving, generation == attempt else { throw CancellationError() }
+            throw error
+        }
+        guard isObserving, generation == attempt else { throw CancellationError() }
+    }
+
+    func delete(_ user: User) async throws {
+        guard isObserving, let uid = user.id, !uid.isEmpty, !user.isPlatformOwner else { throw CancellationError() }
+        let attempt = generation
+        do { try await service.deleteUser(uid: uid) }
         catch {
             guard isObserving, generation == attempt else { throw CancellationError() }
             throw error

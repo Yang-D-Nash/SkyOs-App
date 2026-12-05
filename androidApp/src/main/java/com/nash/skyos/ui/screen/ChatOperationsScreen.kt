@@ -76,12 +76,16 @@ fun ChatOperationsScreen(model: ChatAdministrationViewModel, onClose: () -> Unit
             body = "Bitte nicht mehrfach speichern oder pausieren. Noch ist kein neuer Abschluss bestätigt.", loading = true)
         state.operations?.let { snapshot ->
             Text("Chatfreigabe: ${if (snapshot.enabled) "Aktiviert" else "Pausiert / nicht freigegeben"}")
-            Text("Moderation bereit: ${if (snapshot.moderationReady) "Ja" else "Nein"}")
-            Text("Löschung bereit: ${if (snapshot.deletionReady) "Ja" else "Nein"}")
+            Text(stringResource(R.string.chat_operations_status_moderation,
+                stringResource(if (snapshot.moderationReady) R.string.common_yes else R.string.common_no)))
+            Text(stringResource(R.string.chat_operations_status_deletion,
+                stringResource(if (snapshot.deletionReady) R.string.common_yes else R.string.common_no)))
             if (snapshot.lockdown) Text(stringResource(R.string.chat_operations_global_write_lock_active))
             Text(stringResource(R.string.chat_operations_usage_utc, snapshot.day), style = MaterialTheme.typography.titleMedium)
-            Text("Zugelassene Aktionen: ${snapshot.actions?.toString() ?: "Unbekannt"}")
-            Text("Sendeversuche: ${snapshot.sendAttempts?.toString() ?: "Unbekannt"}")
+            Text(stringResource(R.string.chat_operations_status_allowed_actions,
+                snapshot.actions?.toString() ?: stringResource(R.string.chat_operations_status_unknown)))
+            Text(stringResource(R.string.chat_operations_status_send_attempts,
+                snapshot.sendAttempts?.toString() ?: stringResource(R.string.chat_operations_status_unknown)))
             Text(stringResource(R.string.chat_operations_action_counts_not_a), style = MaterialTheme.typography.bodySmall)
             if (values != snapshot.policy.mapValues { it.value.toString() } || note.isNotEmpty()) {
                 SkydownPremiumStatePanel(title = "Lokaler Entwurf",

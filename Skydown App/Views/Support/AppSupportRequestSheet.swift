@@ -66,7 +66,7 @@ struct AppSupportRequestSheet: View {
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     SkydownToolbarActionButton(
-                        title: "Schließen",
+                        title: AppLocalized.text("common.close", fallback: "Schließen"),
                         systemImage: "xmark",
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,
@@ -153,7 +153,7 @@ struct AppSupportRequestSheet: View {
             )
 
             AppSupportMessageField(
-                title: "Nachricht",
+                title: AppLocalized.text("chat.composer.message", fallback: "Nachricht"),
                 text: $draft.message,
                 colorScheme: colorScheme
             )

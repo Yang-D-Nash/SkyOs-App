@@ -1411,7 +1411,7 @@ struct SettingsView: View {
                                 }
                             ),
                             SettingsUtilityAction(
-                                title: "Datenschutz",
+                                title: AppLocalized.text("settings.privacy", fallback: "Datenschutz"),
                                 systemImage: "lock.shield",
                                 accent: AppColors.accent(for: effectiveColorScheme),
                                 action: { presentSheet(.privacyPolicy) }
@@ -1736,10 +1736,11 @@ struct SettingsView: View {
                                 SettingsAdminUserCard(
                                     user: managedUser,
                                     isCurrentUser: managedUser.id == authManager.userSession?.id,
-                                    colorScheme: effectiveColorScheme
-                                ) { updatedUser in
-                                    await saveManagedUser(updatedUser)
-                                }
+                                    colorScheme: effectiveColorScheme,
+                                    onSave: { updatedUser in await saveManagedUser(updatedUser) },
+                                    onDelete: authManager.userSession?.isPlatformOwner == true
+                                        ? { target in await deleteManagedUser(target) } : nil
+                                )
                             }
                         }
                     }
@@ -3016,6 +3017,8 @@ struct SettingsView: View {
                         .foregroundColor(AppColors.text(for: effectiveColorScheme))
 
                     SettingsAIGatewayStatusCard(colorScheme: effectiveColorScheme)
+
+                    AIPersonaAdminEntryCard(colorScheme: effectiveColorScheme)
 
                     VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
                         HStack {
@@ -4342,6 +4345,18 @@ struct SettingsView: View {
         }
     }
 
+    @MainActor
+    private func deleteManagedUser(_ user: User) async -> Result<String, Error> {
+        do {
+            try await adminUserManagementStore.delete(user)
+            let message = String(format: AppLocalized.text("settings.user.delete_account_done", fallback: "Account deleted: %@"), user.username)
+            showToastMessage(message, style: .success)
+            return .success(message)
+        } catch {
+            return .failure(error)
+        }
+    }
+
     @MainActor private func saveArtistPage(previousPage: ArtistPage, updatedPage: ArtistPage, context: (uid: String?, revision: UInt64)) async -> Bool {
         await ArtistPageEditorCommand.run(
             isCurrent: { context.uid != nil && context.uid == authManager.userSession?.id && context.revision == OwnerSessionContext.revision },
@@ -5120,6 +5135,7 @@ private struct SettingsAdminUserCard: View {
     let isCurrentUser: Bool
     let colorScheme: ColorScheme
     let onSave: (User) async -> Result<String, Error>
+    var onDelete: ((User) async -> Result<String, Error>)?
 
     @State private var draftRole: UserRole
     @State private var draftQuotaPlan: UserQuotaPlan
@@ -5143,12 +5159,14 @@ private struct SettingsAdminUserCard: View {
         user: User,
         isCurrentUser: Bool,
         colorScheme: ColorScheme,
-        onSave: @escaping (User) async -> Result<String, Error>
+        onSave: @escaping (User) async -> Result<String, Error>,
+        onDelete: ((User) async -> Result<String, Error>)? = nil
     ) {
         self.user = user
         self.isCurrentUser = isCurrentUser
         self.colorScheme = colorScheme
         self.onSave = onSave
+        self.onDelete = onDelete
         _openingRevision = State(initialValue: user.managedSettingsRevision)
 
         _draftRole = State(initialValue: user.resolvedRole)
@@ -5326,6 +5344,11 @@ private struct SettingsAdminUserCard: View {
                         Text(AppLocalized.text("settings.user.saved_server_confirmed", fallback: "Saved. The latest change is confirmed server-side."))
                             .font(.inter(.footnote))
                             .foregroundColor(AppColors.accent(for: colorScheme))
+                    }
+
+                    if let onDelete, !user.isPlatformOwner, !isCurrentUser {
+                        SettingsAdminAccountDeleteAction(username: user.username, email: user.email,
+                            colorScheme: colorScheme) { await onDelete(user) }
                     }
                 }
             }

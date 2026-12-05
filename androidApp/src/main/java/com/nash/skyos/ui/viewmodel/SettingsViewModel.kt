@@ -23,6 +23,8 @@ import com.google.firebase.functions.FirebaseFunctions
 import com.nash.skyos.ui.model.SettingsUiState
 import com.nash.skyos.ui.model.SettingsAccountSaveGate
 import com.nash.skyos.data.AppSessionStore
+import com.nash.skyos.data.AppTextResolver
+import com.nash.skyos.R
 import com.nash.skyos.ui.theme.AppearanceMode
 import com.skydown.shared.model.isPlatformOwner
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -622,6 +624,22 @@ class SettingsViewModel : ViewModel() {
                 isError = true,
             )
             Result.failure(result.exceptionOrNull() ?: IllegalStateException(message))
+        }
+    }
+
+    suspend fun deleteManagedUser(user: User): Result<String> {
+        if (!_uiState.value.isOwner) {
+            return Result.failure(IllegalStateException(AppTextResolver.string(R.string.settings_user_delete_account_owner_only)))
+        }
+        val lease = AppContainer.currentUser.value?.id?.let(com.nash.skyos.data.AppSessionStore::captureSession)
+        val result = adminUserManagementRepository.deleteUser(user)
+        if (lease == null || !com.nash.skyos.data.AppSessionStore.isCurrent(lease)) {
+            return Result.failure(kotlinx.coroutines.CancellationException("Sitzung geändert. Serverstand prüfen."))
+        }
+        return result.map {
+            AppTextResolver.string(R.string.settings_user_delete_account_done, user.username).also { message ->
+                showPaymentFeedback(message = message, isError = false)
+            }
         }
     }
 

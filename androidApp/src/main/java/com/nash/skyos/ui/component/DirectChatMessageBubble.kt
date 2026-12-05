@@ -1,5 +1,7 @@
 package com.nash.skyos.ui.component
 
+import com.nash.skyos.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
@@ -98,7 +100,7 @@ private fun DirectChatMessageTime(time: String, copied: Boolean) {
 
 @Composable
 private fun DirectChatSendConfirmation() {
-    Icon(Icons.Default.Check, contentDescription = "Vom Server bestätigt", modifier = Modifier.size(14.dp).semantics {
+    Icon(Icons.Default.Check, contentDescription = stringResource(R.string.chat_direct_chat_message_bubble_confirmed_by_server), modifier = Modifier.size(14.dp).semantics {
             stateDescription = "Vom Server bestätigt. Keine Zustell- oder Lesebestätigung."
         }, tint = MaterialTheme.colorScheme.onSurfaceVariant)
 }

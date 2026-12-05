@@ -22,7 +22,6 @@ import com.nash.skyos.ui.model.AiMessageRole
 import com.nash.skyos.ui.model.AiTextMode
 import com.nash.skyos.ui.model.AiUiState
 import com.nash.skyos.ui.model.BotInteractionPhase
-import com.nash.skyos.ui.model.aiQuickPromptsFor
 import com.skydown.shared.model.User
 import com.skydown.shared.model.UserQuotaPlan
 import com.skydown.shared.model.UserRole
@@ -58,6 +57,8 @@ class AiViewModel(
     private var remoteHydrationJob: Job? = null
     private var remoteHistoryListener: ListenerRegistration? = null
     private var activeRequestContext: InFlightRequestContext? = null
+    /** Freigegebene Person für Bilder (Owner 05.12.2026); nur im Bild-Modus wirksam. */
+    val personaSelection = AiPersonaSelectionController(viewModelScope)
     /** Seitenleiste: Projekt/Assistent des Chats, mit dem eine Frage gesendet wird. */
     var workspaceSelectionProvider: ((String) -> com.nash.skyos.data.AiWorkspaceSelection?)? = null
 
@@ -83,6 +84,7 @@ class AiViewModel(
                 AiConversationHistoryStore.updateRetentionDays(currentHistoryRetentionDays)
                 val userKey = normalizeUserKey(user)
                 val userId = user?.id?.takeIf { it.isNotBlank() }
+                personaSelection.configure(userId)
                 val quotaPlan = user?.resolvedQuotaPlan ?: UserQuotaPlan.Free
                 currentQuotaPlan = quotaPlan
                 val planLabel = when (quotaPlan) {
@@ -144,12 +146,7 @@ class AiViewModel(
     }
 
     fun updateTextMode(mode: AiTextMode) {
-        _uiState.update {
-            it.copy(
-                textMode = mode,
-                quickPrompts = aiQuickPromptsFor(mode),
-            )
-        }
+        _uiState.update { it.copy(textMode = mode) }
     }
 
     fun updateLevel(level: AiExperienceLevel) {
@@ -336,6 +333,7 @@ class AiViewModel(
         }
 
         val activeSessionId = ensureCurrentSessionId()
+        val personaAtSend = personaSelection.state.value.selected
         val userMessage = AiMessage(role = AiMessageRole.User, text = trimmedPrompt)
         val assistantMessage = AiMessage(role = AiMessageRole.Assistant, text = "", isStreaming = true)
         val assistantMessageId = assistantMessage.id
@@ -355,9 +353,11 @@ class AiViewModel(
         activeRequestJob?.cancel()
         activeRequestJob = viewModelScope.launch {
             try {
+                // Mit Person geht nur die Szene mit; das Gesicht kommt serverseitig aus der freigegebenen Referenz.
                 val result = aiImageClient.generateVisual(
-                    prompt = buildVisualPrompt(trimmedPrompt),
+                    prompt = if (personaAtSend == null) buildVisualPrompt(trimmedPrompt) else trimmedPrompt,
                     aiLevel = levelAtSend.rawValue,
+                    personaId = personaAtSend?.id,
                 )
                 if (!isRequestContextActive(requestContext)) return@launch
 
@@ -841,6 +841,7 @@ class AiViewModel(
     }
 
     private fun userFacingErrorMessage(error: Throwable): String {
+        if (error is com.nash.skyos.data.AiPersonaException) return error.message.orEmpty()
         if (error is FirebaseFunctionsException) {
             AiCallableErrorMessage.resourceFor(error.code.name)?.let { return AppTextResolver.string(it) }
         }

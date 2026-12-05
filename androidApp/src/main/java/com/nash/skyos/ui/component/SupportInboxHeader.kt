@@ -13,7 +13,7 @@ fun SupportInboxHeader(queue: Boolean, assigned: Boolean, compact: Boolean) {
     val world = if (queue || assigned) SkydownAtmosphereWorld.Administration else SkydownAtmosphereWorld.Connection
     Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
         SkydownCinemaHorizon(world = world)
-        SkydownWorkspaceHeader(section = "Support", title = title,
+        SkydownWorkspaceHeader(section = stringResource(R.string.support_app_support_request_sheet_support), title = title,
             message = stringResource(if (compact) R.string.support_inbox_compact
                 else if (queue || assigned) R.string.support_inbox_team_body else R.string.support_inbox_contact_body),
             world = world)

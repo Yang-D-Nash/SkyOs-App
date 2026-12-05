@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="settings_artist_copy_editor_count">
+        <item quantity="one">%1$d edytor</item>
+        <item quantity="other">%1$d edytorów</item>
+        <item quantity="few">%1$d edytorzy</item>
+        <item quantity="many">%1$d edytorów</item>
+    </plurals>
+</resources>

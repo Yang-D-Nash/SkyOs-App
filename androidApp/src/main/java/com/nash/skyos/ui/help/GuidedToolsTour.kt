@@ -84,14 +84,14 @@ fun GuidedToolsCoach(showsEntry: Boolean = true) {
                     Text(titles[step], style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.semantics { heading() })
                 }
-                IconButton(onClick = { go(-1) }) { Icon(Icons.Default.Close, contentDescription = "Tour beenden", tint = muted) }
+                IconButton(onClick = { go(-1) }) { Icon(Icons.Default.Close, contentDescription = stringResource(R.string.support_guided_tools_tour_end_tour), tint = muted) }
             }
             TourProgressLine(minOf(step + 1, done) / done.toFloat())
             Text(instructions[step], style = MaterialTheme.typography.bodyMedium)
             Text(stringResource(R.string.guided_tools_tour_just_an_exercise_nothing), style = MaterialTheme.typography.bodySmall, color = muted, maxLines = 1)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (step > 0) IconButton(onClick = { go(step - 1) }) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Vorherige Übung", tint = accent)
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.support_guided_tools_tour_previous_exercise), tint = accent)
                 }
                 Spacer(Modifier.weight(1f))
                 BrandActionButton(text = if (step < done) "Überspringen" else "Fertig", onClick = { go(if (step < done) step + 1 else -1) },

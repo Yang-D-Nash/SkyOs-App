@@ -323,7 +323,7 @@ struct MerchProductEditor: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     SkydownToolbarAction(
-                        title: "Speichern", systemImage: "checkmark",
+                        title: AppLocalized.text("common.save", fallback: "Speichern"), systemImage: "checkmark",
                         isEnabled: !isSaving && !isUploadingImage && !draft.name.trimmedAdmin.isEmpty && priceText.adminNonNegativeAmount != nil,
                         isLoading: isSaving, prefersIconOnly: true,
                         action: save

@@ -38,7 +38,7 @@ struct ManualMerchFulfillmentEditor: View {
                 SkydownEditorChoiceField(label: "Versanddienstleister (optional)", selection: $store.shippingCarrier,
                     choices: ManualFulfillmentPresentation.carriers.map { .init(id: $0, title: ManualFulfillmentPresentation.carrierTitle($0)) },
                     colorScheme: colorScheme)
-                SkydownTextInput(title: "Sendungsnummer", text: $store.trackingNumber, colorScheme: colorScheme, placeholder: "Sendungsnummer", keyboardType: .asciiCapable, showsKeyboardDone: false)
+                SkydownTextInput(title: AppLocalized.text("orders.meta.tracking_number", fallback: "Sendungsnummer"), text: $store.trackingNumber, colorScheme: colorScheme, placeholder: AppLocalized.text("orders.meta.tracking_number", fallback: "Sendungsnummer"), keyboardType: .asciiCapable, showsKeyboardDone: false)
                 SkydownTextInput(title: "Tracking-Link (HTTPS)", text: $store.trackingURL, colorScheme: colorScheme, placeholder: "Tracking-Link (HTTPS)", keyboardType: .URL, showsKeyboardDone: false)
             }
             .disabled(!store.loaded)

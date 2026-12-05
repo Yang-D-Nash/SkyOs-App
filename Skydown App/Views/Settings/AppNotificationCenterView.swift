@@ -78,8 +78,8 @@ struct AppNotificationCenterView: View {
                 Section(AppLocalized.text("settings.app_notification_center.your_notifications", fallback: "Deine Benachrichtigungen")) {
                     SkydownEditorChoiceField(label: "Verlauf filtern", selection: $filter,
                         choices: [.init(id: "all", title: "Alle"), .init(id: "unread", title: "Ungelesen"),
-                            .init(id: "chats", title: "Chats"), .init(id: "orders", title: "Bestellungen"),
-                            .init(id: "support", title: "Support")], colorScheme: scheme)
+                            .init(id: "chats", title: "Chats"), .init(id: "orders", title: AppLocalized.text("home.utility.orders", fallback: "Bestellungen")),
+                            .init(id: "support", title: AppLocalized.text("support.app_support_request_sheet.support", fallback: "Support"))], colorScheme: scheme)
                     Text(AppLocalized.format("settings.app_notification_center.unread_in_loaded_entries", fallback: "%1$@ ungelesen in %2$@ geladenen Einträgen.", "\(store.items.filter { !$0.read }.count)", "\(store.items.count)"))
                         .font(.inter(.caption)).foregroundStyle(.secondary)
                     if store.busy {

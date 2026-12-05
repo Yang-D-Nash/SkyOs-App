@@ -6,7 +6,8 @@
 // No network IO here: callers pass the result to the existing FreeLLMAPI transports.
 const {normalizedBaseUrl} = require("./freellmapi-text-transport");
 
-const GATEWAY_MODELS = Object.freeze({chat: "skydown-chat", image: "skydown-image"});
+// imageEdit: person images from an approved reference photo. Own gateway alias without text-to-image fallbacks.
+const GATEWAY_MODELS = Object.freeze({chat: "skydown-chat", image: "skydown-image", imageEdit: "skydown-image-edit"});
 
 function resolveAiRoute({kind, gatewayBaseUrl, gatewayApiKey, freeLlmBaseUrl, freeLlmApiKey}) {
   if (!Object.hasOwn(GATEWAY_MODELS, kind)) throw new Error("ai_route_kind_invalid");

@@ -46,10 +46,10 @@ internal fun ArtistPageCreateCard(
             SkydownPremiumTextField(
                 value = artistNameDraft,
                 onValueChange = { artistNameDraft = it.take(64) },
-                label = "Artist-Name (22)",
+                label = stringResource(R.string.settings_artist_page_create_name_placeholder),
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                supportingText = "Wird direkt im Music Hub sichtbar.",
+                supportingText = stringResource(R.string.settings_artist_page_create_visibility_hint),
             )
             BrandActionButton(
                 text = "Artist hinzufügen",

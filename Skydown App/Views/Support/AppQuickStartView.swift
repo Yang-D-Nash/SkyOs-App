@@ -51,7 +51,7 @@ struct AppQuickStartView: View {
                                     TourPracticePreview()
                                     Text(AppLocalized.text("support.app_quick_start.the_tour_opens_the", fallback: "Die Tour öffnet den KI-Bereich. Sichere vorher ungesendete Texte und Anhänge."))
                                         .font(.inter(.caption)).foregroundStyle(.secondary)
-                                    SkydownBrandActionButton(title: "Den KI-Chat üben", systemImage: "sparkles", accent: accent,
+                                    SkydownBrandActionButton(title: AppLocalized.text("ai.ai.practice_the_ai_chat", fallback: "Den KI-Chat üben"), systemImage: "sparkles", accent: accent,
                                         colorScheme: colorScheme) { dismiss(); GuidedToolsTour.shared.start() }
                                 }.padding(.top, 12)
                             } label: {

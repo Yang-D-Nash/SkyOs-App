@@ -5,6 +5,7 @@ Läuft vor jedem KI-Aufruf (async_pre_call_hook) und vor jedem einzelnen Anbiete
 
 1. Login-Pflicht: ohne Nutzer-ID ("user"-Feld, Firebase-UID) keine KI.
 2. Harte 0-$-Sperre: Modellgruppen samt Fallbacks müssen ausdrücklich 0 $ kosten, sonst 403.
+   Personenbilder: Quellbild ("image") nur über skydown-image-edit, dort Pflicht und ohne Fallbacks.
 3. Limits pro Nutzer aus limits.yaml (Tag: Chat/Bilder, Minute: alle Anfragen), Admin-IDs ausgenommen.
    Zähler liegen in Postgres (überleben Neustarts, atomar per INSERT … ON CONFLICT).
 4. Kontingent schonen: Verlauf kürzen, max_tokens begrenzen.
@@ -34,6 +35,8 @@ log = logging.getLogger("skydown_guard")
 _USER_ID = re.compile(r"^[A-Za-z0-9_.:-]{1,128}$")
 _TABLE = "skydown_usage_counter"
 _IMAGE_CALL_TYPES = {"image_generation", "aimage_generation"}
+# Personenbilder: nur dieser Alias darf ein Quellbild ("image") weitergeben, und nur ohne Fallback-Kette.
+_EDIT_GROUP = "skydown-image-edit"
 _DEFAULT_LIMITS: dict[str, Any] = {
     "timezone": "Europe/Berlin",
     "logged_in": {"chat_per_day": 30, "images_per_day": 5, "requests_per_minute": 5},
@@ -141,6 +144,21 @@ class SkydownGuard(CustomLogger):
                     log.error("Blocked non-free model group %s (chain of %s)", name, group)
                     raise _deny(403, "model_not_free",
                                 "Dieses KI-Modell ist nicht kostenlos und deshalb gesperrt.")
+
+    # ---------- Personenbilder: nie Text-zu-Bild-Ersatz ----------
+    def _assert_edit_route(self, group, data: dict) -> None:
+        extra = data.get("extra_body")
+        has_image = bool(data.get("image")) or (isinstance(extra, dict) and bool(extra.get("image")))
+        if group == _EDIT_GROUP:
+            if not has_image:
+                raise _deny(400, "image_required", "Für die Bildbearbeitung fehlt das Referenzbild.")
+            if len(self._group_chain(group)) != 1:
+                log.error("Edit group %s must not have fallbacks", group)
+                raise _deny(403, "edit_fallback_forbidden",
+                            "Die Bildbearbeitung ist falsch eingerichtet und deshalb gesperrt.")
+        elif has_image:
+            raise _deny(400, "image_edit_route_required",
+                        "Bilder mit Referenzfoto laufen nur über die Bildbearbeitung.")
 
     # ---------- Zähler (Postgres) ----------
     @staticmethod
@@ -270,6 +288,7 @@ class SkydownGuard(CustomLogger):
         group = data.get("model")
         if isinstance(group, str) and group:
             self._assert_free(group)
+        self._assert_edit_route(group, data)
 
         user_id = data.get("user")
         if not isinstance(user_id, str) or not _USER_ID.match(user_id.strip()):
@@ -302,6 +321,11 @@ class SkydownGuard(CustomLogger):
         if model_info is not None and not _is_explicit_zero(model_info):
             log.error("Blocked non-free deployment %s", kwargs.get("model"))
             raise _deny(403, "model_not_free", "Dieses KI-Modell ist nicht kostenlos und deshalb gesperrt.")
+        # Quellbild nur an Deployments, die ausdrücklich für Bildbearbeitung eingetragen sind.
+        if kwargs.get("image") and not (isinstance(model_info, dict) and model_info.get("skydown_image_edit") is True):
+            log.error("Blocked source image on non-edit deployment %s", kwargs.get("model"))
+            raise _deny(403, "image_edit_route_required",
+                        "Bilder mit Referenzfoto laufen nur über die Bildbearbeitung.")
         return None
 
     async def async_post_call_failure_hook(self, request_data: dict, original_exception: Exception,

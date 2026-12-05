@@ -161,7 +161,7 @@ struct ProductionLeadCaptureSheet: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     SkydownToolbarActionButton(
-                        title: "Schließen",
+                        title: AppLocalized.text("common.close", fallback: "Schließen"),
                         systemImage: "xmark",
                         accent: AppColors.accent(for: colorScheme),
                         colorScheme: colorScheme,

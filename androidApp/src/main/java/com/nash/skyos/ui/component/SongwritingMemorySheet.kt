@@ -198,12 +198,12 @@ private fun EntryEditor(
         }
     }
     SkydownPremiumTextField(value = title, onValueChange = { title = it.take(CoWriterLibraryEntry.TITLE_MAX) },
-        label = "Titel (optional)", modifier = Modifier.fillMaxWidth())
+        label = stringResource(R.string.ai_songwriting_memory_title_optional), modifier = Modifier.fillMaxWidth())
     SkydownPremiumTextField(value = text, onValueChange = { text = it.take(CoWriterLibraryEntry.TEXT_MAX) },
-        label = "Dein Text, deine Idee oder Notiz", singleLine = false, minLines = 6, maxLines = 16,
+        label = stringResource(R.string.ai_songwriting_memory_your_text_idea_or), singleLine = false, minLines = 6, maxLines = 16,
         supportingText = "${text.length}/${CoWriterLibraryEntry.TEXT_MAX}", modifier = Modifier.fillMaxWidth())
-    SkydownPremiumTextField(value = tags, onValueChange = { tags = it }, label = "Tags, mit Komma getrennt (z. B. nacht, hamburg)",
-        supportingText = "Tags helfen dem Co-Writer, den Eintrag zur passenden Anfrage zu finden.", modifier = Modifier.fillMaxWidth())
+    SkydownPremiumTextField(value = tags, onValueChange = { tags = it }, label = stringResource(R.string.ai_songwriting_memory_tags_separated_by_commas),
+        supportingText = stringResource(R.string.ai_songwriting_memory_tags_help_the_co), modifier = Modifier.fillMaxWidth())
     error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
 }
 
@@ -211,7 +211,7 @@ private fun EntryEditor(
 private fun ProfileEditor(initial: String, isSaving: Boolean, error: String?, onBack: () -> Unit, onSave: (String) -> Unit) {
     var text by remember { mutableStateOf(initial) }
     EditorHeader("Stil-Profil", isSaving, canSave = text.isNotBlank(), onBack) { onSave(text) }
-    SkydownPremiumTextField(value = text, onValueChange = { text = it.take(4000) }, label = "Stil-Profil", singleLine = false,
+    SkydownPremiumTextField(value = text, onValueChange = { text = it.take(4000) }, label = stringResource(R.string.songwriting_memory_sheet_style_profile), singleLine = false,
         minLines = 8, maxLines = 24, modifier = Modifier.fillMaxWidth(),
         supportingText = "Korrigiere, was nicht stimmt. Eine neue Stil-Analyse ergänzt dieses Profil, statt es zu ersetzen.")
     error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }

@@ -125,7 +125,7 @@ fun ManualFulfillmentDialog(orderID: String, onClose: () -> Unit) {
                         }
                         FulfillmentCustomerPreview(com.nash.skyos.data.ManualFulfillmentPresentation.title(state.draft.status), state.draft.tracking)
                         FulfillmentEditorSection("Tatsächliche Lieferantenkosten") {
-                            com.nash.skyos.ui.component.VideoDisclosureSection(title = "Private Kosten bearbeiten (optional)", expanded = showCosts,
+                            com.nash.skyos.ui.component.VideoDisclosureSection(title = stringResource(R.string.shop_manual_merch_fulfillment_editor_edit_private_costs_optional), expanded = showCosts,
                                 onToggle = { showCosts = !showCosts }) {
                                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                     field("Kostenwährung (z. B. EUR)", state.draft.currency) { value -> model.edit { it.copy(currency = value) } }

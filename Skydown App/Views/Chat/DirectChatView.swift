@@ -41,7 +41,7 @@ struct DirectChatView: View {
                     Section {
                         DirectChatNotice(message: error, loadFailure: !store.ready)
                             .listRowBackground(Color.clear).listRowSeparator(.hidden)
-                        SkydownBrandActionButton(title: "Erneut versuchen", systemImage: "arrow.clockwise",
+                        SkydownBrandActionButton(title: AppLocalized.text("ai.history.retry", fallback: "Erneut versuchen"), systemImage: "arrow.clockwise",
                             accent: AppColors.accent(for: scheme), colorScheme: scheme, role: .muted,
                             isEnabled: !store.busy, expandToFullWidth: false) {
                             Task { if store.ready && store.profile != nil { await store.refreshInbox() } else { await store.load() } }

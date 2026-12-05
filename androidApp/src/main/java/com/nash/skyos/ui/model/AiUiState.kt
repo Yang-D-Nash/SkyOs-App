@@ -1,5 +1,7 @@
 package com.nash.skyos.ui.model
 
+import androidx.annotation.StringRes
+import com.nash.skyos.R
 import com.nash.skyos.data.AiBotDecision
 import com.nash.skyos.data.AiConversationHistorySessionSnapshot
 import com.nash.skyos.data.AiUsageSnapshot
@@ -9,14 +11,14 @@ enum class AiComposerMode {
     Visual,
 }
 
-enum class AiTextMode(val rawValue: String, val title: String, val placeholder: String) {
-    General("general", "Allgemein", "Zum Beispiel: Copy für den nächsten Drop."),
-    Faq("faq", "FAQ", "Zum Beispiel: Wie funktioniert Membership oder Restore?"),
-    Caption("caption", "Captions", "Zum Beispiel: Caption für den neuen Track."),
-    ReleasePlan("release_plan", "Release", "Zum Beispiel: 7-Tage-Plan für den Release."),
-    Briefing("briefing", "Briefing", "Zum Beispiel: Briefing für Foto- oder Video-Team."),
-    MerchCopy("merch_copy", "Merch", "Zum Beispiel: Copy für einen neuen Merch-Drop."),
-    VideoConcept("video_concept", "Video", "Zum Beispiel: Konzept für Reel oder Musikvideo."),
+enum class AiTextMode(val rawValue: String, @StringRes val titleRes: Int, @StringRes val placeholderRes: Int) {
+    General("general", R.string.ai_composer_mode_general, R.string.ai_composer_hint_general),
+    Faq("faq", R.string.ai_composer_mode_faq, R.string.ai_composer_hint_faq),
+    Caption("caption", R.string.ai_composer_mode_caption, R.string.ai_composer_hint_caption),
+    ReleasePlan("release_plan", R.string.ai_composer_mode_release_plan, R.string.ai_composer_hint_release_plan),
+    Briefing("briefing", R.string.ai_composer_mode_briefing, R.string.ai_composer_hint_briefing),
+    MerchCopy("merch_copy", R.string.ai_composer_mode_merch_copy, R.string.ai_composer_hint_merch_copy),
+    VideoConcept("video_concept", R.string.ai_composer_mode_video_concept, R.string.ai_composer_hint_video_concept),
 }
 
 enum class AiExperienceLevel(val rawValue: String, val title: String) {
@@ -45,7 +47,6 @@ data class AiUiState(
     val composerMode: AiComposerMode = AiComposerMode.Text,
     val textMode: AiTextMode = AiTextMode.General,
     val selectedLevel: AiExperienceLevel = AiExperienceLevel.Standard,
-    val quickPrompts: List<String> = aiQuickPromptsFor(AiTextMode.General),
     val visualPrompts: List<AiVisualPrompt> = listOf(
         AiVisualPrompt(
             label = "Artist Foto",
@@ -78,47 +79,47 @@ fun AiUiState.forAccountChange(advanceRevision: Boolean): AiUiState = copy(
     errorMessage = null, botPhase = BotInteractionPhase.Idle,
 )
 
-fun aiQuickPromptsFor(mode: AiTextMode): List<String> = when (mode) {
+internal fun aiStarterResources(mode: AiTextMode): List<Int> = when (mode) {
     AiTextMode.General -> listOf(
-        "Schreib 3 starke Copy-Ideen für einen neuen Skydown-Post.",
-        "Gib mir eine markentaugliche Ansage für einen Story-Slide.",
-        "Mach mir eine klare Promo-Line für einen neuen Drop.",
-        "Überarbeite diesen Text moderner und druckvoller.",
+        R.string.ai_starter_general_1,
+        R.string.ai_starter_general_2,
+        R.string.ai_starter_general_3,
+        R.string.ai_starter_general_4,
     )
     AiTextMode.Faq -> listOf(
-        "Wie stelle ich mein Abo wieder her?",
-        "Wo ist meine Bestellung und wie prüfe ich den Status sauber?",
-        "Welche Membership habe ich gerade und was bringt ein Upgrade?",
-        "Warum ist AI gesperrt und was kann ich konkret tun?",
+        R.string.ai_starter_faq_1,
+        R.string.ai_starter_faq_2,
+        R.string.ai_starter_faq_3,
+        R.string.ai_starter_faq_4,
     )
     AiTextMode.Caption -> listOf(
-        "Schreib 3 Instagram Captions für einen neuen Track mit CTA und 5 Hashtags.",
-        "Mach mir 4 Story-Captions für einen dunklen Teaser mit kurzer Hook.",
-        "Schreib eine Caption für ein Studio-Snippet mit Hamburg-Vibe.",
-        "Formuliere einen Release-Post, kurz, druckvoll und nicht generisch.",
+        R.string.ai_starter_caption_1,
+        R.string.ai_starter_caption_2,
+        R.string.ai_starter_caption_3,
+        R.string.ai_starter_caption_4,
     )
     AiTextMode.ReleasePlan -> listOf(
-        "Baue mir einen 7-Tage-Release-Plan für einen neuen Track mit Assets und Deadlines.",
-        "Strukturiere den Launch für Freitag von Teaser bis Post-Release.",
-        "Mach einen Mini-Plan für Song, Story, Reel und CTA.",
-        "Welche Assets brauche ich für einen sauberen Track-Release?",
+        R.string.ai_starter_release_plan_1,
+        R.string.ai_starter_release_plan_2,
+        R.string.ai_starter_release_plan_3,
+        R.string.ai_starter_release_plan_4,
     )
     AiTextMode.Briefing -> listOf(
-        "Schreib ein Briefing für einen Fotografen mit Mood, Shots und Deliverables.",
-        "Mach ein Briefing für einen Cover-Designer, urban und cinematic.",
-        "Erstelle ein kompaktes Creator-Briefing für einen Collab-Post.",
-        "Formuliere ein Team-Briefing für einen Promo-Dreh.",
+        R.string.ai_starter_briefing_1,
+        R.string.ai_starter_briefing_2,
+        R.string.ai_starter_briefing_3,
+        R.string.ai_starter_briefing_4,
     )
     AiTextMode.MerchCopy -> listOf(
-        "Formuliere einen Merch-Drop-Post mit Headline, Caption und Story-CTA.",
-        "Schreib Copy für ein limitiertes Hoodie-Release.",
-        "Gib mir 3 Shop-Claims für einen Premium-Streetwear-Drop.",
-        "Mach eine kurze Produktbeschreibung für Shirt und Hoodie.",
+        R.string.ai_starter_merch_copy_1,
+        R.string.ai_starter_merch_copy_2,
+        R.string.ai_starter_merch_copy_3,
+        R.string.ai_starter_merch_copy_4,
     )
     AiTextMode.VideoConcept -> listOf(
-        "Gib mir 5 kurze Hook-Ideen für einen dunklen Song-Teaser.",
-        "Mach mir ein 15-Sekunden Reel-Skript mit Hook, Shots und On-Screen-Text.",
-        "Baue ein Storyboard für ein moody Performance-Visual.",
-        "Mach ein Konzept für ein vertikales Promo-Video mit 3 Szenen.",
+        R.string.ai_starter_video_concept_2,
+        R.string.ai_starter_video_concept_1,
+        R.string.ai_starter_video_concept_3,
+        R.string.ai_starter_video_concept_4,
     )
 }

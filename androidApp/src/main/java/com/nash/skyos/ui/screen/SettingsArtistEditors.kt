@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
@@ -87,15 +88,16 @@ internal fun ArtistPageAdminCard(
                     verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingDense),
                 ) {
                     SettingsBadge(
-                        text = if (page.hasCustomPresentation) "Live" else "Platzhalter",
+                        text = if (page.hasCustomPresentation) "Live" else stringResource(R.string.settings_artist_copy_placeholder),
                         icon = Icons.Default.LibraryMusic,
                         isActive = page.hasCustomPresentation,
                     )
                     SettingsBadge(
-                        text = if (page.brand == ArtistPageBrand.Nicma) {
-                            if (selectedEditorUids.isEmpty()) "Kein Editor" else "1 Editor"
+                        text = if (page.brand == ArtistPageBrand.Nicma && selectedEditorUids.isEmpty()) {
+                            stringResource(R.string.settings_artist_copy_no_editor)
                         } else {
-                            "${selectedEditorUids.size} Editoren"
+                            val count = if (page.brand == ArtistPageBrand.Nicma) 1 else selectedEditorUids.size
+                            pluralStringResource(R.plurals.settings_artist_copy_editor_count, count, count)
                         },
                         icon = Icons.Default.Person,
                         isActive = selectedEditorUids.isNotEmpty(),
@@ -106,7 +108,7 @@ internal fun ArtistPageAdminCard(
             SkydownPremiumTextField(
                 value = draft.name,
                 onValueChange = { draft = draft.editName(it) },
-                label = "Artist-Name",
+                label = stringResource(R.string.settings_artist_copy_name),
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 enabled = !isSaving,
@@ -121,7 +123,7 @@ internal fun ArtistPageAdminCard(
                 )
             } else {
                 Text(
-                    text = if (page.brand == ArtistPageBrand.Nicma) "Editor" else "Editoren",
+                    text = stringResource(if (page.brand == ArtistPageBrand.Nicma) R.string.settings_artist_copy_editor else R.string.settings_artist_copy_editors),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                 )

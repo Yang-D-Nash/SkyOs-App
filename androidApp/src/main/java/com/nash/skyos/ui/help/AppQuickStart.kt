@@ -103,7 +103,7 @@ fun AppQuickStart(onClose: () -> Unit) {
                         BrandActionButton("Alle Themen der Reihe nach lesen", onClick = { page = 0; readingAll = true; started = true },
                             accent = MaterialTheme.colorScheme.primary, filled = false, icon = Icons.AutoMirrored.Filled.MenuBook, maxLines = 1, modifier = Modifier.fillMaxWidth())
                         Text(stringResource(R.string.app_quick_start_or_choose_directly_what))
-                        SkydownPremiumTextField(value = query, onValueChange = { query = it.take(120) }, label = "Thema suchen", leadingIcon = Icons.Default.Search,
+                        SkydownPremiumTextField(value = query, onValueChange = { query = it.take(120) }, label = stringResource(R.string.support_app_quick_start_search_topic), leadingIcon = Icons.Default.Search,
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }), modifier = Modifier.fillMaxWidth())
                         if (query.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             Text(stringResource(R.string.app_quick_start_matching_topics, matchingIndices.size), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))

@@ -442,11 +442,11 @@ struct MusicView: View {
             }
 
             if viewModel.isLoadingTracks {
-                SkydownStatePanel(title: "Songs werden geladen",
-                    message: "Die Songauswahl wird abgerufen. Es startet keine Wiedergabe.",
+                SkydownStatePanel(title: AppLocalized.text("artist.workspace.loading.title", fallback: "Songs werden geladen"),
+                    message: AppLocalized.text("artist.workspace.loading.body", fallback: "Die Songauswahl wird abgerufen. Es startet keine Wiedergabe."),
                     colorScheme: colorScheme, systemImage: "music.note", isLoading: true)
             } else if trackLoadFailed {
-                SkydownStatePanel(title: "Songs konnten nicht geladen werden",
+                SkydownStatePanel(title: AppLocalized.text("artist.workspace.error.title", fallback: "Songs konnten nicht geladen werden"),
                     message: "Der Katalog ist gerade nicht erreichbar. Artist-Seite und Spotify bleiben verfügbar; es startet keine Wiedergabe.",
                     colorScheme: colorScheme, systemImage: "wifi.exclamationmark",
                     actionTitle: AppLocalized.text("artist.catalog.retry", fallback: "Erneut versuchen"),

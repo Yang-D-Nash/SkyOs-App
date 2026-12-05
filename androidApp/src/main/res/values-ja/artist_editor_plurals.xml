@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="settings_artist_copy_editor_count">
+        <item quantity="one">編集者%1$d名</item>
+        <item quantity="other">編集者%1$d名</item>
+    </plurals>
+</resources>

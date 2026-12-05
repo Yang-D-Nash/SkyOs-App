@@ -37,38 +37,38 @@ enum AITextMode: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .general:
-            return "Allgemein"
+            return AppLocalized.text("ai.composer_mode.general", fallback: "Allgemein")
         case .faq:
             return "FAQ"
         case .caption:
-            return "Captions"
+            return AppLocalized.text("ai.composer_mode.caption", fallback: "Captions")
         case .releasePlan:
-            return "Release"
+            return AppLocalized.text("ai.composer_mode.release_plan", fallback: "Release")
         case .briefing:
-            return "Briefing"
+            return AppLocalized.text("ai.composer_mode.briefing", fallback: "Briefing")
         case .merchCopy:
-            return "Merch"
+            return AppLocalized.text("ai.composer_mode.merch_copy", fallback: "Merch")
         case .videoConcept:
-            return "Video"
+            return AppLocalized.text("ai.composer_mode.video_concept", fallback: "Video")
         }
     }
 
     var placeholder: String {
         switch self {
         case .general:
-            return "Formuliere Copy, Briefing oder nächste Schritte."
+            return AppLocalized.text("ai.composer_hint.general", fallback: "Formuliere Copy, Briefing oder nächste Schritte.")
         case .faq:
-            return "Stelle eine Frage zu Membership, Restore oder Nutzung."
+            return AppLocalized.text("ai.composer_hint.faq", fallback: "Stelle eine Frage zu Membership, Restore oder Nutzung.")
         case .caption:
-            return "Beschreibe Thema, Ton und Ziel für die Caption."
+            return AppLocalized.text("ai.composer_hint.caption", fallback: "Beschreibe Thema, Ton und Ziel für die Caption.")
         case .releasePlan:
-            return "Nenne Ziel, Datum und vorhandene Assets."
+            return AppLocalized.text("ai.composer_hint.release_plan", fallback: "Nenne Ziel, Datum und vorhandene Assets.")
         case .briefing:
-            return "Beschreibe Ziel, Mood, Team und Deliverables."
+            return AppLocalized.text("ai.composer_hint.briefing", fallback: "Beschreibe Ziel, Mood, Team und Deliverables.")
         case .merchCopy:
-            return "Nenne Produkt, Stil, Preislogik und Zielgruppe."
+            return AppLocalized.text("ai.composer_hint.merch_copy", fallback: "Nenne Produkt, Stil, Preislogik und Zielgruppe.")
         case .videoConcept:
-            return "Beschreibe Format, Mood, Hook und Szenen."
+            return AppLocalized.text("ai.composer_hint.video_concept", fallback: "Beschreibe Format, Mood, Hook und Szenen.")
         }
     }
 
@@ -76,52 +76,52 @@ enum AITextMode: String, CaseIterable, Identifiable {
         switch self {
         case .general:
             return [
-                "Schreib 3 starke Copy-Ideen für einen neuen Skydown-Post.",
-                "Gib mir eine markentaugliche Ansage für einen Story-Slide.",
-                "Mach mir eine klare Promo-Line für einen neuen Drop.",
-                "Überarbeite diesen Text moderner und druckvoller."
+                AppLocalized.text("ai.starter.general_1", fallback: "Schreib 3 starke Copy-Ideen für einen neuen Skydown-Post."),
+                AppLocalized.text("ai.starter.general_2", fallback: "Gib mir eine markentaugliche Ansage für einen Story-Slide."),
+                AppLocalized.text("ai.starter.general_3", fallback: "Mach mir eine klare Promo-Line für einen neuen Drop."),
+                AppLocalized.text("ai.starter.general_4", fallback: "Überarbeite diesen Text moderner und druckvoller.")
             ]
         case .faq:
             return [
-                "Wie stelle ich mein Abo wieder her?",
-                "Wo ist meine Bestellung und wie prüfe ich den Status sauber?",
-                "Welche Membership habe ich gerade und was bringt ein Upgrade?",
-                "Warum ist AI gesperrt und was kann ich konkret tun?"
+                AppLocalized.text("ai.starter.faq_1", fallback: "Wie stelle ich mein Abo wieder her?"),
+                AppLocalized.text("ai.starter.faq_2", fallback: "Wo ist meine Bestellung und wie prüfe ich den Status sauber?"),
+                AppLocalized.text("ai.starter.faq_3", fallback: "Welche Membership habe ich gerade und was bringt ein Upgrade?"),
+                AppLocalized.text("ai.starter.faq_4", fallback: "Warum ist AI gesperrt und was kann ich konkret tun?")
             ]
         case .caption:
             return [
-                "Schreib 3 Social-Captions für einen neuen Track mit CTA und 5 Hashtags.",
-                "Mach mir 4 Story-Captions für einen dunklen Teaser mit kurzer Hook.",
-                "Schreib eine Caption für ein Studio-Snippet mit Hamburg-Vibe.",
-                "Formuliere einen Release-Post, kurz, druckvoll und nicht generisch."
+                AppLocalized.text("ai.starter.caption_1", fallback: "Schreib 3 Social-Captions für einen neuen Track mit CTA und 5 Hashtags."),
+                AppLocalized.text("ai.starter.caption_2", fallback: "Mach mir 4 Story-Captions für einen dunklen Teaser mit kurzer Hook."),
+                AppLocalized.text("ai.starter.caption_3", fallback: "Schreib eine Caption für ein Studio-Snippet mit Hamburg-Vibe."),
+                AppLocalized.text("ai.starter.caption_4", fallback: "Formuliere einen Release-Post, kurz, druckvoll und nicht generisch.")
             ]
         case .releasePlan:
             return [
-                "Baue mir einen 7-Tage-Release-Plan für einen neuen Track mit Assets und Deadlines.",
-                "Strukturiere den Launch für Freitag von Teaser bis Post-Release.",
-                "Mach einen Mini-Plan für Song, Story, Reel und CTA.",
-                "Welche Assets brauche ich für einen sauberen Track-Release?"
+                AppLocalized.text("ai.starter.release_plan_1", fallback: "Baue mir einen 7-Tage-Release-Plan für einen neuen Track mit Assets und Deadlines."),
+                AppLocalized.text("ai.starter.release_plan_2", fallback: "Strukturiere den Launch für Freitag von Teaser bis Post-Release."),
+                AppLocalized.text("ai.starter.release_plan_3", fallback: "Mach einen Mini-Plan für Song, Story, Reel und CTA."),
+                AppLocalized.text("ai.starter.release_plan_4", fallback: "Welche Assets brauche ich für einen sauberen Track-Release?")
             ]
         case .briefing:
             return [
-                "Schreib ein Briefing für einen Fotografen mit Mood, Shots und Deliverables.",
-                "Mach ein Briefing für einen Cover-Designer, urban und cinematic.",
-                "Erstelle ein kompaktes Creator-Briefing für einen Collab-Post.",
-                "Formuliere ein Team-Briefing für einen Promo-Dreh."
+                AppLocalized.text("ai.starter.briefing_1", fallback: "Schreib ein Briefing für einen Fotografen mit Mood, Shots und Deliverables."),
+                AppLocalized.text("ai.starter.briefing_2", fallback: "Mach ein Briefing für einen Cover-Designer, urban und cinematic."),
+                AppLocalized.text("ai.starter.briefing_3", fallback: "Erstelle ein kompaktes Creator-Briefing für einen Collab-Post."),
+                AppLocalized.text("ai.starter.briefing_4", fallback: "Formuliere ein Team-Briefing für einen Promo-Dreh.")
             ]
         case .merchCopy:
             return [
-                "Formuliere einen Merch-Drop-Post mit Headline, Caption und Story-CTA.",
-                "Schreib Copy für ein limitiertes Hoodie-Release.",
-                "Gib mir 3 Shop-Claims für einen Premium-Streetwear-Drop.",
-                "Mach eine kurze Produktbeschreibung für Shirt und Hoodie."
+                AppLocalized.text("ai.starter.merch_copy_1", fallback: "Formuliere einen Merch-Drop-Post mit Headline, Caption und Story-CTA."),
+                AppLocalized.text("ai.starter.merch_copy_2", fallback: "Schreib Copy für ein limitiertes Hoodie-Release."),
+                AppLocalized.text("ai.starter.merch_copy_3", fallback: "Gib mir 3 Shop-Claims für einen Premium-Streetwear-Drop."),
+                AppLocalized.text("ai.starter.merch_copy_4", fallback: "Mach eine kurze Produktbeschreibung für Shirt und Hoodie.")
             ]
         case .videoConcept:
             return [
-                "Mach mir ein 15-Sekunden Shortform-Skript mit Hook, Shots und On-Screen-Text.",
-                "Gib mir 5 kurze Hook-Ideen für einen dunklen Song-Teaser.",
-                "Baue ein Storyboard für ein moody Performance-Visual.",
-                "Mach ein Konzept für ein vertikales Promo-Video mit 3 Szenen."
+                AppLocalized.text("ai.starter.video_concept_1", fallback: "Mach mir ein 15-Sekunden Shortform-Skript mit Hook, Shots und On-Screen-Text."),
+                AppLocalized.text("ai.starter.video_concept_2", fallback: "Gib mir 5 kurze Hook-Ideen für einen dunklen Song-Teaser."),
+                AppLocalized.text("ai.starter.video_concept_3", fallback: "Baue ein Storyboard für ein moody Performance-Visual."),
+                AppLocalized.text("ai.starter.video_concept_4", fallback: "Mach ein Konzept für ein vertikales Promo-Video mit 3 Szenen.")
             ]
         }
     }
@@ -295,6 +295,8 @@ final class AIChatViewModel: ObservableObject {
     ]
 
     private let service: AIChatServicing
+    /// Freigegebene Person für Bilder (Owner 05.12.2026); nur im Bild-Modus wirksam.
+    let personaStore = AIPersonaSelectionStore()
     private let syncService: AIConversationSyncServicing
     private let historyStore: AIScriptHistoryStore
     private var currentUserID: String?
@@ -344,6 +346,7 @@ final class AIChatViewModel: ObservableObject {
         let trimmedUserID = user?.id?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let normalizedUserID = trimmedUserID.isEmpty ? nil : trimmedUserID
         let normalizedUserKey = normalizedUserKey(for: user?.id ?? user?.email)
+        personaStore.configure(userID: normalizedUserID)
         if let user {
             currentQuotaPlan = user.resolvedQuotaPlan
             switch user.resolvedQuotaPlan {
@@ -553,6 +556,7 @@ final class AIChatViewModel: ObservableObject {
 
         let assistantID = UUID()
         let levelAtSend = selectedLevel
+        let personaAtSend = personaStore.selected
         let requestContext = makeRequestContext()
         messages.append(AIChatMessage(role: .user, text: trimmedPrompt))
         messages.append(AIChatMessage(id: assistantID, role: .assistant, text: "", isStreaming: true))
@@ -564,9 +568,11 @@ final class AIChatViewModel: ObservableObject {
         activeRequestTask = Task { @MainActor [weak self] in
             guard let self else { return }
             do {
+                // Mit Person geht nur die Szene mit; das Gesicht kommt serverseitig aus der freigegebenen Referenz.
                 let result = try await service.generateVisual(
-                    prompt: buildVisualPrompt(for: trimmedPrompt),
-                    aiLevel: levelAtSend.rawValue
+                    prompt: personaAtSend == nil ? buildVisualPrompt(for: trimmedPrompt) : trimmedPrompt,
+                    aiLevel: levelAtSend.rawValue,
+                    personaID: personaAtSend?.id
                 )
                 guard isRequestContextValid(requestContext) else { return }
                 historyStore.updateRetentionDays(result.historyRetentionDays)
@@ -1132,6 +1138,7 @@ final class AIChatViewModel: ObservableObject {
     }
 
     private func userFacingErrorMessage(for error: Error) -> String {
+        if let personaError = error as? AIPersonaError { return personaError.localizedDescription }
         if let key = AICallableErrorMessage.localizationKey(for: error) {
             return AppLocalized.text(key, fallback: "Die KI-Anfrage konnte nicht abgeschlossen werden.")
         }

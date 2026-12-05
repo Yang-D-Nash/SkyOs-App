@@ -49,18 +49,21 @@ struct SettingsArtistPageCard: View {
                 Spacer()
 
                 VStack(alignment: .trailing, spacing: SkydownLayout.stackSpacingDense) {
-                    SettingsBadge(text: page.hasCustomPresentation ? "Live" : "Platzhalter", colorScheme: colorScheme)
+                    SettingsBadge(text: page.hasCustomPresentation ? "Live" : AppLocalized.text("settings.artist_copy.placeholder", fallback: "Platzhalter"), colorScheme: colorScheme)
                     SettingsBadge(
-                        text: page.brand == .nicma
-                            ? (selectedEditorUids.isEmpty ? "Kein Editor" : "1 Editor")
-                            : "\(selectedEditorUids.count) Editoren",
+                        text: page.brand == .nicma && selectedEditorUids.isEmpty
+                            ? AppLocalized.text("settings.artist_copy.no_editor", fallback: "Kein Editor")
+                            : String.localizedStringWithFormat(
+                                AppLocalized.text("settings.artist_copy.editor_count", fallback: "%d Editoren"),
+                                Int32(page.brand == .nicma ? 1 : selectedEditorUids.count)
+                            ),
                         colorScheme: colorScheme
                     )
                 }
             }
 
             SkydownPremiumTextInput(
-                title: "Artist-Name", text: Binding(get: { draft.values.name }, set: { draft.editName($0) }), colorScheme: colorScheme,
+                title: AppLocalized.text("settings.artist_copy.name", fallback: "Artist-Name"), text: Binding(get: { draft.values.name }, set: { draft.editName($0) }), colorScheme: colorScheme,
                 autocapitalization: .words, autocorrectionDisabled: true
             )
             .disabled(isWorking)
@@ -70,7 +73,7 @@ struct SettingsArtistPageCard: View {
                     .font(.inter(.footnote))
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
             } else {
-                Text(page.brand == .nicma ? "Editor" : "Editoren")
+                Text(page.brand == .nicma ? AppLocalized.text("settings.artist_copy.editor", fallback: "Editor") : AppLocalized.text("settings.artist_copy.editors", fallback: "Editoren"))
                     .font(.inter(.subheadline).weight(.semibold))
                     .foregroundColor(AppColors.text(for: colorScheme))
 

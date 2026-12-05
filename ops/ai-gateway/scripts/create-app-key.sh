@@ -8,7 +8,7 @@ set -a; . ./.env; set +a
 URL="http://127.0.0.1:${LITELLM_PORT:-4000}"
 body='{"key_alias":"skydown-functions","max_budget":0,
  "models":["skydown-chat","skydown-chat-groq","skydown-chat-cloudflare",
-           "skydown-image","skydown-image-cloudflare","skydown-image-pollinations"],
+           "skydown-image","skydown-image-edit","skydown-image-cloudflare","skydown-image-pollinations"],
  "metadata":{"purpose":"Skydown Cloud Functions (serverseitig)"}}'
 curl -fsS "$URL/key/generate" -H "Authorization: Bearer $LITELLM_MASTER_KEY" \
   -H "Content-Type: application/json" -d "$body" \

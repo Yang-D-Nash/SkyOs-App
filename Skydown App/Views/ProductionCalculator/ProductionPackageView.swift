@@ -20,7 +20,7 @@ struct ProductionPackageView: View {
                 if let catalog {
                     if let receipt = store.receipt {
                         SkydownStatePanel(
-                            title: "Anfrage gesendet",
+                            title: AppLocalized.text("production_calculator.production_calculator.request_sent", fallback: "Anfrage gesendet"),
                             message: "SKYDOWN bestätigt Umfang, Termin und Endpreis, bevor du verbindlich annimmst.",
                             colorScheme: colorScheme, tone: .success
                         )

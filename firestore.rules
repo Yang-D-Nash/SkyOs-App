@@ -1217,6 +1217,8 @@ service cloud.firestore {
     match /aiFundingEvidenceClaims/{id} { allow read, write: if false; }
     match /storeNetImportAttempts/{id} { allow read, write: if false; }
     match /storeNetImportBudgets/{id} { allow read, write: if false; }
+    // Personen-Auswahl der Bild-KI: nur Functions (Admin-SDK). Owner verwaltet über manageAiPersonas.
+    match /aiPersonaReferences/{personaId} { allow read, write: if false; }
     match /storeProceedsReports/{id} { allow read, write: if false; }
     match /storeProceedsReportVersions/{id} { allow read, write: if false; }
     match /storeProceedsReportGates/{id} { allow read, write: if false; }

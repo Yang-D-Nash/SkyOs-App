@@ -210,7 +210,7 @@ fun ArtistMusicVideoCatalog(
         afterListeningStage?.invoke()
         if (showsCatalog) {
             unavailableVideoTitle?.let { title ->
-                SkydownPremiumStatePanel(title = "Video nicht mehr im Katalog",
+                SkydownPremiumStatePanel(title = stringResource(R.string.video_selection_unavailable_title),
                     body = "$title ist nicht mehr in dieser geladenen Artist-Auswahl verfügbar. Deine Filter bleiben erhalten.",
                     actionLabel = "Hinweis schließen", onAction = { unavailableVideoTitle = null })
             }

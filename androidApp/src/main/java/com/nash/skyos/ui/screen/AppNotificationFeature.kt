@@ -199,7 +199,7 @@ private fun AppNotificationScreen(model: AppNotificationViewModel, initialEvent:
                 TextButton(onClick = { model.takePendingTarget()?.let(navigate) }) { Text(stringResource(R.string.app_notification_feature_open_target)) }
             }, dismissButton = { TextButton(onClick = model::cancelPendingTarget) { Text(stringResource(R.string.app_notification_feature_stay_in_overview)) } })
     }
-    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, topBar = { TopAppBar(title = { com.nash.skyos.ui.component.SkydownTopBarTitle(title = "Benachrichtigungen") }, colors = skydownTopBarColors(), navigationIcon = {
+    Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, topBar = { TopAppBar(title = { com.nash.skyos.ui.component.SkydownTopBarTitle(title = stringResource(R.string.settings_notifications_title)) }, colors = skydownTopBarColors(), navigationIcon = {
         IconButton(onClick = AppNotificationCoordinator::close) { Icon(Icons.Default.Close, "Schließen") }
     }, actions = { IconButton(onClick = { model.load() }, enabled = !state.busy && !state.hasUnsavedPreferences) { Icon(Icons.Default.Refresh, "Aktualisieren") } }) }) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding).skydownAtmosphereBackground(world = SkydownAtmosphereWorld.Connection).skydownSelectionFeedback(filter), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

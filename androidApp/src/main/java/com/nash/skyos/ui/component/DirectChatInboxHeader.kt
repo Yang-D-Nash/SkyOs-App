@@ -24,7 +24,7 @@ fun DirectChatInboxHeader(canCompose: Boolean, compact: Boolean = false, onCompo
             color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(16.dp).semantics { heading() })
         return
     }
-    SkydownWorldSectionHeader(section = "Chats", title = "Deine Gespräche",
+    SkydownWorldSectionHeader(section = "Chats", title = stringResource(R.string.direct_chat_inbox_header_your_conversations),
         message = "Du entscheidest, welche Anfragen du annimmst. Hilfe und Support findest du direkt darunter.",
         world = SkydownAtmosphereWorld.Connection) {
         BrandActionButton("Neues Gespräch", onCompose, MaterialTheme.colorScheme.primary,

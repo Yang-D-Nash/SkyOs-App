@@ -8,7 +8,7 @@ struct ManualMerchOrdersView: View {
     var body: some View {
         List {
             Section {
-                SkydownWorkspaceHeader(section: "Shop · Bestellungen", title: "Bestellbearbeitung",
+                SkydownWorkspaceHeader(section: "Shop · Bestellungen", title: AppLocalized.text("shop.manual_merch_orders.order_processing", fallback: "Bestellbearbeitung"),
                     message: "Bestellung und bestätigte Zahlung prüfen, danach selbst bei PODpartner bestellen. Diese Übersicht löst weder Produktion noch Zahlung aus.",
                     colorScheme: colorScheme, world: .shop)
                     .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)

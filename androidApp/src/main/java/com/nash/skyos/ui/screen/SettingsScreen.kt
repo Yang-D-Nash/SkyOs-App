@@ -910,6 +910,7 @@ fun SettingsScreen(
                                 user = managedUser,
                                 currentUserId = uiState.currentUserId,
                                 onSave = viewModel::saveManagedUser,
+                                onDelete = if (uiState.isOwner) viewModel::deleteManagedUser else null,
                             )
                         }
                     }
@@ -2702,6 +2703,7 @@ fun SettingsScreen(
                 }
 
                 SettingsAiGatewayStatusCard(modifier = Modifier.padding(top = 10.dp))
+                SettingsAiPersonaEntryCard(modifier = Modifier.padding(top = 10.dp))
 
                 LazyRow(
                     modifier = Modifier.padding(top = 10.dp),
@@ -5256,6 +5258,7 @@ private fun AdminManagedUserCard(
     currentUserId: String?,
     onSave: suspend (User) -> Result<String>,
     modifier: Modifier = Modifier,
+    onDelete: (suspend (User) -> Result<String>)? = null,
 ) {
     val isCurrentUser = user.id == currentUserId
     val coroutineScope = rememberCoroutineScope()
@@ -5576,6 +5579,10 @@ private fun AdminManagedUserCard(
                             color = MaterialTheme.colorScheme.primary,
                         )
                     }
+                }
+
+                if (onDelete != null && !user.isPlatformOwner && !isCurrentUser) {
+                    AdminManagedUserDeleteAction(user = user, onDelete = onDelete)
                 }
             }
         }

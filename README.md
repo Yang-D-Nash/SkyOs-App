@@ -47,7 +47,7 @@ des Produkts bleibt **22kydwn** die zentrale Plattformbezeichnung.
 
 ## Aktueller Entwicklungsstand - 05.12.2026
 
-Der aktuelle Arbeits- und Betriebsstand steht in der [Übergabe 06](docs/handoffs/2026-12-05-uebergabe-06.md).
+Der aktuelle Arbeitsstand steht in der [Übergabe 07](docs/handoffs/2026-12-05-uebergabe-07.md); der KI-Betrieb weiter in der [Übergabe 06](docs/handoffs/2026-12-05-uebergabe-06.md).
 Die KI-Funktionen laufen über ein eigenes Gateway ([`ops/ai-gateway/`](ops/ai-gateway/README.md)).
 
 Die im Quellcode eingetragene Build-Identität ist auf beiden Plattformen **1.1.0 (10061)**.
@@ -93,7 +93,7 @@ Compliance- und Release-Unterlagen.
 
 ## Dokumentation und lokale Prüfung
 
-- [Aktuelle Übergabe mit Stand und offenen Punkten](docs/handoffs/2026-12-05-uebergabe-06.md)
+- [Aktuelle Übergabe mit Stand und offenen Punkten](docs/handoffs/2026-12-05-uebergabe-07.md)
 - [Gesamtstand vom 01.11.2026 (historisch)](docs/project-status-2026-11-01.md)
 - [Dokumentationsindex nach Zielgruppe](docs/README.md)
 - [Nutzeranleitung](docs/USER_GUIDE.md) und [Owner-Betrieb](docs/owner-admin.md)

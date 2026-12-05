@@ -22,6 +22,7 @@ Die wichtigsten Prinzipien:
 
 ## Aktueller Einstieg - 05.12.2026
 
+- [Übergabe 07](handoffs/2026-12-05-uebergabe-07.md): neuer Einstieg (an Codex), Mehrsprachigkeit, offene Punkte.
 - [Übergabe 06](handoffs/2026-12-05-uebergabe-06.md): Gesamtstand, Regeln, Builds, KI-Betrieb auf dem
   Owner-Rechner, Bereinigung und offene Punkte. Ersetzt als Einstieg alle älteren Übergaben.
 - [KI-Gateway (LiteLLM vor FreeLLMAPI)](../ops/ai-gateway/README.md): Start, Limits, Kostensperre,

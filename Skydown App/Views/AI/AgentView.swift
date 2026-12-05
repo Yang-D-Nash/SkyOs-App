@@ -826,31 +826,6 @@ private extension AgentView {
     }
 }
 
-private struct AgentPlanPreviewCard: View {
-    let colorScheme: ColorScheme
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-            Text(AppLocalized.text("ai.membership.plans.title_short", fallback: "AI-Mitgliedschaft"))
-                .font(.inter(.caption2).weight(.bold))
-                .foregroundColor(AppColors.accentMystic(for: colorScheme))
-            Text(AppLocalized.text("ai.membership.plans.tiers", fallback: "Free, Pro, Creator"))
-                .font(.inter(.subheadline).weight(.bold))
-                .foregroundColor(AppColors.text(for: colorScheme))
-            Text(AppLocalized.text("agent.membership.caption", fallback: "Creator schaltet Workflows und Premium-Output frei."))
-                .font(.inter(.caption).weight(.semibold))
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-        }
-        .padding(12)
-        .background(AppColors.secondaryBackground(for: colorScheme))
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous)
-                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.cardCornerRadius, style: .continuous))
-    }
-}
-
 private struct AgentRevenueUsageCard: View {
     let usage: AgentChatViewModel.RevenueUsageState
     let colorScheme: ColorScheme

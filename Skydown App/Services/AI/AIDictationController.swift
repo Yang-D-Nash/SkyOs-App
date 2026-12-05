@@ -36,8 +36,11 @@ final class AIDictationController: ObservableObject {
         let token = UUID()
         session = token
         transcriptSession = token
-        Task {
-            guard await Self.requestPermissions() else {
+        // Weak until permissions are granted: a dismissed chat must not stay alive behind the system dialog.
+        Task { [weak self] in
+            let granted = await Self.requestPermissions()
+            guard let self else { return }
+            guard granted else {
                 finishStart(token, failure: .permissionDenied)
                 return
             }

@@ -498,7 +498,7 @@ final class FirebaseAuthService: AuthServicing {
         let authUser = auth.currentUser
         guard snapshot.exists else {
             if let authUser, authUser.uid == uid {
-                try? await syncUserDocument(for: authUser)
+                _ = try? await syncUserDocument(for: authUser)
                 return authUser.toAppUser()
             }
 

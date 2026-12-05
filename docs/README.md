@@ -20,7 +20,17 @@ Die wichtigsten Prinzipien:
 - Owner und Betrieb sollen wissen, wo Live-Konfiguration, Release-Checks und Notfallsteuerung liegen.
 - Recht, Datenschutz, Billing und AI-Nutzung sollen nicht in stillen Annahmen versteckt sein.
 
-## Aktueller Einstieg - 06.11.2026
+## Aktueller Einstieg - 05.12.2026
+
+- [Übergabe 06](handoffs/2026-12-05-uebergabe-06.md): Gesamtstand, Regeln, Builds, KI-Betrieb auf dem
+  Owner-Rechner, Bereinigung und offene Punkte. Ersetzt als Einstieg alle älteren Übergaben.
+- [KI-Gateway (LiteLLM vor FreeLLMAPI)](../ops/ai-gateway/README.md): Start, Limits, Kostensperre,
+  Nutzung pro Nutzer und Umzug.
+- [Ausführungscheckliste](modernization-execution-checklist.md): fortlaufender Nachweis aller Schritte.
+
+Die folgenden Einstiege sind historisch.
+
+## Einstieg vom 06.11.2026 (historisch)
 
 Die [Unternehmens-Releaseakte](release/company-release-dossier-2026-11-06.md) trennt Quellcode,
 lokale Prüfungen, Cloudfreigabe und Storestand. Eingetragene Quellen-/Originalartefaktidentität:

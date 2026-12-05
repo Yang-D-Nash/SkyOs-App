@@ -45,9 +45,12 @@ des Produkts bleibt **22kydwn** die zentrale Plattformbezeichnung.
 - Mitgliedschafts-, Restore- und Account-Funktionen
 - sichtbare Datenschutz-, Support- und Löschpfade
 
-## Aktueller Entwicklungsstand - 01.11.2026
+## Aktueller Entwicklungsstand - 05.12.2026
 
-Die im Quellcode eingetragene Build-Identität ist auf beiden Plattformen **1.0.7 (10059)**.
+Der aktuelle Arbeits- und Betriebsstand steht in der [Übergabe 06](docs/handoffs/2026-12-05-uebergabe-06.md).
+Die KI-Funktionen laufen über ein eigenes Gateway ([`ops/ai-gateway/`](ops/ai-gateway/README.md)).
+
+Die im Quellcode eingetragene Build-Identität ist auf beiden Plattformen **1.1.0 (10061)**.
 Das ist keine Aussage über den aktuell öffentlich erhältlichen Storebuild: Die Store-Konsolen
 wurden für diesen Dokumentationsstand nicht erneut geprüft. Git-Sicherung, Installation,
 Serverbereitstellung und Storeveröffentlichung sind getrennte Freigaben.
@@ -90,7 +93,8 @@ Compliance- und Release-Unterlagen.
 
 ## Dokumentation und lokale Prüfung
 
-- [Gesamtstand, Nachweise und offene Freigaben](docs/project-status-2026-11-01.md)
+- [Aktuelle Übergabe mit Stand und offenen Punkten](docs/handoffs/2026-12-05-uebergabe-06.md)
+- [Gesamtstand vom 01.11.2026 (historisch)](docs/project-status-2026-11-01.md)
 - [Dokumentationsindex nach Zielgruppe](docs/README.md)
 - [Nutzeranleitung](docs/USER_GUIDE.md) und [Owner-Betrieb](docs/owner-admin.md)
 - [Vier lesbare PDF-Handbücher](output/pdf/) für Nutzung, Betrieb, Technik und Kosten

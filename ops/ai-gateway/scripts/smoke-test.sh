@@ -90,6 +90,8 @@ t_paid() {
 }
 t_bundle() {
   echo "Key nicht im Frontend (iOS, Android, Website, Functions-Code)"
+  # Only meaningful inside the repo checkout (not in the runtime copy on the internal disk).
+  [ -d ../../functions ] || { echo "  übersprungen: kein Repo-Checkout neben dieser Kopie"; return; }
   cd ../..
   hits=$(for k in "$LITELLM_MASTER_KEY" "$KEY" ${APP_GATEWAY_KEY:+"$APP_GATEWAY_KEY"}; do
     grep -rlF --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=ai-gateway --exclude=.env -- "$k" \

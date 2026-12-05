@@ -40,7 +40,6 @@ const {
   readOrderLifecycle, recordOrderLifecycle, beginAccountDeletion, finishAccountDeletion,
   assertAccountWritesAllowed,
   readAccountWriteLifecycle, recordAccountWriteLifecycle,
-  updateExistingAccountData,
 } = require("./src/security/account-commerce-lifecycle");
 const {assertAppCheck} = require("./src/security/app-check");
 const {readOwnerAiBudget, ownerAiBudgetLedger} = require("./src/security/owner-ai-budget");
@@ -102,14 +101,10 @@ const {createStripeMerchReconciler} = require("./src/payments/stripe-merch-recon
 const {createStripeWebhookHandler} = require("./src/payments/stripe-webhook-handler");
 const {
   createAiSubscriptionCheckoutSession,
-  deriveStripeCheckoutStatus,
   extractStripeCheckoutIdentifiers,
-  formatStripeShippingAddress,
-  isHostedCheckoutMethod,
   normalizeCheckoutPlatform,
   normalizeHostedCheckoutMethod,
   renderCheckoutReturnPage,
-  shouldConfirmPaymentFromStripeEvent,
   verifyStripeWebhookSignature,
 } = require("./src/payments/stripe-checkout");
 const {

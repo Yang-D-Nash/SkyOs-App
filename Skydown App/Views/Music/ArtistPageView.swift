@@ -1548,18 +1548,6 @@ private struct ArtistPageSocialLink: Identifiable {
     let foregroundColor: Color
 }
 
-private struct ArtistPageBadge: View {
-    let text: String
-    let colorScheme: ColorScheme
-
-    var body: some View {
-        SkydownMetaLabel(
-            text: text,
-            tint: AppColors.text(for: colorScheme)
-        )
-    }
-}
-
 private struct ArtistSectionBanner: View {
     let title: String
     var subtitle: String? = nil
@@ -1664,32 +1652,6 @@ private final class ArtistHeroVideoPlayerView: UIView {
 
     var playerLayer: AVPlayerLayer {
         layer as! AVPlayerLayer
-    }
-}
-
-private struct ArtistInfoMetric: View {
-    let title: String
-    let value: String
-    let colorScheme: ColorScheme
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingTick) {
-            Text(title.uppercased())
-                .font(.inter(.caption2).weight(.bold))
-                .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
-            Text(value)
-                .font(.inter(.subheadline).weight(.bold))
-                .foregroundColor(AppColors.text(for: colorScheme))
-                .lineLimit(1)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 11)
-        .background(
-            RoundedRectangle(cornerRadius: SkydownLayout.denseRadius, style: .continuous)
-                .fill(AppColors.secondaryBackground(for: colorScheme))
-        )
     }
 }
 

@@ -24,37 +24,3 @@ struct HomeMediaClusterSection: View {
         }
     }
 }
-
-struct HomeLiveSignalSection: View {
-    let colorScheme: ColorScheme
-    let hasTrackSignal: Bool
-    let hasVideoSignal: Bool
-    let trackName: String?
-    let videoName: String?
-    let aiUsageWarning: String?
-    let creatorLimitZone: Bool
-    let agentRunning: Bool
-    let workflowWaiting: Bool
-    let commerceHint: String?
-    let syncPaused: Bool
-    let recoverableError: String?
-    let contentSignal: String?
-
-    var body: some View {
-        HomeLiveSignalSurface(
-            colorScheme: colorScheme,
-            hasTrackSignal: hasTrackSignal,
-            hasVideoSignal: hasVideoSignal,
-            trackName: trackName,
-            videoName: videoName,
-            aiUsageWarning: aiUsageWarning,
-            agentRunning: agentRunning,
-            commerceHint: commerceHint,
-            syncPaused: syncPaused,
-            creatorLimitZone: creatorLimitZone,
-            workflowWaiting: workflowWaiting,
-            recoverableError: recoverableError,
-            contentSignal: contentSignal
-        )
-    }
-}

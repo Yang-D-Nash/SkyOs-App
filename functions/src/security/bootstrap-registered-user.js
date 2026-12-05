@@ -2,7 +2,7 @@
 
 const admin = require("firebase-admin");
 const {HttpsError} = require("firebase-functions/v2/https");
-const {OWNER_EMAIL, USER_QUOTA_PLANS, USER_ROLES} = require("./constants");
+const {OWNER_EMAIL, USER_ROLES} = require("./constants");
 const {areRegistrationsBlocked} = require("./runtime-config");
 const {assertAccountWritesAllowed, readAccountWriteLifecycle, recordAccountWriteLifecycle} = require("./account-commerce-lifecycle");
 const {defaultAiLimitsForQuotaPlan, defaultQuotaPlanForRole, normalizeEmail, setUserRoleClaims} = require("./roles");

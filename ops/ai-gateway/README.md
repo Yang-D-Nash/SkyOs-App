@@ -9,7 +9,7 @@ App ─► Cloud Functions ─► LiteLLM (Login-Pflicht, Limits pro Nutzer, Cac
                                             Cloudflare FLUX (Free) → Pollinations (anonym) [Bild]
 ```
 
-Der LiteLLM-Key liegt nur in Secret Manager (`AI_GATEWAY_API_KEY`) und in `ops/ai-gateway/.env`. Die App
+Der LiteLLM-Key liegt nur in Secret Manager (`AI_GATEWAY_API_KEY`) und in `~/.skydown/ai-gateway/.env`. Die App
 selbst kennt ihn nie. Jede Anfrage trägt die Firebase-UID im Feld `user`.
 
 ## Dateien
@@ -26,6 +26,7 @@ selbst kennt ihn nie. Jede Anfrage trägt die Firebase-UID im Feld `user`.
 | `scripts/create-app-key.sh` | erzeugt den virtuellen Key für die Functions |
 | `scripts/check-zero-cost.sh` | listet jedes Modell mit dem Urteil „0 $“ |
 | `scripts/smoke-test.sh` | Abnahme mit Testnutzer, räumt danach auf |
+| `scripts/install-runtime.sh` | kopiert das Gateway auf die interne Platte (`~/.skydown/ai-gateway`) und startet es dort |
 
 ## Einmalige Einrichtung
 
@@ -39,18 +40,21 @@ selbst kennt ihn nie. Jede Anfrage trägt die Firebase-UID im Feld `user`.
    ```bash
    colima start --cpu 2 --memory 2
    ```
-   Colima gibt standardmäßig nur den Home-Ordner frei. Das Repo liegt auf `/Volumes/SkyOS-Workspace`, deshalb
-   den Gateway-Ordner einmalig schreibgeschützt freigeben (wird in `~/.colima/default/colima.yaml` gespeichert):
+   Das Repo liegt auf einer externen Platte. Das Gateway läuft deshalb **nicht aus dem Repo**, sondern aus einer
+   Kopie auf der internen Platte: `~/.skydown/ai-gateway` (siehe „Laufzeitkopie“ unten). Diesen Ordner einmalig
+   schreibgeschützt für Colima freigeben (wird in `~/.colima/default/colima.yaml` gespeichert):
    ```bash
-   colima stop && colima start --cpu 2 --memory 2 --mount "/Volumes/SkyOS-Workspace/SkyOs-App/ops/ai-gateway"
+   colima stop && colima start --cpu 2 --memory 2 --mount "$HOME/.skydown/ai-gateway"
    ```
    Damit Colima nach einem Neustart des Macs mitstartet: `colima stop && brew services start colima`.
-   Ohne Freigabe startet LiteLLM mit „Config file not found: /app/gateway/config.yaml“.
+   Ohne Freigabe startet LiteLLM mit „Config file not found: /app/gateway/config.yaml“. Keinen Ordner unter
+   `/Volumes/…` freigeben: Fehlt die Platte, startet sonst Colima nicht.
 2. **Secrets anlegen:**
    ```bash
    cd ops/ai-gateway && ./scripts/setup-env.sh
    ```
-   Danach in `ops/ai-gateway/.env` selbst eintragen:
+   Danach in `ops/ai-gateway/.env` selbst eintragen (beim ersten `install-runtime.sh` wird sie in die
+   Laufzeitkopie übernommen; danach gilt nur noch `~/.skydown/ai-gateway/.env`):
    - `FREELLMAPI_API_KEY`: der Zugangs-Token aus der FreeLLMAPI-App (derselbe Wert wie das Firebase-Secret
      `FREELLMAPI_API_KEY`).
    - `GROQ_API_KEY`: kostenloses Konto ohne Kreditkarte, Key unter https://console.groq.com/keys anlegen.
@@ -60,9 +64,12 @@ selbst kennt ihn nie. Jede Anfrage trägt die Firebase-UID im Feld `user`.
      10.000 Neurons pro Tag gibt es dann Fehler, keine Rechnung.
    - `SKYDOWN_ADMIN_USER_IDS`: deine Firebase-UID(s), kommagetrennt. Für diese IDs gelten keine Limits.
    - `GEMINI_API_KEY` leer lassen (siehe „Google AI Studio“ unten).
-3. **Starten** (siehe nächster Abschnitt) und prüfen:
+3. **Auf die interne Platte kopieren und starten:**
    ```bash
-   ./scripts/check-zero-cost.sh
+   ./scripts/install-runtime.sh
+   ```
+   ```bash
+   ~/.skydown/ai-gateway/scripts/check-zero-cost.sh
    ```
 4. **Öffentlich erreichbar machen** (HTTPS über Tailscale Funnel, Port 10000; 8443 belegt schon FreeLLMAPI):
    ```bash
@@ -75,13 +82,28 @@ selbst kennt ihn nie. Jede Anfrage trägt die Firebase-UID im Feld `user`.
    ```
    In `functions/.env` eintragen: `AI_GATEWAY_BASE_URL=https://<dein-mac>.<tailnet>.ts.net:10000/v1`.
    Danach `generateAiText`, `generateAiVisual`, `songwritingCoWriter` und `skydownAgent` deployen (auch nach jeder Änderung des Secrets, weil Functions den Secret-Stand beim Deploy übernehmen).
-   **Wichtig:** Erst das Secret anlegen, dann `AI_GATEWAY_BASE_URL` setzen. Ist die URL gesetzt, binden die
-   Functions das Secret automatisch. Fehlt es dann, fragt der Deploy danach. Ist die URL leer, wird kein Secret gebunden.
+   **Wichtig:** Die vier Functions binden das Secret `AI_GATEWAY_API_KEY` immer, weil die Firebase-CLI den Code vor
+   `functions/.env` analysiert. Das Secret muss deshalb vor dem ersten Deploy existieren (seit 05.12.2026 der Fall).
+   Zur Laufzeit entscheidet nur `AI_GATEWAY_BASE_URL`.
    **Zurück auf FreeLLMAPI direkt:** `AI_GATEWAY_BASE_URL=` leeren und neu deployen.
+
+## Laufzeitkopie (unabhängig von der externen Platte)
+
+| Was | Wo |
+|---|---|
+| Quelle (versioniert) | `ops/ai-gateway/` im Repo auf der externen Platte |
+| Was wirklich läuft | `~/.skydown/ai-gateway/` auf der internen Platte |
+| Secrets, Admin-IDs | nur `~/.skydown/ai-gateway/.env` (wird von `install-runtime.sh` nie überschrieben) |
+
+- Änderungen an `config.yaml`, `limits.yaml`, den Hooks oder `docker-compose.yml` im Repo machen, dann
+  `ops/ai-gateway/scripts/install-runtime.sh`. Das Script kopiert alles außer `.env` und startet neu.
+- Ist die Platte gerade nicht angesteckt, läuft das Gateway trotzdem weiter. Eilige Änderungen dann direkt in
+  `~/.skydown/ai-gateway/` machen und später ins Repo übernehmen.
+- Das Compose-Projekt heißt fest `skydown-ai-gateway`. Das Datenbank-Volume bleibt beim Umzug erhalten.
 
 ## Start, Stopp, Logs
 
-Alle Befehle im Ordner `ops/ai-gateway`:
+Alle Befehle im Ordner `~/.skydown/ai-gateway`:
 
 | Aktion | Befehl |
 |---|---|
@@ -97,9 +119,10 @@ Daten (Schlüssel, Nutzung, Zähler) liegen im Docker-Volume `litellm_pg` und ü
 
 ## Wo ändere ich was?
 
-- **Limits** (30 Chats, 5 Bilder pro Tag, 5 pro Minute, Verlaufslänge, `max_tokens`): `gateway/limits.yaml`.
-  Greift nach spätestens 5 Sekunden, ohne Neustart.
-- **Admin-IDs ohne Limits:** `SKYDOWN_ADMIN_USER_IDS` in `.env`, dann Neustart (siehe oben).
+- **Limits** (30 Chats, 5 Bilder pro Tag, 5 pro Minute, Verlaufslänge, `max_tokens`): `gateway/limits.yaml` im
+  Repo, dann `./scripts/install-runtime.sh`. Greift nach spätestens 5 Sekunden.
+- **Admin-IDs ohne Limits:** `SKYDOWN_ADMIN_USER_IDS` in `~/.skydown/ai-gateway/.env`, dann
+  `docker compose up -d --force-recreate litellm` in diesem Ordner.
 - **Crew ohne Limits (in der App):** In der Kontoverwaltung der App die Person auf Rolle **Admin** und
   Kontingentmodell **Internal Team** stellen. Die Functions markieren Anfragen von Owner und Crew dann
   serverseitig (`metadata.skydown_unlimited`), und das Gateway zählt sie nicht. Zurück: anderes

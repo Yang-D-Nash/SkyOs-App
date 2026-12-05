@@ -2755,43 +2755,6 @@ struct VideoEquipmentRow: View {
 
 
 
-struct VideoYouTubeRow: View {
-    let item: SkydownYouTubeVideoItem
-    let colorScheme: ColorScheme
-    let onPlay: () -> Void
-
-    var body: some View {
-        HStack(alignment: .top, spacing: SkydownLayout.stackSpacingCompact) {
-            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-                Text(item.title)
-                    .font(.inter(.subheadline).weight(.bold))
-                    .foregroundColor(AppColors.text(for: colorScheme))
-
-                if !item.subtitle.isEmpty {
-                    Text(item.subtitle)
-                        .font(.inter(.subheadline))
-                        .foregroundColor(AppColors.secondaryText(for: colorScheme))
-                }
-            }
-
-            Spacer()
-
-            SkydownPremiumLinkSurface(
-                title: AppLocalized.text("videohub.youtube_row.play", fallback: "YouTube"),
-                systemImage: "play.rectangle.fill",
-                tint: AppColors.youtube(for: colorScheme),
-                colorScheme: colorScheme,
-                isExpanded: false,
-                action: onPlay
-            )
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(AppColors.secondaryBackground(for: colorScheme))
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous))
-    }
-}
-
 struct VideoPublicConfigEditorCard: View {
     let colorScheme: ColorScheme
     @ObservedObject var viewModel: SkydownVideoHubViewModel
@@ -3131,63 +3094,6 @@ private enum VideoPublicConfigImageTarget: Equatable, Identifiable {
         case .collaboration(let itemId):
             return "collaboration-\(itemId)"
         }
-    }
-}
-
-struct SkydownSelectedVideoRow: View {
-    let file: SkydownSelectedVideoFile
-    let colorScheme: ColorScheme
-    let onRemove: () -> Void
-
-    var body: some View {
-        HStack(spacing: SkydownLayout.stackSpacingCompact) {
-            SkydownPremiumIconSurface(
-                systemImage: "video.fill",
-                tint: AppColors.accentMystic(for: colorScheme),
-                colorScheme: colorScheme,
-                size: SkydownLayout.iconActionSurfaceSize,
-                iconSize: 15
-            )
-
-            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingNano) {
-                Text(file.fileName)
-                    .font(.inter(.subheadline).weight(.semibold))
-                    .foregroundColor(AppColors.text(for: colorScheme))
-                    .lineLimit(1)
-
-                Text(ByteCountFormatter.string(fromByteCount: file.fileSizeInBytes, countStyle: .file))
-                    .font(.inter(.caption))
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
-            }
-
-            Spacer()
-
-            SkydownPremiumIconAction(
-                systemImage: "xmark",
-                tint: AppColors.error(for: colorScheme),
-                colorScheme: colorScheme,
-                size: SkydownLayout.iconActionCompactSurfaceSize,
-                iconSize: 12,
-                accessibilityLabel: AppLocalized.text("common.remove", fallback: "Remove"),
-                action: onRemove
-            )
-        }
-        .padding(12)
-        .background(
-            LinearGradient(
-                colors: [
-                    AppColors.secondaryBackground(for: colorScheme).opacity(colorScheme == .dark ? 0.78 : 0.62),
-                    AppColors.accentMystic(for: colorScheme).opacity(colorScheme == .dark ? 0.12 : 0.08)
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous)
-                .stroke(AppColors.hairline(for: colorScheme), lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.messageBubbleRadius, style: .continuous))
     }
 }
 

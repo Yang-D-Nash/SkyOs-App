@@ -172,65 +172,6 @@ enum SkydownMotionAxis {
 }
 
 #if canImport(UIKit)
-@MainActor
-final class SkydownKeyboardObserver: NSObject, ObservableObject {
-    @Published private(set) var bottomInset: CGFloat = 0
-
-    private let notificationCenter: NotificationCenter
-
-    init(notificationCenter: NotificationCenter = .default) {
-        self.notificationCenter = notificationCenter
-        super.init()
-
-        notificationCenter.addObserver(
-            self,
-            selector: #selector(handleKeyboardNotification(_:)),
-            name: UIResponder.keyboardWillChangeFrameNotification,
-            object: nil
-        )
-        notificationCenter.addObserver(
-            self,
-            selector: #selector(handleKeyboardNotification(_:)),
-            name: UIResponder.keyboardWillHideNotification,
-            object: nil
-        )
-    }
-
-    deinit {
-        notificationCenter.removeObserver(self)
-    }
-
-    @objc private func handleKeyboardNotification(_ notification: Notification) {
-        handle(notification)
-    }
-
-    private func handle(_ notification: Notification) {
-        let userInfo = notification.userInfo ?? [:]
-        let duration = userInfo[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double ?? 0.25
-        let targetInset: CGFloat
-
-        if notification.name == UIResponder.keyboardWillHideNotification {
-            targetInset = 0
-        } else {
-            let endFrame = (userInfo[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect) ?? .zero
-            let window = Self.activeWindow
-            let screenBottom = window?.screen.bounds.maxY ?? UIScreen.main.bounds.maxY
-            let safeAreaBottom = window?.safeAreaInsets.bottom ?? 0
-            targetInset = max(0, screenBottom - endFrame.minY - safeAreaBottom)
-        }
-
-        withAnimation(.easeOut(duration: duration)) {
-            bottomInset = targetInset
-        }
-    }
-
-    private static var activeWindow: UIWindow? {
-        UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .flatMap(\.windows)
-            .first(where: \.isKeyWindow)
-    }
-}
 #endif
 
 struct SkydownResponsiveLayout {

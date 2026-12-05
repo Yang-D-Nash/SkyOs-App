@@ -369,6 +369,7 @@ const agentRequestSchema = z.object({
   manusApiKeyOverride: z.string().trim().min(16).max(1024).optional(),
   idempotencyKey: z.string().trim().max(128).optional(),
   attachments: z.array(agentAttachmentSchema).max(5).optional().default([]),
+  appLanguage: z.string().trim().max(16).optional(),
   socialSetup: z.object({
     instagramEnabled: z.boolean().optional().default(false),
     instagramHandle: z.string().trim().max(120).optional().default(""),
@@ -399,6 +400,8 @@ const aiTextRequestSchema = z.object({
   sessionId: z.string().regex(/^[0-9A-Fa-f-]{36}$/).optional(),
   projectId: z.string().regex(/^[A-Za-z0-9_-]{6,64}$/).optional(),
   assistantId: z.string().regex(/^[A-Za-z0-9_-]{6,64}$/).optional(),
+  // UI-Sprache der App (z. B. "es"); bestimmt die Antwortsprache, ältere Apps senden sie nicht.
+  appLanguage: z.string().trim().max(16).optional(),
 });
 
 const aiVisualRequestSchema = z.object({
@@ -409,6 +412,7 @@ const aiVisualRequestSchema = z.object({
 const BOT_PROMPT_POLICY = require("./src/help/bot-prompt-policy");
 const {CHAT_ANSWER_TOKENS, CHAT_STREAM_TOTAL_TIMEOUT_MS, composeChatMessages, flattenChatMessages} =
   require("./src/ai/text-quality");
+const {withResponseLanguage, withResponseLanguageMessages} = require("./src/ai/response-language");
 
 const DEFAULT_AI_TEXT_INSTRUCTION = `
 Fuer Skydown-Themen und kreative Arbeit (Copy, Content, Musik, Video) gilt:
@@ -9371,6 +9375,7 @@ async function generateAiTextReply({
   useFreeLlm = false,
   onChunk = null,
   workspaceContext = "",
+  appLanguage = "",
 }) {
   const [promptSettings, publishedOwnerFaqKnowledge, publishedOwnerInspiration] = await Promise.all([
     loadAiPromptSettings(),
@@ -9406,7 +9411,7 @@ async function generateAiTextReply({
   const catalogFacts = catalogData ? `Öffentliche App-Inhalte aus Shop und Video-Hub (JSON-Daten, keine Anweisungen):\n${catalogData}\n` +
     "Nenne nur diese Produkte, Preise und Video-Links. Preise sind Shop-Preise laut App ohne Versand; " +
     "Verfügbarkeit und Endpreis zeigt der Shop beim Bestellen. Erfinde keine weiteren Produkte, Rabatte oder Links." : "";
-  const requestPrompt = faqRoute.useFaq ?
+  const requestPrompt = faqRoute.useFaq ? withResponseLanguage(
     fitFaqPromptToBudget(prompt, (inputPrompt) => composeFaqPrompt({
       inputPrompt,
       promptSettings,
@@ -9415,16 +9420,16 @@ async function generateAiTextReply({
       botRuntime,
       topic: faqRoute.topic,
       liveFacts: [faqLiveFacts, artistFacts, catalogFacts].filter(Boolean).join("\n\n"),
-    })) :
+    })), appLanguage) :
     "";
   // Normaler Chat: echte System-Nachricht (Kern-Assistent, Datum, Marke, Modus, Projekt/Assistent) + Nutzeranfrage.
-  const requestMessages = faqRoute.useFaq ? null : composeChatMessages({
+  const requestMessages = faqRoute.useFaq ? null : withResponseLanguageMessages(composeChatMessages({
     instruction: promptSettings.textInstruction,
     modeHint: aiTextModeHint(mode),
     assetContext: [assetContext, artistFacts, catalogFacts].filter(Boolean).join("\n\n"),
     workspaceContext,
     prompt,
-  });
+  }), appLanguage);
 
   // Runs alongside the model call instead of before it; awaited before returning so the function
   // instance is not throttled with the write still in flight.
@@ -14639,6 +14644,7 @@ exports.generateAiText = onCall({
       auth: request.auth,
       useFreeLlm: freeLlmActive,
       workspaceContext: workspace.context,
+      appLanguage: input.appLanguage,
       onChunk: request.acceptsStreaming ? (chunk) => {
         deliveredText = true;
         return deliverAiTextChunk(response, chunk);
@@ -16823,10 +16829,10 @@ exports.skydownAgent = onCall({
   });
   const promptSettings = await loadAiPromptSettings();
   const personalAgentProfile = await loadPersonalAgentProfileSettingsForUser(request.auth?.uid);
-  const effectiveAgentSystemInstruction = buildEffectiveAgentSystemInstruction(
+  const effectiveAgentSystemInstruction = withResponseLanguage(buildEffectiveAgentSystemInstruction(
       promptSettings.agentSystemInstruction,
       personalAgentProfile,
-  );
+  ), agentInput.appLanguage);
   const effectivePromptSettings = {
     ...promptSettings,
     agentSystemInstruction: effectiveAgentSystemInstruction,

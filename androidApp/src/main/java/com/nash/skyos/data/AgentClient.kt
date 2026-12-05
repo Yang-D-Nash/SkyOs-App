@@ -2,6 +2,7 @@ package com.nash.skyos.data
 
 import com.google.firebase.functions.FirebaseFunctions
 import com.nash.skyos.R
+import com.nash.skyos.util.AppLanguage
 
 data class AgentHistoryTurn(
     val role: String,
@@ -130,6 +131,7 @@ class AgentClient {
 
         val payload = mutableMapOf<String, Any>(
             "prompt" to prompt,
+            "appLanguage" to AppLanguage.code,
             "history" to history.map { turn ->
                 mapOf(
                     "role" to turn.role,

@@ -342,7 +342,7 @@ struct ServerBackedAITextService: AIChatServicing {
         // No automatic retry: backend charging/idempotency must be verified separately.
         let payload = try await transport([
             "prompt": normalizedPrompt, "mode": mode, "aiLevel": aiLevel,
-            "requestId": UUID().uuidString
+            "requestId": UUID().uuidString, "appLanguage": AppLocalized.languageCode
         ])
         try Task.checkCancellation()
         return try Self.parseResponse(payload)
@@ -433,7 +433,8 @@ struct ServerStreamingAITextService: AIChatServicing {
         try Task.checkCancellation()
         var accumulator = ServerAIStreamAccumulator()
         var response: AITextResponse?
-        var request = ["prompt": prompt, "mode": mode, "aiLevel": aiLevel, "requestId": UUID().uuidString]
+        var request = ["prompt": prompt, "mode": mode, "aiLevel": aiLevel, "requestId": UUID().uuidString,
+                       "appLanguage": AppLocalized.languageCode]
         if let workspace {
             request["sessionId"] = workspace.sessionID.uuidString
             if let projectID = workspace.projectID { request["projectId"] = projectID }

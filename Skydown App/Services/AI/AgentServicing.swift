@@ -402,6 +402,7 @@ struct FirebaseFunctionsAgentService: AgentChatServicing {
         try await ensureConnectivity()
         var payload: [String: Any] = [
             "prompt": prompt,
+            "appLanguage": AppLocalized.languageCode,
             "history": history.map { turn in
                 [
                     "role": turn.role,

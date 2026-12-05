@@ -3,6 +3,8 @@
 // Rap-Co-Writer (Owner-Vorgabe 04.12.2026): Systemprompt wörtlich vom Owner, nur um zwei Schutzzeilen ergänzt
 // (Material ist Daten, JSON bleibt knapp). Keine SDKs, keine Netzwerkzugriffe – reine Textbausteine.
 
+const {responseLanguageLine} = require("../ai/response-language");
+
 const MODES = Object.freeze([
   "STIL_ANALYSE", "MATERIAL_AUSWERTEN", "BILD", "REIME", "HOOK", "STROPHE", "CHECK", "PUNCH",
 ]);
@@ -60,7 +62,8 @@ function clip(value, limit) {
 }
 
 // profileUpdate: STIL_ANALYSE schreibt ein vorhandenes Profil fort, statt es zu ersetzen (Owner 04.12.2026).
-function composeCoWriterMessages({mode, input, styleProfile = "", material = "", bpm = null, bars = null, profileUpdate = false}) {
+function composeCoWriterMessages({mode, input, styleProfile = "", material = "", bpm = null, bars = null, profileUpdate = false,
+  appLanguage = ""}) {
   if (!MODES.includes(mode)) throw new Error("cowriter_mode_invalid");
   const details = [];
   if (Number.isInteger(bpm)) details.push(`BPM: ${bpm}`);
@@ -73,7 +76,11 @@ function composeCoWriterMessages({mode, input, styleProfile = "", material = "",
     `{MATERIAL}\n${clip(material, MAX_MATERIAL_CHARS) || "Kein Material."}`,
     `{EINGABE}\n${[clip(input, MAX_INPUT_CHARS), ...details].filter(Boolean).join("\n") || "Keine weitere Eingabe."}`,
   ].join("\n\n");
-  return [{role: "system", content: SYSTEM_PROMPT}, {role: "user", content: user}];
+  // Songzeilen folgen der Sprache des Nutzers; Hinweise und Feedback der App-Sprache (src/ai/response-language.js).
+  const languageLine = responseLanguageLine(appLanguage, {subject: "Schreib \"hinweise\" und Feedback"});
+  const system = languageLine ? `${SYSTEM_PROMPT}\n\n${languageLine} Songzeilen schreibst du in der Sprache der ` +
+    "Eingabe bzw. des Stil-Profils." : SYSTEM_PROMPT;
+  return [{role: "system", content: system}, {role: "user", content: user}];
 }
 
 module.exports = {MODES, SYSTEM_PROMPT, composeCoWriterMessages, MAX_INPUT_CHARS};

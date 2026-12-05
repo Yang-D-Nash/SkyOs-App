@@ -5,6 +5,11 @@ enum AppLocalized {
         NSLocalizedString(key, tableName: nil, bundle: .main, value: fallback, comment: "")
     }
 
+    /// UI language the app actually shows ("de", "es", …); the server uses it as the AI answer language.
+    static var languageCode: String {
+        Bundle.main.preferredLocalizations.first ?? "de"
+    }
+
     /// Localized format string with %@ / %1$@ placeholders; arguments are already rendered text.
     static func format(_ key: String, fallback: String, _ arguments: String...) -> String {
         String(format: text(key, fallback: fallback), arguments: arguments)

@@ -5,6 +5,7 @@ import com.google.firebase.functions.FirebaseFunctions
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.tasks.await
+import com.nash.skyos.util.AppLanguage
 
 /** Rap-Co-Writer (Owner 04.12.2026), Server `songwritingCoWriter` → FreeLLMAPI. iOS: SongwritingCoWriterService. */
 enum class CoWriterMode(val wire: String, val title: String, val placeholder: String, val hint: String) {
@@ -95,6 +96,7 @@ class SongwritingCoWriterClient(
             put("action", "generate"); put("mode", mode.wire); put("input", input); put("useProfile", useProfile)
             put("useLibrary", useLibrary)
             put("requestId", UUID.randomUUID().toString())
+            put("appLanguage", AppLanguage.code)
             put("material", mapOf("notes" to notes, "images" to encoded(CoWriterMediaKind.Image),
                 "audio" to encoded(CoWriterMediaKind.Audio)))
             if (mode.usesBeat && bpm != null) put("bpm", bpm)

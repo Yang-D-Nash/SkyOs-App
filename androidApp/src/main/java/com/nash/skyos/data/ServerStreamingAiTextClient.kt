@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.buffer
 import org.reactivestreams.Subscriber
 import org.reactivestreams.Subscription
+import com.nash.skyos.util.AppLanguage
 
 /** Default text transport via AiChatClient. No automatic retry or direct-provider fallback. */
 class ServerStreamingAiTextClient(
@@ -74,6 +75,7 @@ class ServerStreamingAiTextClient(
         var result: AiGeneratedTextResult? = null
         val request = buildMap<String, Any> {
             put("prompt", prompt); put("mode", mode); put("aiLevel", aiLevel); put("requestId", UUID.randomUUID().toString())
+            put("appLanguage", AppLanguage.code)
             workspace?.let { selection ->
                 put("sessionId", selection.sessionId.uppercase())
                 selection.projectId?.let { put("projectId", it) }

@@ -4,6 +4,7 @@
 // Eingabe prüfen → Stil-Profil laden → Material aufbereiten → FreeLLMAPI → JSON lesen → bei STIL_ANALYSE
 // Profil speichern. Alle IO-Wege kommen als Abhängigkeiten herein, damit dieses Modul ohne SDK testbar bleibt.
 const {MODES, composeCoWriterMessages, MAX_INPUT_CHARS} = require("./cowriter-prompt");
+const {normalizeAppLanguage} = require("../ai/response-language");
 const {parseCoWriterResult} = require("./cowriter-result");
 const {prepareCoWriterMaterial, MAX_IMAGES, MAX_AUDIO, MAX_NOTES_CHARS} = require("./cowriter-material");
 const {CREDIT_COSTS} = require("../ai/credits");
@@ -89,6 +90,7 @@ function normalizeCoWriterRequest(data, {imageTypes, audioTypes}) {
     bpm: boundedInt(data?.bpm, 50, 220), bars: boundedInt(data?.bars, 2, 64),
     useProfile: data?.useProfile !== false,
     useLibrary: data?.useLibrary !== false,
+    appLanguage: normalizeAppLanguage(data?.appLanguage),
   };
 }
 
@@ -137,6 +139,7 @@ function createCoWriterHandler({generate, describeImage, transcribe, profileStor
       input: request.mode === "STIL_ANALYSE" ? [request.input, request.material.notes].filter(Boolean).join("\n\n") : request.input,
       styleProfile: stored?.text || "", bpm: request.bpm, bars: request.bars, profileUpdate: isStyle,
       material: [material.text, composeLibraryMaterial(usedLibrary)].filter(Boolean).join("\n\n"),
+      appLanguage: request.appLanguage,
     });
     let result = null;
     let lastReason = "unknown";

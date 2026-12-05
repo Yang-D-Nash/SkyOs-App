@@ -202,7 +202,7 @@ struct FirebaseSongwritingCoWriterService: SongwritingCoWriterServicing {
         }
         var payload: [String: Any] = [
             "action": "generate", "mode": mode.rawValue, "input": input, "useProfile": useProfile, "useLibrary": useLibrary,
-            "requestId": UUID().uuidString,
+            "requestId": UUID().uuidString, "appLanguage": AppLocalized.languageCode,
             "material": ["notes": notes, "images": encoded(.image), "audio": encoded(.audio)]
         ]
         if mode.usesBeat, let bpm { payload["bpm"] = bpm }

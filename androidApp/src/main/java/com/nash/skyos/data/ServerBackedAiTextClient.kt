@@ -5,6 +5,7 @@ import java.util.UUID
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.tasks.await
+import com.nash.skyos.util.AppLanguage
 
 /** Opt-in complete-response adapter. Never used as an automatic direct-provider fallback. */
 class ServerBackedAiTextClient(
@@ -29,7 +30,7 @@ class ServerBackedAiTextClient(
         currentCoroutineContext().ensureActive()
         // No retries: a request ID does not prove backend charging idempotency.
         val payload = transport(mapOf("prompt" to normalizedPrompt, "mode" to mode,
-            "aiLevel" to aiLevel, "requestId" to UUID.randomUUID().toString()))
+            "aiLevel" to aiLevel, "requestId" to UUID.randomUUID().toString(), "appLanguage" to AppLanguage.code))
         currentCoroutineContext().ensureActive()
         val result = parseResponse(payload)
         currentCoroutineContext().ensureActive()

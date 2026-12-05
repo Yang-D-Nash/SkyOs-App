@@ -52,7 +52,8 @@ internal fun parseAiUsageSnapshot(payload: Any?): AiUsageSnapshot? {
         userFacingReason = (hints?.get("userFacingReason") as? String).orEmpty(),
         suggestedUpgrade = (hints?.get("suggestedUpgrade") as? String).orEmpty(),
         resetHint = (hints?.get("resetHint") as? String).orEmpty(),
-        retryAfterSeconds = (hints?.get("retryAfterSeconds") as? Number)?.toInt() ?: 0,
+        // Nur Erfolgsantworten laufen hier durch: eine fertige Antwort braucht nie „erneut versuchen“ (iOS gleich).
+        retryAfterSeconds = 0,
         lowerCostOption = (hints?.get("lowerCostOption") as? String).orEmpty(),
         usageUnit = (usage["usageUnit"] as? String).orEmpty().ifBlank { "requests" },
         creditPeriod = (usage["creditPeriod"] as? String).orEmpty().ifBlank { "day" },

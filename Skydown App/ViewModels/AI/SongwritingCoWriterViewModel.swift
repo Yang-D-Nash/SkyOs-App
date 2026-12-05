@@ -20,6 +20,8 @@ final class SongwritingCoWriterViewModel: ObservableObject {
     @Published private(set) var media: [CoWriterMedia] = []
     @Published private(set) var phase: Phase = .idle
     @Published private(set) var result: CoWriterResult?
+    /// Letzter vom Server gebuchter Stand; vor der ersten Anfrage unbekannt (dann keine Zahl).
+    @Published private(set) var lastUsage: CoWriterUsage?
     @Published private(set) var profile: CoWriterStyleProfile?
     @Published private(set) var attachmentNotice: String?
     enum LibrarySaveState: Equatable { case idle, saving, saved, failed(String) }
@@ -61,6 +63,15 @@ final class SongwritingCoWriterViewModel: ObservableObject {
         return heavyModes.contains(mode) || hasNotes || !media.isEmpty ? 10 : 5
     }
 
+    /// Kosten und Rest in einer Zeile, z. B. „Kostet 5 Credits · 120 von 150 Credits heute“.
+    var creditLine: String {
+        let cost = AIUsageQuota.costLabel(creditCost)
+        guard let usage = lastUsage else { return cost }
+        let rest = AIUsageQuota.summary(remaining: usage.remaining, limit: usage.limit, unit: usage.unit,
+                                        period: usage.period, legacyWord: AppLocalized.text("ai.membership.available", fallback: "available"))
+        return "\(cost) · \(rest)"
+    }
+
     private var mediaBytes: Int { media.reduce(0) { $0 + $1.data.count } }
 
     func bind(accountID: String?) {
@@ -69,6 +80,7 @@ final class SongwritingCoWriterViewModel: ObservableObject {
         work?.cancel()
         requestToken = UUID()
         result = nil
+        lastUsage = nil
         profile = nil
         media = []
         phase = .idle
@@ -94,6 +106,7 @@ final class SongwritingCoWriterViewModel: ObservableObject {
                                                         useProfile: request.6, useLibrary: request.7)
                 guard let self, token == self.requestToken else { return }
                 self.result = result
+                if let usage = result.usage { self.lastUsage = usage }
                 self.librarySave = .idle
                 if let profile = result.profile { self.profile = profile }
                 self.phase = .idle

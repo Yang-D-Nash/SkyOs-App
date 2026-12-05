@@ -3475,3 +3475,39 @@ Owner: „der Umfang und das, was die KI kann – wie gut die insgesamt wird“,
 
 - [x] Bewertung je Anbieter in `docs/compliance/KI_ANBIETER_DATENNUTZUNG_2026-12-05.md` (Web-Recherche, keine Rechtsberatung, Gateway-Konfiguration nicht eingesehen).
 - [x] Owner-Entscheidung 05.12.2026: Gateway und Anbieter bleiben unverändert. Folge: App und `privacy.md` sagen kein „kein Training auf deinen Eingaben“ zu; der Hinweis „keine sensiblen Daten teilen“ bleibt wichtig. Restrisiko vor öffentlichem Start mit dem Anwalt klären.
+
+## Öffentliche Künstlerprofile im KI-Chat (05.12.2026, lokal)
+
+- [x] Chat und FAQ erhalten bei passenden Künstlernamen ausschließlich ausgewählte öffentliche Profilfelder aus `artistPages`. Namen und Katalogaliasse werden für die Auswahl verwendet. Biografien und die vorhandenen Spotify-, YouTube- und Instagram-Links werden begrenzt übergeben. Die Abfrage ist je Functions-Instanz fünf Minuten zwischengespeichert.
+- [x] Gemeinsame KI-Anweisung präzisiert gewünschte Länge, Prüfung von Terminplänen, zurückhaltenden SKYDOWN-Ton und den Umgang mit Profilfakten.
+- [ ] Freigabe und Live-Abnahme durch den Owner. Weitere öffentliche App-Quellen sowie Credit-Anzeige stehen offen.
+
+## KI-Restkontingent im Chat (lokal)
+
+- [x] iOS und Android zeigen das vorhandene Restkontingent beim Chat-Eingabefeld. Antippen öffnet „Tarif & Nutzung“. Die Anzeige nutzt dieselben Daten und dieselbe Formatierung wie die Detailansicht.
+- [ ] Angemeldete Sichtprüfung auf iOS und Android. Separate Anzeige im Co-Writer steht offen.
+- [x] Statische Komponenten- und KI-Chat-Checks sowie `git diff --check` bestanden. Kompilierung: iOS Simulator Debug und Android `assembleDebug` erfolgreich.
+
+- [x] iPhone-Sichtung nach gemeldetem Owner-Deploy: JANNO-Spotify-Link stimmt mit dem App-Katalog überein. Bei JANNO oder TANGAJOE007 fragte der Bot nach und gruppierte beide Profile. Für JANNO nannte er keinen unbestätigten TikTok-Link. Seine Formulierung zum Ergänzen des Links lässt offen, ob er den Katalog ändern kann. Die wiederkehrende 30-Sekunden-Meldung neben fertigen Antworten bleibt offen.
+- [x] Lokal: Bei fehlenden oder zu korrigierenden Künstlerlinks verweist der Chat auf die konfigurierte SKYDOWN-Support-Mail und bittet um Künstlername und offiziellen Link. Der Chat bietet keinen Profileintrag an. Live-Abnahme nach Owner-Deploy offen.
+
+## 30-Sekunden-Hinweis und Co-Writer-Credits (05.12.2026, lokal, `generateAiText` + `songwritingCoWriter` deployed)
+
+- [x] Ursache des Hinweises „in rund 30 s erneut versuchen“ neben fertigen Antworten (statisch belegt, nicht live reproduziert): `buildGuardrailHints` in `functions/index.js` setzte auch bei freigegebenen Anfragen `retryAfterSeconds: 30` und den allgemeinen Ablehnungstext. Beide Apps zeigen den Hinweis, sobald der Wert größer als 0 ist.
+- [x] Server: Freigegebene Anfragen tragen jetzt `retryAfterSeconds: 0` und keinen Ablehnungstext. Die Owner-Budgetwarnung bleibt erhalten. Wirksam erst nach Owner-Deploy der KI-Functions (u. a. `generateAiText`, `songwritingCoWriter`).
+- [x] Apps (wirkt ohne Deploy): iOS `AIChatServicing`/`AgentServicing` und Android `AiUsageSnapshot` setzen beim Lesen von Erfolgsantworten die Wartezeit auf 0. Ablehnungen kommen als Fehler und behalten ihre Wartezeit.
+- [x] Co-Writer zeigt Kosten und Rest in einer Zeile, z. B. „Kostet 5 Credits · 120 von 150 Credits heute“. Vor der ersten Anfrage erscheint nur der Preis. Quelle ist das schon vorhandene `usage` der Co-Writer-Antwort. Der Server liefert zusätzlich `creditPeriod`; vor dem Deploy zeigen Creator-Monatstöpfe „heute“.
+- [ ] Angemeldete Sichtprüfung auf iOS und Android nach Owner-Deploy. Prüfen, dass neben fertigen Antworten kein Wartehinweis mehr steht und die Co-Writer-Zeile den Rest zeigt.
+- [x] Owner-Deploy 05.12.2026 von `generateAiText` und `songwritingCoWriter` erfolgreich. Mitdeployt wurde der damalige Arbeitsstand der LiteLLM-Session (`ai-gateway-route.js`, Transport-Änderungen, Secret-Bindung `AI_GATEWAY_API_KEY`). Da `AI_GATEWAY_BASE_URL` leer ist, laufen Chat und Co-Writer live unverändert über FreeLLMAPI. Ebenfalls live ist die Mail-Korrektur für Künstlerlinks.
+
+## Öffentliche Shop- und Video-Inhalte im KI-Chat (05.12.2026, lokal, `generateAiText` deployed)
+
+- [x] Neues Modul `functions/src/ai/public-catalog-context.js`. Chat und FAQ in `generateAiText` erhalten passende sichtbare Shop-Produkte (Name, Preis mit Währung, verfügbar, Kurzbeschreibung) und öffentliche Videos (Titel, Song, Künstler, Datum, geprüfter YouTube-Link).
+  - Auslöser: Produkt-, Künstler- oder Songname in der Anfrage oder Shop-/Video-Begriffe. Sonst wird nichts mitgeschickt.
+  - Shop-Sichtbarkeit wie in der App: sichtbar, nicht archiviert, Kategorie sichtbar, kein Shopify-Altimport.
+  - Varianten, Kosten, E-Mails, Uploader und Speicherpfade werden nie gelesen. Je Instanz 5 Minuten zwischengespeichert.
+- [x] Anweisung an die KI: nur diese Produkte, Preise und Links nennen; Preise ohne Versand; Verfügbarkeit und Endpreis zeigt der Shop; keine erfundenen Produkte, Rabatte oder Links.
+- [x] Neuer statischer Check `scripts/check_ai_public_context.mjs` (nur ausgewählte öffentliche Felder, Cache, Sichtbarkeitsregeln, Verdrahtung).
+- [x] Statische Checks grün (nur `check_apple_sandbox_signed_artifact` rot), Functions-Syntax und `git diff --check` grün. Reine Auswahlfunktionen lokal mit Beispieldaten geprüft, keine Testsuite, kein Firestore-Zugriff.
+- [x] Owner-Deploy von `generateAiText` (05.12.2026). Erster Versuch blockiert durch die Abfrage nach `AI_GATEWAY_API_KEY`; die Gateway-Session legt das Secret jetzt nur bei gesetzter `AI_GATEWAY_BASE_URL` an, der Deploy lief danach ohne Abfrage durch. Damit ist auch der aktuelle Gateway-Code in `generateAiText` live (ohne URL inaktiv).
+- [ ] Live-Abnahme, z. B. „Was kostet der Hoodie?“ und „Gibt es ein Video von JANNO?“. Musik-Releases (Songs ohne Video) sind noch nicht angebunden; die Quelle dafür muss erst geklärt werden.

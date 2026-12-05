@@ -97,6 +97,26 @@ struct CoWriterResult: Equatable {
     let profile: CoWriterStyleProfile?
     /// Titel der Bibliothekseinträge, die der Server für diese Anfrage mitgegeben hat.
     var usedLibrary: [String] = []
+    /// Kontostand nach dieser Anfrage, wie ihn der Server gebucht hat; nil, wenn er fehlt.
+    var usage: CoWriterUsage?
+}
+
+/// Rest-Credits nach einer Co-Writer-Anfrage (Server: `usage` in `songwritingCoWriter`).
+struct CoWriterUsage: Equatable {
+    let remaining: Int
+    let limit: Int
+    let unit: String
+    let period: String
+
+    static func parse(_ value: Any?) -> CoWriterUsage? {
+        guard let usage = value as? [String: Any],
+              let remaining = (usage["remainingForKind"] as? NSNumber)?.intValue,
+              let limit = (usage["limitForKind"] as? NSNumber)?.intValue,
+              remaining >= 0, limit >= 0 else { return nil }
+        return CoWriterUsage(remaining: remaining, limit: limit,
+                             unit: (usage["usageUnit"] as? String) ?? "requests",
+                             period: (usage["creditPeriod"] as? String) ?? "day")
+    }
 }
 
 /// Eintrag der Co-Writer-Bibliothek „Dein Gedächtnis“ (nur Text; Medien werden nie gespeichert).
@@ -197,7 +217,8 @@ struct FirebaseSongwritingCoWriterService: SongwritingCoWriterServicing {
             missingMaterial: data["missingMaterial"] as? [String] ?? [],
             usedProfile: data["usedProfile"] as? Bool ?? false,
             profile: Self.profile(data["profile"]),
-            usedLibrary: (data["usedLibrary"] as? [[String: Any]] ?? []).compactMap { $0["title"] as? String }
+            usedLibrary: (data["usedLibrary"] as? [[String: Any]] ?? []).compactMap { $0["title"] as? String },
+            usage: CoWriterUsage.parse(data["usage"])
         )
     }
 

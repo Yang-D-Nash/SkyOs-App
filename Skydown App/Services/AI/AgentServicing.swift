@@ -502,7 +502,8 @@ struct FirebaseFunctionsAgentService: AgentChatServicing {
             userFacingReason: (hints?["userFacingReason"] as? String) ?? "",
             suggestedUpgrade: (hints?["suggestedUpgrade"] as? String) ?? "",
             resetHint: (hints?["resetHint"] as? String) ?? "",
-            retryAfterSeconds: (hints?["retryAfterSeconds"] as? NSNumber)?.intValue ?? 0,
+            // Nur Erfolgsantworten laufen hier durch: eine fertige Antwort braucht nie „erneut versuchen“.
+            retryAfterSeconds: 0,
             lowerCostOption: (hints?["lowerCostOption"] as? String) ?? "",
             usageUnit: (payload["usageUnit"] as? String) ?? "requests",
             creditPeriod: (payload["creditPeriod"] as? String) ?? "day"

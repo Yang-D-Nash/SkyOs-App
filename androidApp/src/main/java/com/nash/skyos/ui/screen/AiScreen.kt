@@ -458,6 +458,20 @@ fun AiScreen(
                         modifier = Modifier.widthIn(max = contentMaxWidth).fillMaxWidth()
                             .padding(horizontal = SkydownUiTokens.screenHorizontalPadding).padding(top = 12.dp, bottom = 4.dp),
                     )
+                    uiState.usageSnapshot?.let { usage ->
+                        androidx.compose.material3.TextButton(
+                            onClick = {
+                                if (usagePresentationContext == currentUsageContext()) {
+                                    usageSheetContext = usagePresentationContext
+                                    showUsageDetails = true
+                                }
+                            },
+                            modifier = Modifier.testTag("ai.usage.inline"),
+                        ) {
+                            Text(usageSummary(usage), style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
                     com.nash.skyos.ui.component.AiPrivacyHintLine(
                         draft = uiState.draft,
                         modifier = Modifier.widthIn(max = contentMaxWidth).fillMaxWidth()
@@ -1218,6 +1232,25 @@ private fun AiQuotaExceptionNotice(usage: com.nash.skyos.data.AiUsageSnapshot, m
 }
 
 @Composable
+private fun usageSummary(usage: com.nash.skyos.data.AiUsageSnapshot): String =
+    if (usage.usageUnit == "unlimited") {
+        stringResource(R.string.ai_credits_unlimited)
+    } else if (usage.usageUnit == "credits") {
+        stringResource(
+            if (usage.creditPeriod == "month") R.string.ai_credits_remaining_month_format else R.string.ai_credits_remaining_format,
+            usage.remainingForKind,
+            usage.limitForKind,
+        )
+    } else {
+        stringResource(
+            R.string.ai_usage_remaining_of_limit,
+            usage.remainingForKind,
+            usage.limitForKind,
+            stringResource(R.string.ai_available),
+        )
+    }
+
+@Composable
 private fun AiRevenueUsageCard(
     usage: com.nash.skyos.data.AiUsageSnapshot?,
     planLabel: String,
@@ -1263,22 +1296,7 @@ private fun AiRevenueUsageCard(
                 .padding(top = 8.dp),
         )
         Text(
-            text = if (usage.usageUnit == "unlimited") {
-                stringResource(R.string.ai_credits_unlimited)
-            } else if (usage.usageUnit == "credits") {
-                stringResource(
-                    if (usage.creditPeriod == "month") R.string.ai_credits_remaining_month_format else R.string.ai_credits_remaining_format,
-                    usage.remainingForKind,
-                    usage.limitForKind,
-                )
-            } else {
-                stringResource(
-                    R.string.ai_usage_remaining_of_limit,
-                    usage.remainingForKind,
-                    usage.limitForKind,
-                    stringResource(R.string.ai_available),
-                )
-            },
+            text = usageSummary(usage),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f),
             modifier = Modifier.padding(top = 4.dp),

@@ -596,6 +596,21 @@ struct AIView: View {
                             canSend: { viewModel.isCurrentTextFollowUpSendable }
                         )
                         .frame(maxWidth: 680)
+                        if let usage = currentRevenueUsage {
+                            Button {
+                                usageSheetSessionIdentity = authManager.currentSessionIdentity
+                                showingUsageDetails = true
+                            } label: {
+                                Text(AIUsageQuota.summary(remaining: usage.remaining, limit: usage.limit,
+                                    unit: usage.unit, period: usage.period,
+                                    legacyWord: AppLocalized.text("ai.membership.available", fallback: "available")))
+                                    .font(.inter(.caption))
+                                    .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                                    .frame(minHeight: 44)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("ai.usage.inline")
+                        }
                         AIPrivacyHintLine(draft: viewModel.draft, colorScheme: colorScheme)
                             .frame(maxWidth: 680)
                             .padding(.top, -4)

@@ -202,7 +202,7 @@ fun SongwritingCoWriterSheet(onClose: () -> Unit, model: SongwritingCoWriterView
                     isLoading = state.phase == CoWriterPhase.Working, maxLines = 1, modifier = Modifier.weight(1f))
                 if (state.phase == CoWriterPhase.Working) TextButton(onClick = model::cancel) { Text("Stopp") }
             }
-            Text(stringResource(R.string.ai_credits_cost_format, state.creditCost), style = MaterialTheme.typography.labelSmall,
+            Text(coWriterCreditLine(state.creditCost, state.lastUsage), style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             if (state.phase == CoWriterPhase.Failed) state.error?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
             state.result?.let { CoWriterResultBlock(it, librarySave = state.librarySave, librarySaveError = state.librarySaveError,
@@ -221,4 +221,21 @@ private fun CoWriterCounter(title: String, value: Int, step: Int, onChange: (Int
         Text("$value", style = MaterialTheme.typography.titleMedium)
         TextButton(onClick = { haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove); onChange(value + step) }) { Text("+") }
     }
+}
+
+/** Kosten und Rest in einer Zeile, z. B. „Kostet 5 Credits · 120 von 150 Credits heute“ (iOS: `creditLine`). */
+@Composable
+private fun coWriterCreditLine(cost: Int, usage: com.nash.skyos.data.AiUsageSnapshot?): String {
+    val costText = stringResource(R.string.ai_credits_cost_format, cost)
+    usage ?: return costText
+    val rest = when (usage.usageUnit) {
+        "unlimited" -> stringResource(R.string.ai_credits_unlimited)
+        "credits" -> stringResource(
+            if (usage.creditPeriod == "month") R.string.ai_credits_remaining_month_format else R.string.ai_credits_remaining_format,
+            usage.remainingForKind, usage.limitForKind,
+        )
+        else -> stringResource(R.string.ai_usage_remaining_of_limit, usage.remainingForKind, usage.limitForKind,
+            stringResource(R.string.ai_available))
+    }
+    return "$costText · $rest"
 }

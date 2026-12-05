@@ -51,6 +51,8 @@ data class CoWriterResult(
     val profile: CoWriterStyleProfile?,
     /** Titel der Bibliothekseinträge, die der Server für diese Anfrage mitgegeben hat. */
     val usedLibrary: List<String> = emptyList(),
+    /** Kontostand nach dieser Anfrage, wie ihn der Server gebucht hat; null, wenn er fehlt (iOS: CoWriterUsage). */
+    val usage: AiUsageSnapshot? = null,
 )
 
 /** Eintrag der Co-Writer-Bibliothek „Dein Gedächtnis“ (nur Text). iOS: CoWriterLibraryEntry. */
@@ -110,6 +112,7 @@ class SongwritingCoWriterClient(
             usedProfile = data["usedProfile"] as? Boolean ?: false,
             profile = profile(data["profile"]),
             usedLibrary = (data["usedLibrary"] as? List<*>).orEmpty().mapNotNull { (it as? Map<*, *>)?.get("title") as? String },
+            usage = parseAiUsageSnapshot(data["usage"]),
         )
     }
 

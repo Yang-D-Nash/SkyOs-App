@@ -43,6 +43,8 @@ data class CoWriterUiState(
     val attachmentNotice: String? = null,
     val result: CoWriterResult? = null,
     val profile: CoWriterStyleProfile? = null,
+    /** Letzter vom Server gebuchter Stand; vor der ersten Anfrage unbekannt (dann keine Zahl). */
+    val lastUsage: com.nash.skyos.data.AiUsageSnapshot? = null,
 ) {
     val isBusy get() = phase == CoWriterPhase.Preparing || phase == CoWriterPhase.Working
     /** Credits dieser Anfrage; spiegelt `coWriterCreditCost` (functions/src/songwriting). Verbindlich bucht der Server. */
@@ -133,6 +135,7 @@ class SongwritingCoWriterViewModel(application: Application) : AndroidViewModel(
                     request.bpm, request.bars, request.useProfile, request.useLibrary)
                 if (current != token) return@launch
                 _state.update { it.copy(result = result, profile = result.profile ?: it.profile, phase = CoWriterPhase.Idle,
+                    lastUsage = result.usage ?: it.lastUsage,
                     librarySave = CoWriterLibrarySave.Idle, librarySaveError = null) }
             } catch (error: CancellationException) {
                 throw error

@@ -46,7 +46,7 @@ struct SongwritingCoWriterView: View {
                         .foregroundStyle(AppColors.text(for: colorScheme))
                         .disabled(model.mode == .style)
                         sendButton
-                        Text(AIUsageQuota.costLabel(model.creditCost))
+                        Text(model.creditLine)
                             .font(.inter(.caption)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
                             .frame(maxWidth: .infinity)
                             .contentTransition(.numericText())

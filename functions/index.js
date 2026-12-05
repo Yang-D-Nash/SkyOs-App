@@ -17393,7 +17393,9 @@ exports.skydownAgent = onCall({
     }
   }
 
-  if (!reply && freeLlmAgentActive) {
+  // Also after Manus gave no reply (not allowed, key missing or failed): the free gateway answers instead of
+  // the paid Gemini fallback, which is off by owner decision.
+  if (!reply && (freeLlmAgentActive || Boolean(freeAiRoute("chat")))) {
     try {
       const agentRoute = freeAiRoute("chat");
       if (!agentRoute) throw new Error("freellm_agent_unavailable");

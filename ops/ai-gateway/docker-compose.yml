@@ -24,6 +24,9 @@ services:
       STORE_MODEL_IN_DB: "False"           # Modelle kommen nur aus config.yaml (prüfbar, versioniert)
       FREELLMAPI_BASE_URL: "${FREELLMAPI_BASE_URL:-http://host.docker.internal:31415/v1}"
       FREELLMAPI_API_KEY: "${FREELLMAPI_API_KEY}"
+      # Lokaler Godai-Bilddienst auf dem Mac (local-image/), nur Loopback, Token in .env.
+      GODAI_LOCAL_BASE_URL: "${GODAI_LOCAL_BASE_URL:-http://host.docker.internal:8765/v1}"
+      GODAI_LOCAL_TOKEN: "${GODAI_LOCAL_TOKEN:-}"
       GEMINI_API_KEY: "${GEMINI_API_KEY}"
       GROQ_API_KEY: "${GROQ_API_KEY}"
       CLOUDFLARE_API_KEY: "${CLOUDFLARE_API_KEY}"

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Lokaler Godai-Bilddienst. install.sh setzt HOME_DIR ein und legt die Datei nach ~/Library/LaunchAgents. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.skydown.godai-local</string>
+  <key>ProgramArguments</key>
+  <array><string>/bin/bash</string><string>HOME_DIR/.skydown/ai-gateway/local-image/start.sh</string></array>
+  <key>RunAtLoad</key><true/>
+  <!-- Fehlt Yotta, beendet sich start.sh; launchd versucht es nach ThrottleInterval erneut. -->
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>120</integer>
+  <key>ProcessType</key><string>Background</string>
+  <key>LowPriorityIO</key><true/>
+  <key>StandardOutPath</key><string>HOME_DIR/Library/Logs/skydown-godai-local.log</string>
+  <key>StandardErrorPath</key><string>HOME_DIR/Library/Logs/skydown-godai-local.log</string>
+</dict>
+</plist>

@@ -28,6 +28,44 @@ fun shareAiText(context: Context, title: String, text: String) {
     )
 }
 
+/**
+ * Teilt Antworttext und generiertes Bild zusammen, wie iOS (Text + UIImage im Teilen-Menü).
+ * Das Bild liegt nur kurz im App-Cache (cache/ai_share) und wird über den FileProvider freigegeben;
+ * ältere Dateien dort werden beim nächsten Teilen entfernt.
+ */
+fun shareAiImage(context: Context, title: String, text: String, imageBytes: ByteArray, mimeType: String?) {
+    val resolvedMimeType = mimeType?.takeIf { it.startsWith("image/") } ?: "image/png"
+    val extension = when (resolvedMimeType.substringAfter("/", "png").lowercase()) {
+        "jpeg", "jpg" -> "jpg"
+        "webp" -> "webp"
+        else -> "png"
+    }
+    val uri = runCatching {
+        val directory = java.io.File(context.cacheDir, "ai_share").apply { mkdirs() }
+        directory.listFiles()?.forEach { it.delete() }
+        val file = java.io.File(directory, "skydown_godai_${System.currentTimeMillis()}.$extension")
+        file.writeBytes(imageBytes)
+        androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.aishare", file)
+    }.getOrNull()
+    if (uri == null) {
+        shareAiText(context, title, text)
+        return
+    }
+    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+        type = resolvedMimeType
+        putExtra(Intent.EXTRA_STREAM, uri)
+        putExtra(Intent.EXTRA_SUBJECT, title)
+        if (text.isNotBlank()) putExtra(Intent.EXTRA_TEXT, text)
+        clipData = android.content.ClipData.newRawUri(title, uri)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    openExternalIntent(
+        context = context,
+        intent = Intent.createChooser(shareIntent, title).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
+        missingMessage = AppTextResolver.string(R.string.ai_export_error_share_start_failed),
+    )
+}
+
 fun saveAiImage(
     context: Context,
     imageBytes: ByteArray,

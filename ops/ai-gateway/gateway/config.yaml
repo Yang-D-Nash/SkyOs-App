@@ -82,12 +82,33 @@ model_list:
   # Bildmodelle unten sind reines Text-zu-Bild und dürfen für Personen nie greifen. FreeLLMAPI (>= 0.16.64)
   # routet eine Anfrage mit "image" nur zu Anbietern, die ein Quellbild annehmen (sonst Fehler, kein Ersatz).
   # skydown_guard.py erzwingt zusätzlich: hier nur mit "image", "image" nur hier, keine Fallback-Kette.
+  #
+  # Reihenfolge (order): 1. lokales FLUX.2 Klein 4B auf dem Mac (local-image/, Modell auf Yotta): keine Tageslimits
+  # eines Anbieters, Referenzfotos verlassen den Mac nicht. 2. FreeLLMAPI. Beide sind Bildbearbeitung mit Quellbild;
+  # das ist kein Fallback auf Text-zu-Bild. Ist der lokale Dienst aus oder belegt (503), übernimmt FreeLLMAPI.
+  - model_name: skydown-image-edit
+    litellm_params:
+      model: openai/godai-flux-local
+      api_base: os.environ/GODAI_LOCAL_BASE_URL
+      api_key: os.environ/GODAI_LOCAL_TOKEN
+      timeout: 95
+      order: 1
+    model_info:
+      mode: image_generation
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+      input_cost_per_image: 0
+      output_cost_per_image: 0
+      skydown_image_edit: true
+      skydown_free_basis: "Eigener Mac, lokales FLUX.2 Klein 4B, nur mit Quellbild"
+
   - model_name: skydown-image-edit
     litellm_params:
       model: openai/auto
       api_base: os.environ/FREELLMAPI_BASE_URL
       api_key: os.environ/FREELLMAPI_API_KEY
       timeout: 110
+      order: 2
     model_info:
       mode: image_generation
       input_cost_per_token: 0

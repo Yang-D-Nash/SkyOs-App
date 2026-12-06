@@ -59,6 +59,17 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Skydown">
 
+        <!-- Teilen generierter KI-Bilder (nur cache/ai_share, siehe res/xml/ai_share_paths.xml). -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.aishare"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/ai_share_paths" />
+        </provider>
+
         <provider
             android:name=".init.FirebaseAppCheckInitProvider"
             android:authorities="${applicationId}.firebaseappcheckinit"

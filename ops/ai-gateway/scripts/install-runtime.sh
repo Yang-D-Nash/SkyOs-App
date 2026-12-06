@@ -15,7 +15,7 @@ case "$DEST" in /Volumes/*) echo "Ziel liegt auf einer externen Platte: $DEST" >
 
 mkdir -p "$DEST"
 rsync -a --delete --exclude '.env' --exclude '__pycache__' --exclude '.DS_Store' \
-  "$SRC/docker-compose.yml" "$SRC/.env.example" "$SRC/README.md" "$SRC/gateway" "$SRC/scripts" "$DEST/"
+  "$SRC/docker-compose.yml" "$SRC/.env.example" "$SRC/README.md" "$SRC/gateway" "$SRC/scripts" "$SRC/local-image" "$DEST/"
 if [ ! -f "$DEST/.env" ]; then
   [ -f "$SRC/.env" ] || { echo "Keine .env gefunden. Erst ./scripts/setup-env.sh im Repo ausführen." >&2; exit 1; }
   cp "$SRC/.env" "$DEST/.env"

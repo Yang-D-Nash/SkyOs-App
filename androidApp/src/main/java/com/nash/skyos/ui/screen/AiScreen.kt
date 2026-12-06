@@ -54,6 +54,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -1744,10 +1745,13 @@ fun AiMessageBubble(
                 if (replyActivity == com.nash.skyos.ui.model.AiReplyActivityPresentation.Partial)
                     com.nash.skyos.ui.component.AiReplyActivityIndicator(replyActivity, "", MaterialTheme.colorScheme.primary)
                 if (generatedImageBytes != null) {
+                    // Wie iOS (scaledToFit, max. 340 pt): ganzes Bild im Originalformat, nichts abgeschnitten.
+                    val aspect = remember(generatedImageBytes) { aiImageAspectRatio(generatedImageBytes) }
                     Box(
                         modifier = Modifier
+                            .widthIn(max = 340.dp * aspect)
                             .fillMaxWidth()
-                            .height(240.dp)
+                            .aspectRatio(aspect)
                             .shadow(12.dp, visualShape, clip = false)
                             .clip(visualShape)
                             .skydownHeroSource(SkydownHeroSourceId.aiVisual, visualHeroRegistry)
@@ -1760,7 +1764,7 @@ fun AiMessageBubble(
                         AsyncImage(
                             model = generatedImageBytes,
                             contentDescription = null,
-                            contentScale = ContentScale.Crop,
+                            contentScale = ContentScale.Fit,
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
@@ -1781,7 +1785,12 @@ fun AiMessageBubble(
                     Row(Modifier.offset(x = (-8).dp), horizontalArrangement = Arrangement.spacedBy(0.dp)) {
                         AiReplyCopyAction(message)
                         AiReplyIconAction(stringResource(R.string.ai_action_share), Icons.Default.Share) {
-                            shareAiText(context, "Skydown Bot", message.text)
+                            val title = com.nash.skyos.ui.model.AiGodaiTier.systemName
+                            if (generatedImageBytes != null) {
+                                shareAiImage(context, title, message.text, generatedImageBytes, message.imageMimeType)
+                            } else {
+                                shareAiText(context, title, message.text)
+                            }
                             onFeedback(feedbackShareOpenedText, ToastType.Info)
                         }
                         if (generatedImageBytes != null) {
@@ -1866,4 +1875,12 @@ private fun AiGeneratedVisualViewerDialog(
             }
         }
     }
+}
+
+/** Seitenverhältnis eines generierten Bildes (nur Kopfdaten dekodiert), begrenzt auf 1:4 bis 4:1. */
+internal fun aiImageAspectRatio(bytes: ByteArray): Float {
+    val options = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+    if (options.outWidth <= 0 || options.outHeight <= 0) return 1f
+    return (options.outWidth.toFloat() / options.outHeight).coerceIn(0.25f, 4f)
 }

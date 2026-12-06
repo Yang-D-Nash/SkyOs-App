@@ -1127,10 +1127,10 @@ private struct AIMessageBubble: View {
                     .accessibilityHidden(true)
                 HStack(spacing: 5) {
                     Text(tier.name)
-                        .font(.caption.weight(.semibold))
+                        .font(.inter(.caption).weight(.semibold))
                         .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                     Text(tier.kanji)
-                        .font(.caption2)
+                        .font(.inter(.caption2))
                         .foregroundStyle(AppColors.secondaryText(for: colorScheme).opacity(0.6))
                         .accessibilityHidden(true)
                 }

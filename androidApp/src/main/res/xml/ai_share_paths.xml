@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nur der Cache-Unterordner für geteilte KI-Bilder wird über den FileProvider freigegeben. -->
+<paths>
+    <cache-path name="ai_share" path="ai_share/" />
+</paths>

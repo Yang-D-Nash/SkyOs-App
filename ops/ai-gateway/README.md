@@ -4,7 +4,7 @@ Der LiteLLM-Proxy ist der Türsteher vor der lokalen FreeLLMAPI. Budget: **0 €
 
 ```
 App ─► Cloud Functions ─► LiteLLM (Login-Pflicht, Limits pro Nutzer, Cache, 0-$-Sperre, Fallback)
-                              ├─ 1. FreeLLMAPI (Mac, Port 31415)
+                              ├─ 1. FreeLLMAPI (Mac, Port 31415)  [Personenbilder: zuerst lokales FLUX, Port 8765]
                               └─ 2. Notfall: Groq (Free) → Cloudflare Workers AI (Free)   [Chat]
                                             Cloudflare FLUX (Free) → Pollinations (anonym) [Bild]
 ```
@@ -203,6 +203,28 @@ Text-zu-Bild zurück.
 ```
 `smoke-test.sh edit` speichert das Ergebnis unter `$TMPDIR/skydown-edit-test-*.png`. Nur wenn rotes Quadrat und blauer
 Kreis darin wiederzuerkennen sind, ist das Ausgangsbild tatsächlich angekommen.
+
+### Lokales FLUX auf dem Mac (`local-image/`)
+
+`skydown-image-edit` hat zwei Anbieter, beide mit Quellbild: **1.** der lokale Dienst `godai-flux-local`
+(FLUX.2 Klein 4B über mflux, Modell und Python-Laufzeit auf Yotta unter `/Volumes/Yotta/Godai Lokal`) und **2.**
+FreeLLMAPI. Lokal gibt es kein Tageslimit eines Anbieters, und die Referenzfotos verlassen den Mac nicht. Ist der
+Dienst aus, belegt oder Yotta nicht verbunden, nimmt LiteLLM in derselben Anfrage FreeLLMAPI.
+
+- Bindet nur an `127.0.0.1:8765`; der Container erreicht ihn über `host.docker.internal`. Bearer-Token
+  `GODAI_LOCAL_TOKEN` steht nur in `~/.skydown/ai-gateway/.env`.
+- Lädt das Modell bei der ersten Anfrage (gemessen ~44 s inkl. Laden, danach ~40–57 s pro Bild in 512 × 512) und
+  entlädt es nach 10 Minuten Leerlauf. Ein Auftrag zur Zeit; ein zweiter bekommt sofort 503 und geht an FreeLLMAPI.
+- Prompts, Referenzen und Ergebnisse werden nicht gespeichert oder geloggt. Log: `~/Library/Logs/skydown-godai-local.log`.
+
+```bash
+openssl rand -hex 32                      # einmalig als GODAI_LOCAL_TOKEN in ~/.skydown/ai-gateway/.env eintragen
+./scripts/install-runtime.sh              # kopiert local-image/ mit und startet LiteLLM neu
+./local-image/install.sh                  # LaunchAgent com.skydown.godai-local einrichten und starten
+./local-image/install.sh --remove         # LaunchAgent entfernen (Modell auf Yotta bleibt)
+```
+Beim ersten Start fragt macOS, ob der Dienst auf das Wechsellaufwerk Yotta zugreifen darf. Ohne Freigabe startet er
+nicht; Personenbilder laufen dann weiter über FreeLLMAPI.
 
 ## Google AI Studio (deaktiviert)
 

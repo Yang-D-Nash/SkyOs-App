@@ -724,7 +724,7 @@
 "tasks.input.details_hint" = "İsteğe bağlı ayrıntılar";
 "tasks.input.title_hint" = "Görev başlığı (ör. Fatura gönder)";
 "tasks.title" = "Görevler";
-"nav.title.ai" = "AI";
+"nav.title.ai" = "Skydown Godai";
 "nav.title.music" = "Müzik";
 "music.hub.hero.eyebrow.fallback" = "Skydown";
 "music.hub.hero.title.fallback" = "Müzik";
@@ -932,7 +932,7 @@
 
 /* sync_localizations: filled from en */
 "ai.bot.action.share_save" = "Paylaş / kaydet";
-"ai.bot.bubble.assistant" = "Skydown Bot";
+"ai.bot.bubble.assistant" = "Skydown Godai";
 "ai.bot.chip.live" = "Canlı";
 "ai.bot.chip.memory" = "Hafıza";
 "ai.bot.chip.text_mode" = "Metin";

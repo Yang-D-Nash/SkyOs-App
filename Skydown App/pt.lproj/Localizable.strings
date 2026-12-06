@@ -724,7 +724,7 @@
 "tasks.input.details_hint" = "Detalhes opcionais";
 "tasks.input.title_hint" = "Título da tarefa (por exemplo, Enviar fatura)";
 "tasks.title" = "Tarefas";
-"nav.title.ai" = "AI";
+"nav.title.ai" = "Skydown Godai";
 "nav.title.music" = "Música";
 "music.hub.hero.eyebrow.fallback" = "Skydown";
 "music.hub.hero.title.fallback" = "Música";
@@ -932,7 +932,7 @@
 
 /* sync_localizations: filled from en */
 "ai.bot.action.share_save" = "Compartilhar / salvar";
-"ai.bot.bubble.assistant" = "Skydown Bot";
+"ai.bot.bubble.assistant" = "Skydown Godai";
 "ai.bot.chip.live" = "Ao vivo";
 "ai.bot.chip.memory" = "Memória";
 "ai.bot.chip.text_mode" = "Texto";

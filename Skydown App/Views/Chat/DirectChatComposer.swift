@@ -4,8 +4,10 @@ enum DirectChatComposerTokens {
     static let maxUnits = 2000
     static let countdownThreshold = 200
     static let visibleLines = 5
-    static let actionSize: CGFloat = 48
-    static let activitySize: CGFloat = 22
+    static let actionSize: CGFloat = 36
+    static let hitSize: CGFloat = 44
+    static let activitySize: CGFloat = 18
+    static let capsuleRadius: CGFloat = 24
 }
 
 /// Draft presentation only. Sending and account/thread isolation remain in the feature store.
@@ -23,18 +25,15 @@ struct DirectChatComposer: View {
     var body: some View {
         let material = SkydownBrandActionMaterial(accent: AppColors.accent(for: scheme),
             base: AppColors.secondaryBackground(for: scheme), colorScheme: scheme)
+        let fieldShape = RoundedRectangle(cornerRadius: DirectChatComposerTokens.capsuleRadius, style: .continuous)
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .bottom, spacing: 10) {
+            HStack(alignment: .bottom, spacing: 4) {
                 TextField(AppLocalized.text("chat.composer.message", fallback: "Message"), text: $draft, axis: .vertical)
                     .font(AppTypography.body).foregroundStyle(AppColors.text(for: scheme))
-                    .lineLimit(1...DirectChatComposerTokens.visibleLines).padding(12)
+                    .lineLimit(1...DirectChatComposerTokens.visibleLines)
+                    .padding(.leading, 18).padding(.vertical, 13)
                     .focused($focused)
                     .textInputAutocapitalization(.sentences)
-                    .background(AppColors.secondaryBackground(for: scheme), in: RoundedRectangle(cornerRadius: SkydownLayout.sheetHeroRadius))
-                    .overlay(RoundedRectangle(cornerRadius: SkydownLayout.sheetHeroRadius).stroke(
-                        remaining < 0 ? AppColors.error(for: scheme) : AppColors.accent(for: scheme).opacity(focused ? 1 : 0.24),
-                        lineWidth: focused || remaining < 0 ? 2 : 1).allowsHitTesting(false))
-                    .animation(reduceMotion ? nil : SkydownMotion.microInteraction, value: focused)
                     .accessibilityIdentifier("chat.message.draft")
                     .accessibilityLabel(AppLocalized.text("chat.composer.message", fallback: "Message"))
                     .accessibilityHint(remaining < 0 ? AppLocalized.text("chat.composer.too_long", fallback: "Shorten the message before sending.") : "")
@@ -42,25 +41,33 @@ struct DirectChatComposer: View {
                     Group {
                         if sending {
                             SkydownLottieAccent(kind: .pending, tint: material.foreground)
-                        } else { Image(systemName: "arrow.up").font(.title3.weight(.semibold)) }
+                        } else { Image(systemName: "arrow.up").font(.body.weight(.bold)) }
                     }
                     .frame(width: DirectChatComposerTokens.activitySize, height: DirectChatComposerTokens.activitySize)
                     .transition(.identity).transaction { $0.animation = nil }
                     .frame(width: DirectChatComposerTokens.actionSize, height: DirectChatComposerTokens.actionSize)
                     .foregroundStyle(canSend || sending ? material.foreground : AppColors.secondaryText(for: scheme))
-                    .background(canSend || sending ? material.surface : AppColors.secondaryBackground(for: scheme), in: Circle())
-                    .overlay(Circle().stroke(AppColors.accent(for: scheme).opacity(canSend || sending ? 0.5 : 0.12), lineWidth: 1)
-                        .allowsHitTesting(false).accessibilityHidden(true))
+                    .background(canSend || sending ? material.surface : AppColors.secondaryText(for: scheme).opacity(0.14), in: Circle())
+                    .scaleEffect(canSend || sending ? 1 : 0.88)
+                    // Visual disc stays compact; the tap target keeps the 44 pt minimum.
+                    .frame(width: DirectChatComposerTokens.hitSize, height: DirectChatComposerTokens.hitSize)
                     .contentShape(Circle())
-                    .opacity(canSend || sending ? 1 : 0.5)
                 }
                 .buttonStyle(SkydownTactileButtonStyle()).disabled(!canSend)
+                .padding(.trailing, 2).padding(.bottom, 2)
                 .animation(reduceMotion ? nil : SkydownMotion.microInteraction, value: canSend)
                 .animation(reduceMotion ? nil : SkydownMotion.microInteraction, value: sending)
                 .accessibilityLabel(AppLocalized.text(sending ? "chat.composer.sending" : "chat.composer.send",
                     fallback: sending ? "Sending" : "Send message"))
                 .accessibilityIdentifier("chat.message.send")
             }
+            // Floating capsule over the timeline instead of a full-width bar.
+            .skydownGlass(in: fieldShape, interactive: false)
+            .overlay(fieldShape.strokeBorder(
+                remaining < 0 ? AppColors.error(for: scheme) : AppColors.accent(for: scheme).opacity(focused ? 0.45 : 0.14),
+                lineWidth: remaining < 0 ? 1.5 : 0.75).allowsHitTesting(false))
+            .shadow(color: .black.opacity(scheme == .dark ? 0.35 : 0.1), radius: 18, y: 6)
+            .animation(reduceMotion ? nil : SkydownMotion.microInteraction, value: focused)
             if remaining < 0 {
                 Label(AppLocalized.text("chat.composer.too_long", fallback: "Maximum 2,000 characters. Shorten the message before sending."),
                       systemImage: "exclamationmark.circle")
@@ -80,8 +87,6 @@ struct DirectChatComposer: View {
                 .animation(reduceMotion ? nil : SkydownMotion.statusTransition, value: sending)
             }
         }
-        .padding(.horizontal, 12).padding(.vertical, 8)
-        // Leiste wie Systemleisten statt harter schwarzer Kante über dem Verlauf.
-        .background(.bar)
+        .padding(.horizontal, 12).padding(.top, 6).padding(.bottom, 8)
     }
 }

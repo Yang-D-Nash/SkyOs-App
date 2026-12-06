@@ -47,8 +47,10 @@ struct DirectChatConversationView: View {
                 }
                 ForEach(Array(scopedMessages.enumerated()), id: \.element.id) { index, message in
                     DirectChatMessageBubble(message: message, peerName: chat.peer.name,
-                        startsDay: index == 0 || !Calendar.current.isDate(scopedMessages[index - 1].sentAt, inSameDayAs: message.sentAt), highlighted: selectedSearchID == message.id)
-                    .listRowInsets(EdgeInsets(top: 3, leading: 16, bottom: 3, trailing: 16))
+                        startsDay: index == 0 || !Calendar.current.isDate(scopedMessages[index - 1].sentAt, inSameDayAs: message.sentAt), highlighted: selectedSearchID == message.id,
+                        joinsPrevious: DirectChatBubbleGrouping.joins(index > 0 ? scopedMessages[index - 1] : nil, message),
+                        joinsNext: DirectChatBubbleGrouping.joins(message, index + 1 < scopedMessages.count ? scopedMessages[index + 1] : nil))
+                    .listRowInsets(EdgeInsets(top: 1, leading: 14, bottom: 1, trailing: 14))
                     .listRowBackground(Color.clear).listRowSeparator(.hidden)
                     .id(message.id)
                 }
@@ -106,8 +108,10 @@ struct DirectChatConversationView: View {
             ToolbarItem(placement: .principal) {
                 HStack(spacing: 8) {
                     Text(String(chat.peer.name.prefix(1)).uppercased()).font(.subheadline.weight(.semibold))
+                        .foregroundStyle(scheme == .dark ? Color.black : Color.white)
                         .frame(width: 32, height: 32)
-                        .background(AppColors.secondaryBackground(for: scheme), in: Circle())
+                        .background(LinearGradient(colors: [AppColors.accent(for: scheme), AppColors.accentMystic(for: scheme)],
+                            startPoint: .topLeading, endPoint: .bottomTrailing), in: Circle())
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(chat.peer.name).font(.headline).lineLimit(1)

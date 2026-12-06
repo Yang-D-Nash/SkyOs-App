@@ -314,6 +314,8 @@ final class AIChatViewModel: ObservableObject {
     var isHistoryActionBusy: Bool { phase.isBusy || titleStore.state.isPending }
     private var activeRequestContext: InFlightRequestContext?
     private var currentQuotaPlan: UserQuotaPlan = .free
+    /// Presentation tier for the assistant label; derived from the plan, never used for authorization.
+    var godaiTier: AIGodaiTier { AIGodaiTier(plan: currentQuotaPlan) }
 
     private struct InFlightRequestContext: Equatable {
         let requestID: UUID

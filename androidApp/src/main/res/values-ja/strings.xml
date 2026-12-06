@@ -225,7 +225,7 @@
     <string name="profile_support">サポート</string>
     <string name="profile_orders">注文</string>
     <string name="profile_privacy_account">プライバシーとアカウント</string>
-    <string name="ai_topbar_title">AI</string>
+    <string name="ai_topbar_title">Skydown Godai</string>
     <string name="ai_topbar_subtitle">テキストとビジュアルを、落ち着いてサポート。</string>
     <string name="agent_topbar_title">エージェント</string>
     <string name="agent_topbar_subtitle">ブリーフィング、計画、明確な実行。</string>
@@ -1395,7 +1395,7 @@ WhatsApp: %3$s
     <string name="cart_route_callback">お支払い方法はコールバックで案内。</string>
     <string name="cart_route_default">この注文の決済ルート。</string>
     <string name="ai_sessions_title">AIチャット</string>
-    <string name="ai_brand_title">Skydown AI</string>
+    <string name="ai_brand_title">Skydown Godai</string>
     <string name="ai_brand_subtitle">コピー、リリースのアイデア、ビジュアル用プロンプトを、落ち着いたひとつの流れで。</string>
     <string name="ai_chip_live">公開中</string>
     <string name="ai_chip_text">テキスト</string>

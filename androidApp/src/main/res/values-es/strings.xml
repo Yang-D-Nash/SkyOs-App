@@ -225,7 +225,7 @@
     <string name="profile_support">Soporte</string>
     <string name="profile_orders">Pedidos</string>
     <string name="profile_privacy_account">Privacidad y cuenta</string>
-    <string name="ai_topbar_title">AI</string>
+    <string name="ai_topbar_title">Skydown Godai</string>
     <string name="ai_topbar_subtitle">Soporte tranquilo para texto y visuals.</string>
     <string name="agent_topbar_title">Agent</string>
     <string name="agent_topbar_subtitle">Informe, plan y ejecución clara.</string>
@@ -1397,7 +1397,7 @@ Mensaje:
     <string name="cart_route_callback">El método de pago llega por callback.</string>
     <string name="cart_route_default">Ruta de pago para este pedido.</string>
     <string name="ai_sessions_title">Chats de IA</string>
-    <string name="ai_brand_title">Skydown AI</string>
+    <string name="ai_brand_title">Skydown Godai</string>
     <string name="ai_brand_subtitle">Textos, ideas de lanzamiento y prompts visuales en un flujo tranquilo.</string>
     <string name="ai_chip_live">En vivo</string>
     <string name="ai_chip_text">Texto</string>

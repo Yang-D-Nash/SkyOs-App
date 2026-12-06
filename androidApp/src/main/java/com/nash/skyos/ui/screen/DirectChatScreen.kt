@@ -207,14 +207,19 @@ fun DirectChatScreen(viewModel: DirectChatViewModel, onOpenSupport: (String) -> 
                 }
                 else Box(Modifier.weight(1f)) {
                 LazyColumn(state = listState, reverseLayout = true, modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     if (state.messages.isEmpty()) item { DirectChatEmptyConversation(
                         state.busy || (!state.live && state.liveError == null), state.error != null || state.liveError != null) }
-                    items(state.messages.asReversed(), key = { it.id }) { message ->
-                        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    val chronological = state.messages
+                    items(chronological.size, key = { chronological[chronological.lastIndex - it].id }) { reversedIndex ->
+                        val index = chronological.lastIndex - reversedIndex
+                        val message = chronological[index]
+                        Column {
                             if (message.id in dayStarts) DirectChatDaySeparator(message.sentAt,
                                 Modifier.align(Alignment.CenterHorizontally))
-                            DirectChatMessageBubble(message, chat.peer.name, highlighted = selectedSearchId == message.id)
+                            DirectChatMessageBubble(message, chat.peer.name, highlighted = selectedSearchId == message.id,
+                                joinsPrevious = com.nash.skyos.ui.component.DirectChatBubbleGrouping.joins(chronological.getOrNull(index - 1), message),
+                                joinsNext = com.nash.skyos.ui.component.DirectChatBubbleGrouping.joins(message, chronological.getOrNull(index + 1)))
                         }
                     }
                     if (state.messageCursor != null) item {

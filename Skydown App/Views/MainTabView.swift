@@ -1192,7 +1192,7 @@ private struct AIHubView: View {
                 message: membershipToastMessage,
                 style: membershipToastStyle
             )
-            .navigationTitle(AppLocalized.text("nav.title.ai", fallback: "AI"))
+            .navigationTitle(AppLocalized.text("nav.title.ai", fallback: "Skydown Godai"))
             .navigationBarTitleDisplayMode(.inline)
             .skydownNavigationChrome(colorScheme: colorScheme)
             .task(id: membershipObservationKey) {

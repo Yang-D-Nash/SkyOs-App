@@ -102,6 +102,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.layout.offset
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.OpenInFull
+import androidx.compose.material.icons.filled.Download
+import com.nash.skyos.ui.theme.skydownSecondaryBackground
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
@@ -479,8 +488,13 @@ fun AiScreen(
                             },
                             modifier = Modifier.testTag("ai.usage.inline"),
                         ) {
-                            Text(usageSummary(usage), style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                com.nash.skyos.ui.component.AiUsageQuota.remainingFraction(usage.remainingForKind, usage.limitForKind, usage.usageUnit)
+                                    ?.let { com.nash.skyos.ui.component.AiUsageRing(it, usage.warningLevel) }
+                                val percent = com.nash.skyos.ui.component.AiUsageQuota.remainingPercent(usage.remainingForKind, usage.limitForKind, usage.usageUnit)
+                                Text(usageSummary(usage) + (percent?.let { " · $it %" } ?: ""), style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                            }
                         }
                     }
                     com.nash.skyos.ui.component.AiPrivacyHintLine(
@@ -571,6 +585,7 @@ fun AiScreen(
                                 AiMessageBubble(
                                     message = message,
                                     compactLayout = compactLayout,
+                                    tier = uiState.godaiTier,
                                     onSaveImage = requestGeneratedImageSave,
                                     onFeedback = { messageText, type ->
                                         showLocalFeedback(messageText, type)
@@ -1307,26 +1322,22 @@ private fun AiRevenueUsageCard(
             return@SkydownCard
         }
 
-        val used = (usage.limitForKind - usage.remainingForKind).coerceAtLeast(0)
-        val progress = if (usage.limitForKind > 0) {
-            used.toFloat() / usage.limitForKind.toFloat()
-        } else {
-            0f
-        }.coerceIn(0f, 1f)
-
-        LinearUsageBar(
-            progress = progress,
-            isCritical = usage.warningLevel == "critical",
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 8.dp),
-        )
-        Text(
-            text = usageSummary(usage),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f),
-            modifier = Modifier.padding(top = 4.dp),
-        )
+        val fraction = com.nash.skyos.ui.component.AiUsageQuota.remainingFraction(usage.remainingForKind, usage.limitForKind, usage.usageUnit)
+        Row(Modifier.padding(top = 10.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            if (fraction != null) com.nash.skyos.ui.component.AiUsageRing(fraction, usage.warningLevel,
+                size = 64.dp, strokeWidth = 6.dp, showsPercent = true)
+            Column {
+                if (fraction != null) Text("${usage.remainingForKind}", style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Text(
+                    text = usageSummary(usage),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f),
+                    maxLines = 1,
+                )
+            }
+        }
         if (usage.warningLevel != "ok") {
             Text(
                 text = if (usage.warningLevel == "critical") {
@@ -1391,28 +1402,6 @@ private fun AiRevenueUsageCard(
 }
 
 
-
-@Composable
-private fun LinearUsageBar(
-    progress: Float,
-    isCritical: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier = modifier
-            .height(8.dp)
-            .clip(RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)),
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxHeight()
-                .fillMaxWidth(progress)
-                .clip(RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius))
-                .background(if (isCritical) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.tertiary),
-        )
-    }
-}
 
 @Composable
 private fun AiDisabledCard() {
@@ -1650,24 +1639,25 @@ private fun AiReplyCopyAction(message: AiMessage) {
             copied = false
         }
     }
-    TextButton(
-        onClick = {
-            copyAiText(context, "Skydown Bot", message.text)
-            copied = true
-            copyFeedbackGeneration++
-            view.performSkydownHaptic(SkydownHapticKind.Success)
-        },
-        modifier = Modifier.semantics { if (copied) liveRegion = LiveRegionMode.Polite },
-    ) {
-        SkydownAnimatedIcon(
-            if (copied) Icons.Default.Check else Icons.Default.ContentCopy,
-            contentDescription = null,
-            modifier = Modifier.size(16.dp),
-        )
-        Text(
-            if (copied) copiedText else stringResource(R.string.ai_action_copy),
-            modifier = Modifier.padding(start = SkydownUiTokens.stackSpacingMicro),
-        )
+    val label = if (copied) copiedText else stringResource(R.string.ai_action_copy)
+    AiReplyIconAction(label, if (copied) Icons.Default.Check else Icons.Default.ContentCopy,
+        Modifier.semantics { if (copied) liveRegion = LiveRegionMode.Polite }) {
+        copyAiText(context, "Skydown Bot", message.text)
+        copied = true
+        copyFeedbackGeneration++
+        view.performSkydownHaptic(SkydownHapticKind.Success)
+    }
+}
+
+/** Icon-only reply action; the label lives in the long-press tooltip and accessibility (labels never wrap). */
+@Composable
+private fun AiReplyIconAction(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector,
+    modifier: Modifier = Modifier, onClick: () -> Unit) {
+    com.nash.skyos.ui.component.SkydownIconLabelTooltip(label) {
+        androidx.compose.material3.IconButton(onClick = onClick, modifier = modifier.size(40.dp)) {
+            SkydownAnimatedIcon(icon, contentDescription = label, modifier = Modifier.size(17.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 
@@ -1678,6 +1668,7 @@ fun AiMessageBubble(
     compactLayout: Boolean,
     onSaveImage: (ByteArray, String?) -> Unit,
     onFeedback: (String, ToastType) -> Unit,
+    tier: com.nash.skyos.ui.model.AiGodaiTier = com.nash.skyos.ui.model.AiGodaiTier.Chi,
 ) {
     val context = LocalContext.current
     val generatedVisualContentDescription = stringResource(R.string.ai_generated_visual_cd)
@@ -1688,66 +1679,66 @@ fun AiMessageBubble(
     val visualHeroRegistry = remember(message.id) { SkydownHeroRegistry() }
     var showGeneratedVisualViewer by remember(message.id, message.imageBytes) { mutableStateOf(false) }
     val generatedImageBytes = message.imageBytes?.takeIf { it.isNotEmpty() }
-    val bubbleShape = RoundedCornerShape(
-        topStart = SkydownUiTokens.cardCornerRadius,
-        topEnd = SkydownUiTokens.cardCornerRadius,
-        bottomStart = if (isUser) SkydownUiTokens.cardCornerRadius else 18.dp,
-        bottomEnd = if (isUser) 18.dp else SkydownUiTokens.cardCornerRadius,
-    )
-    val bubbleColor = if (isUser) {
-        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.78f)
-    } else {
-        Color.Transparent
-    }
-    val bubbleBorderColor = if (isUser) {
-        MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-    } else {
-        Color.Transparent
-    }
-    val bubbleMaxWidth = if (isUser) 480.dp else 680.dp
+    val scheme = MaterialTheme.colorScheme
+    val dark = scheme.background.luminance() < 0.5f
+    val ownSurface = scheme.primary.compositeOver(scheme.skydownSecondaryBackground().copy(alpha = 1f))
+        .convert(androidx.compose.ui.graphics.colorspace.ColorSpaces.Srgb)
+    val ownInk = if (com.nash.skyos.ui.component.SkydownActionTokens.labelUsesWhite(ownSurface.red, ownSurface.green, ownSurface.blue))
+        Color.White else Color.Black
+    val userShape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomEnd = 7.dp, bottomStart = 22.dp)
+    val visualShape = RoundedCornerShape(20.dp)
+    val largeType = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f
 
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(top = if (isUser) 10.dp else 14.dp,
+            start = if (isUser) (if (largeType) 12.dp else 56.dp) else 0.dp),
         horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start,
     ) {
         Column(
             modifier = Modifier
-                .widthIn(max = bubbleMaxWidth)
-                .fillMaxWidth(if (isUser) 0.9f else 1f)
-                .testTag("ai.message.bubble")
-                .background(bubbleColor, bubbleShape)
-                .border(
-                    width = if (isUser) 1.dp else 0.dp,
-                    color = bubbleBorderColor,
-                    shape = bubbleShape,
-                )
-                .padding(
-                    horizontal = if (isUser) SkydownUiTokens.cardPadding else 0.dp,
-                    vertical = if (compactLayout) 10.dp else 12.dp,
-                ),
+                .widthIn(max = if (isUser) 320.dp else 680.dp)
+                .then(if (isUser) Modifier else Modifier.fillMaxWidth())
+                .testTag("ai.message.bubble"),
+            horizontalAlignment = if (isUser) Alignment.End else Alignment.Start,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(
-                text = if (isUser) stringResource(R.string.ai_user_label_you) else stringResource(R.string.ai_brand_title),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-            )
+            if (!isUser) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.size(22.dp).clip(CircleShape)
+                    .background(Brush.linearGradient(listOf(scheme.primary, scheme.tertiary))),
+                    contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.AutoAwesome, null, Modifier.size(12.dp), tint = if (dark) Color.Black else Color.White)
+                }
+                Row(Modifier.semantics(mergeDescendants = true) {
+                    contentDescription = "${com.nash.skyos.ui.model.AiGodaiTier.systemName} ${tier.label}"
+                }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(tier.label, style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold, color = scheme.onSurfaceVariant, maxLines = 1)
+                    Text(tier.kanji, style = MaterialTheme.typography.labelSmall,
+                        color = scheme.onSurfaceVariant.copy(alpha = 0.6f), maxLines = 1)
+                }
+            }
 
             if (replyActivity.isPlaceholder) {
                 com.nash.skyos.ui.component.AiReplyActivityIndicator(replyActivity,
                     stringResource(R.string.ai_streaming_reply), MaterialTheme.colorScheme.primary)
             } else {
                 if (isUser) {
-                    SelectionContainer {
+                    if (message.text.isNotEmpty()) SelectionContainer {
                         Text(
                             text = message.text,
                             style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.padding(top = 8.dp),
+                            color = ownInk,
+                            modifier = Modifier
+                                .shadow(8.dp, userShape, clip = false, ambientColor = scheme.primary,
+                                    spotColor = scheme.primary.copy(alpha = 0.5f))
+                                .clip(userShape)
+                                .background(ownSurface)
+                                .background(Brush.verticalGradient(0f to Color.White.copy(alpha = if (dark) 0.14f else 0.22f), 0.5f to Color.Transparent))
+                                .padding(horizontal = 15.dp, vertical = 10.dp),
                         )
                     }
                 } else {
-                    com.nash.skyos.ui.component.AiMarkdownText(message.text, Modifier.padding(top = 8.dp))
+                    com.nash.skyos.ui.component.AiMarkdownText(message.text)
                 }
 
                 if (replyActivity == com.nash.skyos.ui.model.AiReplyActivityPresentation.Partial)
@@ -1756,8 +1747,9 @@ fun AiMessageBubble(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = 12.dp)
-                            .height(220.dp)
+                            .height(240.dp)
+                            .shadow(12.dp, visualShape, clip = false)
+                            .clip(visualShape)
                             .skydownHeroSource(SkydownHeroSourceId.aiVisual, visualHeroRegistry)
                             .testTag("ai.message.visual")
                             .clickable { showGeneratedVisualViewer = true }
@@ -1768,40 +1760,9 @@ fun AiMessageBubble(
                         AsyncImage(
                             model = generatedImageBytes,
                             contentDescription = null,
-                            contentScale = ContentScale.Fit,
+                            contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize(),
                         )
-
-                        Row(
-                            modifier = Modifier
-                                .align(Alignment.BottomEnd)
-                                .padding(10.dp)
-                                .clip(RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius))
-                                .background(Color.Black.copy(alpha = 0.58f))
-                                .border(
-                                    width = 1.dp,
-                                    color = Color.White.copy(alpha = 0.24f),
-                                    shape = RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius),
-                                )
-                                .padding(horizontal = 10.dp, vertical = 7.dp),
-                            horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.AutoAwesome,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(14.dp),
-                            )
-                            Text(
-                                text = stringResource(R.string.ai_action_fullscreen),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color.White,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
                     }
                 }
 
@@ -1817,40 +1778,17 @@ fun AiMessageBubble(
                 }
 
                 if (!isUser && !message.isStreaming) {
-                    FlowRow(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 10.dp),
-                        horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
-                        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill),
-                    ) {
+                    Row(Modifier.offset(x = (-8).dp), horizontalArrangement = Arrangement.spacedBy(0.dp)) {
                         AiReplyCopyAction(message)
-
-                        BrandStatusChip(
-                                text = stringResource(R.string.ai_action_share),
-                            accent = MaterialTheme.colorScheme.secondary,
-                            onClick = {
-                                shareAiText(context, "Skydown Bot", message.text)
-                                onFeedback(feedbackShareOpenedText, ToastType.Info)
-                            },
-                        )
-
+                        AiReplyIconAction(stringResource(R.string.ai_action_share), Icons.Default.Share) {
+                            shareAiText(context, "Skydown Bot", message.text)
+                            onFeedback(feedbackShareOpenedText, ToastType.Info)
+                        }
                         if (generatedImageBytes != null) {
-                            BrandStatusChip(
-                                text = stringResource(R.string.ai_action_fullscreen),
-                                accent = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.testTag("ai.message.fullscreen"),
-                                onClick = { showGeneratedVisualViewer = true },
-                            )
-
-                            BrandStatusChip(
-                                text = stringResource(R.string.ai_action_save),
-                                accent = MaterialTheme.colorScheme.tertiary,
-                                modifier = Modifier.testTag("ai.message.save"),
-                                onClick = {
-                                    onSaveImage(generatedImageBytes, message.imageMimeType)
-                                },
-                            )
+                            AiReplyIconAction(stringResource(R.string.ai_action_fullscreen), Icons.Default.OpenInFull,
+                                Modifier.testTag("ai.message.fullscreen")) { showGeneratedVisualViewer = true }
+                            AiReplyIconAction(stringResource(R.string.ai_action_save), Icons.Default.Download,
+                                Modifier.testTag("ai.message.save")) { onSaveImage(generatedImageBytes, message.imageMimeType) }
                         }
                     }
                 }

@@ -36,3 +36,40 @@ struct AIRetryNotice: View {
         )
     }
 }
+
+/// Remaining quota as a ring: full = everything left. Colour shifts with the server warning level.
+struct AIUsageRing: View {
+    let fraction: Double
+    let warningLevel: String
+    let colorScheme: ColorScheme
+    var size: CGFloat = 18
+    var lineWidth: CGFloat = 3
+    var showsPercent = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var tint: Color {
+        switch warningLevel {
+        case "critical": return AppColors.error(for: colorScheme)
+        case "high": return AppColors.accentHighlight(for: colorScheme)
+        default: return AppColors.accent(for: colorScheme)
+        }
+    }
+
+    var body: some View {
+        ZStack {
+            Circle().stroke(AppColors.secondaryText(for: colorScheme).opacity(0.18), lineWidth: lineWidth)
+            Circle().trim(from: 0, to: fraction)
+                .stroke(tint, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+            if showsPercent {
+                Text("\(Int((fraction * 100).rounded(.down))) %")
+                    .font(.system(size: size * 0.24, weight: .bold).monospacedDigit())
+                    .foregroundStyle(AppColors.text(for: colorScheme))
+                    .lineLimit(1).minimumScaleFactor(0.6)
+            }
+        }
+        .frame(width: size, height: size)
+        .animation(reduceMotion ? nil : .spring(response: 0.6, dampingFraction: 0.85), value: fraction)
+        .accessibilityHidden(true)
+    }
+}

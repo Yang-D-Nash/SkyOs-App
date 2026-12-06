@@ -255,7 +255,7 @@
     <string name="profile_support">Unterstützung</string>
     <string name="profile_orders">Bestellungen</string>
     <string name="profile_privacy_account">Datenschutz &amp; Konto</string>
-    <string name="ai_topbar_title">KI</string>
+    <string name="ai_topbar_title">Skydown Godai</string>
     <string name="ai_topbar_subtitle">Ruhige Hilfe für Text und Visuals.</string>
     <string name="agent_topbar_title">Agent</string>
     <string name="agent_topbar_subtitle">Briefing, Plan und klare Umsetzung.</string>
@@ -1587,7 +1587,7 @@ Nachricht:
     <string name="cart_route_callback">Die Zahlungsweise erfolgt per Rückruf.</string>
     <string name="cart_route_default">Zahlungsweg für diese Bestellung.</string>
     <string name="ai_sessions_title">KI-Chats</string>
-    <string name="ai_brand_title">Skydown KI</string>
+    <string name="ai_brand_title">Skydown Godai</string>
     <string name="ai_brand_subtitle">Kopieren, Ideen freisetzen und visuelle Anregungen in einem ruhigen Fluss.</string>
     <string name="ai_chip_live">Aktiv</string>
     <string name="ai_chip_text">Text</string>

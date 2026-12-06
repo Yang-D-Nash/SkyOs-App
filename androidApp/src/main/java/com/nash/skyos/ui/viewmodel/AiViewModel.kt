@@ -97,6 +97,7 @@ class AiViewModel(
                 _uiState.update {
                     it.copy(
                         planLabel = planLabel,
+                        godaiTier = com.nash.skyos.ui.model.AiGodaiTier.from(quotaPlan),
                         selectedLevel = if (it.selectedLevel.isAvailableFor(quotaPlan)) {
                             it.selectedLevel
                         } else {

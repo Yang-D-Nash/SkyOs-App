@@ -724,7 +724,7 @@
 "tasks.input.details_hint" = "オプション詳細";
 "tasks.input.title_hint" = "タスクのタイトル（例：請求書の送付）";
 "tasks.title" = "タスク";
-"nav.title.ai" = "AI";
+"nav.title.ai" = "Skydown Godai";
 "nav.title.music" = "ミュージック";
 "music.hub.hero.eyebrow.fallback" = "Skydown";
 "music.hub.hero.title.fallback" = "ミュージック";
@@ -932,7 +932,7 @@
 
 /* sync_localizations: filled from en */
 "ai.bot.action.share_save" = "共有／保存";
-"ai.bot.bubble.assistant" = "Skydown Bot";
+"ai.bot.bubble.assistant" = "Skydown Godai";
 "ai.bot.chip.live" = "公開中";
 "ai.bot.chip.memory" = "メモリー";
 "ai.bot.chip.text_mode" = "テキスト";

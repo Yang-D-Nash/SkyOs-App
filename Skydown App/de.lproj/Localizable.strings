@@ -1140,7 +1140,7 @@
 "tasks.action.complete" = "Erledigen";
 "common.search" = "Suchen";
 "agent.attachments.default_name" = "Datei";
-"nav.title.ai" = "KI";
+"nav.title.ai" = "Skydown Godai";
 "nav.title.music" = "Musik";
 "music.hub.hero.eyebrow.fallback" = "Skydown";
 "music.hub.hero.title.fallback" = "Musik";
@@ -1224,7 +1224,7 @@
 "ai.visual.fullscreen.title" = "Generiertes Visual";
 "ai.visual.fullscreen.close" = "Schließen";
 "ai.visual.fullscreen.share_save" = "Teilen / sichern";
-"ai.bot.bubble.assistant" = "Skydown Bot";
+"ai.bot.bubble.assistant" = "Skydown Godai";
 "ai.bot.progress.building" = "Skydown Bot baut gerade eine ruhige Antwort auf...";
 "ai.bot.action.share_save" = "Teilen / Speichern";
 "ai.fab.state.working" = "Arbeitet";

@@ -724,7 +724,7 @@
 "tasks.input.details_hint" = "Optionele details";
 "tasks.input.title_hint" = "Titel taak (bijv. factuur verzenden)";
 "tasks.title" = "Taken";
-"nav.title.ai" = "AI";
+"nav.title.ai" = "Skydown Godai";
 "nav.title.music" = "Muziek";
 "music.hub.hero.eyebrow.fallback" = "Skydown";
 "music.hub.hero.title.fallback" = "Muziek";
@@ -932,7 +932,7 @@
 
 /* sync_localizations: filled from en */
 "ai.bot.action.share_save" = "Delen / opslaan";
-"ai.bot.bubble.assistant" = "Skydown Bot";
+"ai.bot.bubble.assistant" = "Skydown Godai";
 "ai.bot.chip.live" = "Live";
 "ai.bot.chip.memory" = "Geheugen";
 "ai.bot.chip.text_mode" = "Tekst";

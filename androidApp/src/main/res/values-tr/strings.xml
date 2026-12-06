@@ -225,7 +225,7 @@
     <string name="profile_support">Destek</string>
     <string name="profile_orders">Siparişler</string>
     <string name="profile_privacy_account">Gizlilik ve hesap</string>
-    <string name="ai_topbar_title">AI</string>
+    <string name="ai_topbar_title">Skydown Godai</string>
     <string name="ai_topbar_subtitle">Metin ve görseller için sakin destek.</string>
     <string name="agent_topbar_title">Agent</string>
     <string name="agent_topbar_subtitle">Özet, plan ve net yürütme.</string>
@@ -1396,7 +1396,7 @@ Mesaj:
     <string name="cart_route_callback">Ödeme yöntemi geri aramayla gelir.</string>
     <string name="cart_route_default">Bu sipariş için ödeme rotası.</string>
     <string name="ai_sessions_title">Yapay zekâ sohbetleri</string>
-    <string name="ai_brand_title">Skydown AI</string>
+    <string name="ai_brand_title">Skydown Godai</string>
     <string name="ai_brand_subtitle">Metin, yayın fikirleri ve görsel istemleri tek bir sakin akışta.</string>
     <string name="ai_chip_live">Canlı</string>
     <string name="ai_chip_text">Metin</string>

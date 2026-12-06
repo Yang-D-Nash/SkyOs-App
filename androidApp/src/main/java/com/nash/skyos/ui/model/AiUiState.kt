@@ -67,6 +67,7 @@ data class AiUiState(
     ),
     val usageSnapshot: AiUsageSnapshot? = null,
     val planLabel: String = "Free",
+    val godaiTier: AiGodaiTier = AiGodaiTier.Chi,
     val lastDecision: AiBotDecision? = null,
     val sessions: List<AiConversationHistorySessionSnapshot> = emptyList(),
     val activeSessionId: String? = null,

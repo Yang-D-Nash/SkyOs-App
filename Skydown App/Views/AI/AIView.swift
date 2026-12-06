@@ -478,13 +478,16 @@ struct AIView: View {
                             } ?? "chat-empty"
 
                             ScrollView {
-                                LazyVStack(alignment: .leading, spacing: SkydownLayout.stackSpacingPill) {
+                                LazyVStack(alignment: .leading, spacing: 6) {
                                     ForEach(viewModel.messages) { message in
                                         AIMessageBubble(
                                             message: message,
-                                            colorScheme: colorScheme
+                                            colorScheme: colorScheme,
+                                            tier: viewModel.godaiTier
                                         )
                                         .id(message.id)
+                                        // New turns rise in softly instead of popping into place.
+                                        .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 10)))
                                     }
 
                                     if !showingPromptComposer {
@@ -496,10 +499,14 @@ struct AIView: View {
                                         .id("chat-end")
                                 }
                                 .padding(.horizontal, contentInset)
-                                .padding(.top, 2)
-                                .padding(.bottom, 6)
+                                .padding(.top, 10)
+                                .padding(.bottom, 10)
+                                .animation(reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.86), value: viewModel.messages.count)
                             }
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            // Soft edges: the conversation fades under header and composer instead of hard-cutting.
+                            .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.035),
+                                .init(color: .black, location: 0.965), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
                             .scrollIndicators(.hidden)
                             .scrollDismissesKeyboard(.interactively)
                             .onScrollGeometryChange(for: Bool.self) { geometry in
@@ -606,12 +613,22 @@ struct AIView: View {
                                 usageSheetSessionIdentity = authManager.currentSessionIdentity
                                 showingUsageDetails = true
                             } label: {
-                                Text(AIUsageQuota.summary(remaining: usage.remaining, limit: usage.limit,
-                                    unit: usage.unit, period: usage.period,
-                                    legacyWord: AppLocalized.text("ai.membership.available", fallback: "available")))
-                                    .font(.inter(.caption))
-                                    .foregroundStyle(AppColors.secondaryText(for: colorScheme))
-                                    .frame(minHeight: 44)
+                                HStack(spacing: 8) {
+                                    if let fraction = AIUsageQuota.remainingFraction(remaining: usage.remaining, limit: usage.limit, unit: usage.unit) {
+                                        AIUsageRing(fraction: fraction, warningLevel: usage.warningLevel, colorScheme: colorScheme)
+                                    }
+                                    Text(AIUsageQuota.summary(remaining: usage.remaining, limit: usage.limit,
+                                        unit: usage.unit, period: usage.period,
+                                        legacyWord: AppLocalized.text("ai.membership.available", fallback: "available")))
+                                        .monospacedDigit()
+                                    if let percent = AIUsageQuota.remainingPercent(remaining: usage.remaining, limit: usage.limit, unit: usage.unit) {
+                                        Text("· \(percent) %").monospacedDigit()
+                                    }
+                                }
+                                .font(.inter(.caption))
+                                .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                                .lineLimit(1).minimumScaleFactor(0.8)
+                                .frame(minHeight: 44)
                             }
                             .buttonStyle(.plain)
                             .accessibilityIdentifier("ai.usage.inline")
@@ -821,11 +838,6 @@ private struct AIRevenueUsageCard: View {
     let usage: AIChatViewModel.RevenueUsageState
     let colorScheme: ColorScheme
 
-    private var progress: Double {
-        guard usage.limit > 0 else { return 0 }
-        return max(0, min(1, Double(usage.limit - usage.remaining) / Double(usage.limit)))
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
             HStack {
@@ -839,11 +851,23 @@ private struct AIRevenueUsageCard: View {
                     .foregroundColor(AppColors.secondaryText(for: colorScheme))
             }
 
-            SkydownPremiumLinearProgress(
-                progress: progress,
-                tint: usage.warningLevel == "critical" ? AppColors.error(for: colorScheme) : AppColors.accent(for: colorScheme),
-                colorScheme: colorScheme
-            )
+            if let fraction = AIUsageQuota.remainingFraction(remaining: usage.remaining, limit: usage.limit, unit: usage.unit) {
+                HStack(spacing: 14) {
+                    AIUsageRing(fraction: fraction, warningLevel: usage.warningLevel, colorScheme: colorScheme,
+                        size: 64, lineWidth: 6, showsPercent: true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("\(usage.remaining)")
+                            .font(.inter(.title2).weight(.bold)).monospacedDigit()
+                            .foregroundStyle(AppColors.text(for: colorScheme))
+                        Text(AIUsageQuota.summary(remaining: usage.remaining, limit: usage.limit, unit: usage.unit, period: usage.period,
+                            legacyWord: AppLocalized.text("ai.membership.available", fallback: "available")))
+                            .font(.inter(.caption)).monospacedDigit()
+                            .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                            .lineLimit(1).minimumScaleFactor(0.8)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
 
             if usage.warningLevel != "ok" {
                 Text(
@@ -1019,6 +1043,7 @@ private struct AIMessageBubble: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let message: AIChatMessage
     let colorScheme: ColorScheme
+    var tier: AIGodaiTier = .chi
     @State private var showingShareSheet = false
     @State private var shareItems: [Any] = []
     @State private var copyFeedbackID: UUID?
@@ -1040,108 +1065,8 @@ private struct AIMessageBubble: View {
     }
 
     var body: some View {
-        HStack {
-            if isUser { Spacer(minLength: dynamicTypeSize.isAccessibilitySize ? 0 : 24) }
-
-            VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-                Text(
-                    isUser
-                        ? AppLocalized.text("agent.bubble.user", fallback: "You")
-                        : AppLocalized.text("ai.bot.bubble.assistant", fallback: "Skydown Bot")
-                )
-                    .font(AppTypography.sectionEyebrow)
-                    .foregroundColor(AppColors.secondaryText(for: colorScheme))
-
-                if replyActivity.isPlaceholder {
-                    AIReplyActivityIndicator(activity: replyActivity,
-                        waitingText: AppLocalized.text("ai.bot.progress.building", fallback: "Skydown Bot is drafting a calm answer…"),
-                        accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme)
-                } else {
-                    if isUser {
-                        Text(message.text)
-                            .font(AppTypography.body)
-                            .foregroundColor(AppColors.text(for: colorScheme))
-                            .textSelection(.enabled)
-                    } else {
-                        AIMarkdownText(text: message.text, colorScheme: colorScheme)
-                    }
-
-                    if replyActivity == .partial {
-                        AIReplyActivityIndicator(activity: replyActivity, waitingText: "",
-                            accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme)
-                    }
-
-                    if let image = generatedImage {
-                        Button {
-                            SkydownHeroFeedback.open()
-                            showingImageViewer = true
-                        } label: {
-                            ZStack(alignment: .bottomTrailing) {
-                                Image(uiImage: image)
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(maxWidth: .infinity)
-                                    .frame(maxHeight: 320)
-
-                                SkydownPremiumIconSurface(
-                                    systemImage: "arrow.up.left.and.arrow.down.right",
-                                    tint: .white,
-                                    colorScheme: colorScheme,
-                                    size: SkydownLayout.iconActionCompactSurfaceSize,
-                                    iconSize: 13
-                                )
-                                .padding(10)
-                            }
-                        }
-                        .buttonStyle(.plain)
-                        .skydownHeroSource(SkydownHeroSourceID.aiVisual, in: visualHeroNamespace)
-                        .accessibilityLabel(AppLocalized.text("ai.visual.fullscreen.open", fallback: "Open large"))
-                        .padding(.top, 4)
-                    }
-
-                    if !isUser && !message.isStreaming {
-                        let actions = dynamicTypeSize.isAccessibilitySize
-                            ? AnyLayout(VStackLayout(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro))
-                            : AnyLayout(HStackLayout(spacing: SkydownLayout.stackSpacingMicro))
-                        actions {
-                            copyAction
-
-                            SkydownBrandActionButton(
-                                title: AppLocalized.text("ai.bot.action.share_save", fallback: "Share / save"),
-                                systemImage: "square.and.arrow.up",
-                                accent: AppColors.accentMystic(for: colorScheme),
-                                colorScheme: colorScheme,
-                                role: .muted,
-                                font: .inter(.caption).weight(.semibold),
-                                cornerRadius: SkydownLayout.tightRadius,
-                                verticalPadding: 8,
-                                expandToFullWidth: false,
-                                action: {
-                                    shareItems = sharePayload()
-                                    showingShareSheet = true
-                                }
-                            )
-                        }
-                        .padding(.top, 8)
-                    }
-                }
-            }
-            .padding(.horizontal, isUser ? SkydownLayout.cardPadding : 0)
-            .padding(.vertical, SkydownLayout.stackSpacingRelaxed)
-            .frame(maxWidth: isUser ? 480 : 680, alignment: .leading)
-            .background {
-                bubbleBackground
-                    .clipShape(RoundedRectangle(cornerRadius: SkydownLayout.sheetHeroRadius, style: .continuous))
-            }
-            .overlay(
-                RoundedRectangle(cornerRadius: SkydownLayout.sheetHeroRadius, style: .continuous)
-                    .stroke(
-                        isUser ? AppColors.secondaryText(for: colorScheme).opacity(0.14) : Color.clear,
-                        lineWidth: 1
-                    )
-            )
-
-            if !isUser { Spacer(minLength: 0) }
+        Group {
+            if isUser { userMessage } else { assistantMessage }
         }
         .sheet(isPresented: $showingShareSheet) {
             AIShareSheet(activityItems: shareItems)
@@ -1158,27 +1083,152 @@ private struct AIMessageBubble: View {
         }
     }
 
+    /// Own prompt: compact accent bubble that hugs its text, no name label (Owner 06.12.2026: Chat weniger kastig).
+    private var userMessage: some View {
+        let material = SkydownBrandActionMaterial(accent: AppColors.accent(for: colorScheme),
+            base: AppColors.secondaryBackground(for: colorScheme), colorScheme: colorScheme)
+        let shape = UnevenRoundedRectangle(topLeadingRadius: 22, bottomLeadingRadius: 22,
+            bottomTrailingRadius: 7, topTrailingRadius: 22, style: .continuous)
+        return HStack(spacing: 0) {
+            Spacer(minLength: dynamicTypeSize.isAccessibilitySize ? 12 : 56)
+            VStack(alignment: .trailing, spacing: 6) {
+                if let image = generatedImage { visual(image) }
+                if !message.text.isEmpty {
+                    Text(message.text)
+                        .font(AppTypography.body)
+                        .foregroundStyle(material.foreground)
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 15).padding(.vertical, 10)
+                        .background {
+                            shape.fill(material.surface)
+                                .overlay(shape.fill(LinearGradient(colors: [.white.opacity(colorScheme == .dark ? 0.14 : 0.22), .clear],
+                                    startPoint: .top, endPoint: .center)))
+                                .shadow(color: AppColors.accent(for: colorScheme).opacity(colorScheme == .dark ? 0.28 : 0.18), radius: 10, y: 4)
+                        }
+                        .accessibilityLabel("\(AppLocalized.text("agent.bubble.user", fallback: "You")): \(message.text)")
+                }
+            }
+            .frame(maxWidth: 320, alignment: .trailing)
+        }
+        .padding(.top, 10)
+    }
+
+    /// Assistant reply: open text on the timeline with a small identity mark and quiet icon actions.
+    private var assistantMessage: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Image(systemName: "sparkles")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(colorScheme == .dark ? Color.black : Color.white)
+                    .frame(width: 22, height: 22)
+                    .background(LinearGradient(colors: [AppColors.accent(for: colorScheme), AppColors.accentMystic(for: colorScheme)],
+                        startPoint: .topLeading, endPoint: .bottomTrailing), in: Circle())
+                    .accessibilityHidden(true)
+                HStack(spacing: 5) {
+                    Text(tier.name)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                    Text(tier.kanji)
+                        .font(.caption2)
+                        .foregroundStyle(AppColors.secondaryText(for: colorScheme).opacity(0.6))
+                        .accessibilityHidden(true)
+                }
+                .lineLimit(1)
+                .accessibilityLabel("\(AIGodaiTier.systemName) \(tier.name)")
+            }
+            if replyActivity.isPlaceholder {
+                AIReplyActivityIndicator(activity: replyActivity,
+                    waitingText: AppLocalized.text("ai.bot.progress.building", fallback: "Skydown Bot is drafting a calm answer…"),
+                    accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme)
+            } else {
+                AIMarkdownText(text: message.text, colorScheme: colorScheme)
+                    .contextMenu {
+                        Button(AppLocalized.text("agent.bubble.copy", fallback: "Copy"), systemImage: "doc.on.doc") {
+                            UIPasteboard.general.string = message.text
+                            SkydownHaptics.notification(.success)
+                        }
+                        Button(AppLocalized.text("ai.bot.action.share_save", fallback: "Share / save"), systemImage: "square.and.arrow.up") {
+                            shareItems = sharePayload()
+                            showingShareSheet = true
+                        }
+                    }
+                if replyActivity == .partial {
+                    AIReplyActivityIndicator(activity: replyActivity, waitingText: "",
+                        accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme)
+                }
+                if let image = generatedImage { visual(image).padding(.top, 2) }
+                if !message.isStreaming {
+                    HStack(spacing: 2) {
+                        copyAction
+                        replyIconAction(systemImage: "square.and.arrow.up",
+                            title: AppLocalized.text("ai.bot.action.share_save", fallback: "Share / save")) {
+                            shareItems = sharePayload()
+                            showingShareSheet = true
+                        }
+                    }
+                    .padding(.leading, -8)
+                }
+            }
+        }
+        .frame(maxWidth: 680, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 14)
+    }
+
+    private func visual(_ image: UIImage) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+        return Button {
+            SkydownHeroFeedback.open()
+            showingImageViewer = true
+        } label: {
+            ZStack(alignment: .bottomTrailing) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxHeight: 340)
+                    .clipShape(shape)
+                    .overlay(shape.strokeBorder(.white.opacity(0.08), lineWidth: 0.5))
+                SkydownPremiumIconSurface(
+                    systemImage: "arrow.up.left.and.arrow.down.right",
+                    tint: .white,
+                    colorScheme: colorScheme,
+                    size: SkydownLayout.iconActionCompactSurfaceSize,
+                    iconSize: 13
+                )
+                .padding(10)
+            }
+            .shadow(color: .black.opacity(colorScheme == .dark ? 0.35 : 0.12), radius: 16, y: 6)
+        }
+        .buttonStyle(.plain)
+        .skydownHeroSource(SkydownHeroSourceID.aiVisual, in: visualHeroNamespace)
+        .accessibilityLabel(AppLocalized.text("ai.visual.fullscreen.open", fallback: "Open large"))
+    }
+
+    /// Icon-only reply action; the label lives in accessibility and the long-press tooltip (labels never wrap).
+    private func replyIconAction(systemImage: String, title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                .frame(width: 36, height: 36)
+                .contentShape(Circle())
+        }
+        .buttonStyle(SkydownTactileButtonStyle())
+        .help(title)
+        .accessibilityLabel(title)
+    }
+
     private var copyAction: some View {
         let copyTitle = AppLocalized.text("agent.bubble.copy", fallback: "Copy")
         let copiedTitle = AppLocalized.text("agent.bubble.copied", fallback: "Copied")
         let copied = copyFeedbackID != nil
-        return SkydownBrandActionButton(
-            title: copied ? copiedTitle : copyTitle,
-            systemImage: copied ? "checkmark" : "doc.on.doc",
-            accent: AppColors.accent(for: colorScheme),
-            colorScheme: colorScheme,
-            role: .muted,
-            font: .inter(.caption).weight(.semibold),
-            cornerRadius: SkydownLayout.tightRadius,
-            verticalPadding: 8,
-            expandToFullWidth: false,
-            action: {
-                UIPasteboard.general.string = message.text
-                copyFeedbackID = UUID()
-                SkydownHaptics.notification(.success)
-                SkydownHaptics.announce(copiedTitle)
-            }
-        )
+        return replyIconAction(systemImage: copied ? "checkmark" : "doc.on.doc", title: copied ? copiedTitle : copyTitle) {
+            UIPasteboard.general.string = message.text
+            copyFeedbackID = UUID()
+            SkydownHaptics.notification(.success)
+            SkydownHaptics.announce(copiedTitle)
+        }
         .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
         .animation(reduceMotion ? nil : SkydownMotion.microInteraction, value: copied)
         .task(id: copyFeedbackID) {
@@ -1190,10 +1240,6 @@ private struct AIMessageBubble: View {
             } catch { return }
         }
         .onDisappear { copyFeedbackID = nil }
-    }
-
-    private var bubbleBackground: some View {
-        isUser ? AppColors.secondaryBackground(for: colorScheme) : Color.clear
     }
 
     private func sharePayload() -> [Any] {

@@ -225,7 +225,7 @@
     <string name="profile_support">Assistenza</string>
     <string name="profile_orders">Ordini</string>
     <string name="profile_privacy_account">Privacy e account</string>
-    <string name="ai_topbar_title">AI</string>
+    <string name="ai_topbar_title">Skydown Godai</string>
     <string name="ai_topbar_subtitle">Supporto sereno per testi e visual.</string>
     <string name="agent_topbar_title">Agent</string>
     <string name="agent_topbar_subtitle">Briefing, piano ed esecuzione chiara.</string>
@@ -1397,7 +1397,7 @@ Messaggio:
     <string name="cart_route_callback">Il metodo di pagamento segue via callback.</string>
     <string name="cart_route_default">Percorso di pagamento per questo ordine.</string>
     <string name="ai_sessions_title">Chat IA</string>
-    <string name="ai_brand_title">Skydown AI</string>
+    <string name="ai_brand_title">Skydown Godai</string>
     <string name="ai_brand_subtitle">Testi, idee per le uscite e prompt visivi in un unico flusso sereno.</string>
     <string name="ai_chip_live">Live</string>
     <string name="ai_chip_text">Testo</string>

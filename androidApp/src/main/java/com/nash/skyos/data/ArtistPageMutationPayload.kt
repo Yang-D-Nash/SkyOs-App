@@ -32,6 +32,15 @@ internal object ArtistPageMutationPayload {
             "createdAt" to created, "updatedAt" to FieldValue.serverTimestamp(),
         ) + if (catalogNames != null) mapOf("catalogArtistNames" to catalogNames) else emptyMap()
     }
+    /** Same field list as `validArtistPagePayload` in firestore.rules. iOS: `ArtistPageMutationPayload.allowedKeys`. */
+    val allowedKeys: Set<String> = setOf(
+        "slug", "brand", "artistName", "catalogArtistNames", "tagline", "bio", "profileImageURL",
+        "heroImageURL", "heroVideoURL", "instagramURL", "spotifyURL", "youtubeURL", "studioPriceList",
+        "editorUids", "createdAt", "updatedAt",
+    )
+    /** A merge write keeps unknown legacy fields and `hasOnly` rejects the save, so delete them. */
+    fun removingLegacyFields(payload: Map<String, Any?>, existing: Map<String, Any?>?): Map<String, Any?> =
+        payload + (existing?.keys.orEmpty() - allowedKeys).associateWith { FieldValue.delete() }
     fun mirrorID(page: ArtistPageUi): String? {
         if (page.brand != ArtistPageBrand.Nicma) return null
         return when (page.mutationVersion?.source?.id ?: page.slug) {

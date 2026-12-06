@@ -30,6 +30,21 @@ enum ArtistPageMutationPayload {
         return payload
     }
 
+    /// Same field list as `validArtistPagePayload` in firestore.rules. A merge write keeps every other
+    /// field, and `hasOnly` then rejects the whole save. Android: `ArtistPageMutationPayload.allowedKeys`.
+    static let allowedKeys: Set<String> = [
+        "slug", "brand", "artistName", "catalogArtistNames", "tagline", "bio", "profileImageURL",
+        "heroImageURL", "heroVideoURL", "instagramURL", "spotifyURL", "youtubeURL", "studioPriceList",
+        "editorUids", "createdAt", "updatedAt"
+    ]
+
+    /// Deletes legacy fields (e.g. `instagram`, `instagramUrl`) that the rules no longer allow.
+    static func removingLegacyFields(_ payload: [String: Any], existing: [String: Any]?) -> [String: Any] {
+        var result = payload
+        for key in (existing ?? [:]).keys where !allowedKeys.contains(key) { result[key] = FieldValue.delete() }
+        return result
+    }
+
     static func mirrorID(for page: ArtistPage) -> String? {
         guard page.brand == .nicma else { return nil }
         switch page.mutationVersion?.source.id ?? page.id {

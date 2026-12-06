@@ -62,15 +62,20 @@ private class FirestoreArtistPageMutationPort(
     val destinationID: String? = null, val payload: Map<String, Any?> = emptyMap(),
     val mirrorID: String? = null, val mirrorPayload: Map<String, Any?> = emptyMap(),
 ) : ArtistPageMutationPort {
+    /** Fields read inside this transaction, so legacy fields can be removed on write. */
+    private val storedData = mutableMapOf<String, Map<String, Any?>?>()
     override fun read(id: String): ArtistPageMutationDocument {
         check()
         val document = transaction.get(collection.document(id))
         check()
+        storedData[id] = document.data
         val desired = if (id == destinationID) payload else if (id == mirrorID) mirrorPayload else emptyMap()
         return ArtistPageMutationDocument(document.exists(), ArtistPageDocumentFingerprint.token(document.data),
             desired.isNotEmpty() && ArtistPageDocumentFingerprint.matches(document.data, desired))
     }
-    override fun writeDestination(id: String) { check(); transaction.set(collection.document(id), payload, SetOptions.merge()) }
-    override fun writeMirror(id: String) { check(); transaction.update(collection.document(id), mirrorPayload) }
+    override fun writeDestination(id: String) { check(); transaction.set(collection.document(id),
+        ArtistPageMutationPayload.removingLegacyFields(payload, storedData[id]), SetOptions.merge()) }
+    override fun writeMirror(id: String) { check(); transaction.update(collection.document(id),
+        ArtistPageMutationPayload.removingLegacyFields(mirrorPayload, storedData[id])) }
     override fun remove(id: String) { check(); transaction.delete(collection.document(id)) }
 }

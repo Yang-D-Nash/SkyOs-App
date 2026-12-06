@@ -72,6 +72,8 @@ private final class FirestoreArtistPageMutationPort: ArtistPageMutationPort {
     let payload: [String: Any]
     let mirrorID: String?
     let mirrorPayload: [String: Any]
+    /// Fields read inside this transaction, so legacy fields can be removed on write.
+    private var storedData: [String: [String: Any]] = [:]
 
     init(transaction: Transaction, collection: CollectionReference, lease: ArtistPageMutationLease,
          destinationID: String? = nil, payload: [String: Any] = [:], mirrorID: String? = nil, mirrorPayload: [String: Any] = [:]) {
@@ -83,15 +85,18 @@ private final class FirestoreArtistPageMutationPort: ArtistPageMutationPort {
         try lease.check()
         let document = try transaction.getDocument(collection.document(id))
         try lease.check()
+        storedData[id] = document.data()
         let desired = id == destinationID ? payload : (id == mirrorID ? mirrorPayload : [:])
         return .init(exists: document.exists, fingerprint: ArtistPageDocumentFingerprint.token(document.data()),
                      matchesDesired: !desired.isEmpty && ArtistPageDocumentFingerprint.matches(document.data(), desired: desired))
     }
     func writeDestination(_ id: String) throws {
-        try lease.check(); transaction.setData(payload, forDocument: collection.document(id), merge: true)
+        try lease.check(); transaction.setData(ArtistPageMutationPayload.removingLegacyFields(payload, existing: storedData[id]),
+                                               forDocument: collection.document(id), merge: true)
     }
     func writeMirror(_ id: String) throws {
-        try lease.check(); transaction.updateData(mirrorPayload, forDocument: collection.document(id))
+        try lease.check(); transaction.updateData(ArtistPageMutationPayload.removingLegacyFields(mirrorPayload, existing: storedData[id]),
+                                                  forDocument: collection.document(id))
     }
     func remove(_ id: String) throws {
         try lease.check(); transaction.deleteDocument(collection.document(id))

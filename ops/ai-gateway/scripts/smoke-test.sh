@@ -17,7 +17,7 @@ bad()  { echo "  FEHL $*"; FAIL=$((FAIL+1)); }
 
 # Kurzlebiger Testschlüssel mit denselben Rechten wie der App-Schlüssel (Budget 0 $).
 KEY="$(curl -fsS "$URL/key/generate" -H "Authorization: Bearer $LITELLM_MASTER_KEY" -H "Content-Type: application/json" \
-  -d '{"key_alias":"skydown-smoketest","max_budget":0,"duration":"1h","models":["skydown-chat","skydown-chat-groq","skydown-chat-cloudflare","skydown-image","skydown-image-edit","skydown-image-cloudflare","skydown-image-pollinations","paid-test-model"]}' \
+  -d '{"key_alias":"skydown-smoketest","max_budget":0,"duration":"1h","models":["skydown-chat","skydown-chat-groq","skydown-chat-cloudflare","skydown-image","skydown-image-edit","skydown-image-edit-freellm","skydown-image-cloudflare","skydown-image-pollinations","paid-test-model"]}' \
   | python3 -c 'import json,sys;print(json.load(sys.stdin)["key"])')" || { echo "Testschlüssel konnte nicht erzeugt werden (läuft das Gateway?)"; exit 1; }
 cleanup() {
   curl -fsS "$URL/key/delete" -H "Authorization: Bearer $LITELLM_MASTER_KEY" -H "Content-Type: application/json" \

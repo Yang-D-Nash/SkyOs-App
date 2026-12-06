@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 set -a; . ./.env; set +a
 URL="http://127.0.0.1:${LITELLM_PORT:-4000}"
-MODELS='["skydown-chat","skydown-chat-groq","skydown-chat-cloudflare","skydown-image","skydown-image-edit","skydown-image-cloudflare","skydown-image-pollinations"]'
+MODELS='["skydown-chat","skydown-chat-groq","skydown-chat-cloudflare","skydown-image","skydown-image-edit","skydown-image-edit-freellm","skydown-image-cloudflare","skydown-image-pollinations"]'
 LIST="$(curl -fsS "$URL/key/list?key_alias=skydown-functions&return_full_object=true" -H "Authorization: Bearer $LITELLM_MASTER_KEY")"
 TOKENS="$(LIST="$LIST" python3 -c '
 import json, os

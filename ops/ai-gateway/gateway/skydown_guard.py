@@ -5,7 +5,7 @@ Läuft vor jedem KI-Aufruf (async_pre_call_hook) und vor jedem einzelnen Anbiete
 
 1. Login-Pflicht: ohne Nutzer-ID ("user"-Feld, Firebase-UID) keine KI.
 2. Harte 0-$-Sperre: Modellgruppen samt Fallbacks müssen ausdrücklich 0 $ kosten, sonst 403.
-   Personenbilder: Quellbild ("image") nur über skydown-image-edit, dort Pflicht und ohne Fallbacks.
+   Personenbilder: Quellbild ("image") nur über skydown-image-edit, dort Pflicht; Ersatz nur Gruppen mit Quellbild-Support.
 3. Limits pro Nutzer aus limits.yaml (Tag: Chat/Bilder, Minute: alle Anfragen), Admin-IDs ausgenommen.
    Zähler liegen in Postgres (überleben Neustarts, atomar per INSERT … ON CONFLICT).
 4. Kontingent schonen: Verlauf kürzen, max_tokens begrenzen.
@@ -35,7 +35,7 @@ log = logging.getLogger("skydown_guard")
 _USER_ID = re.compile(r"^[A-Za-z0-9_.:-]{1,128}$")
 _TABLE = "skydown_usage_counter"
 _IMAGE_CALL_TYPES = {"image_generation", "aimage_generation"}
-# Personenbilder: nur dieser Alias darf ein Quellbild ("image") weitergeben, und nur ohne Fallback-Kette.
+# Personenbilder: nur dieser Alias nimmt ein Quellbild ("image") an; Ersatzgruppen nur mit Quellbild-Support.
 _EDIT_GROUP = "skydown-image-edit"
 _DEFAULT_LIMITS: dict[str, Any] = {
     "timezone": "Europe/Berlin",
@@ -146,14 +146,27 @@ class SkydownGuard(CustomLogger):
                                 "Dieses KI-Modell ist nicht kostenlos und deshalb gesperrt.")
 
     # ---------- Personenbilder: nie Text-zu-Bild-Ersatz ----------
+    def _edit_chain_only(self, group: str) -> bool:
+        """Jede Gruppe der Kette existiert und besteht nur aus Deployments mit skydown_image_edit: true."""
+        router = self._router()
+        for name in self._group_chain(group):
+            deployments = [d for d in (getattr(router, "model_list", None) or []) if d.get("model_name") == name]
+            if not deployments:
+                return False
+            for deployment in deployments:
+                info = deployment.get("model_info")
+                if not (isinstance(info, dict) and info.get("skydown_image_edit") is True):
+                    return False
+        return True
+
     def _assert_edit_route(self, group, data: dict) -> None:
         extra = data.get("extra_body")
         has_image = bool(data.get("image")) or (isinstance(extra, dict) and bool(extra.get("image")))
         if group == _EDIT_GROUP:
             if not has_image:
                 raise _deny(400, "image_required", "Für die Bildbearbeitung fehlt das Referenzbild.")
-            if len(self._group_chain(group)) != 1:
-                log.error("Edit group %s must not have fallbacks", group)
+            if not self._edit_chain_only(group):
+                log.error("Edit group %s has a fallback without source-image support", group)
                 raise _deny(403, "edit_fallback_forbidden",
                             "Die Bildbearbeitung ist falsch eingerichtet und deshalb gesperrt.")
         elif has_image:

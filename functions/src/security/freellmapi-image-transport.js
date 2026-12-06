@@ -11,6 +11,8 @@ const MAX_PROMPT_CHARS = 4000;
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const MAX_SOURCE_DATA_URL_CHARS = 8 * 1024 * 1024;
 const TIMEOUT_MS = 100000;
+// Personenbilder (lokales FLUX auf dem Mac, dahinter Ersatz) dürfen länger brauchen; die Callable hat 120 s.
+const MAX_TIMEOUT_MS = 110000;
 
 function sniffMime(buffer, fallback = "image/png") {
   if (buffer.length > 3 && buffer[0] === 0xff && buffer[1] === 0xd8) return "image/jpeg";
@@ -20,7 +22,7 @@ function sniffMime(buffer, fallback = "image/png") {
 }
 
 async function generateFreeLlmImage({baseUrl, apiKey, prompt, model = "auto", user = "", unlimited = false,
-  image = null, fetchImpl = fetch}) {
+  image = null, timeoutMs = TIMEOUT_MS, fetchImpl = fetch}) {
   const base = normalizedBaseUrl(baseUrl);
   if (!base) throw new Error("freellm_image_base_url_invalid");
   if (typeof apiKey !== "string" || !apiKey.trim()) throw new Error("freellm_image_credentials_missing");
@@ -29,7 +31,8 @@ async function generateFreeLlmImage({baseUrl, apiKey, prompt, model = "auto", us
       image.length > MAX_SOURCE_DATA_URL_CHARS)) throw new Error("freellm_image_source_invalid");
   const gatewayUser = typeof user === "string" ? user.trim() : "";
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const limit = Number.isFinite(timeoutMs) ? Math.min(Math.max(timeoutMs, 1000), MAX_TIMEOUT_MS) : TIMEOUT_MS;
+  const timer = setTimeout(() => controller.abort(), limit);
   try {
     const response = await fetchImpl(`${base}/images/generations`, {method: "POST", signal: controller.signal,
       headers: {"Authorization": `Bearer ${apiKey.trim()}`, "Content-Type": "application/json"},

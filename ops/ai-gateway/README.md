@@ -193,7 +193,7 @@ Key im Frontend steht. Testnutzer und Testschlüssel werden danach entfernt.
 Für die Personen-Auswahl der Bild-KI schickt `generateAiVisual` das freigegebene Referenzbild plus Szene an den Alias
 `skydown-image-edit`. FreeLLMAPI leitet Anfragen mit `image` nur an Anbieter, die ein Ausgangsbild annehmen. Der Alias hat
 keine Fallbacks; `skydown_guard.py` lehnt ein Bild auf anderen Modellen (`image_edit_route_required`), einen Aufruf ohne
-Bild (`image_required`) und jede Fallback-Kette (`edit_fallback_forbidden`) ab. So fällt eine Personen-Anfrage nie auf
+Bild (`image_required`) und jede Ersatzgruppe ohne Quellbild-Support (`edit_fallback_forbidden`) ab. So fällt eine Personen-Anfrage nie auf
 Text-zu-Bild zurück.
 
 ```bash
@@ -206,15 +206,16 @@ Kreis darin wiederzuerkennen sind, ist das Ausgangsbild tatsächlich angekommen.
 
 ### Lokales FLUX auf dem Mac (`local-image/`)
 
-`skydown-image-edit` hat zwei Anbieter, beide mit Quellbild: **1.** der lokale Dienst `godai-flux-local`
-(FLUX.2 Klein 4B über mflux, Modell und Python-Laufzeit auf Yotta unter `/Volumes/Yotta/Godai Lokal`) und **2.**
-FreeLLMAPI. Lokal gibt es kein Tageslimit eines Anbieters, und die Referenzfotos verlassen den Mac nicht. Ist der
+`skydown-image-edit` läuft zuerst über den lokalen Dienst `godai-flux-local`
+(FLUX.2 Klein 4B über mflux, Modell und Python-Laufzeit auf Yotta unter `/Volumes/Yotta/Godai Lokal`),
+als Ersatz über `skydown-image-edit-freellm` (FreeLLMAPI, nur Anbieter mit Quellbild). Lokal gibt es kein Tageslimit eines Anbieters, und die Referenzfotos verlassen den Mac nicht. Ist der
 Dienst aus, belegt oder Yotta nicht verbunden, nimmt LiteLLM in derselben Anfrage FreeLLMAPI.
 
 - Bindet nur an `127.0.0.1:8765`; der Container erreicht ihn über `host.docker.internal`. Bearer-Token
   `GODAI_LOCAL_TOKEN` steht nur in `~/.skydown/ai-gateway/.env`.
-- Lädt das Modell bei der ersten Anfrage (gemessen ~44 s inkl. Laden, danach ~40–57 s pro Bild in 512 × 512) und
-  entlädt es nach 10 Minuten Leerlauf. Ein Auftrag zur Zeit; ein zweiter bekommt sofort 503 und geht an FreeLLMAPI.
+- Lädt das Modell pro Auftrag frisch (~4 s) und entlädt es danach sofort; gemessen ~44 s pro Bild in 512 × 512. Ein
+  dauerhaft geladenes Modell wurde auf dem 16-GB-Mac ausgelagert und brauchte ~100 s. LiteLLM wartet höchstens 55 s auf den lokalen Dienst (Budget der Function: 100 s);
+  bei voll ausgelastetem Mac (viel Swap) übernimmt deshalb häufiger FreeLLMAPI. Ein Auftrag zur Zeit; ein zweiter bekommt sofort 503 und geht an FreeLLMAPI.
 - Prompts, Referenzen und Ergebnisse werden nicht gespeichert oder geloggt. Log: `~/Library/Logs/skydown-godai-local.log`.
 
 ```bash

@@ -5,8 +5,9 @@ Nur für den Gateway-Alias skydown-image-edit gedacht; ohne Referenzbild wird ab
 
 - Bindet nur an 127.0.0.1. Der LiteLLM-Container erreicht den Dienst über host.docker.internal (Colima).
 - Bearer-Token Pflicht (GODAI_LOCAL_TOKEN, mindestens 32 Zeichen). Der Token wird nie geloggt.
-- Das Modell wird erst bei der ersten Anfrage geladen und nach GODAI_IDLE_UNLOAD_SECONDS ohne Auftrag wieder
-  entladen. So belegt der Dienst im Leerlauf keinen Arbeitsspeicher (der Mac hat 16 GB, DaVinci läuft parallel).
+- Das Modell (~11 GB) wird pro Auftrag frisch von Yotta geladen (~4 s) und danach sofort entladen
+  (GODAI_IDLE_UNLOAD_SECONDS=0, Standard). Gemessen auf dem 16-GB-Mac: Ein dauerhaft geladenes Modell wird zwischen
+  den Aufträgen ausgelagert und braucht dann ~100 s pro Bild statt ~45 s. Im Leerlauf belegt der Dienst keinen Speicher.
 - Ein Auftrag zur Zeit. Ist der Dienst belegt, antwortet er sofort mit 503. LiteLLM nimmt dann den nächsten
   Personenbild-Anbieter derselben Gruppe (ebenfalls Bildbearbeitung, nie Text-zu-Bild).
 - Prompts, Referenzbilder und Ergebnisse werden weder gespeichert noch geloggt.
@@ -31,7 +32,7 @@ MODEL_DIR = Path(os.environ.get("GODAI_MODEL_DIR", "/Volumes/Yotta/Godai Lokal/M
 PORT = int(os.environ.get("GODAI_LOCAL_PORT", "8765"))
 SIZE = int(os.environ.get("GODAI_IMAGE_SIZE", "512"))
 STEPS = int(os.environ.get("GODAI_STEPS", "4"))
-IDLE_UNLOAD_SECONDS = int(os.environ.get("GODAI_IDLE_UNLOAD_SECONDS", "600"))
+IDLE_UNLOAD_SECONDS = int(os.environ.get("GODAI_IDLE_UNLOAD_SECONDS", "0"))
 TOKEN = os.environ.get("GODAI_LOCAL_TOKEN", "")
 MAX_BODY = 9 * 1024 * 1024
 MAX_PROMPT = 4000
@@ -87,6 +88,8 @@ class ModelHolder:
             return output.getvalue()
         finally:
             self._last_used = time.monotonic()
+            if IDLE_UNLOAD_SECONDS == 0 and self._model is not None:
+                self._unload()
 
     def generate(self, prompt, reference):
         """PNG-Bytes, oder None wenn bereits ein Auftrag läuft."""
@@ -109,7 +112,7 @@ class ModelHolder:
             mx.clear_cache()
         except Exception:  # noqa: BLE001 - Speicherfreigabe ist best effort
             pass
-        print("Modell nach Leerlauf entladen", flush=True)
+        print("Modell entladen", flush=True)
 
     def unload_when_idle(self):
         while True:
@@ -143,7 +146,9 @@ def parse_request(raw):
         if uploaded.width * uploaded.height > Image.MAX_IMAGE_PIXELS:
             raise ValueError
         reference = uploaded.convert("RGB")
-    reference.thumbnail((1024, 1024))
+    # Vorlage nicht größer als das Ergebnis: Eine 1024er-Referenz vervierfacht die Bild-Tokens und kostete auf dem
+    # 16-GB-Mac ~107 s statt ~30 s pro Bild.
+    reference.thumbnail((SIZE, SIZE))
     return prompt.strip(), reference
 
 

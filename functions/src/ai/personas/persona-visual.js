@@ -7,6 +7,10 @@
 // Alle Abhängigkeiten werden hereingereicht (Route, Transport, Fehlerdarstellung).
 const {personaScene, composePersonaEditPrompt, PersonaInputError} = require("./persona-policy");
 
+// Gateway: lokales FLUX (bis 70 s) und danach der FreeLLMAPI-Ersatz. Die Callable läuft 120 s, die Referenz ist
+// beim Aufruf schon geladen; 108 s lassen Luft für Antwort und Kontingent-Buchung.
+const PERSONA_EDIT_TIMEOUT_MS = 108000;
+
 const EDIT_UNAVAILABLE = "Die Bildbearbeitung mit Personen ist gerade nicht erreichbar. " +
   "Bitte später noch einmal versuchen. Bilder ohne Person gehen weiterhin.";
 
@@ -34,7 +38,7 @@ async function runPersonaVisual({prepared, userId, unlimited, generateImage, pre
   try {
     const image = await generateImage({baseUrl: route.baseUrl, apiKey: route.apiKey, model: route.model,
       user: route.viaGateway ? userId : "", unlimited: route.viaGateway && unlimited === true, prompt,
-      image: imageDataUrl});
+      image: imageDataUrl, timeoutMs: PERSONA_EDIT_TIMEOUT_MS});
     return {image, persona};
   } catch (error) {
     logger?.warn?.("Persona image edit failed.", {viaGateway: route.viaGateway, personaId: persona.personaId,
@@ -48,4 +52,5 @@ async function runPersonaVisual({prepared, userId, unlimited, generateImage, pre
 
 const isPersonaError = error => error instanceof PersonaInputError || error instanceof PersonaVisualError;
 
-module.exports = {preparePersonaVisual, runPersonaVisual, PersonaVisualError, isPersonaError, EDIT_UNAVAILABLE};
+module.exports = {preparePersonaVisual, runPersonaVisual, PersonaVisualError, isPersonaError, EDIT_UNAVAILABLE,
+  PERSONA_EDIT_TIMEOUT_MS};

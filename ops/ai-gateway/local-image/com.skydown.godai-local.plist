@@ -10,8 +10,8 @@
   <!-- Fehlt Yotta, beendet sich start.sh; launchd versucht es nach ThrottleInterval erneut. -->
   <key>KeepAlive</key><true/>
   <key>ThrottleInterval</key><integer>120</integer>
-  <key>ProcessType</key><string>Background</string>
-  <key>LowPriorityIO</key><true/>
+  <!-- Kein Background/LowPriorityIO: macOS drosselt sonst das Lesen des Modells von Yotta fast auf null. -->
+  <key>ProcessType</key><string>Standard</string>
   <key>StandardOutPath</key><string>HOME_DIR/Library/Logs/skydown-godai-local.log</string>
   <key>StandardErrorPath</key><string>HOME_DIR/Library/Logs/skydown-godai-local.log</string>
 </dict>

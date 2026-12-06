@@ -63,6 +63,22 @@ enum AIPersonaReferenceKind: String, CaseIterable, Identifiable {
     }
 }
 
+/// Winkel der Referenzfotos. Frontal ist Pflicht (liefert das Vorschaubild); die übrigen verbessern die
+/// Gesichtstreue und kommen auf dem Server zusammen mit frontal auf ein Referenzblatt.
+enum AIPersonaReferenceSlot: String, CaseIterable, Identifiable {
+    case front, left, right, profile, body
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .front: AppLocalized.text("settings.ai_persona.slot.front", fallback: "Frontal (Pflicht)")
+        case .left: AppLocalized.text("settings.ai_persona.slot.left", fallback: "Schräg links")
+        case .right: AppLocalized.text("settings.ai_persona.slot.right", fallback: "Schräg rechts")
+        case .profile: AppLocalized.text("settings.ai_persona.slot.profile", fallback: "Profil (seitlich)")
+        case .body: AppLocalized.text("settings.ai_persona.slot.body", fallback: "Halbkörper")
+        }
+    }
+}
+
 /// Owner-Sicht auf einen Eintrag: App-Profil, Projektcredit und Bildfreigabe getrennt.
 struct AIPersonaRecord: Identifiable, Equatable {
     let id: String
@@ -77,7 +93,9 @@ struct AIPersonaRecord: Identifiable, Equatable {
     var status: AIPersonaStatus
     var archived: Bool
     var ownerNote: String
+    var traits: String
     var hasReference: Bool
+    var referenceSlots: Set<AIPersonaReferenceSlot>
     var approvalBlocker: String?
     var previewData: Data?
 }
@@ -93,6 +111,7 @@ struct AIPersonaDraft: Equatable {
     var referenceKind: AIPersonaReferenceKind = .face
     var audience: AIPersonaAudience = .owner
     var ownerNote = ""
+    var traits = ""
 
     init() {}
 
@@ -107,6 +126,7 @@ struct AIPersonaDraft: Equatable {
         referenceKind = record.referenceKind
         audience = record.audience
         ownerNote = record.ownerNote
+        traits = record.traits
     }
 }
 
@@ -114,8 +134,8 @@ enum AIPersonaManageAction {
     case list
     case seedDrafts
     case upsert(AIPersonaDraft)
-    case uploadReference(personaID: String, revision: Int, reference: Data, preview: Data)
-    case clearReference(personaID: String, revision: Int)
+    case uploadReference(personaID: String, revision: Int, slot: AIPersonaReferenceSlot, reference: Data, preview: Data)
+    case clearReference(personaID: String, revision: Int, slot: AIPersonaReferenceSlot?)
     case setStatus(personaID: String, revision: Int, status: AIPersonaStatus)
     case archive(personaID: String, revision: Int)
 }
@@ -197,16 +217,20 @@ struct FirebaseAIPersonaService: AIPersonaServicing {
                 "action": "upsert", "displayName": draft.displayName, "aliases": draft.aliases,
                 "role": draft.role.rawValue, "creditNote": draft.creditNote,
                 "referenceKind": draft.referenceKind.rawValue, "audience": draft.audience.rawValue,
-                "ownerNote": draft.ownerNote, "artistId": draft.artistID ?? NSNull()
+                "ownerNote": draft.ownerNote, "traits": draft.traits, "artistId": draft.artistID ?? NSNull()
             ]
             if let id = draft.personaID { payload["personaId"] = id }
             if let revision = draft.expectedRevision { payload["expectedRevision"] = revision }
             return payload
-        case .uploadReference(let id, let revision, let reference, let preview):
-            return ["action": "uploadReference", "personaId": id, "expectedRevision": revision,
-                    "referenceBase64": reference.base64EncodedString(), "previewBase64": preview.base64EncodedString()]
-        case .clearReference(let id, let revision):
-            return ["action": "clearReference", "personaId": id, "expectedRevision": revision]
+        case .uploadReference(let id, let revision, let slot, let reference, let preview):
+            var payload: [String: Any] = ["action": "uploadReference", "personaId": id, "expectedRevision": revision,
+                                          "slot": slot.rawValue, "referenceBase64": reference.base64EncodedString()]
+            if slot == .front { payload["previewBase64"] = preview.base64EncodedString() }
+            return payload
+        case .clearReference(let id, let revision, let slot):
+            var payload: [String: Any] = ["action": "clearReference", "personaId": id, "expectedRevision": revision]
+            if let slot { payload["slot"] = slot.rawValue }
+            return payload
         case .setStatus(let id, let revision, let status):
             return ["action": "setStatus", "personaId": id, "expectedRevision": revision, "status": status.rawValue]
         case .archive(let id, let revision):
@@ -229,7 +253,9 @@ struct FirebaseAIPersonaService: AIPersonaServicing {
             status: AIPersonaStatus(rawValue: item["status"] as? String ?? "") ?? .draft,
             archived: item["archived"] as? Bool ?? false,
             ownerNote: item["ownerNote"] as? String ?? "",
+            traits: item["traits"] as? String ?? "",
             hasReference: item["hasReference"] as? Bool ?? false,
+            referenceSlots: Set((item["referenceSlots"] as? [String] ?? []).compactMap(AIPersonaReferenceSlot.init(rawValue:))),
             approvalBlocker: item["approvalBlocker"] as? String,
             previewData: (item["previewBase64"] as? String).flatMap { Data(base64Encoded: $0) }
         )

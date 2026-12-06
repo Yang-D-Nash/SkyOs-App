@@ -56,6 +56,19 @@ enum class AiPersonaReferenceKind(val raw: String, val titleRes: Int) {
     companion object { fun from(raw: String?) = entries.firstOrNull { it.raw == raw } ?: Face }
 }
 
+/**
+ * Winkel der Referenzfotos. Frontal ist Pflicht (liefert das Vorschaubild); die übrigen verbessern die
+ * Gesichtstreue und kommen auf dem Server zusammen mit frontal auf ein Referenzblatt.
+ */
+enum class AiPersonaReferenceSlot(val raw: String, val titleRes: Int) {
+    Front("front", R.string.settings_ai_persona_slot_front),
+    Left("left", R.string.settings_ai_persona_slot_left),
+    Right("right", R.string.settings_ai_persona_slot_right),
+    Profile("profile", R.string.settings_ai_persona_slot_profile),
+    Body("body", R.string.settings_ai_persona_slot_body);
+    companion object { fun from(raw: String?) = entries.firstOrNull { it.raw == raw } }
+}
+
 /** Owner-Sicht: App-Profil, Projektcredit und Bildfreigabe getrennt. */
 data class AiPersonaRecord(
     val id: String,
@@ -70,12 +83,15 @@ data class AiPersonaRecord(
     val status: AiPersonaStatus,
     val archived: Boolean,
     val ownerNote: String,
+    val traits: String,
     val hasReference: Boolean,
+    val referenceSlots: Set<AiPersonaReferenceSlot>,
     val approvalBlocker: String?,
     val previewBytes: ByteArray?,
 ) {
     override fun equals(other: Any?): Boolean = other is AiPersonaRecord && other.id == id && other.revision == revision &&
-        other.hasReference == hasReference && other.status == status && other.archived == archived
+        other.hasReference == hasReference && other.referenceSlots == referenceSlots && other.status == status &&
+        other.archived == archived
     override fun hashCode(): Int = 31 * id.hashCode() + revision
 }
 
@@ -90,12 +106,14 @@ data class AiPersonaDraft(
     val referenceKind: AiPersonaReferenceKind = AiPersonaReferenceKind.Face,
     val audience: AiPersonaAudience = AiPersonaAudience.Owner,
     val ownerNote: String = "",
+    val traits: String = "",
 ) {
     companion object {
         fun from(record: AiPersonaRecord) = AiPersonaDraft(
             personaId = record.id, expectedRevision = record.revision, displayName = record.displayName,
             aliases = record.aliases, artistId = record.artistId, role = record.role, creditNote = record.creditNote,
             referenceKind = record.referenceKind, audience = record.audience, ownerNote = record.ownerNote,
+            traits = record.traits,
         )
     }
 }
@@ -104,8 +122,9 @@ sealed interface AiPersonaAction {
     data object Load : AiPersonaAction
     data object SeedDrafts : AiPersonaAction
     data class Upsert(val draft: AiPersonaDraft) : AiPersonaAction
-    class UploadReference(val personaId: String, val revision: Int, val reference: ByteArray, val preview: ByteArray) : AiPersonaAction
-    data class ClearReference(val personaId: String, val revision: Int) : AiPersonaAction
+    class UploadReference(val personaId: String, val revision: Int, val slot: AiPersonaReferenceSlot,
+        val reference: ByteArray, val preview: ByteArray) : AiPersonaAction
+    data class ClearReference(val personaId: String, val revision: Int, val slot: AiPersonaReferenceSlot?) : AiPersonaAction
     data class SetStatus(val personaId: String, val revision: Int, val status: AiPersonaStatus) : AiPersonaAction
     data class Archive(val personaId: String, val revision: Int) : AiPersonaAction
 }
@@ -173,16 +192,26 @@ open class AiPersonaClient(
             put("referenceKind", draft.referenceKind.raw)
             put("audience", draft.audience.raw)
             put("ownerNote", draft.ownerNote)
+            put("traits", draft.traits)
             draft.personaId?.let { put("personaId", it) }
             draft.expectedRevision?.let { put("expectedRevision", it) }
         }
-        is AiPersonaAction.UploadReference -> mapOf(
-            "action" to "uploadReference", "personaId" to action.personaId, "expectedRevision" to action.revision,
-            "referenceBase64" to Base64.encodeToString(action.reference, Base64.NO_WRAP),
-            "previewBase64" to Base64.encodeToString(action.preview, Base64.NO_WRAP),
-        )
-        is AiPersonaAction.ClearReference -> mapOf("action" to "clearReference", "personaId" to action.personaId,
-            "expectedRevision" to action.revision)
+        is AiPersonaAction.UploadReference -> buildMap {
+            put("action", "uploadReference")
+            put("personaId", action.personaId)
+            put("expectedRevision", action.revision)
+            put("slot", action.slot.raw)
+            put("referenceBase64", Base64.encodeToString(action.reference, Base64.NO_WRAP))
+            if (action.slot == AiPersonaReferenceSlot.Front) {
+                put("previewBase64", Base64.encodeToString(action.preview, Base64.NO_WRAP))
+            }
+        }
+        is AiPersonaAction.ClearReference -> buildMap {
+            put("action", "clearReference")
+            put("personaId", action.personaId)
+            put("expectedRevision", action.revision)
+            action.slot?.let { put("slot", it.raw) }
+        }
         is AiPersonaAction.SetStatus -> mapOf("action" to "setStatus", "personaId" to action.personaId,
             "expectedRevision" to action.revision, "status" to action.status.raw)
         is AiPersonaAction.Archive -> mapOf("action" to "archive", "personaId" to action.personaId,
@@ -205,7 +234,10 @@ open class AiPersonaClient(
             status = AiPersonaStatus.from(map["status"] as? String),
             archived = map["archived"] as? Boolean ?: false,
             ownerNote = map["ownerNote"] as? String ?: "",
+            traits = map["traits"] as? String ?: "",
             hasReference = map["hasReference"] as? Boolean ?: false,
+            referenceSlots = (map["referenceSlots"] as? List<*>).orEmpty()
+                .mapNotNull { AiPersonaReferenceSlot.from(it as? String) }.toSet(),
             approvalBlocker = map["approvalBlocker"] as? String,
             previewBytes = decode(map["previewBase64"]),
         )

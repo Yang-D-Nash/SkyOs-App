@@ -138,6 +138,8 @@ private struct AIPersonaEditorView: View {
     @State private var aliasesText = ""
     @State private var loadedRevision: Int?
     @State private var photoItem: PhotosPickerItem?
+    @State private var pickerSlot: AIPersonaReferenceSlot?
+    @State private var showsPhotoPicker = false
     @State private var confirmsArchive = false
 
     private var record: AIPersonaRecord? { recordID.flatMap(store.record) }
@@ -181,7 +183,6 @@ private struct AIPersonaEditorView: View {
                     ForEach(AIPersonaAudience.allCases) { Text($0.title).tag($0) }
                 }
                 if let record {
-                    referenceRow(record)
                     statusRow(record)
                 }
             } header: {
@@ -189,6 +190,27 @@ private struct AIPersonaEditorView: View {
             } footer: {
                 Text(isNew ? AppLocalized.text("settings.ai_persona.save_first", fallback: "Erst speichern, dann Referenzbild hochladen und freigeben.")
                            : AppLocalized.text("settings.ai_persona.reference_footer", fallback: "Das Referenzbild bleibt privat auf dem Server. Ein neues Bild setzt die Freigabe zurück. Maskierte Aufnahmen sind nur Outfit und kein Gesichtsfoto."))
+            }
+            if let record {
+                Section {
+                    referenceRow(record)
+                    ForEach(AIPersonaReferenceSlot.allCases.filter { $0 != .front }) { slot in
+                        slotRow(record, slot: slot)
+                    }
+                } header: {
+                    Text(AppLocalized.text("settings.ai_persona.section.photos", fallback: "Referenzfotos"))
+                } footer: {
+                    Text(AppLocalized.text("settings.ai_persona.photos_footer", fallback: "Mehr Winkel = bessere Gesichtstreue. Ideal: 3–5 aktuelle, scharfe, helle Fotos ohne Sonnenbrille, Filter oder verdeckendes Cap. Alle Fotos kommen als ein Referenzblatt an die Bild-KI."))
+                }
+            }
+            Section {
+                TextField(AppLocalized.text("settings.ai_persona.traits", fallback: "z. B. kurzer Vollbart, Fade, Tattoo am Hals"),
+                          text: $draft.traits, axis: .vertical)
+                    .lineLimit(2...4)
+            } header: {
+                Text(AppLocalized.text("settings.ai_persona.section.traits", fallback: "Merkmale"))
+            } footer: {
+                Text(AppLocalized.text("settings.ai_persona.traits_footer", fallback: "Wird bei jedem Bild dieser Person in den Auftrag an die Bild-KI übernommen. Nur sichtbare, bestätigte Merkmale."))
             }
             Section(AppLocalized.text("settings.ai_persona.section.note", fallback: "Notiz")) {
                 TextField(AppLocalized.text("settings.ai_persona.owner_note", fallback: "Interne Notiz"), text: $draft.ownerNote, axis: .vertical)
@@ -222,15 +244,16 @@ private struct AIPersonaEditorView: View {
         }
         .onAppear(perform: syncDraft)
         .onChange(of: record?.revision) { _, _ in syncDraft() }
+        .photosPicker(isPresented: $showsPhotoPicker, selection: $photoItem, matching: .images)
         .onChange(of: photoItem) { _, item in
-            guard let item, let record else { return }
+            guard let item, let record, let slot = pickerSlot else { return }
             Task {
-                defer { photoItem = nil }
+                defer { photoItem = nil; pickerSlot = nil }
                 guard let data = try? await item.loadTransferable(type: Data.self) else {
                     store.errorMessage = AIPersonaError(reason: "persona_image_invalid").localizedDescription
                     return
                 }
-                _ = await store.upload(photo: data, to: record)
+                _ = await store.upload(photo: data, to: record, slot: slot)
             }
         }
     }
@@ -241,7 +264,8 @@ private struct AIPersonaEditorView: View {
             AIPersonaAvatar(previewData: record.previewData, name: record.displayName, size: 56,
                             accent: AppColors.accentMystic(for: .dark))
             VStack(alignment: .leading, spacing: 8) {
-                PhotosPicker(selection: $photoItem, matching: .images) {
+                Text(AIPersonaReferenceSlot.front.title).font(.inter(.subheadline).weight(.semibold))
+                Button { pickPhoto(for: .front) } label: {
                     Label(record.hasReference ? AppLocalized.text("settings.ai_persona.replace_photo", fallback: "Foto ersetzen")
                                               : AppLocalized.text("settings.ai_persona.pick_photo", fallback: "Foto wählen"),
                           systemImage: "photo.badge.plus")
@@ -249,7 +273,7 @@ private struct AIPersonaEditorView: View {
                 .disabled(store.isSaving || record.archived || isDirty)
                 if record.hasReference {
                     Button(role: .destructive) {
-                        Task { await store.perform(.clearReference(personaID: record.id, revision: record.revision)) }
+                        Task { await store.perform(.clearReference(personaID: record.id, revision: record.revision, slot: .front)) }
                     } label: {
                         Label(AppLocalized.text("settings.ai_persona.remove_photo", fallback: "Foto entfernen"), systemImage: "trash")
                     }
@@ -258,6 +282,38 @@ private struct AIPersonaEditorView: View {
             }
         }
         .buttonStyle(.borderless)
+    }
+
+    /// Zusatzwinkel: nur Status und Aktionen (die Fotos selbst bleiben privat auf dem Server).
+    @ViewBuilder
+    private func slotRow(_ record: AIPersonaRecord, slot: AIPersonaReferenceSlot) -> some View {
+        let isSet = record.referenceSlots.contains(slot)
+        HStack(spacing: 12) {
+            Image(systemName: isSet ? "checkmark.circle.fill" : "circle.dashed")
+                .foregroundStyle(isSet ? AppColors.success(for: .dark) : Color.secondary)
+                .accessibilityHidden(true)
+            Text(slot.title).lineLimit(1)
+            Spacer(minLength: 8)
+            Button { pickPhoto(for: slot) } label: {
+                Image(systemName: isSet ? "arrow.triangle.2.circlepath" : "photo.badge.plus")
+            }
+            .accessibilityLabel(isSet ? AppLocalized.text("settings.ai_persona.replace_photo", fallback: "Foto ersetzen")
+                                      : AppLocalized.text("settings.ai_persona.pick_photo", fallback: "Foto wählen"))
+            .disabled(store.isSaving || record.archived || isDirty || !record.hasReference)
+            if isSet {
+                Button(role: .destructive) {
+                    Task { await store.perform(.clearReference(personaID: record.id, revision: record.revision, slot: slot)) }
+                } label: { Image(systemName: "trash") }
+                .accessibilityLabel(AppLocalized.text("settings.ai_persona.remove_photo", fallback: "Foto entfernen"))
+                .disabled(store.isSaving || isDirty)
+            }
+        }
+        .buttonStyle(.borderless)
+    }
+
+    private func pickPhoto(for slot: AIPersonaReferenceSlot) {
+        pickerSlot = slot
+        showsPhotoPicker = true
     }
 
     @ViewBuilder

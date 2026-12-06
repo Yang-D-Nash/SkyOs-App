@@ -6,10 +6,12 @@ const crypto = require("node:crypto");
 const {
   REFERENCE_MAX_BYTES,
   PREVIEW_MAX_BYTES,
+  REFERENCE_SLOTS,
   PersonaInputError,
   personaIdFor,
   parseManageRequest,
   decodeImage,
+  referenceSlots,
   approvalBlocker,
   canView,
   isSelectable,
@@ -44,7 +46,7 @@ async function assertArtistUnlinked(store, artistId, personaId) {
 async function upsert(store, input, uid) {
   const fields = {displayName: input.displayName, aliases: input.aliases, artistId: input.artistId || null,
     role: input.role, creditNote: input.creditNote, referenceKind: input.referenceKind, audience: input.audience,
-    ownerNote: input.ownerNote};
+    ownerNote: input.ownerNote, ...(typeof input.traits === "string" ? {traits: input.traits} : {})};
   if (!input.personaId) {
     const personaId = personaIdFor(fields);
     await assertArtistUnlinked(store, fields.artistId, personaId);
@@ -67,38 +69,52 @@ async function upsert(store, input, uid) {
   return {personaId: input.personaId};
 }
 
+const imagePaths = data => [...Object.values(referenceSlots(data)).map(ref => ref.path), data?.reference?.path,
+  data?.preview?.path].filter(Boolean);
+
+/**
+ * Ein Foto für einen Winkel. Frontal bringt das Vorschaubild mit. Jedes neue Foto setzt die Freigabe zurück,
+ * weil die Freigabe für genau diese Fotos gilt. Ältere Einträge (nur `reference`) werden dabei übernommen.
+ */
 async function uploadReference(store, input, uid) {
+  const slot = input.slot || "front";
   const reference = decodeImage(input.referenceBase64, REFERENCE_MAX_BYTES);
-  const preview = decodeImage(input.previewBase64, PREVIEW_MAX_BYTES);
-  const saved = {reference: await store.saveImage(input.personaId, "reference", reference),
-    preview: await store.saveImage(input.personaId, "preview", preview)};
+  const preview = slot === "front" ? decodeImage(input.previewBase64, PREVIEW_MAX_BYTES) : null;
+  const saved = {reference: await store.saveImage(input.personaId, `reference-${slot}`, reference),
+    preview: preview ? await store.saveImage(input.personaId, "preview", preview) : null};
+  const savedPaths = [saved.reference.path, saved.preview?.path].filter(Boolean);
   let previous = null;
+  let next = null;
   try {
-    await store.update(input.personaId, input.expectedRevision, current => {
+    next = await store.update(input.personaId, input.expectedRevision, current => {
       if (current.archived === true) throw new PersonaInputError("persona_archived", "Diese Person ist archiviert.");
       previous = current;
-      // Neues Bild = neue Prüfung: eine bestehende Freigabe gilt nicht für ein anderes Foto.
-      return {reference: saved.reference, preview: saved.preview,
+      return {references: {...referenceSlots(current), [slot]: saved.reference}, reference: null,
+        ...(saved.preview ? {preview: saved.preview} : {}),
         status: current.status === "blocked" ? "blocked" : "draft"};
     }, uid);
   } catch (error) {
-    const kept = new Set([previous?.reference?.path, previous?.preview?.path]);
-    await store.deleteImages([saved.reference.path, saved.preview.path].filter(path => !kept.has(path)));
+    const kept = new Set(imagePaths(previous));
+    await store.deleteImages(savedPaths.filter(path => !kept.has(path)));
     throw error;
   }
-  const replaced = [previous?.reference?.path, previous?.preview?.path]
-      .filter(path => path && path !== saved.reference.path && path !== saved.preview.path);
-  await store.deleteImages(replaced);
+  const kept = new Set(imagePaths(next));
+  await store.deleteImages(imagePaths(previous).filter(path => !kept.has(path)));
   return {personaId: input.personaId};
 }
 
+/** Ein Winkel oder (ohne slot) alle Fotos. Ohne Frontalfoto fehlt auch das Vorschaubild. */
 async function clearReference(store, input, uid) {
   let previous = null;
-  await store.update(input.personaId, input.expectedRevision, current => {
+  const next = await store.update(input.personaId, input.expectedRevision, current => {
     previous = current;
-    return {reference: null, preview: null, status: current.status === "blocked" ? "blocked" : "draft"};
+    const remaining = {...referenceSlots(current)};
+    if (input.slot) delete remaining[input.slot]; else REFERENCE_SLOTS.forEach(slot => delete remaining[slot]);
+    return {references: remaining, reference: null, ...(remaining.front ? {} : {preview: null}),
+      status: current.status === "blocked" ? "blocked" : "draft"};
   }, uid);
-  await store.deleteImages([previous?.reference?.path, previous?.preview?.path]);
+  const kept = new Set(imagePaths(next));
+  await store.deleteImages(imagePaths(previous).filter(path => !kept.has(path)));
   return {personaId: input.personaId};
 }
 
@@ -123,7 +139,7 @@ async function seedDrafts(store, uid) {
   for (const entry of PERSONA_SEED) {
     const fields = {displayName: entry.displayName, aliases: entry.aliases, artistId: null, role: entry.role,
       creditNote: entry.creditNote, referenceKind: entry.referenceKind || "face", audience: "owner",
-      ownerNote: entry.ownerNote || "", status: "draft"};
+      ownerNote: entry.ownerNote || "", traits: "", status: "draft"};
     if (await store.createIfMissing(personaIdFor(fields), fields, uid)) created += 1;
   }
   return {created};
@@ -159,11 +175,18 @@ async function listSelectablePersonas({store, viewer}) {
   return {personas: personas.filter(Boolean).sort(sortByName)};
 }
 
+async function readVerified(store, ref) {
+  const buffer = await store.readImage(ref.path);
+  if (!buffer) return null;
+  return crypto.createHash("sha256").update(buffer).digest("hex") === ref.sha256 ? buffer : null;
+}
+
 /**
- * Löst eine Personen-ID in die freigegebene Referenz auf. Unsichtbare und archivierte Personen melden sich wie
- * fehlende (keine Auskunft, ob es sie gibt). Prüft die Prüfsumme der Datei gegen den freigegebenen Stand.
+ * Löst eine Personen-ID in die freigegebenen Fotos auf. Unsichtbare und archivierte Personen melden sich wie
+ * fehlende (keine Auskunft, ob es sie gibt). Jede Datei wird gegen die gespeicherte Prüfsumme geprüft.
+ * Frontal ist Pflicht; ein fehlerhafter Zusatzwinkel fällt weg. Mehrere Fotos werden zu einem Referenzblatt.
  */
-async function resolvePersonaReference({store, personaId, viewer}) {
+async function resolvePersonaReference({store, personaId, viewer, composeSheet}) {
   const data = await store.get(personaId);
   if (!data || data.archived === true || !canView(data, viewer)) {
     throw new PersonaInputError("persona_not_found", "Diese Person ist für Bilder nicht verfügbar.", "not-found");
@@ -171,16 +194,22 @@ async function resolvePersonaReference({store, personaId, viewer}) {
   if (data.status !== "approved") {
     throw new PersonaInputError("persona_blocked", "Diese Person ist für Bilder gerade gesperrt.", "permission-denied");
   }
-  const blocker = approvalBlocker(data);
-  const buffer = blocker ? null : await store.readImage(data.reference.path);
-  const sha256 = buffer ? crypto.createHash("sha256").update(buffer).digest("hex") : null;
-  if (!buffer || sha256 !== data.reference.sha256) {
-    throw new PersonaInputError("persona_reference_missing",
-        "Für diese Person ist gerade kein freigegebenes Referenzbild hinterlegt.", "failed-precondition");
-  }
+  const missing = () => new PersonaInputError("persona_reference_missing",
+      "Für diese Person ist gerade kein freigegebenes Referenzbild hinterlegt.", "failed-precondition");
+  if (approvalBlocker(data)) throw missing();
+  const slots = referenceSlots(data);
+  const front = await readVerified(store, slots.front);
+  if (!front) throw missing();
+  const extras = await Promise.all(REFERENCE_SLOTS.filter(slot => slot !== "front" && slots[slot])
+      .map(slot => readVerified(store, slots[slot])));
+  const photos = [front, ...extras.filter(Boolean)];
+  const image = photos.length > 1 && composeSheet ? await composeSheet(photos) :
+    {buffer: front, mimeType: slots.front.mimeType || "image/jpeg"};
   return {
     persona: {personaId, displayName: data.displayName},
-    imageDataUrl: `data:${data.reference.mimeType || "image/jpeg"};base64,${buffer.toString("base64")}`,
+    imageDataUrl: `data:${image.mimeType};base64,${image.buffer.toString("base64")}`,
+    photoCount: photos.length > 1 && composeSheet ? photos.length : 1,
+    traits: typeof data.traits === "string" ? data.traits : "",
   };
 }
 

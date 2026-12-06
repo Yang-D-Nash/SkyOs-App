@@ -14791,6 +14791,8 @@ exports.songwritingCoWriter = onCall({
 exports.generateAiVisual = onCall({
   region: "us-central1",
   timeoutSeconds: 120,
+  // Personenbilder setzen bis zu fünf Referenzfotos zu einem Blatt zusammen (sharp); 256 MiB ist dafür knapp.
+  memory: "512MiB",
   secrets: [freeLlmApiKey, ...aiGatewaySecrets],
 }, async (request) => {
   await assertCallableSecurity(request, "generateAiVisual");

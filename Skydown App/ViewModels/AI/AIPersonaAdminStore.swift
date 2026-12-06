@@ -54,12 +54,12 @@ final class AIPersonaAdminStore: ObservableObject {
         }
     }
 
-    func upload(photo data: Data, to record: AIPersonaRecord) async -> Bool {
+    func upload(photo data: Data, to record: AIPersonaRecord, slot: AIPersonaReferenceSlot) async -> Bool {
         guard let prepared = AIPersonaImagePreparer.prepare(data) else {
             errorMessage = AIPersonaError(reason: "persona_image_invalid").localizedDescription
             return false
         }
-        return await perform(.uploadReference(personaID: record.id, revision: record.revision,
+        return await perform(.uploadReference(personaID: record.id, revision: record.revision, slot: slot,
                                               reference: prepared.reference, preview: prepared.preview))
     }
 }

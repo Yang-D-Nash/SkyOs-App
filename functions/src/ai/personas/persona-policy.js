@@ -16,6 +16,10 @@ const STATUSES = Object.freeze(["draft", "approved", "blocked"]);
 const AUDIENCES = Object.freeze(["owner", "team", "everyone"]);
 const ROLES = Object.freeze(["artist", "producer", "crew", "other"]);
 const REFERENCE_KINDS = Object.freeze(["face", "wardrobe"]);
+// Mehrere Fotos derselben Person (Best Practice für Gesichtstreue): frontal ist Pflicht und liefert das
+// Vorschaubild; die übrigen Winkel sind optional und kommen zusammen mit frontal auf ein Referenzblatt.
+const REFERENCE_SLOTS = Object.freeze(["front", "left", "right", "profile", "body"]);
+const TRAITS_MAX_CHARS = 300;
 const REFERENCE_MAX_BYTES = 4 * 1024 * 1024;
 const PREVIEW_MAX_BYTES = 256 * 1024;
 const SCENE_MAX_CHARS = 1500;
@@ -66,15 +70,25 @@ const manageSchema = z.discriminatedUnion("action", [
     referenceKind: z.enum(REFERENCE_KINDS).default("face"),
     audience: z.enum(AUDIENCES).default("owner"),
     ownerNote: z.string().trim().max(500).default(""),
+    // Optional: ältere App-Versionen kennen das Feld nicht und dürfen es beim Speichern nicht leeren.
+    traits: z.string().trim().max(TRAITS_MAX_CHARS).optional(),
   }),
   z.object({
     action: z.literal("uploadReference"),
     personaId: personaIdSchema,
     expectedRevision: revisionSchema,
+    slot: z.enum(REFERENCE_SLOTS).default("front"),
     referenceBase64: z.string().min(16).max(Math.ceil(REFERENCE_MAX_BYTES * 4 / 3) + 8),
-    previewBase64: z.string().min(16).max(Math.ceil(PREVIEW_MAX_BYTES * 4 / 3) + 8),
+    // Nur für "front" nötig (Vorschaubild in Auswahl und Verwaltung).
+    previewBase64: z.string().min(16).max(Math.ceil(PREVIEW_MAX_BYTES * 4 / 3) + 8).optional(),
   }),
-  z.object({action: z.literal("clearReference"), personaId: personaIdSchema, expectedRevision: revisionSchema}),
+  z.object({
+    action: z.literal("clearReference"),
+    personaId: personaIdSchema,
+    expectedRevision: revisionSchema,
+    // Ohne Feld: alle Fotos entfernen (bisheriges Verhalten).
+    slot: z.enum(REFERENCE_SLOTS).optional(),
+  }),
   z.object({
     action: z.literal("setStatus"),
     personaId: personaIdSchema,
@@ -88,6 +102,9 @@ function parseManageRequest(data) {
   const parsed = manageSchema.safeParse(data);
   if (!parsed.success) throw new PersonaInputError("persona_request_invalid", "Die Eingabe ist unvollständig oder ungültig.");
   const value = parsed.data;
+  if (value.action === "uploadReference" && value.slot === "front" && !value.previewBase64) {
+    throw new PersonaInputError("persona_request_invalid", "Die Eingabe ist unvollständig oder ungültig.");
+  }
   if (value.aliases) {
     const seen = new Set();
     value.aliases = value.aliases.filter(alias => {
@@ -121,11 +138,28 @@ function decodeImage(base64, maxBytes) {
   return {buffer, mimeType, sha256: crypto.createHash("sha256").update(buffer).digest("hex")};
 }
 
+const validReference = ref => Boolean(ref && typeof ref.path === "string" && ref.path && typeof ref.sha256 === "string" &&
+  ref.sha256);
+
+/**
+ * Hinterlegte Fotos je Winkel, in fester Reihenfolge. Ältere Einträge haben nur `reference` (ein Foto):
+ * das gilt als frontal, bis ein neues Frontalfoto es ersetzt.
+ */
+function referenceSlots(persona) {
+  const stored = persona?.references && typeof persona.references === "object" ? persona.references : {};
+  const slots = {};
+  for (const slot of REFERENCE_SLOTS) {
+    if (validReference(stored[slot])) slots[slot] = stored[slot];
+  }
+  if (!slots.front && validReference(persona?.reference)) slots.front = persona.reference;
+  return slots;
+}
+
 /** Freigabe nur mit vorhandener Gesichtsreferenz. Outfit-Aufnahmen (z. B. maskiert) sind kein Gesichtsfoto. */
 function approvalBlocker(persona) {
   if (persona.archived === true) return "persona_archived";
   if (persona.referenceKind !== "face") return "persona_reference_not_face";
-  if (!persona.reference?.path || !persona.reference?.sha256 || !persona.preview?.path) return "persona_reference_missing";
+  if (!referenceSlots(persona).front || !persona.preview?.path) return "persona_reference_missing";
   return null;
 }
 
@@ -155,26 +189,43 @@ function presentOwnerPersona(id, data) {
     status: STATUSES.includes(data.status) ? data.status : "draft",
     archived: data.archived === true,
     ownerNote: data.ownerNote || "",
-    hasReference: Boolean(data.reference?.path),
-    referenceSha256: data.reference?.sha256 || null,
+    traits: typeof data.traits === "string" ? data.traits : "",
+    hasReference: Boolean(referenceSlots(data).front),
+    referenceSlots: Object.keys(referenceSlots(data)),
+    referenceSha256: referenceSlots(data).front?.sha256 || null,
     approvalBlocker: approvalBlocker(data),
     updatedAtMs: Number(data.updatedAtMs) || 0,
   };
 }
 
-/**
- * Auftrag an das Bearbeitungsmodell. Die Person kommt aus dem Referenzbild, die Szene vom Nutzer.
- * Englisch, weil die Bildmodelle Anweisungen auf Englisch am zuverlässigsten befolgen; die Szene bleibt
- * in der Sprache des Nutzers.
- */
-function composePersonaEditPrompt(scene) {
+/** Prüft nur die Szene (vor der Kontingent-Buchung); der volle Auftrag entsteht erst mit der Referenz. */
+function personaScene(scene) {
   const text = String(scene || "").trim().slice(0, SCENE_MAX_CHARS);
   if (!text) throw new PersonaInputError("persona_scene_missing", "Bitte die Szene beschreiben.");
-  return [
+  return text;
+}
+
+/**
+ * Auftrag an das Bearbeitungsmodell. Die Person kommt aus dem Referenzbild (bei mehreren Fotos: einem
+ * Referenzblatt), die Szene vom Nutzer, die Merkmale vom Owner. Englisch, weil die Bildmodelle Anweisungen auf
+ * Englisch am zuverlässigsten befolgen; Szene und Merkmale bleiben in der Sprache, in der sie geschrieben sind.
+ */
+function composePersonaEditPrompt(scene, {traits = "", photoCount = 1} = {}) {
+  const text = personaScene(scene);
+  const traitText = String(traits || "").trim().slice(0, TRAITS_MAX_CHARS);
+  const source = photoCount > 1 ? [
+    `The input image is a reference sheet: ${photoCount} photos of the same real person from different angles.`,
+    "Use the sheet only to learn this person's identity. Create ONE new single photo of this person.",
+    "Never reproduce the sheet, a grid, a collage, side-by-side panels or a split image.",
+  ] : [
     "Edit the input photo. The person in this photo is the subject of a new image.",
+  ];
+  return [
+    ...source,
     "Keep this exact person recognisable: same face shape, eyes, nose, mouth, skin tone, facial hair, hairline",
     "and hairstyle, with natural facial proportions. Do not change age or ethnicity. Do not beautify, cartoonise",
     "or swap the face.",
+    ...(traitText ? [`Confirmed traits of this person (keep them): ${traitText}`] : []),
     `Scene to create with this person: ${text}`,
     "Photorealistic, natural skin texture. Exactly one image, no text, no watermark, no logos.",
   ].join("\n");
@@ -186,6 +237,8 @@ module.exports = {
   AUDIENCES,
   ROLES,
   REFERENCE_KINDS,
+  REFERENCE_SLOTS,
+  TRAITS_MAX_CHARS,
   REFERENCE_MAX_BYTES,
   PREVIEW_MAX_BYTES,
   STORAGE_ROOT,
@@ -195,9 +248,11 @@ module.exports = {
   personaIdFor,
   parseManageRequest,
   decodeImage,
+  referenceSlots,
   approvalBlocker,
   canView,
   isSelectable,
   presentOwnerPersona,
+  personaScene,
   composePersonaEditPrompt,
 };

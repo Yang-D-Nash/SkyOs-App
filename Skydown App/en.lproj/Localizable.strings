@@ -2922,6 +2922,16 @@
 "settings.ai_persona.reference_footer" = "The reference image stays private on the server. A new image resets the approval. Masked shots are outfit only and not a face photo.";
 "settings.ai_persona.remove_photo" = "Remove photo";
 "settings.ai_persona.replace_photo" = "Replace photo";
+"settings.ai_persona.slot.front" = "Front (required)";
+"settings.ai_persona.slot.left" = "Three-quarter left";
+"settings.ai_persona.slot.right" = "Three-quarter right";
+"settings.ai_persona.slot.profile" = "Profile (side)";
+"settings.ai_persona.slot.body" = "Half body";
+"settings.ai_persona.section.photos" = "Reference photos";
+"settings.ai_persona.photos_footer" = "More angles = better likeness. Ideal: 3–5 recent, sharp, well-lit photos without sunglasses, filters or a covering cap. All photos go to the image AI as one reference sheet.";
+"settings.ai_persona.traits" = "e.g. short full beard, fade, neck tattoo";
+"settings.ai_persona.section.traits" = "Traits";
+"settings.ai_persona.traits_footer" = "Added to every image request for this person. Only visible, confirmed traits.";
 "settings.ai_persona.role" = "Role";
 "settings.ai_persona.role.artist" = "Artist";
 "settings.ai_persona.role.crew" = "Crew";

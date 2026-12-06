@@ -3294,6 +3294,16 @@ Message:
     <string name="settings_ai_persona_reference_footer">The reference image stays private on the server. A new image resets the approval. Masked shots are outfit only and not a face photo.</string>
     <string name="settings_ai_persona_remove_photo">Remove photo</string>
     <string name="settings_ai_persona_replace_photo">Replace photo</string>
+    <string name="settings_ai_persona_slot_front">Front (required)</string>
+    <string name="settings_ai_persona_slot_left">Three-quarter left</string>
+    <string name="settings_ai_persona_slot_right">Three-quarter right</string>
+    <string name="settings_ai_persona_slot_profile">Profile (side)</string>
+    <string name="settings_ai_persona_slot_body">Half body</string>
+    <string name="settings_ai_persona_section_photos">Reference photos</string>
+    <string name="settings_ai_persona_photos_footer">More angles = better likeness. Ideal: 3–5 recent, sharp, well-lit photos without sunglasses, filters or a covering cap. All photos go to the image AI as one reference sheet.</string>
+    <string name="settings_ai_persona_traits">e.g. short full beard, fade, neck tattoo</string>
+    <string name="settings_ai_persona_section_traits">Traits</string>
+    <string name="settings_ai_persona_traits_footer">Added to every image request for this person. Only visible, confirmed traits.</string>
     <string name="settings_ai_persona_role_artist">Artist</string>
     <string name="settings_ai_persona_role_crew">Crew</string>
     <string name="settings_ai_persona_role_other">Other</string>

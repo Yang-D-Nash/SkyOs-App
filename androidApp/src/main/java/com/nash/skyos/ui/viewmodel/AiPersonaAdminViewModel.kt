@@ -9,6 +9,7 @@ import com.nash.skyos.data.AiPersonaClient
 import com.nash.skyos.data.AiPersonaException
 import com.nash.skyos.data.AiPersonaImagePreparer
 import com.nash.skyos.data.AiPersonaRecord
+import com.nash.skyos.data.AiPersonaReferenceSlot
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -74,14 +75,14 @@ class AiPersonaAdminViewModel(
         }
     }
 
-    fun upload(contentResolver: ContentResolver, uri: Uri, record: AiPersonaRecord) {
+    fun upload(contentResolver: ContentResolver, uri: Uri, record: AiPersonaRecord, slot: AiPersonaReferenceSlot) {
         viewModelScope.launch {
             val prepared = withContext(Dispatchers.Default) { AiPersonaImagePreparer.prepare(contentResolver, uri) }
             if (prepared == null) {
                 _state.update { it.copy(errorMessage = AiPersonaException("persona_image_invalid").message) }
                 return@launch
             }
-            perform(AiPersonaAction.UploadReference(record.id, record.revision, prepared.reference, prepared.preview))
+            perform(AiPersonaAction.UploadReference(record.id, record.revision, slot, prepared.reference, prepared.preview))
         }
     }
 

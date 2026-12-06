@@ -5,7 +5,7 @@
 // den eigenen Alias "skydown-image-edit" ohne Fallbacks. Direkt an FreeLLMAPI routet die API mit "image"
 // nur zu Anbietern, die ein Quellbild annehmen. Fällt die Bearbeitung aus, gibt es einen klaren Fehler.
 // Alle Abhängigkeiten werden hereingereicht (Route, Transport, Fehlerdarstellung).
-const {composePersonaEditPrompt, PersonaInputError} = require("./persona-policy");
+const {personaScene, composePersonaEditPrompt, PersonaInputError} = require("./persona-policy");
 
 const EDIT_UNAVAILABLE = "Die Bildbearbeitung mit Personen ist gerade nicht erreichbar. " +
   "Bitte später noch einmal versuchen. Bilder ohne Person gehen weiterhin.";
@@ -22,8 +22,9 @@ class PersonaVisualError extends Error {
 /** Vor der Kontingent-Buchung: Route und Referenz müssen da sein, sonst wird nichts verbraucht. */
 async function preparePersonaVisual({personaId, scene, route, resolveReference}) {
   if (!route) throw new PersonaVisualError("persona_edit_unavailable", EDIT_UNAVAILABLE, "unavailable");
-  const prompt = composePersonaEditPrompt(scene);
+  personaScene(scene);
   const resolved = await resolveReference(personaId);
+  const prompt = composePersonaEditPrompt(scene, {traits: resolved.traits, photoCount: resolved.photoCount});
   return {route, prompt, ...resolved};
 }
 

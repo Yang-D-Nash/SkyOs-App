@@ -3024,6 +3024,16 @@
 "settings.ai_persona.reference_footer" = "Das Referenzbild bleibt privat auf dem Server. Ein neues Bild setzt die Freigabe zurück. Maskierte Aufnahmen sind nur Outfit und kein Gesichtsfoto.";
 "settings.ai_persona.remove_photo" = "Foto entfernen";
 "settings.ai_persona.replace_photo" = "Foto ersetzen";
+"settings.ai_persona.slot.front" = "Frontal (Pflicht)";
+"settings.ai_persona.slot.left" = "Schräg links";
+"settings.ai_persona.slot.right" = "Schräg rechts";
+"settings.ai_persona.slot.profile" = "Profil (seitlich)";
+"settings.ai_persona.slot.body" = "Halbkörper";
+"settings.ai_persona.section.photos" = "Referenzfotos";
+"settings.ai_persona.photos_footer" = "Mehr Winkel = bessere Gesichtstreue. Ideal: 3–5 aktuelle, scharfe, helle Fotos ohne Sonnenbrille, Filter oder verdeckendes Cap. Alle Fotos kommen als ein Referenzblatt an die Bild-KI.";
+"settings.ai_persona.traits" = "z. B. kurzer Vollbart, Fade, Tattoo am Hals";
+"settings.ai_persona.section.traits" = "Merkmale";
+"settings.ai_persona.traits_footer" = "Wird bei jedem Bild dieser Person in den Auftrag an die Bild-KI übernommen. Nur sichtbare, bestätigte Merkmale.";
 "settings.ai_persona.role" = "Rolle";
 "settings.ai_persona.role.artist" = "Artist";
 "settings.ai_persona.role.crew" = "Crew";

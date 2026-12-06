@@ -3260,6 +3260,16 @@ Nachricht:
     <string name="settings_ai_persona_reference_footer">Das Referenzbild bleibt privat auf dem Server. Ein neues Bild setzt die Freigabe zurück. Maskierte Aufnahmen sind nur Outfit und kein Gesichtsfoto.</string>
     <string name="settings_ai_persona_remove_photo">Foto entfernen</string>
     <string name="settings_ai_persona_replace_photo">Foto ersetzen</string>
+    <string name="settings_ai_persona_slot_front">Frontal (Pflicht)</string>
+    <string name="settings_ai_persona_slot_left">Schräg links</string>
+    <string name="settings_ai_persona_slot_right">Schräg rechts</string>
+    <string name="settings_ai_persona_slot_profile">Profil (seitlich)</string>
+    <string name="settings_ai_persona_slot_body">Halbkörper</string>
+    <string name="settings_ai_persona_section_photos">Referenzfotos</string>
+    <string name="settings_ai_persona_photos_footer">Mehr Winkel = bessere Gesichtstreue. Ideal: 3–5 aktuelle, scharfe, helle Fotos ohne Sonnenbrille, Filter oder verdeckendes Cap. Alle Fotos kommen als ein Referenzblatt an die Bild-KI.</string>
+    <string name="settings_ai_persona_traits">z. B. kurzer Vollbart, Fade, Tattoo am Hals</string>
+    <string name="settings_ai_persona_section_traits">Merkmale</string>
+    <string name="settings_ai_persona_traits_footer">Wird bei jedem Bild dieser Person in den Auftrag an die Bild-KI übernommen. Nur sichtbare, bestätigte Merkmale.</string>
     <string name="settings_ai_persona_role_artist">Artist</string>
     <string name="settings_ai_persona_role_crew">Crew</string>
     <string name="settings_ai_persona_role_other">Sonstige</string>

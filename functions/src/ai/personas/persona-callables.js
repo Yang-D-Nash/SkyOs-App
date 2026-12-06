@@ -7,6 +7,7 @@
 const {createPersonaStore} = require("./persona-store");
 const {manageAiPersonas, listSelectablePersonas, resolvePersonaReference} = require("./persona-handlers");
 const {preparePersonaVisual, runPersonaVisual, isPersonaError} = require("./persona-visual");
+const {composeReferenceSheet} = require("./persona-sheet");
 
 const EDIT_MODEL_LABEL = "skydown-image-edit";
 
@@ -69,7 +70,7 @@ function createPersonaCallables(deps) {
       prepared = await preparePersonaVisual({personaId: input.personaId, scene: input.prompt,
         route: freeAiRoute("imageEdit"),
         resolveReference: async personaId => resolvePersonaReference({store: store(), personaId,
-          viewer: await viewerFor(request.auth)})});
+          viewer: await viewerFor(request.auth), composeSheet: composeReferenceSheet})});
     } catch (error) {
       throw present(error, "Das Personenbild konnte gerade nicht vorbereitet werden.");
     }

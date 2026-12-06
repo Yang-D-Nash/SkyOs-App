@@ -69,6 +69,7 @@ import com.nash.skyos.data.AiPersonaDraft
 import com.nash.skyos.data.AiPersonaMessages
 import com.nash.skyos.data.AiPersonaRecord
 import com.nash.skyos.data.AiPersonaReferenceKind
+import com.nash.skyos.data.AiPersonaReferenceSlot
 import com.nash.skyos.data.AiPersonaRole
 import com.nash.skyos.data.AiPersonaStatus
 import com.nash.skyos.data.ArtistPagesStore
@@ -144,7 +145,7 @@ private fun AiPersonaAdminDialog(onDismiss: () -> Unit, viewModel: AiPersonaAdmi
                         record = state.record(current.ifEmpty { null }),
                         isSaving = state.isSaving,
                         onAction = { action, close -> viewModel.perform(action) { if (close) editing = null } },
-                        onUpload = { resolver, uri, record -> viewModel.upload(resolver, uri, record) },
+                        onUpload = { resolver, uri, record, slot -> viewModel.upload(resolver, uri, record, slot) },
                     )
                 }
             }
@@ -224,7 +225,7 @@ private fun AiPersonaEditor(
     record: AiPersonaRecord?,
     isSaving: Boolean,
     onAction: (AiPersonaAction, Boolean) -> Unit,
-    onUpload: (android.content.ContentResolver, android.net.Uri, AiPersonaRecord) -> Unit,
+    onUpload: (android.content.ContentResolver, android.net.Uri, AiPersonaRecord, AiPersonaReferenceSlot) -> Unit,
 ) {
     val context = LocalContext.current
     // Gespeichert wird immer gegen die hier geladene Revision; ein neuer Stand lädt die Eingaben neu.
@@ -235,8 +236,13 @@ private fun AiPersonaEditor(
     val linkable = remember(pages) { pages.filter { !it.isPlaceholder }.sortedBy { it.artistName.lowercase() } }
     val parsedAliases = aliasesText.split(",").map { it.trim() }.filter { it.isNotEmpty() }
     val isDirty = record != null && draft.copy(aliases = parsedAliases) != AiPersonaDraft.from(record)
+    var pickerSlot by remember { mutableStateOf(AiPersonaReferenceSlot.Front) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null && record != null) onUpload(context.contentResolver, uri, record)
+        if (uri != null && record != null) onUpload(context.contentResolver, uri, record, pickerSlot)
+    }
+    val pick: (AiPersonaReferenceSlot) -> Unit = { slot ->
+        pickerSlot = slot
+        picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -281,12 +287,14 @@ private fun AiPersonaEditor(
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     AiPersonaAvatar(record.previewBytes, record.displayName, 56.dp, MaterialTheme.colorScheme.skydownAccentMystic())
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        OutlinedButton(onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                        Text(stringResource(R.string.settings_ai_persona_slot_front), style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold)
+                        OutlinedButton(onClick = { pick(AiPersonaReferenceSlot.Front) },
                             enabled = !isSaving && !record.archived && !isDirty) {
                             Text(stringResource(if (record.hasReference) R.string.settings_ai_persona_replace_photo else R.string.settings_ai_persona_pick_photo), maxLines = 1)
                         }
                         if (record.hasReference) TextButton(
-                            onClick = { onAction(AiPersonaAction.ClearReference(record.id, record.revision), false) },
+                            onClick = { onAction(AiPersonaAction.ClearReference(record.id, record.revision, AiPersonaReferenceSlot.Front), false) },
                             enabled = !isSaving && !isDirty,
                         ) { Text(stringResource(R.string.settings_ai_persona_remove_photo), color = MaterialTheme.colorScheme.error, maxLines = 1) }
                     }
@@ -309,6 +317,32 @@ private fun AiPersonaEditor(
                 if (isDirty) Hint(stringResource(R.string.settings_ai_persona_save_before_status))
                 Hint(stringResource(R.string.settings_ai_persona_reference_footer))
             }
+        }
+        if (record != null) {
+            Section(stringResource(R.string.settings_ai_persona_section_photos)) {
+                AiPersonaReferenceSlot.entries.filter { it != AiPersonaReferenceSlot.Front }.forEach { slot ->
+                    val isSet = slot in record.referenceSlots
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Text((if (isSet) "✓ " else "○ ") + stringResource(slot.titleRes), modifier = Modifier.weight(1f),
+                            maxLines = 1, style = MaterialTheme.typography.bodyMedium)
+                        OutlinedButton(onClick = { pick(slot) },
+                            enabled = !isSaving && !record.archived && !isDirty && record.hasReference) {
+                            Text(stringResource(if (isSet) R.string.settings_ai_persona_replace_photo else R.string.settings_ai_persona_pick_photo), maxLines = 1)
+                        }
+                        if (isSet) TextButton(
+                            onClick = { onAction(AiPersonaAction.ClearReference(record.id, record.revision, slot), false) },
+                            enabled = !isSaving && !isDirty,
+                        ) { Text(stringResource(R.string.settings_ai_persona_remove_photo), color = MaterialTheme.colorScheme.error, maxLines = 1) }
+                    }
+                }
+                Hint(stringResource(R.string.settings_ai_persona_photos_footer))
+            }
+        }
+        Section(stringResource(R.string.settings_ai_persona_section_traits)) {
+            OutlinedTextField(draft.traits, { draft = draft.copy(traits = it.take(300)) }, Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.settings_ai_persona_traits)) }, minLines = 2, maxLines = 4)
+            Hint(stringResource(R.string.settings_ai_persona_traits_footer))
         }
         Section(stringResource(R.string.settings_ai_persona_section_note)) {
             OutlinedTextField(draft.ownerNote, { draft = draft.copy(ownerNote = it) }, Modifier.fillMaxWidth(),

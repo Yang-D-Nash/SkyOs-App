@@ -17,7 +17,12 @@ object AiIntentRouter {
     val imageCues = listOf("mach ein bild", "erstelle ein bild", "generiere ein bild", "zeichne", "bild von",
         "foto von", "cover für", "cover fuer", "poster", "thumbnail", "visual", "generate an image",
         "create an image", "draw", "picture of", "image of")
-    val reminderCues = listOf("erinnere mich", "erinnerung", "remind me", "reminder")
+    /** Freiere Formulierungen („erstell mir ein Bild“, „kannst du ein Foto machen“): Bildwort plus Erstell-Verb. */
+    val imageNouns = listOf("bild", "foto", "grafik", "illustration", "logo", "wallpaper", "artwork",
+        "image", "picture", "photo")
+    val imageVerbs = listOf("mach", "erstell", "generier", "zeichn", "mal ", "male", "gestalt", "design",
+        "create", "make", "generate", "paint")
+    val reminderCues =listOf("erinnere mich", "erinnerung", "remind me", "reminder")
     val taskCues = listOf("neue aufgabe", "aufgabe:", "to-do", "todo", "add a task", "new task")
     val noteCues = listOf("notiz", "notiere", "schreib dir auf", "take a note", "note:")
     val briefingCues = listOf("briefing", "tagesüberblick", "was steht heute an", "daily brief")
@@ -33,6 +38,7 @@ object AiIntentRouter {
             if (briefingCues.any(text::contains)) return AiChatIntent.Agent(AiAgentIntentKind.Briefing)
         }
         if (imageCues.any(text::contains)) return AiChatIntent.Image
+        if (imageNouns.any(text::contains) && imageVerbs.any(text::contains)) return AiChatIntent.Image
         return AiChatIntent.Text
     }
 }

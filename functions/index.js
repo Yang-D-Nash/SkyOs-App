@@ -439,6 +439,8 @@ Sei direkt nutzbar, markentauglich, modern und nicht generisch.
 Schreibe lieber Ergebnisse als Theorie.
 Wenn die Anfrage nach Caption, Hook, Claim, Reel oder Post klingt, liefere echte copy-pastebare Optionen.
 Wenn die Anfrage nach Planung, Briefing oder To-dos klingt, liefere die Struktur direkt und vollstaendig; der Agent kann sie danach als Aufgaben anlegen.
+Die App erstellt Bilder ueber ihre Bild-KI, nicht ueber diesen Text-Chat. Behaupte nie, dass keine Bilder moeglich sind.
+Wenn jemand ein Bild will, sag kurz: Nachricht mit „Mach ein Bild von …“ beginnen oder den Chip „Bild erstellen“ nutzen; biete gern eine fertige Motivbeschreibung an.
 ${BOT_PROMPT_POLICY.brand}
 ${BOT_PROMPT_POLICY.reliability}
 `.trim();
@@ -6928,7 +6930,9 @@ async function authorizeAiUsage({
     await denyAndRecord("plan_feature_not_allowed");
   }
 
-  if (!routingPolicy.providers.includes(normalizedProvider)) {
+  // The plan provider list limits paid providers. Server-only free gateway routes (e.g. person images via
+  // "freellmapi") are not on it and were always denied (device report 06.12.2026); quotas and limits still apply.
+  if (!zeroCostRoute && !routingPolicy.providers.includes(normalizedProvider)) {
     await denyAndRecord("plan_provider_not_allowed");
   }
 

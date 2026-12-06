@@ -22,7 +22,7 @@ object AiIntentRouter {
         "image", "picture", "photo")
     val imageVerbs = listOf("mach", "erstell", "generier", "zeichn", "mal ", "male", "gestalt", "design",
         "create", "make", "generate", "paint")
-    val reminderCues =listOf("erinnere mich", "erinnerung", "remind me", "reminder")
+    val reminderCues = listOf("erinnere mich", "erinnerung", "remind me", "reminder")
     val taskCues = listOf("neue aufgabe", "aufgabe:", "to-do", "todo", "add a task", "new task")
     val noteCues = listOf("notiz", "notiere", "schreib dir auf", "take a note", "note:")
     val briefingCues = listOf("briefing", "tagesüberblick", "was steht heute an", "daily brief")

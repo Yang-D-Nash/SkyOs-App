@@ -22,7 +22,7 @@ enum AIIntentRouter {
         "image", "picture", "photo"]
     static let imageVerbs = ["mach", "erstell", "generier", "zeichn", "mal ", "male", "gestalt", "design",
         "create", "make", "generate", "paint"]
-    static let reminderCues =["erinnere mich", "erinnerung", "remind me", "reminder"]
+    static let reminderCues = ["erinnere mich", "erinnerung", "remind me", "reminder"]
     static let taskCues = ["neue aufgabe", "aufgabe:", "to-do", "todo", "add a task", "new task"]
     static let noteCues = ["notiz", "notiere", "schreib dir auf", "take a note", "note:"]
     static let briefingCues = ["briefing", "tagesüberblick", "was steht heute an", "daily brief"]

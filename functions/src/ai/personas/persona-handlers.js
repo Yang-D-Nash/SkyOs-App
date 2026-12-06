@@ -124,7 +124,7 @@ async function setStatus(store, input, uid) {
       const blocker = approvalBlocker(current);
       if (blocker) {
         throw new PersonaInputError(blocker, blocker === "persona_reference_not_face" ?
-          "Nur ein Gesichtsfoto kann freigegeben werden." : "Für die Freigabe fehlt das Referenzbild.",
+          "Diese Bildart kann nicht freigegeben werden." : "Für die Freigabe fehlt das Referenzbild.",
         "failed-precondition");
       }
       return {status: "approved", approvedAtMs: Date.now(), approvedBy: uid};
@@ -210,6 +210,7 @@ async function resolvePersonaReference({store, personaId, viewer, composeSheet})
     imageDataUrl: `data:${image.mimeType};base64,${image.buffer.toString("base64")}`,
     photoCount: photos.length > 1 && composeSheet ? photos.length : 1,
     traits: typeof data.traits === "string" ? data.traits : "",
+    referenceKind: data.referenceKind === "wardrobe" ? "wardrobe" : "face",
   };
 }
 

@@ -5,7 +5,7 @@
 // Drei Dinge bleiben getrennt:
 //   - App-Profil:     artistId (Artist-Seite im Katalog, optional)
 //   - Projektcredit:  role + creditNote (nur Beschreibung, keine Freigabe)
-//   - Bildfreigabe:   status "approved" + hinterlegte Gesichtsreferenz
+//   - Bildfreigabe:   status "approved" + hinterlegte Referenz (Gesicht oder, bei Maskenträgern, Maske/Outfit)
 // Credits, Links oder Bildkandidaten allein geben nie frei. Nur der Owner setzt "approved".
 const crypto = require("node:crypto");
 const {z} = require("zod");
@@ -155,10 +155,13 @@ function referenceSlots(persona) {
   return slots;
 }
 
-/** Freigabe nur mit vorhandener Gesichtsreferenz. Outfit-Aufnahmen (z. B. maskiert) sind kein Gesichtsfoto. */
+/**
+ * Freigabe nur mit vorhandener Frontalreferenz. Bildart "wardrobe" ist für Personen, die immer Maske tragen
+ * (Owner 06.12.2026, z. B. MAVE040): freigebbar, das Bildmodell zeigt dann nie ein Gesicht.
+ */
 function approvalBlocker(persona) {
   if (persona.archived === true) return "persona_archived";
-  if (persona.referenceKind !== "face") return "persona_reference_not_face";
+  if (!REFERENCE_KINDS.includes(persona.referenceKind)) return "persona_reference_not_face";
   if (!referenceSlots(persona).front || !persona.preview?.path) return "persona_reference_missing";
   return null;
 }
@@ -210,7 +213,7 @@ function personaScene(scene) {
  * Referenzblatt), die Szene vom Nutzer, die Merkmale vom Owner. Englisch, weil die Bildmodelle Anweisungen auf
  * Englisch am zuverlässigsten befolgen; Szene und Merkmale bleiben in der Sprache, in der sie geschrieben sind.
  */
-function composePersonaEditPrompt(scene, {traits = "", photoCount = 1} = {}) {
+function composePersonaEditPrompt(scene, {traits = "", photoCount = 1, referenceKind = "face"} = {}) {
   const text = personaScene(scene);
   const traitText = String(traits || "").trim().slice(0, TRAITS_MAX_CHARS);
   const source = photoCount > 1 ? [
@@ -220,11 +223,17 @@ function composePersonaEditPrompt(scene, {traits = "", photoCount = 1} = {}) {
   ] : [
     "Edit the input photo. The person in this photo is the subject of a new image.",
   ];
-  return [
-    ...source,
+  const identity = referenceKind === "wardrobe" ? [
+    "This person always wears a mask that covers the face. Keep the same mask, outfit style, body build and",
+    "visible skin tone as in the reference. Never remove the mask, never show, invent or reveal a face.",
+  ] : [
     "Keep this exact person recognisable: same face shape, eyes, nose, mouth, skin tone, facial hair, hairline",
     "and hairstyle, with natural facial proportions. Do not change age or ethnicity. Do not beautify, cartoonise",
     "or swap the face.",
+  ];
+  return [
+    ...source,
+    ...identity,
     ...(traitText ? [`Confirmed traits of this person (keep them): ${traitText}`] : []),
     `Scene to create with this person: ${text}`,
     "Photorealistic, natural skin texture. Exactly one image, no text, no watermark, no logos.",

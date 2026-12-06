@@ -58,7 +58,7 @@ enum AIPersonaReferenceKind: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .face: AppLocalized.text("settings.ai_persona.kind.face", fallback: "Gesichtsfoto")
-        case .wardrobe: AppLocalized.text("settings.ai_persona.kind.wardrobe", fallback: "Nur Outfit")
+        case .wardrobe: AppLocalized.text("settings.ai_persona.kind.wardrobe", fallback: "Mit Maske")
         }
     }
 }

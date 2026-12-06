@@ -24,7 +24,8 @@ async function preparePersonaVisual({personaId, scene, route, resolveReference})
   if (!route) throw new PersonaVisualError("persona_edit_unavailable", EDIT_UNAVAILABLE, "unavailable");
   personaScene(scene);
   const resolved = await resolveReference(personaId);
-  const prompt = composePersonaEditPrompt(scene, {traits: resolved.traits, photoCount: resolved.photoCount});
+  const prompt = composePersonaEditPrompt(scene, {traits: resolved.traits, photoCount: resolved.photoCount,
+    referenceKind: resolved.referenceKind});
   return {route, prompt, ...resolved};
 }
 

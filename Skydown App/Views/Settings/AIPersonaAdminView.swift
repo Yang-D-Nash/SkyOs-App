@@ -50,7 +50,7 @@ struct AIPersonaAdminView: View {
                             .font(.inter(.footnote)).foregroundStyle(.secondary)
                     }
                 } footer: {
-                    Text(AppLocalized.text("settings.ai_persona.footer", fallback: "Credits, Links und Bildkandidaten sind keine Freigabe. Auswählbar ist eine Person erst mit Gesichtsfoto und Status „Freigegeben“."))
+                    Text(AppLocalized.text("settings.ai_persona.footer", fallback: "Credits, Links und Bildkandidaten sind keine Freigabe. Auswählbar ist eine Person erst mit Frontalfoto und Status „Freigegeben“."))
                 }
                 Section {
                     Toggle(AppLocalized.text("settings.ai_persona.show_archived", fallback: "Archivierte zeigen"),
@@ -189,7 +189,7 @@ private struct AIPersonaEditorView: View {
                 Text(AppLocalized.text("settings.ai_persona.section.approval", fallback: "Bildfreigabe"))
             } footer: {
                 Text(isNew ? AppLocalized.text("settings.ai_persona.save_first", fallback: "Erst speichern, dann Referenzbild hochladen und freigeben.")
-                           : AppLocalized.text("settings.ai_persona.reference_footer", fallback: "Das Referenzbild bleibt privat auf dem Server. Ein neues Bild setzt die Freigabe zurück. Maskierte Aufnahmen sind nur Outfit und kein Gesichtsfoto."))
+                           : AppLocalized.text("settings.ai_persona.reference_footer", fallback: "Das Referenzbild bleibt privat auf dem Server. Ein neues Bild setzt die Freigabe zurück. „Mit Maske“: Die Bild-KI zeigt die Person immer mit Maske und nie ein Gesicht."))
             }
             if let record {
                 Section {

@@ -4,6 +4,7 @@ const crypto = require("crypto");
 const admin = require("firebase-admin");
 const {HttpsError} = require("firebase-functions/v2/https");
 const {assertSubscriptionDeletionReviewed} = require("./account-subscription-review");
+const {UPLOAD_SLOT_COLLECTION} = require("./constants");
 
 const COLLECTION = "accountCommerceLifecycle";
 const LEASE_MS = 5 * 60 * 1000;
@@ -91,6 +92,14 @@ async function beginAccountDeletion(firestore, uid, email, now = Date.now()) {
           {reason: "account_deletion_requires_subscription_review"});
     }
     assertSubscriptionDeletionReviewed(user.data() || {}, entitlement.data() || {}, now);
+    // storage.rules no longer reads this lifecycle doc (Storage rules may read at most two Firestore docs),
+    // so deletion revokes every approved upload slot; the rules require status "approved".
+    const openSlots = await transaction.get(firestore.collection(UPLOAD_SLOT_COLLECTION)
+        .where("ownerUid", "==", uid).where("status", "==", "approved"));
+    openSlots.docs.forEach((slot) => transaction.update(slot.ref, {
+      status: "revoked",
+      revokedAt: admin.firestore.FieldValue.serverTimestamp(),
+    }));
     transaction.set(ref, {
       status: "deleting",
       operationId,

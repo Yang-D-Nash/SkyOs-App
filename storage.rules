@@ -91,10 +91,10 @@ service firebase.storage {
       return firestore.get(/databases/(default)/documents/system/runtimeConfig).data;
     }
 
+    // Storage rules may read at most two Firestore documents per evaluation: runtimeConfig and the upload slot.
+    // The account lifecycle is checked when the slot is issued; account deletion revokes open slots.
     function uploadsAllowed() {
       return signedIn()
-        && (!firestore.exists(/databases/(default)/documents/accountCommerceLifecycle/$(request.auth.uid))
-          || firestore.get(/databases/(default)/documents/accountCommerceLifecycle/$(request.auth.uid)).data.status == "active")
         && (!runtimeConfigExists() || (
         runtimeConfig().lockdown != true
         && runtimeConfig().uploadsEnabled != false

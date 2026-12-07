@@ -38,6 +38,15 @@ class AiPersonaSelectionController(
     private val scope: CoroutineScope,
     private val client: AiPersonaClient = AiPersonaClient(),
 ) {
+    companion object {
+        /**
+         * Release-Schalter für Personenbilder (Owner-Entscheidung 06.12.2026): Das lokale FLUX.2 Klein 4B trifft die
+         * Gesichter der Crew nicht. Bis es eine Lösung gibt (z. B. LoRA pro Person), lädt die App keine Personas,
+         * zeigt keine Vorschläge/Auswahl und sendet nie eine Referenz. iOS: `AIPersonaSelectionStore.isAvailable`.
+         */
+        const val AVAILABLE = false
+    }
+
     private val _state = MutableStateFlow(AiPersonaSelectionState())
     val state: StateFlow<AiPersonaSelectionState> = _state.asStateFlow()
     private var accountId: String? = null
@@ -50,11 +59,11 @@ class AiPersonaSelectionController(
         accountGeneration += 1
         loadJob?.cancel()
         _state.value = AiPersonaSelectionState()
-        if (userId != null) reload()
+        if (userId != null && AVAILABLE) reload()
     }
 
     fun reload() {
-        if (accountId == null) return
+        if (accountId == null || !AVAILABLE) return
         val generation = accountGeneration
         loadJob?.cancel()
         _state.update { it.copy(isLoading = true) }

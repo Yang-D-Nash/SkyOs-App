@@ -4,6 +4,11 @@ import Foundation
 /// Die Auswahl gilt nur für Bilder und bleibt bestehen, bis sie der Nutzer entfernt.
 @MainActor
 final class AIPersonaSelectionStore: ObservableObject {
+    /// Release-Schalter für Personenbilder (Owner-Entscheidung 06.12.2026): Das lokale FLUX.2 Klein 4B trifft die
+    /// Gesichter der Crew nicht. Bis es eine Lösung gibt (z. B. LoRA pro Person), lädt die App keine Personas,
+    /// zeigt keine Vorschläge/Auswahl und sendet nie eine Referenz. Android: `AiPersonaSelectionController.AVAILABLE`.
+    static let isAvailable = false
+
     @Published private(set) var personas: [AIPersona] = []
     @Published private(set) var isLoading = false
     @Published private(set) var errorMessage: String?
@@ -30,12 +35,12 @@ final class AIPersonaSelectionStore: ObservableObject {
         selectedID = nil
         errorMessage = nil
         dismissedSuggestionKey = nil
-        guard userID != nil else { return }
+        guard userID != nil, Self.isAvailable else { return }
         Task { await reload() }
     }
 
     func reload() async {
-        guard accountID != nil else { return }
+        guard accountID != nil, Self.isAvailable else { return }
         let token = accountToken
         isLoading = true
         defer { if token == accountToken { isLoading = false } }

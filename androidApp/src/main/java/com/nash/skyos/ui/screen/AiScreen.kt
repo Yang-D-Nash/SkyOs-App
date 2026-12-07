@@ -439,7 +439,9 @@ fun AiScreen(
                         AiQuotaExceptionNotice(usage, Modifier.widthIn(max = contentMaxWidth).fillMaxWidth()
                             .padding(horizontal = SkydownUiTokens.screenHorizontalPadding))
                     }
-                    if (routedIntent == com.nash.skyos.ui.model.AiChatIntent.Image) {
+                    if (routedIntent == com.nash.skyos.ui.model.AiChatIntent.Image &&
+                        com.nash.skyos.ui.viewmodel.AiPersonaSelectionController.AVAILABLE
+                    ) {
                         com.nash.skyos.ui.component.AiPersonaInlineBar(
                             state = personaState, draft = uiState.draft,
                             onSelect = viewModel.personaSelection::select,
@@ -720,7 +722,7 @@ fun AiScreen(
                         quickPrompts = aiStarterResources(uiState.textMode).map { stringResource(it) },
                         visualPrompts = uiState.visualPrompts,
                         personaSlot = {
-                            com.nash.skyos.ui.component.AiPersonaPickerSection(
+                            if (com.nash.skyos.ui.viewmodel.AiPersonaSelectionController.AVAILABLE) com.nash.skyos.ui.component.AiPersonaPickerSection(
                                 state = personaState, draft = uiState.draft, enabled = !uiState.botPhase.isBusy,
                                 onReload = viewModel.personaSelection::reload,
                                 onSelect = viewModel.personaSelection::select,

@@ -19,6 +19,7 @@ import hmac
 import io
 import json
 import os
+import subprocess
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -32,6 +33,7 @@ MODEL_DIR = Path(os.environ.get("GODAI_MODEL_DIR", "/Volumes/Yotta/Godai Lokal/M
 PORT = int(os.environ.get("GODAI_LOCAL_PORT", "8765"))
 SIZE = int(os.environ.get("GODAI_IMAGE_SIZE", "512"))
 STEPS = int(os.environ.get("GODAI_STEPS", "4"))
+FACE_BOX = os.environ.get("GODAI_FACE_BOX", "")  # kompiliertes face_box.swift (start.sh), optional
 IDLE_UNLOAD_SECONDS = int(os.environ.get("GODAI_IDLE_UNLOAD_SECONDS", "0"))
 TOKEN = os.environ.get("GODAI_LOCAL_TOKEN", "")
 MAX_BODY = 9 * 1024 * 1024
@@ -67,7 +69,7 @@ class ModelHolder:
         model.tiling_config = TilingConfig(vae_decode_tile_size=256)
         return model
 
-    def _run(self, prompt, reference):
+    def _run(self, prompt, references):
         try:
             if self._model is None:
                 started = time.monotonic()
@@ -77,7 +79,7 @@ class ModelHolder:
             result = self._model.generate_image(
                 seed=int.from_bytes(os.urandom(4), "big"),
                 prompt=prompt,
-                image_paths=[reference],
+                image_paths=references,
                 num_inference_steps=STEPS,
                 width=SIZE,
                 height=SIZE,
@@ -91,12 +93,12 @@ class ModelHolder:
             if IDLE_UNLOAD_SECONDS == 0 and self._model is not None:
                 self._unload()
 
-    def generate(self, prompt, reference):
+    def generate(self, prompt, references):
         """PNG-Bytes, oder None wenn bereits ein Auftrag läuft."""
         if not self._slot.acquire(blocking=False):
             return None
         try:
-            return self._worker.submit(self._run, prompt, reference).result()
+            return self._worker.submit(self._run, prompt, references).result()
         finally:
             self._slot.release()
 
@@ -130,6 +132,77 @@ class ModelHolder:
 HOLDER = ModelHolder()
 
 
+# Referenzblatt der Function (functions/src/ai/personas/persona-sheet.js): Kacheln 640×800, Abstand 16, bis 3 Spalten,
+# frontales Foto zuerst. Auf 512 px verkleinert wäre jedes Gesicht im Blatt nur ~50 px groß und das Ergebnis sähe der
+# Person nicht mehr ähnlich. Deshalb zerlegt der lokale Weg das Blatt und gibt FLUX jedes Gesicht einzeln.
+SHEET_TILE_W, SHEET_TILE_H, SHEET_GAP, SHEET_MAX_COLUMNS = 640, 800, 16, 3
+MAX_REFERENCES = int(os.environ.get("GODAI_MAX_REFERENCES", "3"))
+MIN_FACE_PX = 60  # kleinere Gesichter (z. B. Ganzkörper im Studio) helfen der Ähnlichkeit nicht
+
+
+def sheet_tiles(image):
+    """Die Kacheln eines Referenzblatts in Blattreihenfolge, sonst [image]."""
+    def span(count, tile):
+        return count * tile + (count + 1) * SHEET_GAP
+
+    columns = next((c for c in range(1, SHEET_MAX_COLUMNS + 1) if image.width == span(c, SHEET_TILE_W)), 0)
+    rows = next((r for r in range(1, 3) if image.height == span(r, SHEET_TILE_H)), 0)
+    if not columns or not rows or columns * rows == 1:
+        return [image]
+    tiles = []
+    for index in range(columns * rows):
+        left = SHEET_GAP + (index % columns) * (SHEET_TILE_W + SHEET_GAP)
+        top = SHEET_GAP + (index // columns) * (SHEET_TILE_H + SHEET_GAP)
+        tiles.append(image.crop((left, top, left + SHEET_TILE_W, top + SHEET_TILE_H)))
+    return tiles
+
+
+def face_crop(image):
+    """Kopf-und-Schultern-Ausschnitt um das größte Gesicht (Apple Vision über face_box), oder None ohne Gesicht.
+
+    Gesichter, die das Foto schon füllen, bleiben unverändert; zu kleine Gesichter zählen nicht.
+    """
+    if not FACE_BOX or not os.access(FACE_BOX, os.X_OK):
+        return None
+    encoded = io.BytesIO()
+    image.save(encoded, format="PNG")
+    try:
+        found = subprocess.run([FACE_BOX], input=encoded.getvalue(), capture_output=True, timeout=10, check=True)
+        x, y, w, h = (int(v) for v in found.stdout.split())
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return None
+    if w < MIN_FACE_PX or h < MIN_FACE_PX:
+        return None
+    if w > image.width * 0.45:
+        return image
+    side = min(int(max(w, h) * 2.6), image.width, image.height)
+    left = min(max(int(x + w / 2 - side / 2), 0), image.width - side)
+    top = min(max(int(y + h * 0.55 - side / 2), 0), image.height - side)
+    return image.crop((left, top, left + side, top + side))
+
+
+def fit(image, side):
+    """Auf die längere Seite `side` bringen (verkleinern oder hochskalieren)."""
+    scale = side / max(image.size)
+    return image.resize((max(1, round(image.width * scale)), max(1, round(image.height * scale))),
+                        Image.Resampling.LANCZOS)
+
+
+def build_references(image):
+    """Bis zu MAX_REFERENCES Gesichtsausschnitte aus dem Blatt, frontal zuerst.
+
+    Alle Vorlagen zusammen bekommen etwa so viele Pixel wie eine 512er-Vorlage (Bild-Tokens bestimmen die
+    Rechenzeit): 1 Gesicht 512 px, 2 Gesichter je 384 px, 3 Gesichter je 320 px. Ohne Gesicht: erste Kachel.
+    """
+    tiles = sheet_tiles(image)
+    faces = [crop for crop in (face_crop(tile) for tile in tiles) if crop is not None][:MAX_REFERENCES]
+    print(f"Vorlagen: {len(faces)} Gesicht(er) aus {len(tiles)} Foto(s)", flush=True)
+    if not faces:
+        return [fit(tiles[0], SIZE)]
+    side = {1: SIZE, 2: SIZE * 3 // 4}.get(len(faces), SIZE * 5 // 8)
+    return [fit(face, side) for face in faces]
+
+
 def parse_request(raw):
     request = json.loads(raw)
     if not isinstance(request, dict):
@@ -146,10 +219,7 @@ def parse_request(raw):
         if uploaded.width * uploaded.height > Image.MAX_IMAGE_PIXELS:
             raise ValueError
         reference = uploaded.convert("RGB")
-    # Vorlage nicht größer als das Ergebnis: Eine 1024er-Referenz vervierfacht die Bild-Tokens und kostete auf dem
-    # 16-GB-Mac ~107 s statt ~30 s pro Bild.
-    reference.thumbnail((SIZE, SIZE))
-    return prompt.strip(), reference
+    return prompt.strip(), build_references(reference)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -189,12 +259,12 @@ class Handler(BaseHTTPRequestHandler):
             length = int(self.headers.get("Content-Length", "0"))
             if not 0 < length <= MAX_BODY:
                 raise ValueError
-            prompt, reference = parse_request(self.rfile.read(length))
+            prompt, references = parse_request(self.rfile.read(length))
         except (ValueError, binascii.Error, OSError, UnidentifiedImageError, Image.DecompressionBombError):
             self.send_json(400, {"error": {"message": "A valid prompt and reference image are required"}})
             return
         try:
-            png = HOLDER.generate(prompt, reference)
+            png = HOLDER.generate(prompt, references)
         except Exception as error:  # noqa: BLE001 - Details bleiben lokal, nach außen nur 503
             print(f"Generierung fehlgeschlagen: {type(error).__name__}", flush=True)
             self.send_json(503, {"error": {"message": "Local image model unavailable"}})

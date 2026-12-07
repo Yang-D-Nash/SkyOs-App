@@ -589,7 +589,7 @@ struct AIView: View {
                         colorScheme: colorScheme
                     )
 
-                    if routedIntent == .image {
+                    if routedIntent == .image, AIPersonaSelectionStore.isAvailable {
                         AIPersonaInlineBar(store: viewModel.personaStore, draft: viewModel.draft, colorScheme: colorScheme)
                             .frame(maxWidth: 680, alignment: .leading)
                     }
@@ -1679,7 +1679,7 @@ private struct AIPromptComposerSheet: View {
                     }
                 }
 
-                if composerMode == .visual {
+                if composerMode == .visual, AIPersonaSelectionStore.isAvailable {
                     AIPersonaPickerSection(store: personaStore, draft: draft, accent: composerAccent,
                                            colorScheme: colorScheme, isDisabled: interactionPhase.isBusy)
                 }

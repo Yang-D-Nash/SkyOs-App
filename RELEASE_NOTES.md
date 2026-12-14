@@ -1,5 +1,14 @@
 # Release Notes - Skydown 1.1.0 Alpha
 
+## 2026-12-14 — first 1.1.0 store alpha candidate
+
+- iOS and Android: `1.1.0`, build/version code `10062`.
+- `10061` is the earlier build checkpoint; the entry below is historical.
+- The candidate includes the chat, artist hero and onboarding modularization, updated static guards,
+  and disabled persona selection. Ordinary Godai images remain supported; device acceptance is pending.
+- Apple: prepare a signed candidate. Google Play: closed-test track only until production access is granted.
+- No Store upload, review submission or publication is implied by this source checkpoint.
+
 ## 2026-12-04 Skydown 1.1.0 Alpha
 
 Source identity:

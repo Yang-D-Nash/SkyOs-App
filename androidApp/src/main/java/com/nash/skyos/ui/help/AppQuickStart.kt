@@ -54,14 +54,6 @@ import com.nash.skyos.ui.component.SkydownMotionTokens
 import androidx.compose.ui.res.stringResource
 import com.nash.skyos.R
 
-/** Local optional guide, never a permission prompt or an AI request. */
-@Composable
-fun AppQuickStartEntry(title: String = "App kennenlernen") {
-    var show by rememberSaveable { mutableStateOf(false) }
-    BrandActionButton(title, onClick = { show = true }, accent = MaterialTheme.colorScheme.primary, filled = false, compact = true, maxLines = 1)
-    if (show) AppQuickStart { show = false }
-}
-
 @Composable
 fun AppQuickStart(onClose: () -> Unit) {
     val focus = LocalFocusManager.current

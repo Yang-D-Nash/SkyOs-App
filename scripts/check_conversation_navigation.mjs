@@ -145,7 +145,7 @@ assert(kotlinInbox.indexOf('items(state.messages.asReversed()') < kotlinInbox.in
   'History decoration remains after actual reversed rows so loaded message search indices do not shift');
 for (const path of [ios + 'Views/Chat/DirectChatHistoryActivity.swift', android + 'ui/component/DirectChatHistoryActivity.kt']) {
   const code = read(path);
-  assert(code.includes('Nachrichten werden aktualisiert …') && /\.pending|\.Pending/.test(code),
+  assert(/chat\.direct_chat_history_activity\.updating_messages|R\.string\.direct_chat_history_activity_updating_messages/.test(code) && /\.pending|\.Pending/.test(code),
     'Both native history cues communicate the same actual refresh activity');
   assert(!/Task\.sleep|delay\(|Firebase|httpsCallable|confirmation|Confirmation|Crossfade|AnimatedContent/.test(code),
     'History motion cannot add IO, delays or fabricated success');

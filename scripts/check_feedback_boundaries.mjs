@@ -14,9 +14,17 @@ for (const path of focused) {
     throw Error(`Feedback presentation boundary: ${path}`);
   }
 }
-for (const path of ['Skydown App/Views/Chat/DirectChatMessageBubble.swift',
-  'androidApp/src/main/java/com/nash/skyos/ui/component/DirectChatMessageBubble.kt']) {
-  if (!read(path).includes('Keine Zustell- oder Lesebestätigung.')) throw Error(`Chat confirmation scope missing: ${path}`);
+for (const [bubble, metadata, ownerOnly] of [
+  ['Skydown App/Views/Chat/DirectChatMessageBubble.swift', 'Skydown App/Views/Chat/DirectChatBubbleMetadata.swift',
+    (source, leaf) => source.includes('DirectChatBubbleMetadata(sentAt: message.sentAt, own: message.own') && leaf.includes('if own {')],
+  ['androidApp/src/main/java/com/nash/skyos/ui/component/DirectChatMessageBubble.kt',
+    'androidApp/src/main/java/com/nash/skyos/ui/component/DirectChatBubbleMetadata.kt',
+    source => source.includes('if (message.own) DirectChatSendConfirmation()')],
+]) {
+  const leaf = read(metadata);
+  if (!ownerOnly(read(bubble), leaf) || !leaf.includes('Keine Zustell- oder Lesebestätigung.')) {
+    throw Error(`Chat confirmation scope missing: ${bubble}`);
+  }
 }
 for (const path of ['Skydown App/Views/Shop/ShopView.swift',
   'androidApp/src/main/java/com/nash/skyos/ui/screen/ShopScreen.kt']) {

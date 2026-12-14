@@ -17,7 +17,7 @@ for (const path of [swift + 'ViewModels/Settings/StoreProductConfigurationStore.
 }
 for (const path of [swift + 'Views/Settings/StoreProductConfigurationPanel.swift', android + 'ui/screen/StoreProductConfigurationPanel.kt']) {
   const s = read(path); assert(s.trimEnd().split('\n').length <= 100);
-  assert(s.includes('Serverstand neu laden') && s.includes('Entwurf durch Serverstand ersetzen?'));
+  assert(/chat[._](?:chat_operations|administration)[._]reload_server_status/.test(s) && /(?:settings\.)?store_product_configuration_panel[._]replace_draft_with_server/.test(s));
   assert(!/^import (Firebase|com\.google\.firebase)/m.test(s));
 }
 const apple = read(swift + 'Services/Payments/StoreProductConfigurationService.swift');

@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url';
 const root = fileURLToPath(new URL('../',import.meta.url));
 execFileSync(process.execPath,['scripts/generate_app_faq.mjs','--check'],{cwd:root,stdio:'pipe'});
 for (const name of ['Skydown App/Views/Support/AppQuickStartView.swift','androidApp/src/main/java/com/nash/skyos/ui/help/AppQuickStart.kt',
+  'androidApp/src/main/java/com/nash/skyos/ui/help/AppQuickStartEntry.kt',
   'Skydown App/Views/Support/GuidedToolsTour.swift','androidApp/src/main/java/com/nash/skyos/ui/help/GuidedToolsTour.kt',
   'Skydown App/Views/Support/GuidedToolsPractice.swift','androidApp/src/main/java/com/nash/skyos/ui/help/GuidedToolsPractice.kt',
   'Skydown App/Views/Support/TourVisuals.swift','androidApp/src/main/java/com/nash/skyos/ui/help/TourVisuals.kt']) {

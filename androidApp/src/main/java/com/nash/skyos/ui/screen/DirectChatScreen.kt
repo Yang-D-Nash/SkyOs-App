@@ -3,14 +3,12 @@ package com.nash.skyos.ui.screen
 import com.nash.skyos.ui.component.SkydownAnimatedIcon
 import com.nash.skyos.ui.component.directChatConversationReveal
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -25,12 +23,9 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -296,10 +291,8 @@ fun DirectChatScreen(viewModel: DirectChatViewModel, onOpenSupport: (String) -> 
     if (composing) DirectChatRequestDialog(recipient, state.profile?.handle, state.busy, state.error,
         onChange = { recipient = it }, onSend = { viewModel.request(recipient) { composing = false; recipient = "" } },
         onClose = { composing = false })
-    action?.let { selected -> AlertDialog(onDismissRequest = { action = null }, title = { Text(if (selected == "report") "Melden und blockieren" else "Kontakt blockieren?") }, text = {
-        Column { Text(if (selected == "report") "Dein Grund und bis zu fünf letzte Nachrichten werden zur Prüfung übermittelt." else "Weitere Nachrichten werden gesperrt. Entsperren ist derzeit nicht verfügbar.")
-            if (selected == "report") OutlinedTextField(reason, { reason = it }, label = { Text(stringResource(R.string.direct_chat_reason_for_report)) }) }
-    }, confirmButton = { TextButton(onClick = { viewModel.act(selected, reason.takeIf { selected == "report" }); action = null },
-        enabled = !state.busy && (selected != "report" || (reason.isNotBlank() && reason.length <= 500))) { Text(stringResource(R.string.shop_admin_confirm_action)) } },
-        dismissButton = { TextButton(onClick = { action = null }) { Text(stringResource(R.string.video_action_cancel)) } }) }
+    action?.let { selected ->
+        com.nash.skyos.ui.component.DirectChatModerationDialog(selected, reason, state.busy,
+            { reason = it }, { viewModel.act(selected, reason.takeIf { selected == "report" }); action = null }, { action = null })
+    }
 }

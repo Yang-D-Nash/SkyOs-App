@@ -19,7 +19,7 @@ for (const source of [nativeStore, androidModel]) {
   }
 }
 if (!nativeInbox.includes('store.bindSession(id: identity') || !nativeInbox.includes('account.currentSessionIdentity == identity') ||
-    !nativeInbox.includes('Button("Ziel öffnen")') || !nativeInbox.includes('consumedInitialEventID != initialEventID') ||
+    !nativeInbox.includes('Button(AppLocalized.text("settings.app_notification_center.open_target"') || !nativeInbox.includes('consumedInitialEventID != initialEventID') ||
     !androidInbox.includes('key(uid, sessionEpoch)') || !androidInbox.includes('rememberSaveableStateHolder()') ||
     !androidInbox.includes('inboxState.removeState("inbox")') || !androidInbox.includes('model.takePendingTarget()?.let(navigate)') ||
     !androidInbox.includes('consumedInitialEvent != initialEvent')) {

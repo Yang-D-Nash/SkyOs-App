@@ -1,17 +1,5 @@
 import SwiftUI
 
-/// Presentation-only grouping: consecutive messages of one sender within a short window read as one thought.
-enum DirectChatBubbleGrouping {
-    static let window: TimeInterval = 180
-
-    static func joins(_ earlier: DirectChatMessage?, _ later: DirectChatMessage?) -> Bool {
-        guard let earlier, let later else { return false }
-        return earlier.own == later.own
-            && later.sentAt.timeIntervalSince(earlier.sentAt) < window
-            && Calendar.current.isDate(earlier.sentAt, inSameDayAs: later.sentAt)
-    }
-}
-
 enum DirectChatBubbleTokens {
     static let radius: CGFloat = 22
     static let tightRadius: CGFloat = 7
@@ -105,22 +93,7 @@ struct DirectChatMessageBubble: View {
     }
 
     private var meta: some View {
-        HStack(spacing: 4) {
-            if copyFeedbackID != nil {
-                Label(AppLocalized.text("share.text_copied", fallback: "Text copied"), systemImage: "doc.on.doc")
-                    .accessibilityHidden(true)
-            } else {
-                Text(message.sentAt, format: .dateTime.hour().minute()).monospacedDigit()
-            }
-            if message.own {
-                Image(systemName: "checkmark")
-                    .accessibilityLabel(AppLocalized.text("chat.direct_chat_message_bubble.confirmed_by_server", fallback: "Vom Server bestätigt"))
-                    .accessibilityHint(AppLocalized.text("chat.direct_chat_message_bubble.confirmed_by_server_no", fallback: "Vom Server bestätigt. Keine Zustell- oder Lesebestätigung."))
-            }
-        }
-        .font(.caption2.weight(.medium)).lineLimit(1)
-        .foregroundStyle(AppColors.secondaryText(for: scheme).opacity(0.75))
-        .transition(.opacity)
+        DirectChatBubbleMetadata(sentAt: message.sentAt, own: message.own, copied: copyFeedbackID != nil, scheme: scheme)
     }
 
     private func copyMessage() {

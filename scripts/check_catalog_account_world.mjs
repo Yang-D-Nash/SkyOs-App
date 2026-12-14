@@ -13,7 +13,7 @@ for (const path of [ios + 'Models/Settings/ManagedAccountEditorInput.swift', and
 for (const path of [ios + 'Views/Settings/SettingsManagedAccountControls.swift', android + 'ui/screen/SettingsManagedAccountControls.kt']) {
   const source = read(path);
   assert(source.trimEnd().split('\n').length <= 130);
-  assert(source.includes('ManagedAccountEditorInput.issue(') && source.includes('Gespeicherter Profilstand') && source.includes('Dein Entwurf'));
+  assert(source.includes('ManagedAccountEditorInput.issue(') && /settings[._]managed_account_controls[._]saved_profile_state/.test(source) && /settings[._]managed_account_controls[._]your_draft/.test(source));
   assert(!/import (Firebase|com\.google\.firebase)|httpsCallable|URLSession|repeatForever|infiniteRepeatable/.test(source));
 }
 const swift = read(ios + 'Views/Settings/SettingsView.swift');

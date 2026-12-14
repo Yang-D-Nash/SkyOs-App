@@ -10,11 +10,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -25,7 +23,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material3.Icon
@@ -40,7 +37,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.Color
@@ -94,18 +90,7 @@ fun DirectChatComposer(draft: String, busy: Boolean, sending: Boolean,
             .background(scheme.skydownSecondaryBackground().copy(alpha = if (dark) 0.92f else 0.96f))
             .border(if (remaining < 0) 1.5.dp else 0.75.dp, rim, capsule),
             verticalAlignment = Alignment.Bottom) {
-            BasicTextField(value = draft, onValueChange = onDraft, interactionSource = focus,
-                modifier = Modifier.weight(1f).padding(start = 18.dp, top = 13.dp, bottom = 13.dp, end = 4.dp),
-                textStyle = MaterialTheme.typography.bodyLarge.copy(color = scheme.onSurface),
-                cursorBrush = SolidColor(scheme.primary), minLines = 1, maxLines = DirectChatComposerTokens.visibleLines,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                decorationBox = { inner ->
-                    Box {
-                        if (draft.isEmpty()) Text(stringResource(R.string.chat_composer_message),
-                            style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant, maxLines = 1)
-                        inner()
-                    }
-                })
+            DirectChatComposerField(draft, onDraft, focus, Modifier.weight(1f))
             Box(Modifier.padding(end = 2.dp, bottom = 2.dp).size(DirectChatComposerTokens.hitSize.dp)
                 .skydownPressable(sendInteraction, enabled = canSend)
                 .clickable(interactionSource = sendInteraction, indication = null, enabled = canSend, role = Role.Button, onClick = onSend)

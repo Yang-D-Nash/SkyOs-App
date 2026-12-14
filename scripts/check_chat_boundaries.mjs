@@ -84,7 +84,7 @@ if (!handler.includes('ownAccount.data().disabled === true') || !handler.include
 }
 if (!cleanup.includes('marker.data()?.operationId !== operationId') ||
     !cleanup.includes('marker.data()?.status !== "deleting"') || !cleanup.includes('.limit(100)') ||
-    !index.includes('await createDirectChatPurger({firestore, HttpsError})({uid, operationId: operation.operationId})')) {
+    !(index.includes('purgeChats: input => createDirectChatPurger({firestore: admin.firestore(), HttpsError})(input)') && read('functions/src/security/account-deletion.js').includes('await purgeChats({uid, operationId: operation.operationId})'))) {
   violations.push('Cleanup: bounded pages and deletion-operation binding/wiring required.');
 }
 const inboxStore = read('Skydown App/ViewModels/Chat/DirectChatStore.swift');

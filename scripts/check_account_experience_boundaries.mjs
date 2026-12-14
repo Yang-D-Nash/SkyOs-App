@@ -91,7 +91,7 @@ for (const [source, file] of [[swiftChat, ios + 'Chat/DirectChatInfoSheet.swift'
 }
 for (const file of [ios + 'Chat/DirectChatComposer.swift', android + 'component/DirectChatComposer.kt']) {
   const source = read(file);
-  assert(source.includes('sheetHeroRadius') && source.includes('2000') && source.includes('sending'),
+  assert(source.includes('DirectChatComposerTokens.capsuleRadius') && /maxUnits\s*=\s*2000/.test(source) && /!busy && !sending/.test(source),
     `Keep composer geometry, length limit and actual-send signal: ${file}`);
 }
 console.log('Account source contracts: profile action placement/availability, photo text plates, shared settings stages and compact inbox/support preserved. Not runtime, security or visual parity acceptance.');

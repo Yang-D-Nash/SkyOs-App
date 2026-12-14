@@ -20,11 +20,11 @@ for (const p of [ios + 'Views/Shop/FulfillmentJourneyCard.swift', android + 'com
 const swift = read(ios + 'Views/Shop/ManualMerchFulfillmentEditor.swift');
 const kotlin = read(android + 'screen/ManualFulfillmentDialog.kt');
 for (const code of [swift, kotlin]) {
-  assert(code.indexOf('FulfillmentContextCard(') < code.indexOf('FulfillmentJourneyCard('));
-  assert(code.indexOf('Manuelle PODpartner-Abwicklung') < code.indexOf('"Versand"'));
-  assert(code.indexOf('"Versand"') < code.indexOf('FulfillmentCustomerPreview('));
-  assert(code.indexOf('FulfillmentCustomerPreview(') < code.indexOf('"Tatsächliche Lieferantenkosten"'));
-  assert(code.includes('Private Kosten bearbeiten (optional)'));
+  const sections = ['FulfillmentContextCard(', 'FulfillmentJourneyCard(', 'Manuelle PODpartner-Abwicklung',
+    '"Versand"', 'FulfillmentCustomerPreview(', '"Tatsächliche Lieferantenkosten"'].map(marker => code.indexOf(marker));
+  assert(sections.every((offset, index) => offset >= 0 && (index === 0 || offset > sections[index - 1])),
+    'Owner orientation and shipping precede customer preview and private costs');
+  assert(/shop[._]manual_merch_fulfillment_editor[._]edit_private_costs_optional/.test(code));
   assert(!/FirebaseFirestore|httpsCallable|addSnapshotListener|repeatForever|infiniteRepeatable/.test(code));
 }
 assert(swift.includes('Zustellprotokoll anzeigen') &&

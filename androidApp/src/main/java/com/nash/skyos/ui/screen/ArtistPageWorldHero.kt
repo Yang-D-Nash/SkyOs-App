@@ -233,31 +233,3 @@ private fun ArtistIdentityAvatar(imageUrl: String?, artistName: String) {
 internal object ArtistHeroNameSizes {
     val steps = listOf(SkydownCinemaTokens.heroTitleSize, 46f, 38f, 32f)
 }
-
-
-/** Kleines Original-Logo der Crew neben der Meta-Zeile. iOS: `ArtistAffiliationBadge` in `ArtistPageWorldHero.swift`. */
-@Composable
-private fun ArtistAffiliationBadge(affiliation: com.nash.skyos.ui.model.ArtistAffiliation) {
-    val label = if (affiliation == com.nash.skyos.ui.model.ArtistAffiliation.Skydown) "Skydown" else "ZweiZwei"
-    val semantics = Modifier.semantics { contentDescription = label }
-    when (affiliation) {
-        // Logo liegt auf Schwarz: kreisrund zuschneiden, damit nur das Siegel bleibt.
-        com.nash.skyos.ui.model.ArtistAffiliation.Zweizwei -> androidx.compose.foundation.Image(
-            painter = androidx.compose.ui.res.painterResource(R.drawable.zweizwei_brand_logo),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = semantics.size(40.dp).clip(CircleShape),
-        )
-        // Skydown-Skyline ist dunkelblau und transparent: heller Kreis für den Dunkelmodus.
-        com.nash.skyos.ui.model.ArtistAffiliation.Skydown -> Box(
-            modifier = semantics.size(40.dp).clip(CircleShape).background(androidx.compose.ui.graphics.Color.White).padding(5.dp),
-        ) {
-            androidx.compose.foundation.Image(
-                painter = androidx.compose.ui.res.painterResource(R.drawable.skydown_brand_logo),
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
-    }
-}

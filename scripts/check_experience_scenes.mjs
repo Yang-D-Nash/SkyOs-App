@@ -74,7 +74,7 @@ const swiftPending = read(ios + 'Utilities/Design/SkydownLottieAccent.swift');
 const kotlinPending = read(android + 'ui/component/SkydownLottieAccent.kt');
 assert(composer.includes('canSend || sending ? material.surface') && composer.includes('if sending {') &&
   composer.includes('SkydownLottieAccent(kind: .pending') && composer.includes('.disabled(!canSend)') &&
-  kotlinComposer.includes('disabledContainerColor = sendSurface') &&
+  kotlinComposer.includes('.background(sendSurface, CircleShape)') &&
   kotlinComposer.includes('animateColorAsState(if (canSend || sending) surface') &&
   kotlinComposer.includes('if (sending) SkydownLottieAccent') &&
   kotlinComposer.includes('enabled = canSend') && kotlinComposer.includes('!busy && !sending') &&

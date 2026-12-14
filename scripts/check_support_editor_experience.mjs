@@ -16,7 +16,7 @@ const iosInbox = read(swift + 'SupportRequestsView.swift');
 const androidInbox = read(android + 'screen/SupportChatScreen.kt');
 assert(iosInbox.includes('onOpen: { selected = item; opening = true }') && iosInbox.includes('.navigationDestination(isPresented: $opening)') &&
   androidInbox.includes('onOpen = { model.open(item) }'), 'Conversation buttons need actual destinations, not empty handlers');
-assert(iosInbox.includes('.confirmationDialog("Anfrage schließen?"') && androidInbox.includes('closing?.let'), 'Ticket closure stays an explicit second action');
+assert(iosInbox.includes('.confirmationDialog(AppLocalized.text("chat.support_requests.close_request"') && iosInbox.includes('role: .destructive) { closing = nil; Task { await store.change("close", item: item) } }') && androidInbox.includes('closing?.let { item -> AlertDialog') && androidInbox.includes('confirmButton = { TextButton(onClick = { closing = null; model.change("close", item) }'), 'Ticket closure stays an explicit second action');
 assert(!iosInbox.includes('@State private var targetUid') && !androidInbox.includes('var target by'), 'Do not share one assignment draft across all tickets');
 assert(read(swift + 'SupportRequestCard.swift').includes('@State private var target') &&
   read(android + 'component/SupportRequestCard.kt').includes('rememberSaveable(item.id)'), 'Assignment draft must remain row-scoped');
@@ -37,7 +37,8 @@ const swiftDraft = read(swift + 'SupportRequestDraftForm.swift');
 for (const code of [draft, swiftDraft]) {
   assert(code.includes('completionHint') && code.includes('titleIssue') && code.includes('detailsIssue') &&
     code.includes('Worum geht es? (Pflichtfeld)') && code.includes('Dein Anliegen (Pflichtfeld)') &&
-    code.includes('in dieser Übersicht erhalten.'), 'Support explains missing/oversized inputs and scopes draft retention honestly');
+    /support_request_draft_form\.when_you_close_your|R\.string\.support_request_composer_dialog_when_you_close_your/.test(code),
+  'Support explains missing/oversized inputs and scopes draft retention honestly');
 }
 assert(swiftDraft.includes('errorMessage: titleIssue') && swiftDraft.includes('errorMessage: detailsIssue') &&
   draft.includes('isError = titleIssue != null, supportingText = titleIssue') &&
@@ -54,7 +55,7 @@ assert(nativeModeration.includes('.pickerStyle(.segmented)') && androidModeratio
   'Open/resolved reports share a single-selection presentation');
 assert(nativeModeration.includes('appearance: .quiet') && androidModeration.includes('appearance = SkydownPanelAppearance.Quiet') &&
   androidModeration.includes('timeFormat.format(Date(message.sentAt))'), 'Submitted excerpts have readable paired metadata planes');
-assert(nativeModeration.includes('Prüfergebnis speichern?') && androidModeration.includes('Prüfergebnis speichern?') &&
+assert(nativeModeration.includes('chat.chat_moderation.save_review_result') && androidModeration.includes('R.string.chat_administration_save_review_result') &&
   nativeModeration.includes('store.resolve(report: report, decision: submitted.decision, note: submitted.note)') &&
   androidModeration.includes('model.resolve(submitted.decision, submitted.note, report)') &&
   nativeModeration.includes('decision = nil') && androidModeration.includes('decision = null') &&
@@ -78,6 +79,6 @@ assert(androidInbox.includes('sending = state.sending') && supportState.includes
   'Support composer uses the actual operation kind and generation-bound cleanup, not a hardcoded send flag');
 assert(androidInbox.includes('item("support.context:${selected.id}")'), 'Request context must scroll with the Android timeline, not occupy its fixed space');
 for (const file of ['Skydown App/Views/Music/VideoCatalogEditor.swift', android + 'component/VideoCatalogEditor.kt']) {
-  assert(read(file).includes('über den Videoeditor speichern'), 'Catalog metadata editing is a draft, not a persisted result');
+  assert(/video_catalog_editor[._]local_assignment_save_via/.test(read(file)), 'Catalog metadata editing is a draft, not a persisted result');
 }
 console.log('Support/editor source contracts: bounded presentation, row-scoped assignments, real navigation, explicit closure, draft limits and shared chat controls. Not runtime, security or visual acceptance.');

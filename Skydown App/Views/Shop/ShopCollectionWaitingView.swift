@@ -7,7 +7,7 @@ struct ShopCollectionWaitingView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: SkydownLayout.sectionSpacing) {
-            Text("22KYDWN / MERCH")
+            Text("SKYDOWN / MERCH")
                 .font(AppTypography.sectionEyebrow)
                 .foregroundStyle(AppColors.secondaryText(for: colorScheme))
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingRelaxed) {

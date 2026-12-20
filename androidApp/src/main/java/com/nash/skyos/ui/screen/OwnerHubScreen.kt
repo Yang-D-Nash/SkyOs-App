@@ -113,7 +113,7 @@ fun OwnerHubScreen(
                     .verticalScroll(scroll),
                 verticalArrangement = Arrangement.spacedBy(sectionSpacing),
             ) {
-            SkydownWorldSectionHeader(section = "22KYDWN / CONTROL", title = stringResource(R.string.owner_hub_title),
+            SkydownWorldSectionHeader(section = "SKYDOWN / CONTROL", title = stringResource(R.string.owner_hub_title),
                 message = stringResource(R.string.owner_hub_subtitle), world = SkydownAtmosphereWorld.Administration,
                 role = com.nash.skyos.ui.component.SkydownWorldHeaderRole.Workspace) {
                 Text(stringResource(R.string.owner_hub_opening_doesn_t_change), style = MaterialTheme.typography.bodySmall,

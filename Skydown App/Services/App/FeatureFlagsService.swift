@@ -16,6 +16,7 @@ final class FeatureFlagsService: ObservableObject {
 
     @Published private(set) var isAIEnabled = true
     @Published private(set) var aiAccessMode: AIAccessMode = .signedIn
+    @Published private(set) var requiresAppUpdate = false
 
     private let remoteConfig: RemoteConfig
 
@@ -29,6 +30,17 @@ final class FeatureFlagsService: ObservableObject {
             Keys.aiEnabled: true as NSObject,
             Keys.aiAccessMode: AIAccessMode.signedIn.rawValue as NSObject
         ])
+        #if DEBUG
+        if let fixture = ProcessInfo.processInfo.environment["SKYDOWN_UI_TEST_UPDATE_BUILDS"] {
+            let builds = fixture.split(separator: ":", omittingEmptySubsequences: false)
+            if builds.count == 2 {
+                requiresAppUpdate = AppUpdatePolicy.requiresUpdate(
+                    installed: Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "",
+                    minimum: String(builds[0]), storeAvailable: String(builds[1]))
+            }
+            return
+        }
+        #endif
         if usesWelcomeTestFixture { return }
         applyRemoteConfig()
 
@@ -38,6 +50,9 @@ final class FeatureFlagsService: ObservableObject {
     }
 
     func refresh() async {
+        #if DEBUG
+        guard ProcessInfo.processInfo.environment["SKYDOWN_UI_TEST_UPDATE_BUILDS"] == nil else { return }
+        #endif
         guard !usesWelcomeTestFixture else { return }
         do {
             _ = try await remoteConfig.fetchAndActivate()
@@ -102,5 +117,11 @@ final class FeatureFlagsService: ObservableObject {
         aiAccessMode = AIAccessMode(
             rawValue: remoteConfig.configValue(forKey: Keys.aiAccessMode).stringValue
         ) ?? .signedIn
+        let minimum = remoteConfig.configValue(forKey: "app_ios_minimum_build")
+        let available = remoteConfig.configValue(forKey: "app_ios_store_available_build")
+        requiresAppUpdate = minimum.source == .remote && available.source == .remote &&
+            AppUpdatePolicy.requiresUpdate(
+                installed: Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "",
+                minimum: minimum.stringValue, storeAvailable: available.stringValue)
     }
 }

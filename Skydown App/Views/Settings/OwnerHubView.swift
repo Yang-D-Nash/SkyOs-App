@@ -11,7 +11,7 @@ struct OwnerHubView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: SkydownLayout.sectionSpacing) {
-                SkydownWorldSectionHeader(colorScheme: colorScheme, section: "22KYDWN / CONTROL",
+                SkydownWorldSectionHeader(colorScheme: colorScheme, section: "SKYDOWN / CONTROL",
                     title: AppLocalized.text("owner.hub.title", fallback: "Owner hub"),
                     message: AppLocalized.text("owner.hub.subtitle", fallback: "Health, growth, quality, and release at a glance."),
                     world: .administration, role: .workspace) {

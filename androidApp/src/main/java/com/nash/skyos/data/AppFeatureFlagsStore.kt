@@ -27,6 +27,10 @@ object AppFeatureFlagsStore {
     private val remoteConfig by lazy { FirebaseRemoteConfig.getInstance() }
     private val _isAiEnabled = MutableStateFlow(true)
     private val _aiAccessMode = MutableStateFlow(AiAccessMode.SignedIn)
+    private val _requiresAppUpdate = MutableStateFlow(false)
+    val requiresAppUpdate = _requiresAppUpdate.asStateFlow()
+    private var installedBuild: Long? = null
+    private var updateBuildFixture: String? = null
     @Volatile
     private var uiTestAiEnabledOverride: Boolean? = null
     @Volatile
@@ -42,7 +46,9 @@ object AppFeatureFlagsStore {
         uiTestAiAccessModeOverride = aiAccessMode
     }
 
-    fun initialize() {
+    fun initialize(installedBuild: Long? = null, updateBuildFixture: String? = null) {
+        this.installedBuild = installedBuild
+        this.updateBuildFixture = updateBuildFixture
         val settings = FirebaseRemoteConfigSettings.Builder()
             .setMinimumFetchIntervalInSeconds(3600)
             .build()
@@ -56,9 +62,11 @@ object AppFeatureFlagsStore {
         )
         _isAiEnabled.value = uiTestAiEnabledOverride ?: true
         _aiAccessMode.value = uiTestAiAccessModeOverride ?: AiAccessMode.SignedIn
+        applyAppUpdatePolicy()
     }
 
     suspend fun refresh() {
+        if (updateBuildFixture != null) return
         if (uiTestAiEnabledOverride != null || uiTestAiAccessModeOverride != null) {
             _isAiEnabled.value = uiTestAiEnabledOverride ?: true
             _aiAccessMode.value = uiTestAiAccessModeOverride ?: AiAccessMode.SignedIn
@@ -68,6 +76,22 @@ object AppFeatureFlagsStore {
         runCatching { remoteConfig.fetchAndActivate().await() }
         _isAiEnabled.value = remoteConfig.getBoolean(aiEnabledKey)
         _aiAccessMode.value = AiAccessMode.from(remoteConfig.getString(aiAccessModeKey))
+        applyAppUpdatePolicy()
+    }
+
+    private fun applyAppUpdatePolicy() {
+        updateBuildFixture?.let { fixture ->
+            val builds = fixture.split(':')
+            _requiresAppUpdate.value = builds.size == 2 &&
+                AppUpdatePolicy.requiresUpdate(installedBuild, builds[0], builds[1])
+            return
+        }
+        val minimum = remoteConfig.getValue("app_android_minimum_build")
+        val available = remoteConfig.getValue("app_android_store_available_build")
+        _requiresAppUpdate.value =
+            minimum.source == FirebaseRemoteConfig.VALUE_SOURCE_REMOTE &&
+            available.source == FirebaseRemoteConfig.VALUE_SOURCE_REMOTE &&
+            AppUpdatePolicy.requiresUpdate(installedBuild, minimum.asString(), available.asString())
     }
 
     fun allowsAiAccess(

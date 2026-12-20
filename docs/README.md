@@ -1,11 +1,21 @@
-# 22kydwn Dokumentation
+# Skydown · Projektstand
 
-Willkommen in der zentralen Produkt- und Systemdokumentation von 22kydwn.
+Maßgeblich für den Quellcode ist der geprüfte Commit auf `main`. Storeversionen, bereitgestellte Serverfunktionen und aktive Sperren separat prüfen.
 
-Dieser Ordner erklärt 22kydwn so, dass ein neuer Nutzer, ein Entwickler, ein Reviewer, ein Partner
-oder der Betrieb schnell versteht, was die Plattform kann, wie sie aufgebaut ist und welche Grenzen
-bewusst gesetzt sind. Die Dokumentation soll nicht wie ein internes Notizlager wirken, sondern wie
-ein verlässlicher Einstieg in ein echtes Produkt.
+## Vom Angebot zur Anfrage
+
+Auf der Website oder in der App Dreh vor Ort oder Schnitt & Grading wählen, Paket öffnen und unverbindlich anfragen. Der angezeigte Preis dient zur Orientierung. SKYDOWN bestätigt den Endpreis vor der Beauftragung. Bei einem Paketlink muss die gleiche Paket-ID in der Anfrage ankommen.
+
+Der [Serverkatalog](../functions/src/requests/production-packages.json) bestimmt die gespeicherten Angebotsdaten. Bei Änderungen die [iOS-Kopie](../Skydown%20App/Models/ProductionCalculator/production-packages.json) und [Android-Kopie](../androidApp/src/main/assets/production-packages.json) vergleichen, dann die [Website-Verweise](skydown-website-referenzen.md) prüfen. Alte Anfragen behalten ihren Preisstand.
+
+## Vor der nächsten Freigabe
+
+1. **Builds:** Projektvorgaben 1.1.0 (10062) nicht mit dem separaten Apple-Artefakt 1.1.1 (10063) verwechseln. Vor einer neuen Signierung beide Konsolen abgleichen.
+2. **Zugang:** [Mindestversion](release/app-minimum-build.md) und [serverseitige Nachweise](release/store-build-admission.md) getrennt prüfen. Keine Sperre vor bestätigter Verfügbarkeit für die jeweilige Zielgruppe.
+3. **KI:** [Godai-Abnahme](release/godai-parity-acceptance.md) auf beiden Plattformen dokumentieren. Die [lokale Zeitmessung](../scripts/godai-timing-probe/README.md) ersetzt keine Prüfung des produktiven Gateways.
+4. **Stores:** [Metadaten und Screenshots](release/skydown-next-store-refresh.md) je Kandidat belegen. Geschlossene Alpha ist keine öffentliche Android-Freigabe.
+
+Ältere Berichte und Handbücher können noch die Namen 22kydwn und Skydown x 22 tragen. Sie beziehen sich auf ihren jeweiligen Versionsstand.
 
 ## Orientierung
 

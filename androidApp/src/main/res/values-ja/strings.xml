@@ -10,7 +10,7 @@
     <string name="brand_system_name">Skydown</string>
     <string name="brand_product_name">Skydown</string>
     <string name="brand_music_name">ZweiZwei / 22</string>
-    <string name="brand_merch_name">Skydown x 22</string>
+    <string name="brand_merch_name">Skydown</string>
 
     <string name="tabs_merch">マーチ</string>
     <string name="tabs_music">ミュージック</string>
@@ -2245,7 +2245,7 @@ WhatsApp: %3$s
     <!-- KI-Diktat -->
     <string name="ai_dictation_start_a11y">メッセージを音声入力</string>
     <string name="ai_dictation_stop_a11y">音声入力を停止</string>
-    <string name="ai_reply_interrupted">回答が中断されました。もう一度送信して続けてください。</string>
+    <string name="ai_reply_interrupted">回答が中断されました。</string>
     <string name="ai_dictation_open_settings">設定を開く</string>
     <string name="ai_dictation_denied_title">マイクが許可されていません</string>
     <string name="ai_dictation_unavailable_title">音声入力を利用できません</string>
@@ -2564,7 +2564,7 @@ WhatsApp: %3$s
     <string name="ai_chat_error_text_service_unavailable">テキストBotは現在利用できません。後でもう一度お試しください。</string>
     <string name="ai_visual_error_server_plan_required">画像生成は現在利用できません。サーバーの設定とアクセス権限を確認してください。</string>
     <string name="video_youtube_link_required">有効なYouTube動画のリンクを入力してください。</string>
-    <string name="shop_closed_eyebrow">22KYDWN STORE</string>
+    <string name="shop_closed_eyebrow">SKYDOWN STORE</string>
     <string name="shop_closed_title">一時休業中</string>
     <string name="shop_closed_body">次のドロップを準備中です。まもなく戻ってきます。</string>
     <string name="shop_closed_status">まもなく再開</string>

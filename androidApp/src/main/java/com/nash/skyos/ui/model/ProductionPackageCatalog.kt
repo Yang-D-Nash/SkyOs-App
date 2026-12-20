@@ -16,7 +16,7 @@ internal data class ProductionPackage(
     val hinweis: String,
 ) {
     val amount: String get() = preis?.let { NumberFormat.getIntegerInstance(Locale.GERMANY).format(it) + " €" }
-        ?: "auf Anfrage"
+        ?: "Preis auf Anfrage"
 }
 
 internal data class ProductionPackageGroup(val route: String, val name: String, val packages: List<ProductionPackage>)

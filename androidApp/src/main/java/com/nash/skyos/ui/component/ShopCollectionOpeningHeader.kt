@@ -53,7 +53,7 @@ fun ShopCollectionOpeningHeader(eyebrow: String, title: String, subtitle: String
             if (hasCampaign) Spacer(Modifier.height(ShopCollectionSceneTokens.campaignLead))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Image(painterResource(R.drawable.skydown_x22_brand_logo), contentDescription = null,
+                Image(painterResource(R.drawable.skydown_brand_logo), contentDescription = null,
                     contentScale = ContentScale.Fit, modifier = Modifier.size(ShopCollectionSceneTokens.markSize))
                 Text(eyebrow, style = SkydownSectionEyebrowTextStyle,
                     color = scheme.skydownSecondaryText())

@@ -48,7 +48,7 @@ import androidx.compose.ui.res.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun ProductionPackageSheet(onDismiss: () -> Unit) {
+internal fun ProductionPackageSheet(initialPackageId: String? = null, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val catalog = remember(context) {
         runCatching {
@@ -60,8 +60,9 @@ internal fun ProductionPackageSheet(onDismiss: () -> Unit) {
     val state = remember { ProductionPackageRequestState() }
     val scope = rememberCoroutineScope()
     // Draft, step and confirmed receipt survive rotation; an account switch still clears them.
-    var remote by rememberSaveable { mutableStateOf<Boolean?>(null) }
-    var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
+    val initialGroup = catalog?.groups?.firstOrNull { group -> group.packages.any { it.id == initialPackageId } }
+    var remote by rememberSaveable { mutableStateOf(initialGroup?.let { it.route == "Auf Distanz" }) }
+    var selectedId by rememberSaveable { mutableStateOf(initialPackageId?.takeIf { initialGroup != null }) }
     val selected = selectedId?.let { id -> catalog?.groups?.flatMap { it.packages }?.firstOrNull { it.id == id } }
     val fieldsSaver = remember { listSaver<Map<String, String>, String>(
         save = { map -> map.flatMap { listOf(it.key, it.value) } },
@@ -208,11 +209,14 @@ internal fun ProductionPackageSheet(onDismiss: () -> Unit) {
                     }
                 } else {
                     item { ProductionPackageHero() }
+                    if (initialPackageId != null && initialGroup == null) {
+                        item { Text("Dieses Paket ist nicht im aktuellen Katalog. Wähle eine verfügbare Leistung.") }
+                    }
                     item {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             listOf(false, true).forEach { value ->
                                 com.nash.skyos.ui.component.SkydownChoiceRow(
-                                    title = if (value) "Schnitt & Grading auf Distanz" else "Dreh vor Ort",
+                                    title = if (value) "Schnitt & Grading" else "Dreh vor Ort",
                                     subtitle = if (value) "Ich habe schon Material." else "Ich brauche jemanden, der filmt.",
                                     selected = remote == value,
                                     onSelect = { remote = value; conditions = false },
@@ -269,13 +273,15 @@ private fun ProductionPackageCard(pack: ProductionPackage, shot: Int? = null, on
             if (pack.steuer.isNotEmpty()) Text(pack.steuer, color = MaterialTheme.colorScheme.skydownSecondaryText())
             Text(stringResource(R.string.production_package_sheet_you_get), style = MaterialTheme.typography.labelLarge)
             Text(pack.lieferung)
-            Text(stringResource(R.string.production_package_sheet_scope), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 6.dp))
-            Text(pack.umfang)
             val corrections = if (pack.korrekturen == "–") "wird im konkreten Angebot festgelegt" else pack.korrekturen
             Text(stringResource(R.string.production_package_sheet_corrections, corrections))
-            if (pack.hinweis.isNotEmpty()) Text(pack.hinweis, style = MaterialTheme.typography.bodySmall)
+            if (onSelect == null) {
+                Text(stringResource(R.string.production_package_sheet_scope), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 6.dp))
+                Text(pack.umfang)
+                if (pack.hinweis.isNotEmpty()) Text(pack.hinweis, style = MaterialTheme.typography.bodySmall)
+            }
             if (onSelect != null) {
-                BrandActionButton("Paket auswählen", onClick = onSelect, accent = MaterialTheme.colorScheme.primary, modifier = Modifier.fillMaxWidth())
+                BrandActionButton("Anfragen", onClick = onSelect, accent = MaterialTheme.colorScheme.primary, modifier = Modifier.fillMaxWidth())
             }
         }
     }

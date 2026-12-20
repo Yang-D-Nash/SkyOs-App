@@ -10,7 +10,7 @@
     <string name="brand_system_name">Skydown</string>
     <string name="brand_product_name">Skydown</string>
     <string name="brand_music_name">ZweiZwei / 22</string>
-    <string name="brand_merch_name">Skydown x 22</string>
+    <string name="brand_merch_name">Skydown</string>
 
     <string name="tabs_merch">Merch</string>
     <string name="tabs_music">Muziek</string>
@@ -2246,7 +2246,7 @@ Bericht:
     <!-- KI-Diktat -->
     <string name="ai_dictation_start_a11y">Bericht dicteren</string>
     <string name="ai_dictation_stop_a11y">Dicteren stoppen</string>
-    <string name="ai_reply_interrupted">Antwoord onderbroken. Stuur opnieuw om verder te gaan.</string>
+    <string name="ai_reply_interrupted">Antwoord onderbroken.</string>
     <string name="ai_dictation_open_settings">Instellingen openen</string>
     <string name="ai_dictation_denied_title">Microfoon niet toegestaan</string>
     <string name="ai_dictation_unavailable_title">Dicteren niet beschikbaar</string>
@@ -2565,7 +2565,7 @@ Bericht:
     <string name="ai_chat_error_text_service_unavailable">De tekstbot is momenteel niet beschikbaar. Probeer het later opnieuw.</string>
     <string name="ai_visual_error_server_plan_required">Beeldgeneratie is momenteel niet beschikbaar. Controleer de serverconfiguratie en je toegangsrechten.</string>
     <string name="video_youtube_link_required">Voer een geldige YouTube-videolink in.</string>
-    <string name="shop_closed_eyebrow">22KYDWN STORE</string>
+    <string name="shop_closed_eyebrow">SKYDOWN STORE</string>
     <string name="shop_closed_title">Tijdelijk gesloten</string>
     <string name="shop_closed_body">We bereiden de volgende drop voor en zijn snel weer voor je terug.</string>
     <string name="shop_closed_status">BINNENKORT WEER OPEN</string>

@@ -57,7 +57,7 @@ fun PromptStageHeader(title: String, subtitle: String, icon: ImageVector, accent
                 SkydownPremiumIconAction(icon = Icons.Default.Close, contentDescription = stringResource(R.string.common_close),
                     accent = scheme.onSurface, size = 44.dp, iconSize = 16.dp, onClick = onDismiss)
             }
-            SkydownWorldSectionHeader(section = "22KYDWN", title = title, message = subtitle,
+            SkydownWorldSectionHeader(section = "SKYDOWN", title = title, message = subtitle,
                 world = SkydownAtmosphereWorld.Intelligence)
         }
     }

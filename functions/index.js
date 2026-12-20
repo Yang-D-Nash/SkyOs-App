@@ -32,6 +32,7 @@ const {estimateFulfillmentShipping} = require("./src/payments/fulfillment-shippi
 const net = require("node:net");
 const {normalizeProjectRequest, formatProjectRequestNotification} = require("./src/requests/project-request");
 const {KIND: PRODUCTION_PACKAGE_KIND, normalizePackageInquiry, formatPackageNotification} = require("./src/requests/production-package-inquiry");
+const {createStoreVerifiedProductionExports} = require("./src/requests/store-verified-production-exports");
 const {reserveProjectRequestAllowance} = require("./src/requests/project-request-limits");
 const {createProjectNotificationJob, processProjectNotificationJobs, projectSmtpOptions} = require("./src/requests/project-notification-outbox");
 const {createSubscriptionEventReconciler} = require("./src/payments/subscription-account-review");
@@ -50,7 +51,7 @@ const {MODEL: CURRENT_TEXT_MODEL, resolveTextRouteModel, boundedTextRequest,
 const {prepareAiFundingAdmission} = require("./src/security/ai-funding-admission");
 const {paidAiDenial} = require("./src/security/paid-ai-policy");
 const {normalizePaidPeriod} = require("./src/security/paid-ai-period");
-const {runAuthorizedAiText, deliverAiTextChunk} = require("./src/security/ai-text-stream");
+const {createAiTextCallableHandler} = require("./src/ai/text-callable");
 const {createAiHistoryRetentionSweep} = require("./src/ai/history-retention-sweep");
 const {
   BILLING_LOCKDOWN_REASON_PREFIX,
@@ -9393,6 +9394,7 @@ async function generateAiTextReply({
   onChunk = null,
   workspaceContext = "",
   appLanguage = "",
+  timing = null,
 }) {
   const [promptSettings, publishedOwnerFaqKnowledge, publishedOwnerInspiration] = await Promise.all([
     loadAiPromptSettings(),
@@ -9471,6 +9473,7 @@ async function generateAiTextReply({
   let fallbackActivated = false;
   let fallbackReason = "";
 
+  timing?.mark("context");
   try {
     reply = await generateTextWithModel({
       modelName: primaryModel,
@@ -9502,6 +9505,7 @@ async function generateAiTextReply({
     fallbackActivated = true;
     fallbackReason = "Primermodell war nicht stabil erreichbar. Text-Fallback wurde genutzt.";
   }
+  timing?.mark("gateway");
   await faqIntelligenceWrite;
 
   if (!reply) {
@@ -12435,11 +12439,7 @@ async function sendAppRequestNotification(requestRef, requestId, data) {
   return "sent";
 }
 
-exports.submitAppRequest = onCall({
-  region: "us-central1",
-  timeoutSeconds: 60,
-  secrets: [smtpConnectionUrl],
-}, async (request) => {
+async function submitAppRequestHandler(request, verifiedProductionInquiry = null) {
   const appCheckState = await assertCallableSecurity(request, "submitAppRequest");
   const runtimeConfig = await getRuntimeConfig();
   if (runtimeConfig.lockdown === true || runtimeConfig.userWritesEnabled === false) {
@@ -12447,6 +12447,10 @@ exports.submitAppRequest = onCall({
   }
 
   const appRequestData = normalizeAppRequestPayload(request.data, request.auth, appCheckState);
+  if (appRequestData.kind === APP_REQUEST_KINDS.productionPackage &&
+      process.env.PRODUCTION_STORE_PROOF_REQUIRED === "true" && !verifiedProductionInquiry) {
+    throw new HttpsError("failed-precondition", "Für diese Anfrage ist ein Store-Nachweis erforderlich.");
+  }
   let requestRef;
   if ([APP_REQUEST_KINDS.project, APP_REQUEST_KINDS.productionPackage].includes(appRequestData.kind)) {
     // New flow is deliberately opt-in until clients and abuse/recovery policies are verified.
@@ -12531,7 +12535,24 @@ exports.submitAppRequest = onCall({
     status: APP_REQUEST_STATUSES.received,
     notificationStatus,
   };
-});
+}
+
+exports.submitAppRequest = onCall({
+  region: "us-central1",
+  timeoutSeconds: 60,
+  secrets: [smtpConnectionUrl],
+}, (request) => submitAppRequestHandler(request));
+
+Object.assign(exports, createStoreVerifiedProductionExports({
+  firestore: admin.firestore(), onCall,
+  persistInquiry: (inquiry, request) => submitAppRequestHandler({
+    ...request, data: {
+      kind: PRODUCTION_PACKAGE_KIND,
+      packageId: inquiry.packageSnapshot.id, catalogVersion: inquiry.packageSnapshot.catalogVersion,
+      clientRequestId: inquiry.clientRequestId, fields: inquiry.fields,
+    },
+  }, inquiry),
+}));
 
 // Audit 04.12.: deployed only when enabled; disabled it woke up 288 times a day to return at once.
 if (process.env.PROJECT_INQUIRY_NOTIFICATIONS_ENABLED === "true") exports.processProjectInquiryNotifications = onSchedule({
@@ -14607,92 +14628,29 @@ exports.generateAiText = onCall({
   concurrency: 40,
   maxInstances: 10,
   secrets: [freeLlmApiKey, ...aiGatewaySecrets],
-}, async (request, response) => {
-  await assertCallableSecurity(request, "generateAiText");
-  const [, runtimeSettings] = await Promise.all([assertAccountWritesAllowed(request.auth?.uid), loadAiRuntimeSettings()]);
-  if (runtimeSettings.bot.killSwitchEnabled) {
-    throw new HttpsError("permission-denied", "Der Skydown Bot ist owner-seitig pausiert.");
-  }
-  const input = parseCallableInput(
-      aiTextRequestSchema,
-      request.data,
-      "Die KI-Anfrage konnte so nicht gestartet werden.",
-  );
-  const aiLevel = normalizeAiExperienceLevel(input.aiLevel);
-  const selectedModel = resolveAiTextModelForLevel(aiLevel, runtimeSettings);
-  // Owner decision 2026-12-03: when the owner's FreeLLMAPI gateway is configured, ALL bot chats use it.
-  // Gemini API free tiers must not serve EEA end users: the gateway must not route to Google AI Studio.
-  // The free route costs nothing, so the shared 2-EUR text budget does not apply; per-user quotas still do.
-  const freeLlmActive = Boolean(freeAiRoute("chat"));
-  // Refuse before authorizing so no quota is consumed for a route that would cost the owner money.
-  if (!freeLlmActive && !paidAiFallbackAllowed()) throw new HttpsError("unavailable", PAID_AI_FALLBACK_OFF_MESSAGE);
-  const workspace = await resolveAiWorkspaceContext({uid: request.auth?.uid, sessionId: input.sessionId,
-    projectId: input.projectId, assistantId: input.assistantId, store: aiWorkspaceStore(), logger});
-  let deliveredText = false;
-  const {usage, result: textResult} = await runAuthorizedAiText({
-    authorize: () => authorizeAiUsage({
-      auth: request.auth,
-      kind: AI_USAGE_KINDS.text,
-      // Plan routing only knows google_vertex; the FreeLLMAPI route keeps that policy key, without a cost reservation.
-      provider: "google_vertex",
-      model: selectedModel,
-      eventType: "bot_text_generation",
-      sourceRoute: "callable.generateAiText",
-      functionName: "generateAiText",
-      featureClass: AI_FEATURE_CLASSES.text,
-      resultType: "text",
-      requestWeight: aiLevelRequestWeightMultiplier(aiLevel),
-      aiLevel,
-      estimatedCostMicros: freeLlmActive ? 0 : TEXT_ROUTE_RESERVATION,
-      zeroCostRoute: freeLlmActive,
-      burstCallable: "generateAiText",
-      estimateCurrency: "EUR",
-      boundedTextRoute: !freeLlmActive,
-      requestId: nonEmptyString(request.data?.requestId) || "",
-      accountWritesChecked: true,
-      }),
-    generate: (usage) => generateAiTextReply({
-      prompt: input.prompt,
-      mode: input.mode,
-      aiLevel,
-      selectedModel,
-      runtimeSettings,
-      usage,
-      auth: request.auth,
-      useFreeLlm: freeLlmActive,
-      workspaceContext: workspace.context,
-      appLanguage: input.appLanguage,
-      onChunk: request.acceptsStreaming ? (chunk) => {
-        deliveredText = true;
-        return deliverAiTextChunk(response, chunk);
-      } : null,
-    }),
-    // Nothing reached the user: give the request back so a retry does not use the quota twice.
-    // A partial streamed answer stays counted. Metrics keep the attempt.
-    refund: (usage) => deliveredText ? null : refundAiTextUsage(request.auth?.uid, usage),
-  });
-  await workspace.record();
-
-  return {
-    reply: textResult.reply,
-    mode: input.mode,
-    botDecision: textResult.decision,
-    historyRetentionDays: usage.historyRetentionDays,
-    usage: {
-      kind: usage.kind,
-      featureClass: usage.featureClass,
-      remainingForKind: usage.remainingForKind,
-      limitForKind: usage.limitForKind,
-      remainingForLevel: usage.remainingForLevel,
-      limitForLevel: usage.limitForLevel,
-      aiLevel: usage.aiLevel,
-      warningLevel: usage.warningLevel || "ok",
-      guardrailHints: usage.guardrailHints || {},
-      effectiveEntitlement: usage.effectiveEntitlement || null,
-      decision: usage.decision || null,
-    },
-  };
-});
+}, createAiTextCallableHandler({
+  assertCallableSecurity,
+  assertAccountWritesAllowed,
+  loadAiRuntimeSettings,
+  parseInput: (data) => parseCallableInput(aiTextRequestSchema, data, "Die KI-Anfrage konnte so nicht gestartet werden."),
+  normalizeAiExperienceLevel,
+  resolveAiTextModelForLevel,
+  freeAiRoute,
+  paidAiFallbackAllowed,
+  resolveWorkspace: (context) => resolveAiWorkspaceContext({...context, store: aiWorkspaceStore(), logger}),
+  authorizeAiUsage,
+  generateAiTextReply,
+  refundAiTextUsage,
+  constants: {
+    textKind: AI_USAGE_KINDS.text,
+    textFeatureClass: AI_FEATURE_CLASSES.text,
+    textRouteReservation: TEXT_ROUTE_RESERVATION,
+    paidFallbackOffMessage: PAID_AI_FALLBACK_OFF_MESSAGE,
+  },
+  HttpsError,
+  nonEmptyString,
+  aiLevelRequestWeightMultiplier,
+}));
 
 const aiWorkspaceStore = () => createAiWorkspaceStore({db: admin.firestore(),
   serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp()});

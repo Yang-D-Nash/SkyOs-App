@@ -1,5 +1,12 @@
 # Modernisierung: verbindliche Umsetzungsliste
 
+## Synchronisierung nach 1.1.0
+
+- [x] Videopakete für iOS, Android und Backend bytegleich abgeglichen (Katalogstand 19.12.2026).
+- [x] [Projektübersicht](README.md) mit Website, Godai, Versionsprüfung und Store-Nachweisen verknüpft.
+- [ ] Nächsten signierten Kandidaten je Plattform mit den Konsolen abgleichen und die offenen Laufzeitnachweise ergänzen.
+- [ ] Produktionsanfrage über Website-Link und native Auswahl mit demselben Paket auf beiden Plattformen abnehmen.
+
 
 
 
@@ -3714,3 +3721,140 @@ Ziel für die gesamte App: identische sichtbare Funktionen, Rollenrechte, Bedien
 - [ ] Vor dem Wiedereinschalten beheben: Die gewählte Person bleibt hängen, wenn der Entwurf eine andere Person nennt (iOS gesehen: „DANGU“ im Text, „Yang D. Nash“ blieb ausgewählt). Android-Verhalten prüfen.
 - [ ] Functions vorbereitet, nicht deployt: Personenbilder warten bis 108 s auf das Gateway (`PERSONA_EDIT_TIMEOUT_MS`, Transport-Obergrenze 110 s; übrige Bilder weiter 100 s). Callable 120 s, Clients 130 s. Nach dem Owner-Deploy kann der lokale Gateway-Timeout von 55 auf 70 s steigen.
 - [ ] Gesichtstreue mit echten freigegebenen Referenzen (Nash, Tangajoe007) aus beiden Apps sichten; 512 px ggf. erhöhen, solange das Bild unter dem 100-s-Transport-Timeout bleibt.
+## Nächstes Update: Skydown als einzige App-Marke (15.12.2026)
+
+- [x] Sichtbare Markenlabels in Einstieg, Studio, KI, Konto, Owner und Bestellansicht sowie Shop-Übersetzungen auf iOS und Android vereinheitlicht. Technische Kennungen, Workflow-Header, Bestandsdaten und Produktnamen bleiben unverändert.
+- [x] Asset-Zuordnung geprüft: Einstieg und Home nutzen auf beiden Plattformen das bytegleiche Skydown-Logo. Der Shop-Kollektionskopf nutzt jetzt ebenfalls dieses Logo; historische Assets bleiben im Projekt.
+- [ ] Logo-Darstellung, Home-Hierarchie sowie Chat-Kaltstart und Godai-Fehlerzustände auf beiden Plattformen visuell bzw. funktional abnehmen.
+- [ ] App-Store-Name im nächsten bearbeitbaren Update auf Verfügbarkeit prüfen. Store-Screenshots erst aus dem abgenommenen Build erstellen; die veröffentlichte Version bleibt unverändert.
+
+## SKYDOWN-Videopreiskatalog (Fundament 19.12.2026)
+
+- [x] iOS, Android und Anfrage-Backend nutzen denselben öffentlichen Videokatalog: 15 Pakete mit bestehenden IDs, davon Event individuell mit Nullwert im Datenmodell und ohne bepreisten Betrag. Foto, interne Angebote und die erst nach bezahltem Pilot angebotene Creator-Serie sind nicht im neuen Katalog.
+- [x] Anfragefelder und bestehender Server-Snapshot unverändert; der Backend-Vertrag akzeptiert nur den mitgelieferten aktuellen Katalogstand.
+- [ ] Vor Rollout Reihenfolge und Mindestversion für beide Plattformen klären. Ältere Builds können nach dem Backendwechsel keine neue Paketanfrage mit dem alten Katalogstand senden. Bestehende Anfragen bleiben unverändert.
+
+## App-weite Mindestversion
+
+- [x] iOS und Android: lokaler Update-Bildschirm am jeweiligen App-Einstieg, standardmäßig inaktiv und an einen plattformspezifisch bestätigten Store-Build gebunden.
+- [ ] Native Abnahme, Veröffentlichung des Builds mit Update-Bildschirm und verifizierte Store-Verfügbarkeit vor jeder Aktivierung. Siehe [Rollout und Rücknahme](release/app-minimum-build.md).
+
+## SKYDOWN Website und App
+
+- [x] Öffentlichen Stand und lokale Verträge verglichen, Abweichungen priorisiert. Profil und Produktionsstandard in den passenden Home-Kapiteln auf die offiziellen Quellen verlinkt; iOS-Paketansicht für große Schrift angepasst.
+- [x] Paketbezogener Link lokal von der generierten Website bis zur nativen Vorauswahl verdrahtet; bestehende Web-Anker und E-Mail-Fallback bleiben erhalten.
+- [ ] Native und Web-Abnahme einschließlich selektiver iOS-Host-Zuordnung, Android-Signaturverifikation und geprüfter öffentlicher Projektion für Merch/Portfolio. Domainwechsel erst nach DNS, HTTPS und Geräteabnahme. Siehe [Abweichungsmatrix](design/skydown-ecosystem-audit.md).
+
+## Website · 19.12.2026
+- [x] Lokaler Anfragebereich mit Filmreferenz, E-Mail-Entwurf und Kopieroption. Statische Verweise und Darstellung bei 320, 390 und 1440 px geprüft.
+- [ ] Freigabe durch den Inhaber, Mail-App und Zwischenablage auf Zielgeräten, Domainbestätigung und Hosting separat offen.
+- [x] Filmseiten mit Galerie, Hochkantvorschauen, Abschnittsmenü und App-Bereich mit eigenen Motiven. Lokale Chrome-Ansichten bei 320, 390 und 1440 px geprüft.
+- [ ] Echte iPhone-Wiedergabe, YouTube nach Klick, Tastatur- und Touchablauf sowie Ladeverhalten unter Mobilfunk vor Freigabe prüfen.
+
+### Website · Zugänglichkeit · 19.12.2026
+- [x] Lokaler Stand auf main. Alle 13 HTML-Seiten mit Sprunglink, sichtbarem Fokus, Regeln für reduzierte Bewegung und Systemkontrast. Schriftvergrößerung und Umbruch nachgebessert. Produktzoom mit Pfeiltasten und benannte Paketlinks ergänzt.
+- [x] Chrome-Layout bei 320 und 1440 CSS-Pixeln sowie 320 mit 200 % Grundschrift auf horizontales Seitenüberlaufen geprüft. Stichprobe der Textkontraste auf opaken, einfarbigen Flächen. Keine Aussage zu allen Videoframes oder Interaktionszuständen.
+- [ ] Manuelle Abnahme mit Tastatur und VoiceOver auf Safari und iPhone. Reihenfolge und Fokus nach Dialogen, Pfeiltasten im Zoom, Schieberegler, Pausieren, Mail-Entwurf, Kopierhinweise und YouTube prüfen.
+- [ ] Systemkontrast, Textabstände, 400 % Browserzoom und Text auf Film- und Verlaufsflächen am Gerät prüfen. Untertitel, Transkripte, Audiodeskription und Lichtblitze anhand der tatsächlichen Filme einzeln bewerten. PDF mit Screenreader prüfen. Keine Konformitätsfreigabe.
+
+### Website · Produktionsportfolio
+- [x] Startseite in zwei Bereiche gegliedert. Filmproduktion mit direkten Paketwegen, Arbeiten, Einblicken, Grading, Profil und Anfrage. Danach Musik, Merch und App. Alle Filme führen direkt zur Filmauswahl zurück.
+- [x] Lokale Chrome-Vorschau mit vollständigen Bildressourcen am Desktop und Breitenprüfung bei 320 und 1440 Pixeln, einschließlich doppelter Grundschrift bei 320 Pixeln.
+- [ ] Redaktionelle Abnahme und Bedienprüfung der neuen Wege am Gerät.
+
+### SKYDOWN · Filmwechsel und Filmauswahl
+- [x] Skyline im Kopfbereich der Portfolioseiten, animierter Pinselstrich, richtungsabhängige Filmwechsel und vier auswählbare Bildserien mit je drei Originalbildern. Ohne JavaScript bleiben sämtliche Filmverweise sichtbar.
+- [x] Lokale Chrome-Ansichten bei 320, 390 und 1440 Pixeln, zusätzliche Prüfung der Seitenbreite bei doppelter Grundschrift und Vorschau mit reduzierter Bewegung. Statische Verweis- und Syntaxprüfungen.
+- [ ] Auf dem Gerät schnelle Wischfolgen, Tastaturwechsel, Navigation zurück, Anfragereferenz sowie Safari mit VoiceOver vor Freigabe prüfen.
+
+### SKYDOWN · Schrift und Bewegung
+- [x] Vier individuelle Titelzeichnungen, drei davon auch auf der Startseite. Brush-Akzente in den Überschriften, gestaffelte Bewegungen der seitlichen Filmbilder, Systempräferenz für reduzierte Bewegung berücksichtigt.
+- [x] Lokale Chrome-Vorschauen für Einstieg und Galerie, 320 bis 1440 Pixel. Alle 13 Seiten ohne horizontales Seitenüberlaufen bei 320 Pixeln und doppelter Grundschrift.
+- [ ] Animationen, Filmwechsel und Wiedergabe in Safari auf dem iPhone abnehmen.
+
+### SKYDOWN · Reduzierte Typografie
+- [x] Überarbeitete Fassung ersetzt Titelzeichnungen und Brush-Zusätze in den Abschnittstiteln. Kleinere Filmtitel in Inter, reduzierte Bewegung und kompaktere Vorschau-Steuerung. Die SKYDOWN-Wortmarke bleibt bestehen.
+- [x] Chrome-Vorschauen für Startseite, Galerie und Filmseiten. Breitenkontrolle aller 13 Seiten bei 320 und 1440 Pixeln sowie 320 Pixeln mit doppelter Grundschrift.
+- [ ] Native Abnahme für Touch, Wiedergabe und VoiceOver offen.
+
+### Website · Dezente Bewegung
+- [x] Filmauswahl, Schallplatte und App-Motive bewegen sich beim ersten Eintritt in den sichtbaren Bereich. Die Großansicht blendet erst zum nächsten geladenen Bild über.
+- [x] Chrome-Vorschau für den App-Bereich mit und ohne reduzierte Bewegung bei 320, 390 und 1440 Pixeln. Zweites Bild der Inlitore-Galerie bei 390 und 1440 Pixeln sichtbar.
+- [ ] Mobile Safari und Wischen auf dem iPhone vor Veröffentlichung prüfen.
+
+### Website · Recherche und Anwendung
+- [x] [Referenzen und Entscheidungen je Bereich](skydown-website-referenzen.md). Inlitore in Texten, Metadaten und Social Card vereinheitlicht. Vorhandener URL-Pfad bleibt erhalten.
+- [x] Vier VideoObject-Datensätze mit Laufzeiten, Profilzuordnung, E-Mail-Vorschau, getrennte Entwürfe je Paket im offenen Dokument und Vorder-/Rückseiten als Vorschaubilder.
+- [ ] Bedienprüfung auf Zielgeräten, Freigabe der Texte und Medien, Domain- und Indexierungsprüfung sowie Felddaten offen.
+
+### Website · Filme auf der Startseite
+- [x] Direktstart über YouTube nach Klick, separater Weg zu Credits, Inlitore als Ausschnitt ausgewiesen. Vier verlinkte Arbeiten vor den Leistungen, ruhender Bildwechsel bei reduzierter Bewegung.
+- [x] Lokale Chrome-Vorschauen für 320, 390 und 1440 Pixel sowie statische Website- und Shop-Prüfungen.
+- [ ] Externe Wiedergabe, Bedienung auf echten Mobilgeräten und Abnahme offen. Keine Veröffentlichung.
+
+### Website · Hero-Filme
+- [x] Lokale Vorschauen aus den Mastern neu geschnitten. Zweifel in Full HD mit eigener Hochkantkadrierung, Inlitore und Crumble in 1080 × 1920. Poster jeweils aus dem ersten Videoframe gewonnen. Gemeinsamer Bildübergang von der Filmauswahl zur Detailseite für kompatible Browser.
+- [x] Vier MP4s vollständig dekodiert, Schlussbilder gesichtet, lokale Browseransichten in 390, 768 und 1440 Pixeln geprüft. Statische JavaScript-, Website- und Shop-Prüfungen durchgeführt.
+- [ ] Freigabe und Sichtung der Bewegungen auf dem Zielgerät offen.
+
+### SKYDOWN · Leistungstransparenz
+- [x] Vorproduktion, Dreh, Postproduktion und App-Entwicklung als gegliederte Listen. Bildvergleich 16:9 / 9:16. Angebotsgrenzen und Zusatzaufwand erläutert.
+- [x] Drei lokale Paketdateien abgeglichen. Der Generator erhält die zugänglichen Linknamen, erzeugt 15 Pakete mit Listen und synchronisiert Preise für sechs Vergleichspositionen. Die erläuternden Kurztexte des Vergleichs bleiben redaktionell zu prüfen.
+- [x] Drei IHK-Zertifikate und sieben Modulabschlüsse anhand privater Unterlagen abgeglichen. Die Unterlagen bleiben außerhalb des Webordners. Das Angebotsfundament und der Katalogauftrag liegen im Firmenmanifest auf Yotta.
+- [ ] A1/A3-Original und Gültigkeit, veröffentlichte App-Stände, aktuelle Steuerbasis, Rechte sowie Live-Bedienung vor Freigabe prüfen. Kein Deployment.
+
+### SKYDOWN · Typografie und Leistungen
+- [x] Startseite und Produktion mit lokalem Barlow Condensed SemiBold für die Filmtitel, Brush für die Marke und Inter für den Lesetext. Lizenz im Webordner. Eigener Bildausschnitt aus dem lokalen 4K-Master „Zweifel“.
+- [x] Die drei Produktionsphasen stehen vor den Arbeitsproben. Listen behalten ihre semantische Struktur ohne sichtbare Punkte. Preise und Umfang bleiben am vorhandenen Paketgenerator angebunden.
+- [x] Lokale Chrome-Ansichten bei 320, 390, 768 und 1440 Pixeln kontrolliert. Bei 320 Pixeln und doppelter Schrift bleibt die Dokumentbreite 320 Pixel. Kamerabewegung innerhalb des beschnittenen Titelbilds. Bedienung auf realen Geräten und Veröffentlichung offen.
+
+### SKYDOWN · Drehgenehmigungen und Rechte
+- [x] Startseite, Vorproduktion und Produktionsplanung verknüpft. Zuständigkeiten und Kosten im Angebot beschrieben. Beide Anfrageentwürfe berücksichtigen optionale Angaben zu Nutzung und Freigaben.
+- [x] Lokale Chrome-Vorschauen mit 320, 768 und 1440 Pixeln erstellt. Titel bei 320 Pixeln nachjustiert. Statischer Paketabgleich, JS-Syntax und lokale Referenzen geprüft.
+- [ ] Umfang der Behördenkoordination vor Veröffentlichung bestätigen. Geräte- und Funktionstest sowie Veröffentlichung offen.
+
+### SKYDOWN · Navigation, Projekte und Buchung
+- [x] Kapitelsteuerung für Startseite und Filmproduktion zusammengeführt. Einstieg nach Projektart, Preisnavigation nach Dreh und Schnitt aus den bestehenden Paketdaten. Optionale Details im Paketentwurf.
+- [x] Für Zweifel, Crumble und Realtalk den Rückweg zur passenden Songauswahl hinterlegt. Statischer Abgleich prüft zusätzlich die Zuordnung zwischen Filmseite und Track.
+- [x] Lokale Chrome-Vorschauen für Produktionsseite, Preisbereich und Projektwahl bei 320, 768 und 1440 Pixeln. Paketabgleich und lokale Verweise geprüft.
+- [ ] Interaktive Geräteprüfung, Abnahme und Veröffentlichung offen.
+
+### SKYDOWN · Arbeiten und Artists
+- [x] Eigenständige Portfolioseite mit 21 Einträgen, Suche und Artist-Auswahl. Quelle für Videoziele sind öffentlich gelistete App-Einträge, bestehende Filmseiten und redaktionell dokumentierte Posts. Keine privaten Daten oder Laufzeitabfrage des Katalogs.
+- [x] Skydown x 22 mit App-Icon, Godai, Entwicklung, Qualifikationen und App Store aufgenommen. Einstieg im Hero und Abgleich der Anzahl im statischen Website-Check ergänzt.
+- [x] Lokale Chrome-Vorschauen bei 320, 768 und 1440 Pixeln erstellt. Prüfung der externen Abspielbarkeit und der interaktiven Filter auf Geräten offen. Keine Veröffentlichung.
+
+### SKYDOWN · Produktionsstandard und Fachbereiche
+- [x] Eigener Standard 1.0 mit acht Prüfschritten für Film und Ton sowie sechs Bereichen der App-Entwicklung. Neben den Qualifikationen als HTML-Seite verlinkt. Die PDF-Fassung liegt intern auf Yotta außerhalb des Webordners.
+- [x] iOS und Android verwenden in der Leistungsübersicht nummerierte Bildmotive aus dem eigenen Bestand. Texte auf Deutsch und Englisch konkretisiert. Swift- und Kotlin-Syntax sowie Sprachdateien statisch geprüft.
+- [ ] Native Builds, Bedienung und Darstellung auf Geräten, weitere Sprachfassungen und fachliche Abnahme offen. Keine Installation oder Veröffentlichung.
+
+### SKYDOWN · Qualifikationen in der Website
+- [x] Startseite und Profil zeigen die drei IHK-Zertifikate, A1/A3, Aussteller und sieben aufklappbare Lehrmodule. Gemeinsamer Inhaltsabgleich im statischen Website-Check. PDF auf Yotta außerhalb des Webordners abgelegt.
+- [x] Anfragewege für Musikvideo, Livefilm und Postproduktion sowie Preisübersicht für Werbung integriert. Chrome-Vorschauen bei 320, 768 und 1440 Pixeln, einschließlich geöffneter Modullisten.
+- [ ] Interaktive Abnahme auf Geräten und Veröffentlichung offen.
+
+### SKYDOWN · Kundenwege und Veröffentlichung
+- [x] Einheitliche Navigation auf 15 Seiten, Projektfilter und filmbezogene Anfragen. Grading und individueller Schnitt vom Reel-Paket getrennt. Referenzen für Leistungsphasen, Portfolio und Studioumfeld waren Alexblitzz, Pulse Films und Lyrical Lemonade.
+- [x] 954 lokale Verweise und 15 Pakete statisch geprüft. Chrome-Ansichten bei 320, 768 und 1440 Pixeln gesichtet.
+- [x] Nach Freigabe ausschließlich Firebase Hosting (skydown-a6add) mit 133 Dateien veröffentlicht. Alle 15 öffentlichen HTML-Seiten, studio-nav.css und sitemap.xml stimmen bytegenau mit dem lokalen Stand überein.
+- [ ] Interaktive Geräteabnahme und separate Prüfung der eigenen Domain offen.
+
+- [x] Startseite ohne Zähler bei „Alle Arbeiten“ über Firebase Hosting veröffentlicht. Live-HTML abgeglichen und Portfolio-Link geprüft.
+
+### Godai · Android-/iOS-Parität
+- [x] Beim Senden erscheint der neue Antwortplatzhalter auch aus einem älteren Verlaufsausschnitt. Im großen Eingabefenster wechselt die primäre Aktion während der Anfrage zu „Antwort stoppen“. Danach zeigt der Chat den Abbruch und behält bereits sichtbaren Text.
+- [x] Ein weiterer Sendeversuch aus demselben geöffneten Eingabefenster bleibt nach einem Fehler in der gestarteten Unterhaltung. Die Aktion wird bei wiederholbaren Fehlern als neuer Versuch dargestellt; der Text verspricht keine Fortsetzung der alten Generierung. Kein automatischer Neuversuch durch die App.
+- [x] Lokale Android-Debug-Kompilierung und unsignierter iOS-Simulator-Debug-Build erfolgreich. Siehe [Godai-Abnahme](release/godai-parity-acceptance.md).
+- [x] Lokale, datensparsame Godai-Timingdiagnose für Debug auf beiden Plattformen implementiert und kompiliert. Android-Release-Recorder nachweislich ohne Logger/Timer.
+- [x] Kalt-/Warm-Auswertung für lokale Debug-Logs erstellt. Median, p95 und getrennte Behandlung von Abbrüchen und fehlenden Zeitpunkten mit synthetischen Logzeilen geprüft.
+- [x] Debug-Recorder beider Plattformen isoliert auf den Host kompiliert: Streaming, Komplettantwort und Abbruch liefern bei gleicher künstlicher Uhr dieselben drei Debugzeilen; keine zusätzliche Zeile nach dem Stopp.
+- [x] Separate native Probe auf iOS-Simulator und Android-Emulator mit synthetischen Antworten durchlaufen. Erste Fragmente, vollständige Antworten und Abbruch protokolliert; iOS zusätzlich mit erneuter Messung im selben Prozess. Keine produktive App oder Live-Anfrage.
+- [x] Godai-Backend-Messpunkte für den explizit aktivierten lokalen Functions-Emulator verdrahtet. Isolierte synthetische Probe einschließlich deaktiviertem Pfad, Ablehnung und Abbruch bestanden.
+- [x] Gemeinsamer modularer Godai-Callable über Firebase-v2-HTTP auf Loopback mit simulierten Ports geprüft: getrennte Streamfragmente, identischer JSON-Abschluss und Ablehnung vor Generierung bzw. vor kostenpflichtigem Fallback.
+- [ ] Bedienprüfung und signierte Release-Builds offen. Antwortzeiten mit der Debug-Diagnose erheben; Abbruch bis zum Gateway und Wiederholung anschließend prüfen.
+
+### SKYDOWN · Nächster Storeauftritt
+- [x] Neuer lokaler DE/EN-Entwurf mit gemeinsamer Bildregie für Apple und Google; Anbieterangaben sind separat zur Verifikation vorgemerkt. Siehe [Store-Releaseakte](release/skydown-next-store-refresh.md).
+- [x] Read-only-Check für Feldlängen und zuordenbare Apple-/Google-Nachweise vorhanden. Erwarteter Entwurfszustand: noch nicht vollständig.
+- [ ] Kandidat, verifizierte Anbieterangaben, native Screenshots und Konsolenabnahme offen. Keine Uploads oder Storeänderungen.

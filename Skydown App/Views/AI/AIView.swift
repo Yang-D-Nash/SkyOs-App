@@ -30,6 +30,7 @@ struct AIView: View {
     private var contentInset: CGFloat { showsNavigation ? SkydownLayout.screenHorizontalPadding : 0 }
     @State private var autoPresentedUpgradeHint = false
     @State private var promptComposerAwaitingResult = false
+    @State private var promptComposerSession: AIConversationActionContext?
     @State private var pendingWelcomeStarter: String?
     /// Phase 9: ein Chat – Router-Vorschlag pro Entwurf; `.text` nach Antippen des Chips.
     @State private var intentOverride: AIChatIntent?
@@ -153,31 +154,8 @@ struct AIView: View {
                 viewModel.textMode = .general
                 viewModel.draft = text
             }), canReplace: !viewModel.phase.isBusy))
-        .sheet(isPresented: $showingPromptComposer) {
-            AIPromptComposerSheet(
-                colorScheme: colorScheme,
-                draft: $viewModel.draft,
-                composerMode: $viewModel.composerMode,
-                textMode: $viewModel.textMode,
-                selectedLevel: $viewModel.selectedLevel,
-                interactionPhase: viewModel.phase,
-                quickPrompts: viewModel.quickPrompts,
-                visualPrompts: viewModel.visualPrompts,
-                personaStore: viewModel.personaStore,
-                onDismiss: {
-                    promptComposerAwaitingResult = false
-                    showingPromptComposer = false
-                },
-                onSend: {
-                    let didStart = viewModel.sendDraftInNewConversation()
-                    promptComposerAwaitingResult = didStart && viewModel.phase.isBusy
-                    if didStart,
-                       viewModel.phase.presentsCompletedAnswer {
-                        showingPromptComposer = false
-                    }
-                }
-            )
-            .skydownSheet(.form)
+        .sheet(isPresented: $showingPromptComposer, onDismiss: { promptComposerSession = nil }) {
+            promptComposerSheet
         }
         .sheet(isPresented: $showingConversationSessions) {
             AIConversationSessionsSheet(
@@ -242,6 +220,7 @@ struct AIView: View {
             usageSheetSessionIdentity = nil
             pendingMembershipSessionIdentity = nil
             autoPresentedUpgradeHint = false
+            promptComposerSession = nil; promptComposerAwaitingResult = false; showingPromptComposer = false
             pendingDeleteContext = nil
             showingConversationSessions = false; renameEditor = .init()
         }
@@ -249,13 +228,7 @@ struct AIView: View {
             handleCriticalUsageWarning(level)
         }
         .onChange(of: viewModel.phase) { _, phase in
-            guard promptComposerAwaitingResult,
-                  !phase.isBusy,
-                  phase != .idle,
-                  phase != .typing
-            else { return }
-            promptComposerAwaitingResult = false
-            if phase.presentsCompletedAnswer { showingPromptComposer = false }
+            updatePromptComposerPhase(phase)
         }
         .onAppear {
             renameEditor = currentRenameEditor
@@ -268,6 +241,50 @@ struct AIView: View {
         .onChange(of: viewModel.activeSessionTitle) { _, _ in
             renameEditor = currentRenameEditor
         }
+    }
+
+    private var promptComposerSheet: some View {
+        let context = historyActionContext
+        let continuesConversation = promptComposerSession == context
+        return AIPromptComposerSheet(
+            colorScheme: colorScheme,
+            draft: $viewModel.draft,
+            composerMode: $viewModel.composerMode,
+            textMode: $viewModel.textMode,
+            selectedLevel: $viewModel.selectedLevel,
+            interactionPhase: viewModel.phase,
+            continuesConversation: continuesConversation,
+            quickPrompts: viewModel.quickPrompts,
+            visualPrompts: viewModel.visualPrompts,
+            personaStore: viewModel.personaStore,
+            onDismiss: dismissPromptComposer,
+            onSend: { submitPromptComposer(context: context, continuesConversation: continuesConversation) },
+            onStop: {
+                guard context == historyActionContext else { return }
+                viewModel.stopResponse()
+                dismissPromptComposer()
+            }
+        )
+        .skydownSheet(.form)
+    }
+
+    private func submitPromptComposer(context: AIConversationActionContext, continuesConversation: Bool) {
+        guard context == historyActionContext else { return }
+        let didStart = viewModel.submitComposerDraft(inNewConversation: !continuesConversation)
+        promptComposerAwaitingResult = didStart && viewModel.phase.isBusy
+        if promptComposerAwaitingResult { promptComposerSession = historyActionContext }
+        if didStart, viewModel.phase.presentsCompletedAnswer { dismissPromptComposer() }
+    }
+
+    private func updatePromptComposerPhase(_ phase: BotInteractionPhase) {
+        guard promptComposerAwaitingResult, !phase.isBusy, phase != .idle, phase != .typing else { return }
+        promptComposerAwaitingResult = false
+        if phase.presentsCompletedAnswer { dismissPromptComposer() }
+    }
+
+    private func dismissPromptComposer() {
+        promptComposerAwaitingResult = false
+        showingPromptComposer = false
     }
 
     @ViewBuilder private var sidebarOverlay: some View {
@@ -540,11 +557,12 @@ struct AIView: View {
                                     }
                                 }
                             }
-                            .onChange(of: viewModel.messages.count) { _, _ in
-                                // Eigene neue Nachricht holt immer nach unten (wie Claude/ChatGPT/Gemini).
-                                if viewModel.messages.last?.role == .user { followsLatestMessage = true }
-                            }
                             .onChange(of: scrollToken) { _, _ in
+                                // Sending appends the user turn and its assistant placeholder together.
+                                if viewModel.phase == .sending, let last = viewModel.messages.last,
+                                   last.isStreaming, last.text.isEmpty {
+                                    followsLatestMessage = true
+                                }
                                 guard followsLatestMessage else { return }
                                 // Premium-Audit 04.12.: Während des Streamens ohne Animation folgen – sonst stapeln sich
                                 // 0,25-s-Animationen pro Textstück und der Chat ruckelt.
@@ -1548,11 +1566,13 @@ private struct AIPromptComposerSheet: View {
     @Binding var textMode: AITextMode
     @Binding var selectedLevel: AIExperienceLevel
     let interactionPhase: BotInteractionPhase
+    let continuesConversation: Bool
     let quickPrompts: [String]
     let visualPrompts: [AIVisualPrompt]
     let personaStore: AIPersonaSelectionStore
     let onDismiss: () -> Void
     let onSend: () -> Void
+    let onStop: () -> Void
     @FocusState private var isFocused: Bool
     @State private var pendingStarter: String?
 
@@ -1648,8 +1668,10 @@ private struct AIPromptComposerSheet: View {
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingSection) {
                 PremiumPromptSheetHeader(
                     iconSystemName: composerMode == .visual ? "camera.aperture" : "text.bubble.fill",
-                    title: AppLocalized.text("ai.composer.title", fallback: "New request"),
-                    subtitle: AppLocalized.text("ai.composer.new_chat_hint", fallback: "This composer starts a new chat. Use the message field to continue this conversation."),
+                    title: continuesConversation ? AppLocalized.text("ai.composer.section.input", fallback: "Your request")
+                        : AppLocalized.text("ai.composer.title", fallback: "New request"),
+                    subtitle: continuesConversation ? AppLocalized.text("ai.composer.subtitle", fallback: "Your idea first. Adjust options if needed, then send.")
+                        : AppLocalized.text("ai.composer.new_chat_hint", fallback: "This composer starts a new chat. Use the message field to continue this conversation."),
                     accent: composerAccent, colorScheme: colorScheme, onDismiss: onDismiss
                 )
                 AIRequestStatusCard(phase: interactionPhase, colorScheme: colorScheme)
@@ -1713,12 +1735,11 @@ private struct AIPromptComposerSheet: View {
                 }
 
                 PremiumPromptPrimaryButton(
-                    title: composerMode == .text ? AppLocalized.text("ai.composer.send", fallback: "Send")
-                        : AppLocalized.text("ai.composer.generate", fallback: "Generate"),
-                    systemImage: composerMode == .text ? "arrow.up.circle.fill" : "sparkles",
+                    title: submitTitle,
+                    systemImage: submitSymbol,
                     accent: composerAccent, colorScheme: colorScheme,
-                    isEnabled: (!trimmedDraft.isEmpty && !interactionPhase.isBusy) || interactionPhase.isBusy,
-                    isLoading: interactionPhase.isBusy, action: onSend
+                    isEnabled: interactionPhase.isBusy || !trimmedDraft.isEmpty,
+                    isLoading: false, action: interactionPhase.isBusy ? onStop : onSend
                 )
             }
             .padding(.horizontal, SkydownLayout.screenHorizontalPadding)
@@ -1726,6 +1747,21 @@ private struct AIPromptComposerSheet: View {
         }
         .background(SkydownScreenBackground(colorScheme: colorScheme, world: .intelligence).ignoresSafeArea())
         .modifier(PromptStarterConfirmation(candidate: $pendingStarter, draft: $draft, canReplace: !interactionPhase.isBusy))
+    }
+
+    private var submitTitle: String {
+        if interactionPhase.isBusy { return AppLocalized.text("ai.response.stop", fallback: "Stop response") }
+        if continuesConversation && interactionPhase == .retryable {
+            return AppLocalized.text("ai.decision.state.retryable", fallback: "Try again")
+        }
+        return composerMode == .text ? AppLocalized.text("ai.composer.send", fallback: "Send")
+            : AppLocalized.text("ai.composer.generate", fallback: "Generate")
+    }
+
+    private var submitSymbol: String {
+        if interactionPhase.isBusy { return "stop.circle.fill" }
+        if continuesConversation && interactionPhase == .retryable { return "arrow.clockwise" }
+        return composerMode == .text ? "arrow.up.circle.fill" : "sparkles"
     }
 }
 

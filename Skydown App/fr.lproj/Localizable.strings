@@ -11,7 +11,7 @@
 "brand.system.name" = "Skydown";
 "brand.product.name" = "Skydown";
 "brand.music.name" = "ZweiZwei / 22";
-"brand.merch.name" = "Skydown x 22";
+"brand.merch.name" = "Skydown";
 "offline.banner.message" = "Pas de connexion. Vous voyez le contenu en cache et pouvez continuer.";
 "settings.system_language" = "Langue du systeme";
 "settings.supported_languages_summary" = "10 langues : DE, EN, ES, FR, IT, PT, NL, PL, TR, JA";
@@ -1557,7 +1557,7 @@
 /* KI-Diktat */
 "ai.dictation.start.a11y" = "Dicter un message";
 "ai.dictation.stop.a11y" = "Arrêter la dictée";
-"ai.reply.interrupted" = "Réponse interrompue. Renvoie pour continuer.";
+"ai.reply.interrupted" = "Réponse interrompue.";
 "ai.dictation.open_settings" = "Ouvrir Réglages";
 "ai.dictation.denied.title" = "Micro non autorisé";
 "ai.dictation.unavailable.title" = "Dictée indisponible";
@@ -1814,7 +1814,7 @@
 "agent.error.title" = "L'agent a besoin d'attention";
 "agent.error.retry" = "Réessayer";
 "agent.error.upgrade" = "Passer à l'offre supérieure";
-"shop.closed.eyebrow" = "22KYDWN STORE";
+"shop.closed.eyebrow" = "SKYDOWN STORE";
 "shop.closed.title" = "Temporairement fermé";
 "shop.closed.body" = "Nous préparons le prochain drop et nous revenons très bientôt.";
 "shop.closed.status" = "RÉOUVERTURE BIENTÔT";

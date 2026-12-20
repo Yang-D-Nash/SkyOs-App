@@ -1,12 +1,15 @@
 import SwiftUI
 
 struct ProductionPackageView: View {
+    var initialPackageID: String? = nil
     @Environment(\.colorScheme) private var colorScheme
     @State private var catalog = ProductionPackageCatalog.load()
     @State private var remote: Bool?
     @State private var selected: ProductionPackageCatalog.Package?
     @State private var fields: [String: String] = [:]
     @State private var review = false
+    @State private var appliedInitialPackage = false
+    @State private var unavailableInitialPackage = false
     @StateObject private var store = ProductionPackageInquiryStore()
 
     private var keys: [String] {
@@ -34,6 +37,10 @@ struct ProductionPackageView: View {
                         form(catalog)
                     } else {
                         ProductionPackageHero(colorScheme: colorScheme)
+                        if unavailableInitialPackage {
+                            Text("Dieses Paket ist nicht im aktuellen Katalog. Wähle eine verfügbare Leistung.")
+                                .font(.inter(.subheadline))
+                        }
                         routes
                         Text(catalog.hinweis).font(.inter(.footnote))
                         if let remote {
@@ -75,7 +82,19 @@ struct ProductionPackageView: View {
         .foregroundStyle(AppColors.text(for: colorScheme))
         .tint(AppColors.accent(for: colorScheme))
         .navigationTitle("SKYDOWN")
-        .onAppear { store.observeAccounts { resetSelection() } }
+        .onAppear {
+            store.observeAccounts { resetSelection() }
+            if !appliedInitialPackage, let initialPackageID {
+                appliedInitialPackage = true
+                if let group = catalog?.bereiche.first(where: { $0.pakete.contains { $0.id == initialPackageID } }),
+                   let package = group.pakete.first(where: { $0.id == initialPackageID }) {
+                    remote = group.bereich == "Auf Distanz"
+                    selected = package
+                } else {
+                    unavailableInitialPackage = true
+                }
+            }
+        }
         // No reset here: onDisappear also fires on a tab switch. Popping the screen discards its state anyway.
         .onDisappear { store.stopObserving() }
     }
@@ -83,7 +102,7 @@ struct ProductionPackageView: View {
     private var routes: some View {
         VStack(alignment: .leading, spacing: 10) {
             ForEach([false, true], id: \.self) { value in
-                SkydownChoiceCard(title: value ? "Schnitt & Grading auf Distanz" : "Dreh vor Ort",
+                SkydownChoiceCard(title: value ? "Schnitt & Grading" : "Dreh vor Ort",
                                   subtitle: value ? "Ich habe schon Material." : "Ich brauche jemanden, der filmt.",
                                   isSelected: remote == value, colorScheme: colorScheme) { remote = value }
             }
@@ -98,9 +117,13 @@ struct ProductionPackageView: View {
                     .foregroundStyle(AppColors.accent(for: colorScheme)).accessibilityHidden(true)
             }
             Text(package.name).font(AppTypography.cardTitle).accessibilityAddTraits(.isHeader)
-            HStack(alignment: .firstTextBaseline, spacing: 5) {
-                if package.ab { Text(AppLocalized.text("production_calculator.production_package.from", fallback: "ab")).italic().font(.inter(.caption)) }
-                Text(package.amount).font(AppTypography.figure)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 5) {
+                    packagePrice(package)
+                }.fixedSize(horizontal: true, vertical: false)
+                VStack(alignment: .leading, spacing: 3) {
+                    packagePrice(package)
+                }.fixedSize(horizontal: false, vertical: true)
             }
             if !package.steuer.isEmpty {
                 Text(package.steuer).font(.inter(.caption)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
@@ -110,15 +133,17 @@ struct ProductionPackageView: View {
                 Text(package.lieferung)
             }
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
-                Text(AppLocalized.text("production_calculator.production_package.scope", fallback: "Umfang")).bold()
-                Text(package.umfang)
                 Text("Korrekturen: \(package.korrekturen == "–" ? "wird im konkreten Angebot festgelegt" : package.korrekturen)")
-                if !package.hinweis.isEmpty { Text(package.hinweis).font(.inter(.footnote)) }
+                if select == nil {
+                    Text(AppLocalized.text("production_calculator.production_package.scope", fallback: "Umfang")).bold()
+                    Text(package.umfang)
+                    if !package.hinweis.isEmpty { Text(package.hinweis).font(.inter(.footnote)) }
+                }
             }.foregroundStyle(AppColors.secondaryText(for: colorScheme))
             if let select {
-                SkydownBrandActionButton(title: "Paket auswählen", accent: AppColors.accent(for: colorScheme),
+                SkydownBrandActionButton(title: "Anfragen", accent: AppColors.accent(for: colorScheme),
                                          colorScheme: colorScheme, action: select)
-                    .accessibilityLabel(AppLocalized.format("production_calculator.production_package.select_package", fallback: "Paket auswählen: %@", "\(package.name)"))
+                    .accessibilityLabel("Anfragen: \(package.name)")
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -126,12 +151,21 @@ struct ProductionPackageView: View {
         .skydownPanelSurface(colorScheme: colorScheme, cornerRadius: SkydownLayout.elevatedPanelRadius, appearance: .quiet)
     }
 
+    @ViewBuilder
+    private func packagePrice(_ package: ProductionPackageCatalog.Package) -> some View {
+        if package.ab {
+            Text(AppLocalized.text("production_calculator.production_package.from", fallback: "ab"))
+                .italic().font(.inter(.caption))
+        }
+        Text(package.amount).font(AppTypography.figure)
+    }
+
     private func form(_ catalog: ProductionPackageCatalog) -> some View {
         let labels = catalog.anfrage.immer + (remote == true ? catalog.anfrage.aufDistanz : catalog.anfrage.vorOrt)
         let values = fields.mapValues { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
         return VStack(alignment: .leading, spacing: 12) {
             Text(review ? "Angaben prüfen" : "Unverbindliche Anfrage").font(AppTypography.workspaceTitle)
-                .lineLimit(1).minimumScaleFactor(0.85)
+                .fixedSize(horizontal: false, vertical: true)
             ForEach(Array(zip(keys, labels)), id: \.0) { key, label in
                 VStack(alignment: .leading, spacing: 5) {
                     if review {

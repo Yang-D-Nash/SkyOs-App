@@ -20,7 +20,7 @@ fun OrdersOverviewCard(orderCount: Int, completedOrders: Int) {
         verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingCompact)) {
         SkydownCinemaHorizon(world = SkydownAtmosphereWorld.Shop)
         SkydownWorldSectionHeader(
-            section = "22KYDWN / ORDERS",
+            section = "SKYDOWN / ORDERS",
             title = stringResource(R.string.order_overview_title),
             message = stringResource(R.string.order_overview_subtitle),
             world = SkydownAtmosphereWorld.Shop,

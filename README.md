@@ -2,7 +2,7 @@
   <img src="docs/assets/skyos-logo-original.png" alt="22kydwn Logo" width="280" />
 </p>
 
-<h1 align="center">Skydown x 22 · 22kydwn</h1>
+<h1 align="center">Skydown</h1>
 
 <p align="center">
   Eine native Creator-App für KI, Produktivität, kuratierte Medien und Commerce.
@@ -17,20 +17,18 @@
 
 ## Das Produkt
 
-22kydwn führt Werkzeuge zusammen, die in kreativen Workflows oft getrennt sind: KI-Assistenz,
+Skydown führt Werkzeuge zusammen, die in kreativen Workflows oft getrennt sind: KI-Assistenz,
 Reminder, Aufgaben, Notizen, Musik, Video, Merch, Mitgliedschaften und Account-Verwaltung. Die App
 ist nativ für mobile Geräte entwickelt und setzt auf eine ruhige Oberfläche mit klaren Zuständen,
 nachvollziehbaren Aktionen und direkt erreichbaren Support- und Rechtsinformationen.
 
-Die App ist im Apple App Store unter dem bestehenden Namen **Skydown x 22** veröffentlicht. Innerhalb
-des Produkts bleibt **22kydwn** die zentrale Plattformbezeichnung.
+**Skydown** ist der Produktname. Bestehende Store-IDs und technische Verweise bleiben erhalten.
 
 ## Markenarchitektur
 
 | Name | Rolle |
 | --- | --- |
-| **Skydown x 22** | Name der veröffentlichten App-Store-Präsenz und bestehender Merch-Auftritt |
-| **22kydwn** | Plattform und Produktoberfläche innerhalb der App |
+| **Skydown x 22 / 22kydwn** | Bisherige Bezeichnungen in Storeeinträgen, Links und Archivunterlagen |
 | **ZweiZwei** | Musikbereich mit kuratierten Releases und Artist-Seiten |
 | **Skydown Entertainment** | Videobereich und visuelle Produktionen |
 | **Skydown** | Betreiber-, Support- und kreativer Gesamtkontext |
@@ -45,12 +43,12 @@ des Produkts bleibt **22kydwn** die zentrale Plattformbezeichnung.
 - Mitgliedschafts-, Restore- und Account-Funktionen
 - sichtbare Datenschutz-, Support- und Löschpfade
 
-## Aktueller Entwicklungsstand - 05.12.2026
+## Aktueller Entwicklungsstand
 
-Der aktuelle Arbeitsstand steht in der [Übergabe 07](docs/handoffs/2026-12-05-uebergabe-07.md); der KI-Betrieb weiter in der [Übergabe 06](docs/handoffs/2026-12-05-uebergabe-06.md).
+Der [Projektstand](docs/README.md) verbindet App, Website, Backend und offene Freigaben.
 Die KI-Funktionen laufen über ein eigenes Gateway ([`ops/ai-gateway/`](ops/ai-gateway/README.md)).
 
-Die im Quellcode eingetragene Build-Identität ist auf beiden Plattformen **1.1.0 (10061)**.
+Die Projektdateien setzen auf beiden Plattformen **1.1.0 (10062)**. Der separate [Apple-Kandidat 1.1.1 (10063)](docs/release/store-build-admission.md) ist kein neuer Standardwert.
 Das ist keine Aussage über den aktuell öffentlich erhältlichen Storebuild: Die Store-Konsolen
 wurden für diesen Dokumentationsstand nicht erneut geprüft. Git-Sicherung, Installation,
 Serverbereitstellung und Storeveröffentlichung sind getrennte Freigaben.
@@ -64,9 +62,8 @@ Artist-Anzahl in dieser Datei wäre keine verlässliche Bestandsliste.
 
 Die fachlichen Abläufe werden für SwiftUI und Compose gemeinsam spezifiziert und nativ
 umgesetzt. Eine vollständige visuelle oder funktionale 1:1-Abnahme wird nicht behauptet.
-Lokale Kompilierung und statische Prüfungen sind im [Hygienebericht](docs/preupdate-hygiene-2026-11-01.md)
-belegt; offene Abnahme-, Übersetzungs- und Betriebsfragen stehen im
-[aktuellen Gesamtstand](docs/project-status-2026-11-01.md).
+Datierte Prüfberichte belegen nur den jeweils geprüften Stand. Für die nächste Freigabe gilt die
+[Store-Checkliste](docs/release/skydown-next-store-refresh.md).
 
 Der Video-Hub nimmt im Admin-Bereich ausschließlich YouTube-Links entgegen. Admins können Einträge
 anlegen, prüfen, bearbeiten, veröffentlichen oder verbergen, hervorheben und löschen. Videodateien

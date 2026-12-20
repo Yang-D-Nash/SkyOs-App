@@ -18,18 +18,23 @@ struct HomeServicesOverview: View {
         var number: String {
             switch self { case .video: return "01"; case .studio: return "02"; case .development: return "03"; case .merch: return "04" }
         }
-        var icon: String {
-            switch self { case .video: return "viewfinder"; case .studio: return "waveform"; case .development: return "curlybraces"; case .merch: return "tshirt" }
+        var artwork: String {
+            switch self {
+            case .video: return "SkydownChapterFilm"
+            case .studio: return "SkydownChapterStudio"
+            case .development: return "SkydownBrandLogo"
+            case .merch: return "SkydownChapterPieces"
+            }
         }
         var title: String {
             switch self { case .video: return "Video"; case .studio: return "Studio"; case .development: return "Apps & AI"; case .merch: return "Merch" }
         }
         var preview: String {
             switch self {
-            case .video: return AppLocalized.text("home.chapter.video.preview", fallback: "Konzept. Kamera. Schnitt.")
-            case .studio: return AppLocalized.text("home.chapter.studio.preview", fallback: "Dein Sound. Klar ausgearbeitet.")
-            case .development: return AppLocalized.text("home.chapter.development.preview", fallback: "Aus einer Idee wird ein Produkt.")
-            case .merch: return AppLocalized.text("home.chapter.merch.preview", fallback: "Die Marke wird tragbar.")
+            case .video: return AppLocalized.text("home.chapter.video.preview", fallback: "Musikvideo und Liveproduktion")
+            case .studio: return AppLocalized.text("home.chapter.studio.preview", fallback: "Aufnahme und Postproduktion")
+            case .development: return AppLocalized.text("home.chapter.development.preview", fallback: "Skydown x 22")
+            case .merch: return AppLocalized.text("home.chapter.merch.preview", fallback: "SKYDOWN Kollektionen")
             }
         }
         var scope: String {
@@ -42,47 +47,35 @@ struct HomeServicesOverview: View {
         }
         var detail: String {
             switch self {
-            case .video: return AppLocalized.text("home.chapter.video.detail", fallback: "Musikvideos, Content und visuelle Projekte – vom ersten Gedanken bis zum fertigen Schnitt. Gemeinsam klären wir Format, Stil und Umfang.")
-            case .studio: return AppLocalized.text("home.chapter.studio.detail", fallback: "Recording, Mixing und Mastering. Wir arbeiten an Performance, Klang und einem Ergebnis, das zur Musik passt.")
-            case .development: return AppLocalized.text("home.chapter.development.detail", fallback: "App-Entwicklung und KI-Expertise für konkrete Aufgaben. Erst das Problem verstehen, dann Funktionen und Umsetzung sinnvoll aufbauen.")
-            case .merch: return AppLocalized.text("home.chapter.merch.detail", fallback: "Eigene Pieces und Kollektionen von Skydown. Entdecke verfügbare Designs, Varianten und Produktdetails direkt im Shop.")
+            case .video: return AppLocalized.text("home.chapter.video.detail", fallback: "Bei Musikvideos synchronisieren wir die Performance mit dem Audiomaster. Für Livefilme verbinden wir die Kameraperspektiven von Bühne und Publikum im Multicam-Schnitt.")
+            case .studio: return AppLocalized.text("home.chapter.studio.detail", fallback: "Vor der Aufnahme stimmen wir Arrangement und Vocalspuren ab. Im Mix bearbeiten wir die Einzelspuren und legen die Balance zwischen Stimme und Instrumental fest.")
+            case .development: return AppLocalized.text("home.chapter.development.detail", fallback: "Skydown x 22 verbindet den Film- und Musikkatalog mit dem Shop. Die App nutzt SwiftUI auf iOS und Jetpack Compose auf Android. Godai unterstützt Text- und Bildanfragen.")
+            case .merch: return AppLocalized.text("home.chapter.merch.detail", fallback: "SKYDOWN entwickelt die Motive der Kollektionen. Im Shop findest du die verfügbaren Artikel, Farben und Größen.")
             }
-        }
-    }
-
-    private func accent(_ chapter: Chapter) -> Color {
-        switch chapter {
-        case .video: return AppColors.accentHighlight(for: colorScheme)
-        case .studio: return AppColors.accent(for: colorScheme)
-        case .development: return AppColors.accentMystic(for: colorScheme)
-        case .merch: return AppColors.text(for: colorScheme)
         }
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) {
-                    Capsule().fill(AppColors.accent(for: colorScheme)).frame(width: 26, height: 4)
-                    Text("22KYDWN / CREATIVE STUDIO")
-                        .font(.inter(.caption2).weight(.semibold)).tracking(1.8)
-                        .foregroundStyle(AppColors.secondaryText(for: colorScheme))
-                }
-                Text(AppLocalized.text("home.chapter.headline", fallback: "Eine Idee.\nDeine Handschrift."))
+                Text("SKYDOWN / CREATIVE STUDIO")
+                    .font(.inter(.caption2).weight(.semibold)).tracking(1.8)
+                    .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                Text(AppLocalized.text("home.chapter.headline", fallback: "Fachbereiche"))
                     .font(AppTypography.heroTitle).skydownLineHeight(.spray)
                     .tracking(-1)
                     .fixedSize(horizontal: false, vertical: true)
                     .foregroundStyle(AppColors.text(for: colorScheme))
                     .accessibilityAddTraits(.isHeader)
-                Text(AppLocalized.text("home.chapter.intro", fallback: "Skydown brings together the music of ZweiZwei, film, digital ideas and original pieces."))
+                Text(AppLocalized.text("home.chapter.intro", fallback: "Filmproduktion, Tonstudio, Softwareentwicklung und die Kollektionen von SKYDOWN."))
                     .font(.inter(.subheadline))
                     .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            VStack(spacing: 10) {
+            VStack(spacing: 0) {
                 ForEach(Chapter.allCases) { chapter in
-                    chapterCard(chapter)
+                    chapterRow(chapter)
                 }
             }
             DisclosureGroup(isExpanded: $showsBrandStory) {
@@ -106,7 +99,7 @@ struct HomeServicesOverview: View {
                 .foregroundStyle(AppColors.text(for: colorScheme))
                 .padding(.top, 12)
             } label: {
-                Label(AppLocalized.text("home.story.title", fallback: "Beyond the horizon"), systemImage: "sparkles")
+                Text(AppLocalized.text("home.story.title", fallback: "Beyond the horizon"))
                     .font(.inter(.subheadline).weight(.medium))
                     .frame(minHeight: SkydownLayout.minimumTouchTarget, alignment: .leading)
             }
@@ -119,58 +112,41 @@ struct HomeServicesOverview: View {
         .sheet(isPresented: $showsProjectDraft) { ProjectInquiryDraftSheet() }
     }
 
-    private func chapterCard(_ chapter: Chapter) -> some View {
+    private func chapterRow(_ chapter: Chapter) -> some View {
         let isExpanded = expanded == chapter
-        let tint = accent(chapter)
+        let tint = AppColors.text(for: colorScheme)
         return VStack(alignment: .leading, spacing: 0) {
             Button {
                 withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.24)) {
                     expanded = isExpanded ? nil : chapter
                 }
             } label: {
-                HStack(alignment: dynamicTypeSize.isAccessibilitySize ? .top : .center,
-                       spacing: dynamicTypeSize.isAccessibilitySize ? 10 : 14) {
-                    VStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 12) {
+                    if dynamicTypeSize.isAccessibilitySize {
+                        chapterFrame(chapter, expanded: true)
+                    }
+                    HStack(spacing: 12) {
                         if !dynamicTypeSize.isAccessibilitySize {
-                            Text(chapter.number).font(.inter(.caption2).monospaced().weight(.medium))
-                                .foregroundStyle(AppColors.text(for: colorScheme))
+                            chapterFrame(chapter, expanded: isExpanded)
+                                .frame(width: 82)
                         }
-                        Image(systemName: chapter.icon).font(.system(size: 20, weight: .medium))
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text(chapter.title)
+                                .font(AppTypography.sectionTitle)
+                                .foregroundStyle(tint)
+                            Text(chapter.scope)
+                                .font(.inter(.subheadline))
+                                .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                        Image(systemName: isExpanded ? "minus" : "plus")
+                            .font(.system(size: 16, weight: .medium))
+                            .foregroundStyle(tint)
+                            .accessibilityHidden(true)
                     }
-                    .foregroundStyle(tint)
-                    .frame(width: dynamicTypeSize.isAccessibilitySize ? 44 : 54)
-                    .frame(minHeight: dynamicTypeSize.isAccessibilitySize ? 52 : 68)
-                    .background {
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .fill(LinearGradient(colors: [tint.opacity(colorScheme == .dark ? 0.26 : 0.14), tint.opacity(0.04)],
-                                                 startPoint: .topLeading, endPoint: .bottomTrailing))
-                    }
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .strokeBorder(tint.opacity(contrast == .increased ? 0.8 : 0.30), lineWidth: 1)
-                    }
-                    .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 5) {
-                        Text(chapter.title).font(AppTypography.sectionTitle).skydownLineHeight(.display).tracking(-0.4)
-                            .foregroundStyle(AppColors.text(for: colorScheme))
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(chapter.scope).font(.inter(.subheadline))
-                            .foregroundStyle(AppColors.secondaryText(for: colorScheme))
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer(minLength: 0)
-                    Image(systemName: isExpanded ? "minus" : "plus")
-                        .contentTransition(.symbolEffect(.replace))
-                        .animation(SkydownMotion.microInteraction, value: isExpanded)
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(tint)
-                        .frame(width: 36, height: 36)
-                        .background(tint.opacity(isExpanded ? 0.22 : 0.09), in: Circle())
-                        .overlay { Circle().strokeBorder(tint.opacity(isExpanded ? 0.6 : 0.28), lineWidth: 1) }
-                        .frame(minHeight: SkydownLayout.minimumTouchTarget)
-                        .accessibilityHidden(true)
                 }
-                .padding(dynamicTypeSize.isAccessibilitySize ? 16 : 18)
+                .padding(.vertical, 16)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
             }
@@ -182,7 +158,6 @@ struct HomeServicesOverview: View {
 
             if isExpanded {
                 VStack(alignment: .leading, spacing: 16) {
-                    Rectangle().fill(tint.opacity(0.35)).frame(height: 1)
                     Text(chapter.preview)
                         .font(.inter(.headline))
                         .foregroundStyle(AppColors.text(for: colorScheme))
@@ -191,6 +166,10 @@ struct HomeServicesOverview: View {
                         .font(.inter(.body)).lineSpacing(4)
                         .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                         .fixedSize(horizontal: false, vertical: true)
+                    if chapter == .video || chapter == .development {
+                        HomePublicStudioLinks(accent: AppColors.accent(for: colorScheme),
+                                              development: chapter == .development)
+                    }
                     if chapter == .studio {
                         VStack(alignment: .leading, spacing: 8) {
                             Label(AppLocalized.text("home.home_services_overview.recording_yang_d_nash", fallback: "Recording · Yang D. Nash (Inhaber)"), systemImage: "mic")
@@ -239,32 +218,35 @@ struct HomeServicesOverview: View {
                             .accessibilityIdentifier("home.services.prepare_studio_project")
                     }
                 }
-                .padding(.horizontal, dynamicTypeSize.isAccessibilitySize ? 18 : 24)
                 .padding(.bottom, 20)
             }
         }
-        .background {
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(AppColors.secondaryBackground(for: colorScheme))
-                .overlay {
-                    LinearGradient(colors: [tint.opacity(contrast == .increased ? 0 : (isExpanded ? 0.17 : 0.10)), .clear],
-                                   startPoint: .topLeading, endPoint: .bottomTrailing)
-                        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                }
-        }
-        .overlay(alignment: .leading) {
-            Capsule().fill(tint.opacity(isExpanded ? 0.95 : 0.55))
-                .frame(width: 4).padding(.vertical, 22)
+        .overlay(alignment: .top) {
+            Rectangle()
+                .fill(tint.opacity(contrast == .increased ? 0.8 : 0.24))
+                .frame(height: contrast == .increased ? 2 : 1)
                 .allowsHitTesting(false)
         }
-        .overlay {
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .strokeBorder(tint.opacity(contrast == .increased ? 0.8 : (isExpanded ? 0.55 : 0.25)),
-                              lineWidth: contrast == .increased ? 2 : 1)
-                .allowsHitTesting(false)
-        }
-        .shadow(color: tint.opacity(colorScheme == .dark ? 0.10 : 0.06), radius: isExpanded ? 16 : 10, y: 6)
-        .shadow(color: .black.opacity(colorScheme == .dark ? 0.18 : 0.06), radius: 12, y: 8)
+    }
+
+    private func chapterFrame(_ chapter: Chapter, expanded: Bool) -> some View {
+        Color.black
+            .frame(height: dynamicTypeSize.isAccessibilitySize ? 110 : 76)
+            .overlay {
+                Image(chapter.artwork)
+                    .resizable()
+                    .aspectRatio(contentMode: chapter == .development ? .fit : .fill)
+                    .scaleEffect(expanded && !reduceMotion && chapter != .development ? 1.07 : 1)
+            }
+            .clipped()
+            .overlay(alignment: .bottomLeading) {
+                Text(chapter.number)
+                    .font(.system(size: 11, weight: .medium, design: .monospaced))
+                    .foregroundStyle(.white)
+                    .padding(4)
+                    .background(.black.opacity(0.82))
+            }
+            .accessibilityHidden(true)
     }
 
     private func actionPreview(for chapter: Chapter) -> String {

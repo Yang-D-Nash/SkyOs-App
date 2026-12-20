@@ -250,6 +250,7 @@ fun AiScreen(
     var showsHelpMenu by remember { mutableStateOf(false) }
     var showsAccessNotice by rememberSaveable { mutableStateOf(false) }
     var promptComposerAwaitingResult by rememberSaveable { mutableStateOf(false) }
+    var promptComposerSession by remember { mutableStateOf<AiConversationActionContext?>(null) }
     var showSessionsSheet by rememberSaveable { mutableStateOf(false) }
     var showUsageDetails by rememberSaveable { mutableStateOf(false) }
     var usageSheetContext by remember { mutableStateOf<Triple<Long, String?, Long>?>(null) }
@@ -268,7 +269,11 @@ fun AiScreen(
             pendingWelcomeStarter = null; pendingImageSave = null; localFeedbackMessage = null
             renameEditor = AiConversationRenameDraft(); showPromptComposer = false; showSessionsSheet = false; promptComposerAwaitingResult = false
             showUsageDetails = false; usageSheetContext = null; pendingDeleteContext = null
+            promptComposerSession = null
         }
+    }
+    LaunchedEffect(showPromptComposer) {
+        if (!showPromptComposer) promptComposerSession = null
     }
     val promptSheetState = rememberSkydownSheetState(skipPartiallyExpanded = true)
     val activeSessionSummary = uiState.sessions.firstOrNull { it.sessionId == uiState.activeSessionId }
@@ -348,10 +353,11 @@ fun AiScreen(
             last == null || last.index >= info.totalItemsCount - 2
         }.collect { followsLatestMessage = it }
     }
-    LaunchedEffect(uiState.messages.size) {
-        if (uiState.messages.lastOrNull()?.role == AiMessageRole.User) followsLatestMessage = true
-    }
     LaunchedEffect(conversationEndItemIndex, lastMessageRenderSignature, uiState.isAiEnabled, reduceMotion) {
+        // Sending appends the user turn and its assistant placeholder together.
+        if (uiState.botPhase == BotInteractionPhase.Sending &&
+            uiState.messages.lastOrNull()?.let { it.isStreaming && it.text.isEmpty() } == true
+        ) followsLatestMessage = true
         if (uiState.isAiEnabled && uiState.messages.isNotEmpty() && followsLatestMessage) {
             if (reduceMotion || uiState.messages.lastOrNull()?.isStreaming == true) {
                 listState.scrollToItem(conversationEndItemIndex)
@@ -700,6 +706,7 @@ fun AiScreen(
             )
 
             if (showPromptComposer) {
+                val continuesConversation = promptComposerSession == historyActionContext
                 ModalBottomSheet(
                     onDismissRequest = {
                         promptComposerAwaitingResult = false
@@ -719,6 +726,7 @@ fun AiScreen(
                         textMode = uiState.textMode,
                         selectedLevel = uiState.selectedLevel,
                         botPhase = uiState.botPhase,
+                        continuesConversation = continuesConversation,
                         quickPrompts = aiStarterResources(uiState.textMode).map { stringResource(it) },
                         visualPrompts = uiState.visualPrompts,
                         personaSlot = {
@@ -737,11 +745,22 @@ fun AiScreen(
                         onComposerModeChange = viewModel::updateComposerMode,
                         onTextModeChange = viewModel::updateTextMode,
                         onLevelChange = viewModel::updateLevel,
+                        onStop = {
+                            promptComposerAwaitingResult = false
+                            viewModel.stopResponse()
+                            showPromptComposer = false
+                        },
                         onSend = {
-                            val didStart = viewModel.sendDraftInNewConversation()
-                            promptComposerAwaitingResult = didStart
-                            if (didStart) {
-                                dismissKeyboard()
+                            val current = viewModel.uiState.value
+                            if (historyActionContext == AiConversationActionContext("bot:${current.accountRevision}", current.activeSessionId)) {
+                                val didStart = viewModel.submitComposerDraft(inNewConversation = !continuesConversation)
+                                val submitted = viewModel.uiState.value
+                                promptComposerAwaitingResult = didStart && submitted.botPhase.isBusy
+                                if (promptComposerAwaitingResult) {
+                                    promptComposerSession = AiConversationActionContext("bot:${submitted.accountRevision}", submitted.activeSessionId)
+                                    dismissKeyboard()
+                                }
+                                if (didStart && submitted.botPhase.presentsCompletedAnswer) showPromptComposer = false
                             }
                         },
                     )
@@ -1057,6 +1076,7 @@ private fun AiPromptComposerSheet(
     textMode: AiTextMode,
     selectedLevel: AiExperienceLevel,
     botPhase: BotInteractionPhase,
+    continuesConversation: Boolean,
     quickPrompts: List<String>,
     visualPrompts: List<AiVisualPrompt>,
     personaSlot: @Composable () -> Unit = {},
@@ -1066,6 +1086,7 @@ private fun AiPromptComposerSheet(
     onTextModeChange: (AiTextMode) -> Unit,
     onLevelChange: (AiExperienceLevel) -> Unit,
     onSend: () -> Unit,
+    onStop: () -> Unit,
 ) {
     val composerAccent = if (composerMode == AiComposerMode.Visual) {
         MaterialTheme.colorScheme.secondary
@@ -1094,8 +1115,8 @@ private fun AiPromptComposerSheet(
         verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingRelaxed),
     ) {
         com.nash.skyos.ui.component.PromptStageHeader(
-            title = stringResource(R.string.ai_composer_new_request_title),
-            subtitle = stringResource(R.string.ai_composer_new_chat_hint),
+            title = stringResource(if (continuesConversation) R.string.ai_composer_prompt else R.string.ai_composer_new_request_title),
+            subtitle = stringResource(if (continuesConversation) R.string.ai_composer_new_request_subtitle else R.string.ai_composer_new_chat_hint),
             icon = if (composerMode == AiComposerMode.Visual) Icons.Default.AutoAwesome else Icons.AutoMirrored.Filled.Send,
             accent = composerAccent, onDismiss = onDismiss,
         )
@@ -1242,16 +1263,25 @@ private fun AiPromptComposerSheet(
             horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingPill, Alignment.End),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            val retrying = continuesConversation && botPhase == BotInteractionPhase.Retryable
             BrandActionButton(
-                text = if (composerMode == AiComposerMode.Text) stringResource(R.string.ai_action_send) else stringResource(R.string.ai_action_render),
-                onClick = onSend,
+                text = stringResource(when {
+                    botPhase.isBusy -> R.string.ai_response_stop
+                    retrying -> R.string.ai_decision_state_retry
+                    composerMode == AiComposerMode.Text -> R.string.ai_action_send
+                    else -> R.string.ai_action_render
+                }),
+                onClick = if (botPhase.isBusy) onStop else onSend,
                 accent = composerAccent,
-                icon = Icons.AutoMirrored.Filled.Send,
+                icon = when {
+                    botPhase.isBusy -> Icons.Filled.Stop
+                    retrying -> Icons.Filled.Refresh
+                    else -> Icons.AutoMirrored.Filled.Send
+                },
                 filled = true,
                 compact = false,
                 modifier = Modifier.fillMaxWidth(),
-                enabled = (draft.isNotBlank() && !botPhase.isBusy) || botPhase.isBusy,
-                isLoading = botPhase.isBusy,
+                enabled = botPhase.isBusy || draft.isNotBlank(),
             )
         }
     }

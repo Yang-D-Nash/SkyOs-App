@@ -13,7 +13,7 @@ struct SettingsHeroCard: View {
         return isLoggedIn && !name.isEmpty ? name : AppLocalized.text("settings.hero.title", fallback: "Skydown settings")
     }
     var body: some View {
-        SkydownWorldSectionHeader(colorScheme: colorScheme, section: "22KYDWN / ACCOUNT", title: title,
+        SkydownWorldSectionHeader(colorScheme: colorScheme, section: "SKYDOWN / ACCOUNT", title: title,
             message: AppLocalized.text("settings.account_management.subtitle", fallback: "Account, visibility, and support in one place."),
             world: .administration, role: .workspace, flush: true) {
             // Ruhige Statuszeile statt gerahmter Pillen (Premium-Audit 04.12.); Android: SettingsHeroCard.kt.

@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="home_public_profile">Profile &amp; qualifications</string>
+    <string name="home_public_standard">SKYDOWN production standard</string>
     <string name="video_player_invalid_title">Video unavailable</string>
     <string name="video_player_invalid_body">This video link is unavailable. Go back and choose another video.</string>
     <string name="music_related_show_selected">Show selection</string>
@@ -40,7 +42,7 @@
     <string name="brand_system_name">Skydown</string>
     <string name="brand_product_name">Skydown</string>
     <string name="brand_music_name">ZweiZwei / 22</string>
-    <string name="brand_merch_name">Skydown x 22</string>
+    <string name="brand_merch_name">Skydown</string>
 
     <string name="tabs_merch">Merch</string>
     <string name="tabs_music">Music</string>
@@ -2404,7 +2406,7 @@ Message:
     <string name="settings_command_nav_runtime">Runtime</string>
     <string name="settings_command_nav_users">Users</string>
     <string name="settings_command_nav_membership_ops">Membership ops</string>
-    <string name="shop_closed_eyebrow">22KYDWN STORE</string>
+    <string name="shop_closed_eyebrow">SKYDOWN STORE</string>
     <string name="shop_closed_title">Temporarily closed</string>
     <string name="shop_closed_body">We are preparing the next drop and will be back for you soon.</string>
     <string name="shop_closed_status">REOPENING SOON</string>
@@ -2434,8 +2436,8 @@ Message:
     <string name="shop_size_guide_show">Show size guide · cm</string>
     <string name="shop_size_guide_hide">Hide size guide · cm</string>
     <string name="shop_size_guide_verified">Manufacturer measurements · checked %1$s</string>
-    <string name="home_chapter_intro">Skydown brings together the music of ZweiZwei, film, digital ideas and original pieces. Discover what is here – or start something of your own.</string>
-    <string name="home_chapter_headline">One idea.\nYour signature.</string>
+    <string name="home_chapter_intro">Film production, recording, software development and SKYDOWN collections.</string>
+    <string name="home_chapter_headline">Studio disciplines</string>
     <string name="home_story_title">Beyond the horizon</string>
     <string name="home_story_metaphor_label">Our metaphor</string>
     <string name="home_story_metaphor">When the sky falls, another horizon begins.</string>
@@ -2803,7 +2805,7 @@ Message:
     <!-- KI-Diktat -->
     <string name="ai_dictation_start_a11y">Dictate message</string>
     <string name="ai_dictation_stop_a11y">Stop dictation</string>
-    <string name="ai_reply_interrupted">Answer interrupted. Send again to continue.</string>
+    <string name="ai_reply_interrupted">Answer interrupted.</string>
     <string name="ai_dictation_open_settings">Open settings</string>
     <string name="ai_dictation_denied_title">Microphone not allowed</string>
     <string name="ai_dictation_unavailable_title">Dictation unavailable</string>
@@ -3332,4 +3334,12 @@ Message:
     <string name="settings_user_delete_account_incomplete">Deletion was not completed. Accounts with orders stay protected; check the server log.</string>
     <string name="settings_user_delete_account_owner_only">Only the owner can delete accounts. Please sign in again as owner.</string>
     <string name="settings_user_delete_account_not_deployed">Server function not available. Deploy ownerDeleteUserAccount first.</string>
+    <string name="studio_video_preview">Music videos and live productions</string>
+    <string name="studio_studio_preview">Recording and post-production</string>
+    <string name="studio_development_preview">Skydown x 22</string>
+    <string name="studio_merch_preview">SKYDOWN collections</string>
+    <string name="studio_video_detail">We sync performances to the audio master. For live films, we cut between stage and audience cameras in a multicam edit.</string>
+    <string name="studio_studio_detail">We plan arrangements and vocal tracks before recording. During mixing, we balance the voice against the instrumental.</string>
+    <string name="studio_development_detail">Skydown x 22 connects films, music and the shop. The app uses SwiftUI on iOS and Jetpack Compose on Android. Godai handles text and image requests.</string>
+    <string name="studio_merch_detail">SKYDOWN designs the artwork for each collection. The shop lists available items, colours and sizes.</string>
 </resources>

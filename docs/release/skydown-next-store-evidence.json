@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "metadataReview": null,
+  "platforms": {
+    "apple": {
+      "consoleCheck": null,
+      "candidate": null,
+      "publicDetailsReview": null,
+      "featureReview": null,
+      "imageReview": null,
+      "captures": []
+    },
+    "googlePlay": {
+      "consoleCheck": null,
+      "candidate": null,
+      "publicDetailsReview": null,
+      "featureReview": null,
+      "imageReview": null,
+      "captures": []
+    }
+  }
+}

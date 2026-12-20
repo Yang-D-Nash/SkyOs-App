@@ -32,7 +32,7 @@ struct ShopCollectionOpeningHeader: View {
                 Color.clear.frame(height: ShopCollectionSceneTokens.campaignLead).accessibilityHidden(true)
             }
             HStack(spacing: SkydownLayout.stackSpacingCompact) {
-                Image("SkydownX22BrandLogo")
+                Image("SkydownBrandLogo")
                     .resizable().scaledToFit()
                     .frame(width: ShopCollectionSceneTokens.markSize, height: ShopCollectionSceneTokens.markSize)
                     .accessibilityHidden(true)

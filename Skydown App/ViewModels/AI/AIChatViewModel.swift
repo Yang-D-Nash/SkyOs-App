@@ -313,6 +313,9 @@ final class AIChatViewModel: ObservableObject {
     private var titleEpoch = UUID().uuidString
     var isHistoryActionBusy: Bool { phase.isBusy || titleStore.state.isPending }
     private var activeRequestContext: InFlightRequestContext?
+    #if DEBUG
+    private var activeTextTiming: GodaiTextDebugTiming?
+    #endif
     private var currentQuotaPlan: UserQuotaPlan = .free
     /// Presentation tier for the assistant label; derived from the plan, never used for authorization.
     var godaiTier: AIGodaiTier { AIGodaiTier(plan: currentQuotaPlan) }
@@ -397,6 +400,11 @@ final class AIChatViewModel: ObservableObject {
 
     @discardableResult
     func sendDraftInNewConversation() -> Bool {
+        submitComposerDraft(inNewConversation: true)
+    }
+
+    @discardableResult
+    func submitComposerDraft(inNewConversation: Bool) -> Bool {
         let prompt = draft
         let trimmedPrompt = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedPrompt.isEmpty, !isHistoryActionBusy else { return false }
@@ -404,7 +412,7 @@ final class AIChatViewModel: ObservableObject {
             showUserToast(AIExperienceLevel.unavailableMessage, style: .info)
             return false
         }
-        startNewConversation()
+        if inNewConversation { startNewConversation() }
         switch composerMode {
         case .text:
             sendPrompt(prompt)
@@ -447,6 +455,9 @@ final class AIChatViewModel: ObservableObject {
             showUserToast(AIExperienceLevel.unavailableMessage, style: .info)
             return
         }
+        #if DEBUG
+        let timing = GodaiTextDebugTiming(streaming: service.textDelivery == .streaming)
+        #endif
         let session = historyStore.ensureSession(
             userKey: currentUserKey,
             source: .bot,
@@ -466,6 +477,10 @@ final class AIChatViewModel: ObservableObject {
         messages.append(AIChatMessage(id: assistantID, role: .assistant, text: "", isStreaming: true))
         draft = ""
         phase = .sending
+        #if DEBUG
+        timing.markFeedback()
+        activeTextTiming = timing
+        #endif
 
         activeRequestContext = requestContext
         activeRequestTask?.cancel()
@@ -483,6 +498,9 @@ final class AIChatViewModel: ObservableObject {
                         let streaming = self.service.textDelivery.isStreamingUpdate(partial)
                         if streaming { self.phase = .streaming }
                         self.updateAssistantMessage(id: assistantID, text: partial, isStreaming: streaming)
+                        #if DEBUG
+                        if streaming { self.activeTextTiming?.markFirstText(source: .delta) }
+                        #endif
                     }
                 )
                 guard isRequestContextValid(requestContext) else { releaseStaleRequest(requestContext, assistantID: assistantID); return }
@@ -495,6 +513,13 @@ final class AIChatViewModel: ObservableObject {
                     text: result.text,
                     isStreaming: false
                 )
+                #if DEBUG
+                let resultPhase = resolvedTerminalPhase(for: result.decision)
+                if resultPhase != .blocked, resultPhase != .retryable,
+                   !result.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    activeTextTiming?.markFirstText(source: .final)
+                }
+                #endif
                 if let savedResult = historyStore.saveEntry(
                     userKey: requestContext.userKeyAtSend,
                     source: .bot,
@@ -508,6 +533,9 @@ final class AIChatViewModel: ObservableObject {
                 let terminalPhase = resolvedTerminalPhase(for: result.decision)
                 draft = terminalPhase.draftAfterResponse(current: draft, submitted: trimmedPrompt)
                 phase = terminalPhase
+                #if DEBUG
+                finishTextTiming(.init(phase: terminalPhase, failedRequest: false))
+                #endif
                 clearActiveRequestIfNeeded(requestContext)
             } catch {
                 if error is CancellationError || Task.isCancelled {
@@ -518,7 +546,7 @@ final class AIChatViewModel: ObservableObject {
                 // A half-streamed answer stays; only a short note follows (Owner 04.12.: „stabil, keine Wartezeiten“).
                 let partial = messages.first { $0.id == assistantID }?.text.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
                 let assistantText = partial.isEmpty ? userFacingErrorMessage(for: error)
-                    : partial + "\n\n" + AppLocalized.text("ai.reply.interrupted", fallback: "Answer interrupted. Send again to continue.")
+                    : partial + "\n\n" + AppLocalized.text("ai.reply.interrupted", fallback: "Answer interrupted.")
                 lastDecision = decision(for: error)
                 if draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { draft = trimmedPrompt }
                 phase = resolvedTerminalPhase(for: lastDecision)
@@ -534,6 +562,9 @@ final class AIChatViewModel: ObservableObject {
                 }
                 refreshConversationMetadata(preferredSessionID: requestContext.sessionIDAtSend)
                 if partial.isEmpty { showUserToast(userFacingErrorMessage(for: error), style: .error) }
+                #if DEBUG
+                finishTextTiming(.init(phase: phase, failedRequest: true))
+                #endif
                 clearActiveRequestIfNeeded(requestContext)
             }
         }
@@ -783,12 +814,18 @@ final class AIChatViewModel: ObservableObject {
 
     private func clearActiveRequestIfNeeded(_ context: InFlightRequestContext) {
         guard activeRequestContext == context else { return }
+        #if DEBUG
+        finishTextTiming(.cancelled)
+        #endif
         activeRequestContext = nil
         activeRequestTask = nil
     }
 
     private func invalidateConversation(cancelActiveRequest: Bool) {
         if cancelActiveRequest {
+            #if DEBUG
+            finishTextTiming(.cancelled)
+            #endif
             activeRequestTask?.cancel()
             activeRequestTask = nil
             activeRequestContext = nil
@@ -796,6 +833,14 @@ final class AIChatViewModel: ObservableObject {
         conversationRevision += 1
         titleStore.activate(titleTarget)
     }
+
+    #if DEBUG
+    private func finishTextTiming(_ outcome: GodaiTextDebugTiming.Outcome) {
+        let timing = activeTextTiming
+        activeTextTiming = nil
+        timing?.finish(outcome)
+    }
+    #endif
 
     private func buildPrompt(for userPrompt: String, history: [String]) throws -> String {
         try AITextContextBuilder.build(userPrompt: userPrompt, historyMessages: history)

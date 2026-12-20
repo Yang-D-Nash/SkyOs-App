@@ -15,10 +15,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.media3.common.util.UnstableApi
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.core.content.pm.PackageInfoCompat
 import com.nash.skyos.data.AppearancePreferences
 import com.nash.skyos.data.AppContainer
 import com.nash.skyos.data.AppFeatureFlagsStore
@@ -30,6 +32,9 @@ import com.nash.skyos.data.AppSessionStore
 import com.nash.skyos.data.MembershipAnalyticsTracker
 import com.nash.skyos.data.SpotifyAuthManager
 import com.nash.skyos.ui.SkydownApp
+import com.nash.skyos.ui.component.AppUpdateGate
+import com.nash.skyos.ui.model.ProductionPackageLink
+import com.nash.skyos.ui.screen.ProductionPackageSheet
 import com.nash.skyos.ui.theme.AppearanceMode
 import com.nash.skyos.ui.theme.SkydownTheme
 import com.skydown.shared.model.User
@@ -38,9 +43,12 @@ import com.skydown.shared.model.UserRole
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    private val linkedPackage = mutableStateOf<String?>(null)
+
     override fun onResume() {
         super.onResume()
         com.nash.skyos.data.AiSubscriptionRecovery.get(applicationContext).setForeground(true)
+        lifecycleScope.launch { AppFeatureFlagsStore.refresh() }
     }
     override fun onPause() {
         com.nash.skyos.data.AiSubscriptionRecovery.get(applicationContext).setForeground(false)
@@ -108,7 +116,11 @@ class MainActivity : ComponentActivity() {
             aiEnabled = if (useMockAiVisualForUiTest || uiTestUser != null) true else null,
             aiAccessMode = if (useMockAiVisualForUiTest || uiTestUser != null) AiAccessMode.SignedIn else null,
         )
-        AppFeatureFlagsStore.initialize()
+        AppFeatureFlagsStore.initialize(runCatching {
+            PackageInfoCompat.getLongVersionCode(packageManager.getPackageInfo(packageName, 0))
+        }.getOrNull(), updateBuildFixture = if (uiTestLaunchOptionsEnabled) {
+            intent?.getStringExtra("ui_test_update_builds")
+        } else null)
         MembershipAnalyticsTracker(this).track("app_open", surface = "app_start")
         AiConversationHistoryStore.initialize(applicationContext)
         AiVisualReferenceLibraryPreferences.initialize(applicationContext)
@@ -123,11 +135,9 @@ class MainActivity : ComponentActivity() {
             useMockAiVisual = useMockAiVisualForUiTest,
             currentUserOverride = uiTestUser,
         )
-        handleIncomingLink(intent?.data)
+        linkedPackage.value = savedInstanceState?.getString("skydown.linkedProductionPackage")
+        handleIncomingLink(intent?.data, routeProduction = savedInstanceState == null)
         volumeControlStream = AudioManager.STREAM_MUSIC
-        lifecycleScope.launch {
-            AppFeatureFlagsStore.refresh()
-        }
         setContent {
             val appearanceMode by AppearancePreferences.appearanceMode.collectAsStateWithLifecycle()
             val darkTheme = when (appearanceMode) {
@@ -155,9 +165,12 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = Color.Transparent,
                 ) {
-                    SkydownApp(
-                        startRouteOverride = startRouteForUiTest,
-                    )
+                    AppUpdateGate {
+                        SkydownApp(startRouteOverride = startRouteForUiTest)
+                        linkedPackage.value?.let { id ->
+                            ProductionPackageSheet(initialPackageId = id, onDismiss = { linkedPackage.value = null })
+                        }
+                    }
                 }
             }
         }
@@ -170,8 +183,17 @@ class MainActivity : ComponentActivity() {
         handleIncomingLink(intent.data)
     }
 
-    private fun handleIncomingLink(uri: android.net.Uri?) {
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("skydown.linkedProductionPackage", linkedPackage.value)
+        super.onSaveInstanceState(outState)
+    }
+
+    private fun handleIncomingLink(uri: android.net.Uri?, routeProduction: Boolean = true) {
         if (CheckoutRedirectStore.handle(uri)) {
+            return
+        }
+        ProductionPackageLink.packageId(uri?.toString().orEmpty())?.let { id ->
+            if (routeProduction && linkedPackage.value == null) linkedPackage.value = id
             return
         }
 

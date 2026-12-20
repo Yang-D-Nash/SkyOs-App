@@ -57,6 +57,7 @@ class AiViewModel(
     private var remoteHydrationJob: Job? = null
     private var remoteHistoryListener: ListenerRegistration? = null
     private var activeRequestContext: InFlightRequestContext? = null
+    private var activeTextTiming: AiTextTiming? = null
     /** Freigegebene Person für Bilder (Owner 05.12.2026); nur im Bild-Modus wirksam. */
     val personaSelection = AiPersonaSelectionController(viewModelScope)
     /** Seitenleiste: Projekt/Assistent des Chats, mit dem eine Frage gesendet wird. */
@@ -167,7 +168,9 @@ class AiViewModel(
         }
     }
 
-    fun sendDraftInNewConversation(): Boolean {
+    fun sendDraftInNewConversation(): Boolean = submitComposerDraft(inNewConversation = true)
+
+    fun submitComposerDraft(inNewConversation: Boolean): Boolean {
         val prompt = _uiState.value.draft
         val trimmedPrompt = prompt.trim()
         if (!isAiRequestAllowed()) return false
@@ -177,7 +180,7 @@ class AiViewModel(
             _uiState.update { it.copy(errorMessage = AppTextResolver.string(R.string.ai_level_unavailable)) }
             return false
         }
-        startNewConversation()
+        if (inNewConversation) startNewConversation()
         when (_uiState.value.composerMode) {
             AiComposerMode.Text -> sendPrompt(prompt)
             AiComposerMode.Visual -> generateVisual(prompt)
@@ -223,6 +226,7 @@ class AiViewModel(
             return
         }
 
+        val timing = AiTextTiming.start { aiChatClient.delivery }
         val activeSessionId = ensureCurrentSessionId()
         val userMessage = AiMessage(role = AiMessageRole.User, text = trimmedPrompt)
         val assistantMessage = AiMessage(role = AiMessageRole.Assistant, text = "", isStreaming = true)
@@ -241,6 +245,8 @@ class AiViewModel(
             )
         }
 
+        timing?.feedback()
+        activeTextTiming = timing
         activeRequestContext = requestContext
         activeRequestJob?.cancel()
         activeRequestJob = viewModelScope.launch {
@@ -255,6 +261,7 @@ class AiViewModel(
                             val streaming = aiChatClient.delivery.isStreamingUpdate(partial)
                             if (streaming) _uiState.update { it.copy(botPhase = BotInteractionPhase.Streaming) }
                             updateAssistantMessage(messageId = assistantMessageId, text = partial, isStreaming = streaming)
+                            if (streaming) timing?.firstText(AiTextTiming.Source.Delta)
                         }
                     },
                 )
@@ -275,16 +282,26 @@ class AiViewModel(
                     text = result.text,
                     isStreaming = false,
                 )
+                val terminalPhase = resolveTerminalPhase(result.decision)
+                if (terminalPhase != BotInteractionPhase.Blocked && terminalPhase != BotInteractionPhase.Retryable &&
+                    result.text.isNotBlank()
+                ) timing?.firstText(AiTextTiming.Source.Final)
                 _uiState.update {
                     it.copy(
                         usageSnapshot = result.usage,
                         lastDecision = result.decision,
-                        botPhase = resolveTerminalPhase(result.decision),
-                        draft = resolveTerminalPhase(result.decision).draftAfterResponse(it.draft, trimmedPrompt),
+                        botPhase = terminalPhase,
+                        draft = terminalPhase.draftAfterResponse(it.draft, trimmedPrompt),
                     )
                 }
+                timing?.finish(when (terminalPhase) {
+                    BotInteractionPhase.Blocked -> AiTextTiming.Outcome.Blocked
+                    BotInteractionPhase.Retryable -> AiTextTiming.Outcome.Retryable
+                    else -> AiTextTiming.Outcome.Completed
+                })
             } catch (error: Throwable) {
                 if (error is CancellationException) {
+                    timing?.finish(AiTextTiming.Outcome.Cancelled)
                     clearActiveRequestIfNeeded(requestContext)
                     return@launch
                 }
@@ -317,6 +334,11 @@ class AiViewModel(
                         lastDecision = decision,
                     )
                 }
+                timing?.finish(when {
+                    decision.retryable -> AiTextTiming.Outcome.Retryable
+                    error is FirebaseFunctionsException && decision.blocked -> AiTextTiming.Outcome.Blocked
+                    else -> AiTextTiming.Outcome.Failed
+                })
             }
             clearActiveRequestIfNeeded(requestContext)
         }
@@ -538,6 +560,8 @@ class AiViewModel(
     }
 
     override fun onCleared() {
+        activeTextTiming?.finish(AiTextTiming.Outcome.Cancelled)
+        activeTextTiming = null
         remoteHistoryListener?.remove()
         remoteHistoryListener = null
         super.onCleared()
@@ -596,6 +620,7 @@ class AiViewModel(
     /** The context drifted (level, session) while this request was still active: never leave the composer busy. */
     private fun releaseStaleRequest(context: InFlightRequestContext, assistantMessageId: String) {
         if (activeRequestContext != context) return
+        activeTextTiming?.finish(AiTextTiming.Outcome.Cancelled)
         clearActiveRequestIfNeeded(context)
         _uiState.update { state ->
             state.copy(messages = state.messages.map { if (it.id == assistantMessageId) it.copy(isStreaming = false) else it },
@@ -605,6 +630,7 @@ class AiViewModel(
 
     private fun clearActiveRequestIfNeeded(context: InFlightRequestContext) {
         if (activeRequestContext == context) {
+            activeTextTiming = null
             activeRequestContext = null
             activeRequestJob = null
         }
@@ -612,6 +638,8 @@ class AiViewModel(
 
     private fun invalidateConversation(cancelActiveRequest: Boolean) {
         if (cancelActiveRequest) {
+            activeTextTiming?.finish(AiTextTiming.Outcome.Cancelled)
+            activeTextTiming = null
             activeRequestJob?.cancel()
             activeRequestJob = null
             remoteHydrationJob?.cancel()

@@ -1,0 +1,14 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.skydown.godai.timingprobe">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
+    <application
+        android:allowBackup="false"
+        android:debuggable="false"
+        android:label="Godai Timing Probe"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+        <activity
+            android:name="com.skydown.godai.timingprobe.ProbeActivity"
+            android:exported="true"
+            android:launchMode="singleTop" />
+    </application>
+</manifest>

@@ -50,7 +50,7 @@ struct ProductionPackageCatalog: Decodable {
         let hinweis: String
 
         var amount: String {
-            guard let preis else { return "auf Anfrage" }
+            guard let preis else { return "Preis auf Anfrage" }
             return preis.formatted(.number.locale(Locale(identifier: "de_DE"))) + " €"
         }
     }

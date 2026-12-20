@@ -21,7 +21,7 @@ const runtime = {...DEFAULT_RUNTIME_CONFIG};
 const sent = [];
 const auth = {uid: randomUUID(), token: {email: `sample-${randomUUID()}@example.test`, email_verified: true}};
 const sample = () => ({
-  packageId: "mv-essentials", catalogVersion: "2026-12-02", clientRequestId: randomUUID(),
+  packageId: "mv-essentials", catalogVersion: "2026-12-19", clientRequestId: randomUUID(),
   fields: {project: "Test", deliverables: "Hook", date: "Flexibel", location: "Hamburg", participants: "2"},
 });
 const send = (payload) => submit({data: payload, auth, app: {appId: "fixture"}});
@@ -93,7 +93,9 @@ test("parallel repeats return one ID, server price and one archived job", async 
 
 test("rejects stale catalog, unknown package, wrong fields and unverified email", async () => {
   const data = sample();
-  await assert.rejects(send({...data, catalogVersion: "old"}), {code: "failed-precondition"});
+  await assert.rejects(send({...data, catalogVersion: "2026-12-02"}), {code: "failed-precondition"});
+  await assert.rejects(send({...data, packageId: "foto-artist"}), {code: "failed-precondition"});
+  await assert.rejects(send({...data, packageId: "creator-serie"}), {code: "failed-precondition"});
   await assert.rejects(send({...data, packageId: "unlisted"}), {code: "failed-precondition"});
   await assert.rejects(send({...data, fields: {...data.fields, upload: "not supported"}}), {code: "invalid-argument"});
   await assert.rejects(submit({

@@ -32,14 +32,16 @@ class AppRequestSubmissionClient(
         fields: Map<String, String>,
     ): String {
         check(AppNetworkMonitor.isOnline.value)
-        val result = functions.callWithAppCheckRetry(
-            functionName = "submitAppRequest",
-            payload = mapOf(
+        val payload = mapOf(
                 "kind" to "production_package_inquiry", "source" to "android_production_package",
                 "packageId" to id, "catalogVersion" to version,
                 "clientRequestId" to requestId, "fields" to fields,
-            ),
         )
+        val result = if (StoreVerifiedProductionSubmission.required()) {
+            StoreVerifiedProductionSubmission(functions).submit(payload)
+        } else {
+            functions.callWithAppCheckRetry(functionName = "submitAppRequest", payload = payload)
+        }
         return (result.data as? Map<*, *>)?.get("requestId") as? String
             ?: error("Keine Referenz-ID")
     }

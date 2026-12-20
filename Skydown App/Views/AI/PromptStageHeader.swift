@@ -27,7 +27,7 @@ struct PromptStageHeader: View {
             .padding(.top, 20)
 
             SkydownWorldSectionHeader(
-                colorScheme: colorScheme, section: "22KYDWN", title: title,
+                colorScheme: colorScheme, section: "SKYDOWN", title: title,
                 message: subtitle, world: .intelligence
             )
         }

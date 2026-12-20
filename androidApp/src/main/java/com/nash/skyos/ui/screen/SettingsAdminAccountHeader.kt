@@ -38,7 +38,7 @@ internal fun SettingsAdminAccountHeader(
 ) {
     SkydownCinemaHorizon(world = SkydownAtmosphereWorld.Administration)
     SkydownWorldSectionHeader(
-        section = "22KYDWN / ACCOUNT",
+        section = "SKYDOWN / ACCOUNT",
         title = username,
         message = email,
         world = SkydownAtmosphereWorld.Administration,

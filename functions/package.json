@@ -42,6 +42,7 @@
     "firebase-functions": "^7.2.5",
     "genkit": "^1.33.0",
     "google-auth-library": "9.15.1",
+    "node-app-attest": "1.0.1",
     "nodemailer": "^9.0.3",
     "pdfkit": "0.20.2",
     "sharp": "^0.34.5",

@@ -11,7 +11,7 @@
 "brand.system.name" = "Skydown";
 "brand.product.name" = "Skydown";
 "brand.music.name" = "ZweiZwei / 22";
-"brand.merch.name" = "Skydown x 22";
+"brand.merch.name" = "Skydown";
 "offline.banner.message" = "Baglanti yok. Onbellekteki icerigi goruyorsun ve devam edebilirsin.";
 "settings.system_language" = "Sistem dili";
 "settings.supported_languages_summary" = "10 dil: DE, EN, ES, FR, IT, PT, NL, PL, TR, JA";
@@ -1557,7 +1557,7 @@
 /* KI-Diktat */
 "ai.dictation.start.a11y" = "Mesajı dikte et";
 "ai.dictation.stop.a11y" = "Dikteyi durdur";
-"ai.reply.interrupted" = "Yanıt kesildi. Devam etmek için yeniden gönder.";
+"ai.reply.interrupted" = "Yanıt kesildi.";
 "ai.dictation.open_settings" = "Ayarları aç";
 "ai.dictation.denied.title" = "Mikrofona izin verilmedi";
 "ai.dictation.unavailable.title" = "Dikte kullanılamıyor";
@@ -1814,7 +1814,7 @@
 "agent.error.title" = "Agent'ın dikkatine ihtiyacı var";
 "agent.error.retry" = "Tekrar dene";
 "agent.error.upgrade" = "Yükselt";
-"shop.closed.eyebrow" = "22KYDWN STORE";
+"shop.closed.eyebrow" = "SKYDOWN STORE";
 "shop.closed.title" = "Geçici olarak kapalı";
 "shop.closed.body" = "Bir sonraki drop'u hazırlıyoruz ve yakında senin için geri döneceğiz.";
 "shop.closed.status" = "YAKINDA YENİDEN AÇILIYOR";

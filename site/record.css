@@ -1,0 +1,71 @@
+.home #musik.record{
+  display:grid;grid-template-columns:1fr 1fr;gap:6vw;align-items:center;
+  padding:clamp(54px,7vw,125px) var(--gutter);
+  background:radial-gradient(ellipse at 12% 21%,#fcfaf3,#e7e4dc 60%);
+}
+.record-art{position:relative;isolation:isolate;width:100%;padding-right:26%;container-type:inline-size}
+.disc{
+  position:absolute;right:0;top:3%;height:94%;aspect-ratio:1;border-radius:50%;
+  background:repeating-radial-gradient(circle,#1114 0 1px,#fff1 1px 2px,#1113 2px 3px),
+    conic-gradient(from 25deg,#090a0d,#53585c 8%,#131419 16%,#050609 32%,#292b2e 46%,#101115 52%,#484c53 60%,#0b0c10 70%,#1f2227 91%,#090a0d);
+  border:3px solid #131314;box-shadow:0 12px 22px #18161340,inset 0 0 0 6px #101114;
+  display:grid;place-items:center;
+}
+.disc img{width:37%;aspect-ratio:1;object-fit:cover;border-radius:50%}
+.disc::after{content:"";position:absolute;width:3%;aspect-ratio:1;border-radius:50%;background:#dfdcd4;box-shadow:0 0 0 2px #151515}
+.sleeve:not([hidden]){
+  position:relative;display:flex;flex-direction:column;justify-content:end;align-items:start;
+  aspect-ratio:1;isolation:isolate;padding:7%;overflow:hidden;color:#fff;text-decoration:none;
+  background:#101115;box-shadow:0 25px 32px -14px #15151370,2px 0 4px #0005;
+}
+.sleeve img,.sleeve::before,.sleeve::after{position:absolute;inset:0;width:100%;height:100%;z-index:-2;object-fit:cover}
+.sleeve:first-of-type img{object-position:68% center}
+.sleeve::before{content:"";z-index:-1;background:linear-gradient(transparent 35%,#040608ee)}
+.sleeve::after{content:"";z-index:0;background:linear-gradient(90deg,#ffffff36,transparent 1%,#0003 1.7%,transparent 2.5%);box-shadow:inset 0 0 0 1px #fff3}
+.sleeve span{font-size:clamp(.65rem,3.8cqw,1rem);letter-spacing:.14em;text-transform:uppercase}
+.sleeve strong{font:400 18cqw/1.26 'SKYDOWN Brush',sans-serif;text-transform:uppercase;rotate:-4deg}
+.sleeve small{margin-top:5%;font-size:clamp(.71rem,3.6cqw,1rem)}
+.sleeve:hover small{text-decoration:underline}
+.record h2{margin:12px 0 26px;font-size:clamp(2rem,4.2vw,5.4rem)}
+.record ol{padding:0;list-style:none;margin:0 0 28px;border-top:1px solid #15151538}
+.record li,.record-actions,.screening header{display:flex;align-items:center;justify-content:space-between}
+.record li{border-bottom:1px solid #15151538;gap:12px}
+.record button{font:inherit;border:0;background:none;color:inherit;cursor:pointer;min-height:44px;padding:0}
+.record li button:not([hidden]){flex:1;display:grid;grid-template-columns:30px 1fr;align-items:center;padding:14px 0;text-align:left;gap:2px 10px}
+.record li button span{grid-row:span 2;font-size:.74rem;letter-spacing:.06em}
+.record li b{font-size:clamp(1.05rem,1.4vw,1.6rem)}
+.record li small{color:#4b4c4a;font-size:.82rem}
+.record li [aria-pressed=true] span{font-size:0}
+.record li [aria-pressed=true] span::after{content:"";display:block;width:24px;height:24px;border-radius:50%;background:radial-gradient(#fff 10%,#111 12% 42%,#444 43% 46%,#111 48%)}
+.record li [aria-pressed=true] b,.record li button:hover b{text-decoration:underline;text-underline-offset:3px}
+.record li a,.record-actions a,.screening a{min-height:44px;display:inline-flex;align-items:center;text-decoration:none;font-size:.88rem}
+.record a:not(.sleeve):hover{text-decoration:underline;text-underline-offset:4px}
+.record-actions{justify-content:flex-start;gap:10px 20px;flex-wrap:wrap}
+.record .record-play{border-radius:40px;padding:14px 22px;background:#101114;color:white;font-size:.9rem}
+.record .record-play:hover{background:#203649}
+.record :focus-visible{outline-color:#0367a1}
+.screening{width:min(94vw,1150px,134svh);padding:14px 22px;background:#0b0e12;color:white;border:1px solid #fff3}
+.screening::backdrop{background:#020304eb}
+.screening header{gap:16px;margin-bottom:12px}
+.screening header button{flex:none}
+.screen-frame{aspect-ratio:16/9}
+.screen-frame iframe{display:block;width:100%;height:100%;border:0}
+html:has(.screening[open]){overflow:hidden}
+@media(max-width:850px){
+  .home #musik.record{grid-template-columns:1fr;gap:40px}
+  .record-art{max-width:510px;margin:auto}
+  .record h2{margin-bottom:20px}
+  .record ol{margin-bottom:18px}
+  .record-actions{gap:6px 16px}
+  .screening{padding:8px 12px}
+}
+
+.record-note{font-size:.77rem;line-height:1.55;color:#454545;margin:10px 0 0}
+.screening.portrait{width:min(94vw,calc(48svh + 12px))}
+.screening.portrait .screen-frame{aspect-ratio:9/16}
+.screening.portrait h3{font-size:1rem}
+
+.sleeve:not(:first-of-type) img{object-position:center 15%}
+.sleeve:nth-of-type(2) img{object-position:center 4%}
+
+.record li[id^="track-"]{scroll-margin-top:clamp(90px,38svh,380px)}

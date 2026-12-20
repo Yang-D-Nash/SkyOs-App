@@ -11,7 +11,7 @@ import com.nash.skyos.R
 @Composable
 fun SettingsHeroCard(username: String?, isLoggedIn: Boolean, isOwner: Boolean, appearance: String) {
     val scheme = MaterialTheme.colorScheme
-    SkydownWorldSectionHeader(section = "22KYDWN / ACCOUNT",
+    SkydownWorldSectionHeader(section = "SKYDOWN / ACCOUNT",
         title = username?.trim()?.takeIf { isLoggedIn && it.isNotEmpty() } ?: stringResource(R.string.settings_hero_title),
         message = stringResource(R.string.settings_hero_subtitle), world = SkydownAtmosphereWorld.Administration,
         role = SkydownWorldHeaderRole.Workspace, flush = true) {

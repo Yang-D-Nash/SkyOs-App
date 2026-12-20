@@ -43,7 +43,7 @@ struct SkydownApp: App {
 
     var body: some Scene {
         WindowGroup {
-            SkydownLaunchShell()
+            AppUpdateGate { SkydownLaunchShell() }
                 // Inter is the default face for every text without an explicit style (fields, buttons, lists).
                 .font(.inter(.body))
                 .modifier(NotificationPresentation())
@@ -65,6 +65,7 @@ private struct SkydownLaunchShell: View {
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @State private var didTrackAppOpen = false
+    @State private var productionPackageLink: ProductionPackageLink?
     private let growthTracker = MembershipAnalyticsTracker()
 
     var body: some View {
@@ -76,8 +77,12 @@ private struct SkydownLaunchShell: View {
                     if services.hostedCheckoutRedirectStore.handle(url) {
                         return
                     }
+                    if openProductionPackage(url) { return }
 
                     _ = GIDSignIn.sharedInstance.handle(url)
+                }
+                .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+                    if let url = activity.webpageURL { _ = openProductionPackage(url) }
                 }
 
             if !services.networkStatusMonitor.isOnline {
@@ -116,6 +121,16 @@ private struct SkydownLaunchShell: View {
             if phase == .active { Task { await services.aiSubscriptionStore.resumeOpenPurchases(foreground: true) } }
         }
         .onDisappear { services.mediaForegroundLifecycle.setSceneActive(false) }
+        .sheet(item: $productionPackageLink) { link in
+            NavigationStack { ProductionPackageView(initialPackageID: link.id) }
+        }
+    }
+
+    private func openProductionPackage(_ url: URL) -> Bool {
+        guard let link = ProductionPackageLink(url: url) else { return false }
+        // Avoid replacing an open, possibly edited request with a second link.
+        if productionPackageLink == nil { productionPackageLink = link }
+        return true
     }
 }
 

@@ -12,7 +12,7 @@ struct SettingsAdminAccountHeader: View {
     let colorScheme: ColorScheme
 
     var body: some View {
-        SkydownWorldSectionHeader(colorScheme: colorScheme, section: "22KYDWN / ACCOUNT",
+        SkydownWorldSectionHeader(colorScheme: colorScheme, section: "SKYDOWN / ACCOUNT",
             title: username, message: email, world: .administration, role: .workspace) {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: SkydownLayout.stackSpacingMicro) { badges }

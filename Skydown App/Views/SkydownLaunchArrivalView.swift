@@ -96,7 +96,7 @@ struct SkydownLaunchArrivalView: View {
     }
 
     private var brandLabel: some View {
-        Text("22KYDWN / SKYDOWN").font(AppTypography.sectionEyebrow).tracking(1.6)
+        Text("SKYDOWN").font(AppTypography.sectionEyebrow).tracking(1.6)
     }
 
     private var enterButton: some View {

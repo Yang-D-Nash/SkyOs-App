@@ -10,7 +10,7 @@ struct OrdersHeroCard: View {
             SkydownCinemaHorizon(colorScheme: colorScheme, world: .shop)
             SkydownWorldSectionHeader(
                 colorScheme: colorScheme,
-                section: "22KYDWN / ORDERS",
+                section: "SKYDOWN / ORDERS",
                 title: AppLocalized.text("orders.hero.title", fallback: "Orders"),
                 message: AppLocalized.text("orders.hero.subtitle", fallback: "Status and shipping, always clear."),
                 world: .shop, flush: true

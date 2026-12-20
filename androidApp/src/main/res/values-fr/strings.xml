@@ -10,7 +10,7 @@
     <string name="brand_system_name">Skydown</string>
     <string name="brand_product_name">Skydown</string>
     <string name="brand_music_name">ZweiZwei / 22</string>
-    <string name="brand_merch_name">Skydown x 22</string>
+    <string name="brand_merch_name">Skydown</string>
 
     <string name="tabs_merch">Merch</string>
     <string name="tabs_music">Musique</string>
@@ -2247,7 +2247,7 @@ Message :
     <!-- KI-Diktat -->
     <string name="ai_dictation_start_a11y">Dicter un message</string>
     <string name="ai_dictation_stop_a11y">Arrêter la dictée</string>
-    <string name="ai_reply_interrupted">Réponse interrompue. Renvoie pour continuer.</string>
+    <string name="ai_reply_interrupted">Réponse interrompue.</string>
     <string name="ai_dictation_open_settings">Ouvrir les paramètres</string>
     <string name="ai_dictation_denied_title">Micro non autorisé</string>
     <string name="ai_dictation_unavailable_title">Dictée indisponible</string>
@@ -2566,7 +2566,7 @@ Message :
     <string name="ai_chat_error_text_service_unavailable">Le bot texte est actuellement indisponible. Réessaie plus tard.</string>
     <string name="ai_visual_error_server_plan_required">La génération d\'images est actuellement indisponible. Vérifie la configuration du serveur et tes autorisations d\'accès.</string>
     <string name="video_youtube_link_required">Saisis un lien de vidéo YouTube valide.</string>
-    <string name="shop_closed_eyebrow">22KYDWN STORE</string>
+    <string name="shop_closed_eyebrow">SKYDOWN STORE</string>
     <string name="shop_closed_title">Temporairement fermé</string>
     <string name="shop_closed_body">Nous préparons le prochain drop et nous revenons très bientôt.</string>
     <string name="shop_closed_status">RÉOUVERTURE BIENTÔT</string>

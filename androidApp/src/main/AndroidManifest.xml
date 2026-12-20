@@ -100,6 +100,12 @@
                 <data android:host="checkout-success" />
                 <data android:host="checkout-cancel" />
             </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="skydown-a6add.web.app" android:pathPrefix="/paket/" />
+            </intent-filter>
         </activity>
         <receiver
             android:name=".productivity.ReminderAlarmReceiver"

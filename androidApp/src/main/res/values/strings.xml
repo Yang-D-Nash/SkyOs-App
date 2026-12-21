@@ -3159,6 +3159,10 @@ Message:
     <string name="production_package_sheet_you_get">You get</string>
     <string name="production_package_sheet_scope">Scope</string>
     <string name="production_package_sheet_corrections">Corrections: %1$s</string>
+    <string name="production_package_sheet_packages">Packages</string>
+    <string name="production_package_sheet_edit_details">Edit details</string>
+    <string name="production_package_sheet_request">Request</string>
+    <string name="production_package_sheet_request_named">Request: %1$s</string>
     <string name="profile_preview_not_loaded">Preview not loaded</string>
     <string name="settings_artist_create_card_new_artist_page">New artist page</string>
     <string name="settings_managed_account_controls_ai_quota_not_a">AI quota · not a subscription purchase</string>

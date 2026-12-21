@@ -3992,3 +3992,9 @@ Ziel für die gesamte App: identische sichtbare Funktionen, Rollenrechte, Bedien
 - [x] Startseite mit acht Themen statt langer Abschnittsfolge. Lokal in Chrome bei 390 und 1150 px Themenwechsel, Verlauf, Eingabeerhalt und Bildübernahme geprüft. Zusätzlich Direktlinks, Tastatur und App-Querverweise bei 390 px geprüft. Kein Deployment.
 - [x] Kapitellicht und Themenanimationen sowie mobiler Backstage-Filmstreifen lokal geprüft. Chrome mit fünf Breiten von 360 bis 1150 px, Touch-Wischgeste bei 390 px, reduzierte Bewegung, Direktlinks und Übergabe an die Anfrage. Kein Test am physischen Gerät, kein Deployment.
 - [x] SKYDOWN-App-Name, Store-Link, Icon und Vorlagen auf 15 Seiten lokal abgeglichen. Navigation, 15 Pakete, Linkvertrag und Website-Prüfungen bestanden. Chrome bei 390 und 1280 px. Offene native Textstellen in docs/website-app-abgleich.md. Kein App-Build oder Deployment.
+
+### SKYDOWN · Android-Beta und native Parität · 21.12.2026
+
+- [x] Website live: eigener Android-Beta-Einstieg mit Google-Gruppe zuerst, dann offiziellem Play-Testlink für dasselbe Konto. Desktop und Android-Ansicht geprüft. Keine APK, keine Änderung der Play-Freigaben.
+- [x] Lokale Android-Paketansicht an iOS angeglichen: feste Navigation, Rückkehr zum konkreten Paket auch nach Linkeinstieg, Prüfung an der Zusammenfassung, ruhige Preiskarten und eindeutige TalkBack-Aktionen. Daten und Server unverändert. Details: [Plattformabgleich](skydown-platform-sync.md#android-an-ios-angleichen-leistungspakete).
+- [ ] Auf Geräten Paketlink, Rückkehr, Entwurf, große Schrift und Navigation abnehmen. Keine Installation oder Store-Freigabe aus diesem Arbeitsschritt; vollständige App-Parität nicht bestätigt.

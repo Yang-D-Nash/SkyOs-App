@@ -3125,6 +3125,10 @@ Nachricht:
     <string name="production_package_sheet_you_get">Du bekommst</string>
     <string name="production_package_sheet_scope">Umfang</string>
     <string name="production_package_sheet_corrections">Korrekturen: %1$s</string>
+    <string name="production_package_sheet_packages">Pakete</string>
+    <string name="production_package_sheet_edit_details">Angaben ändern</string>
+    <string name="production_package_sheet_request">Anfragen</string>
+    <string name="production_package_sheet_request_named">Anfragen: %1$s</string>
     <string name="profile_preview_not_loaded">Vorschau nicht geladen</string>
     <string name="settings_artist_create_card_new_artist_page">Neue Artist-Seite</string>
     <string name="settings_managed_account_controls_ai_quota_not_a">KI-Kontingent · kein Abo-Kauf</string>

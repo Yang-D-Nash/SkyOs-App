@@ -22,8 +22,20 @@ assert(swiftInquiry.includes('if draftPackageID != package.id { resetSelection()
 assert(androidInquiry.includes('if (draftPackageId != pack.id) {') &&
   androidInquiry.includes('replacement = pack') &&
   androidInquiry.includes('state.send(chosen.id, catalog.version, values)'));
-assert(androidInquiry.includes('returnToOverview() { selectedId = null; review = false }') &&
-  swiftInquiry.includes('role: .muted) { selected = nil }'));
+const androidOverviewReturn = androidInquiry.split('fun returnToOverview() {')[1]?.split('fun choosePackage')[0];
+assert(androidOverviewReturn?.includes('val packageId = selectedId') &&
+  androidOverviewReturn.includes('group.packages.indexOfFirst { it.id == packageId }') &&
+  androidOverviewReturn.includes('overviewScroll.requestScrollToItem(') &&
+  androidOverviewReturn.includes('selectedId = null') &&
+  androidOverviewReturn.includes('review = false') &&
+  !androidOverviewReturn.includes('reset()') &&
+  swiftInquiry.includes('proxy.scrollTo("production.package.') &&
+  swiftInquiry.includes('role: .muted) { selected = nil }'),
+  'Return must keep the package draft and use the exact previous package as the scroll anchor.');
+assert(androidInquiry.includes('TopAppBar(') &&
+  androidInquiry.includes('state.receipt == null && (hasDraft || hasAttempt)) confirmExit = true') &&
+  androidInquiry.includes('production_package_sheet_request_named'),
+  'Android package navigation must keep draft protection and package-specific accessible actions.');
 
 const swiftShop = read(ios + 'Views/Shop/ShopView.swift');
 const swiftDetail = read(ios + 'Views/Cart/SubView/MerchandiseDetailView.swift');

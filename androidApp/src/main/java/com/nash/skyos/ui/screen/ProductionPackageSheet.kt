@@ -3,6 +3,7 @@ package com.nash.skyos.ui.screen
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.sp
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
@@ -17,7 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
@@ -26,7 +26,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import com.nash.skyos.ui.component.BrandActionButton
 import com.nash.skyos.R
-import com.nash.skyos.ui.component.SkydownCard
 import com.nash.skyos.ui.component.SkydownFeedbackTone
 import com.nash.skyos.ui.component.SkydownPanelAppearance
 import com.nash.skyos.ui.component.SkydownPremiumSheetDragHandle
@@ -38,7 +37,9 @@ import com.nash.skyos.ui.component.skydownPremiumSheetContainerColor
 import com.nash.skyos.ui.component.skydownPremiumSheetContentColor
 import com.nash.skyos.ui.component.skydownPremiumSheetScrimColor
 import com.nash.skyos.ui.component.skydownPremiumSheetShape
+import com.nash.skyos.ui.component.skydownPanelSurface
 import com.nash.skyos.ui.theme.skydownSecondaryText
+import com.nash.skyos.ui.theme.SkydownContentTitleTextStyle
 import com.nash.skyos.ui.model.ProductionPackage
 import com.nash.skyos.ui.model.ProductionPackageCatalog
 import com.nash.skyos.ui.model.packageInquiryFieldError
@@ -120,8 +121,28 @@ internal fun ProductionPackageSheet(initialPackageId: String? = null, onDismiss:
         if (remote == true) listOf("rawMinutes", "cameraCount") else listOf("location", "participants")
     val labels = catalog?.labels(remote == true).orEmpty()
     val chosen = selected
+    val unavailableInitialPackage = initialPackageId != null && initialGroup == null
+    val visibleGroups = remote?.let { route ->
+        catalog?.groups?.filter { it.route == if (route) "Auf Distanz" else "Vor Ort" }
+    }.orEmpty()
     val values = fields.mapValues { it.value.trim() }
-    fun returnToOverview() { selectedId = null; review = false }
+    fun returnToOverview() {
+        // The linked entry doesn't compose the overview first. Anchor its exact package when returning.
+        val packageId = selectedId
+        if (packageId != null) {
+            var groupHeaderIndex = if (unavailableInitialPackage) 3 else 2
+            for (group in visibleGroups) {
+                val index = group.packages.indexOfFirst { it.id == packageId }
+                if (index >= 0) {
+                    overviewScroll.requestScrollToItem(groupHeaderIndex + 1 + index)
+                    break
+                }
+                groupHeaderIndex += 1 + group.packages.size
+            }
+        }
+        selectedId = null
+        review = false
+    }
     fun choosePackage(pack: ProductionPackage, discard: Boolean = false) {
         if (draftPackageId != null && draftPackageId != pack.id && !discard && (hasDraft || hasAttempt)) {
             replacement = pack
@@ -147,6 +168,7 @@ internal fun ProductionPackageSheet(initialPackageId: String? = null, onDismiss:
     ModalBottomSheet(
         onDismissRequest = ::requestClose,
         sheetState = sheetState,
+        sheetMaxWidth = 700.dp,
         sheetGesturesEnabled = !protectsDismissal,
         shape = skydownPremiumSheetShape(),
         containerColor = skydownPremiumSheetContainerColor(),
@@ -163,6 +185,32 @@ internal fun ProductionPackageSheet(initialPackageId: String? = null, onDismiss:
                     else -> requestClose()
                 }
             }
+            val editing = chosen != null && state.receipt == null
+            TopAppBar(
+                title = { Text("SKYDOWN", style = MaterialTheme.typography.titleMedium) },
+                navigationIcon = {
+                    if (editing) {
+                        TextButton(
+                            onClick = { if (review) review = false else returnToOverview() },
+                            enabled = !state.sending,
+                        ) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                            Spacer(Modifier.width(SkydownUiTokens.stackSpacingMicro))
+                            Text(stringResource(if (review) R.string.production_package_sheet_edit_details
+                                else R.string.production_package_sheet_packages))
+                        }
+                    }
+                },
+                actions = {
+                    if (!editing) {
+                        TextButton(onClick = ::requestClose, enabled = !state.sending) {
+                            Text(stringResource(R.string.common_close))
+                        }
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = skydownPremiumSheetContainerColor()),
+                windowInsets = WindowInsets(0, 0, 0, 0),
+            )
             LazyColumn(
                 state = when {
                     state.receipt != null -> receiptScroll
@@ -191,19 +239,14 @@ internal fun ProductionPackageSheet(initialPackageId: String? = null, onDismiss:
                         )
                         Text(state.receipt.orEmpty(), style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.skydownSecondaryText())
-                        BrandActionButton("Zur Paketübersicht", onClick = { reset() }, accent = MaterialTheme.colorScheme.primary, filled = false,
+                        BrandActionButton("Zur Paketübersicht", onClick = { returnToOverview(); reset() }, accent = MaterialTheme.colorScheme.primary, filled = false,
                             icon = Icons.AutoMirrored.Filled.ArrowBack, modifier = Modifier.fillMaxWidth())
                     }
                 } else if (chosen != null) {
-                    item {
-                        TextButton(onClick = { if (review) review = false else returnToOverview() }, enabled = !state.sending) {
-                            Text(if (review) "Angaben ändern" else "Pakete")
-                        }
-                    }
                     item { ProductionPackageCard(chosen) }
                     item {
                         Text(if (review) "Angaben prüfen" else "Unverbindliche Anfrage",
-                            style = MaterialTheme.typography.titleLarge)
+                            style = SkydownContentTitleTextStyle, modifier = Modifier.semantics { heading() })
                         if (!review) Text(catalog.notice, style = MaterialTheme.typography.bodySmall)
                     }
                     keys.zip(labels).forEach { (key, label) ->
@@ -258,7 +301,7 @@ internal fun ProductionPackageSheet(initialPackageId: String? = null, onDismiss:
                                 enabled = !state.sending, filled = false, modifier = Modifier.fillMaxWidth())
                         } else {
                             BrandActionButton("Angaben prüfen", onClick = {
-                                reviewScroll.requestScrollToItem(0); review = true
+                                reviewScroll.requestScrollToItem(1); review = true
                             }, accent = MaterialTheme.colorScheme.primary,
                                 enabled = keys.size == labels.size && keys.all {
                                     packageInquiryFieldError(it, values[it].orEmpty()) == null
@@ -269,10 +312,7 @@ internal fun ProductionPackageSheet(initialPackageId: String? = null, onDismiss:
                     }
                 } else {
                     item { ProductionPackageHero() }
-                    if (hasDraft || hasAttempt) item {
-                        TextButton(onClick = ::requestClose) { Text(stringResource(R.string.common_close)) }
-                    }
-                    if (initialPackageId != null && initialGroup == null) {
+                    if (unavailableInitialPackage) {
                         item { Text("Dieses Paket ist nicht im aktuellen Katalog. Wähle eine verfügbare Leistung.") }
                     }
                     item {
@@ -288,8 +328,8 @@ internal fun ProductionPackageSheet(initialPackageId: String? = null, onDismiss:
                         }
                         Text(catalog.notice, modifier = Modifier.padding(top = 12.dp))
                     }
-                    remote?.let { route ->
-                        catalog.groups.filter { it.route == if (route) "Auf Distanz" else "Vor Ort" }.forEach { group ->
+                    if (remote != null) {
+                        visibleGroups.forEach { group ->
                             // SKYDOWN Deep: slate group label, numbered shots.
                             item {
                                 Text(group.name.uppercase(), style = com.nash.skyos.ui.theme.SkydownHeroEyebrowTextStyle,
@@ -343,18 +383,32 @@ internal fun ProductionPackageSheet(initialPackageId: String? = null, onDismiss:
 
 @Composable
 private fun ProductionPackageCard(pack: ProductionPackage, shot: Int? = null, onSelect: (() -> Unit)? = null) {
-    SkydownCard(appearance = SkydownPanelAppearance.Quiet) {
-        Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
+    Column(
+        modifier = Modifier.fillMaxWidth()
+            .skydownPanelSurface(cornerRadius = SkydownUiTokens.elevatedPanelRadius, appearance = SkydownPanelAppearance.Quiet)
+            .padding(SkydownUiTokens.panelPadding),
+        verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingRelaxed),
+    ) {
             if (shot != null) Text("SH %02d".format(shot), style = com.nash.skyos.ui.theme.SkydownSectionEyebrowTextStyle,
                 color = MaterialTheme.colorScheme.primary, modifier = Modifier.clearAndSetSemantics {})
             Text(pack.name, style = com.nash.skyos.ui.theme.SkydownCardTitleTextStyle, modifier = Modifier.semantics { heading() })
-            val prefix = if (pack.ab && pack.preis != null) stringResource(R.string.production_package_sheet_from) + " " else ""
-            Text(prefix + pack.amount, style = com.nash.skyos.ui.theme.SkydownFigureTextStyle)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
+                if (pack.ab && pack.preis != null) {
+                    Text(stringResource(R.string.production_package_sheet_from),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+                        modifier = Modifier.alignByBaseline())
+                }
+                Text(pack.amount, style = com.nash.skyos.ui.theme.SkydownFigureTextStyle,
+                    modifier = Modifier.alignByBaseline())
+            }
             if (pack.preis != null && pack.steuer.isNotEmpty()) {
                 Text(pack.steuer, color = MaterialTheme.colorScheme.skydownSecondaryText())
             }
-            Text(stringResource(R.string.production_package_sheet_you_get), style = MaterialTheme.typography.labelLarge)
-            Text(pack.lieferung)
+            Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
+                Text(stringResource(R.string.production_package_sheet_you_get), style = MaterialTheme.typography.labelLarge)
+                Text(pack.lieferung)
+            }
             val corrections = if (pack.korrekturen == "–") "wird im konkreten Angebot festgelegt" else pack.korrekturen
             Text(stringResource(R.string.production_package_sheet_corrections, corrections))
             if (onSelect == null) {
@@ -363,8 +417,10 @@ private fun ProductionPackageCard(pack: ProductionPackage, shot: Int? = null, on
                 if (pack.hinweis.isNotEmpty()) Text(pack.hinweis, style = MaterialTheme.typography.bodySmall)
             }
             if (onSelect != null) {
-                BrandActionButton("Anfragen", onClick = onSelect, accent = MaterialTheme.colorScheme.primary, modifier = Modifier.fillMaxWidth())
+                val actionLabel = stringResource(R.string.production_package_sheet_request_named, pack.name)
+                BrandActionButton(stringResource(R.string.production_package_sheet_request), onClick = onSelect,
+                    accent = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = actionLabel })
             }
-        }
     }
 }

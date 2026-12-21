@@ -136,6 +136,7 @@ fun ShopScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val currentUser by AppContainer.currentUser.collectAsStateWithLifecycle()
     val sessionGeneration by AppSessionStore.sessionGeneration.collectAsStateWithLifecycle()
+    val cartReturnItem = uiState.items.singleOrNull { viewModel.detailChoice(it.id) != null }
     var hasCartAcknowledgement by remember(currentUser?.id, sessionGeneration) { mutableStateOf(false) }
     val mainSectionSpacing = rememberSkydownScreenSectionSpacing() + 3.dp
     val collabLanes = remember(uiState.items) { buildShopCollabLanes(uiState.items) }
@@ -275,6 +276,14 @@ fun ShopScreen(
                         )
                         TextButton(onClick = { hasCartAcknowledgement = false }) { Text(stringResource(R.string.shop_hide)) }
                     }
+                }
+                if (cartReturnItem != null) item(key = "shop.return.to.piece") {
+                    BrandActionButton(
+                        stringResource(R.string.shop_detail_return_to_piece),
+                        onClick = { viewModel.selectItem(cartReturnItem) },
+                        accent = MaterialTheme.colorScheme.primary, filled = false,
+                        modifier = Modifier.fillMaxWidth().testTag("shop.detail.return_to_piece"),
+                    )
                 }
                 uiState.errorMessage?.let { errorMessage -> item {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -443,12 +452,15 @@ fun ShopScreen(
                 } else {
                 val detailAccountID = currentUser?.id
                 val detailSessionGeneration = sessionGeneration
+                androidx.compose.runtime.key(item.id, detailAccountID, detailSessionGeneration) {
                 MerchandiseDetailSheet(
                     item = item,
                     isStoreOpen = uiState.isStoreOpen,
                     canCheckout = uiState.isStoreOpen && uiState.isLoggedIn,
                     accountID = detailAccountID,
                     sessionGeneration = detailSessionGeneration,
+                    restoredChoice = viewModel.detailChoice(item.id),
+                    onRememberCartReturnChoice = viewModel::rememberCartReturnChoice,
                     onDismiss = { productHeroId = null; viewModel.dismissSelectedItem() },
                     onOpenCart = onOpenCart,
                     heroId = productHeroId,
@@ -469,6 +481,7 @@ fun ShopScreen(
                         result
                     },
                 )
+                }
                 }
             }
 
@@ -831,6 +844,8 @@ private fun MerchandiseDetailSheet(
     canCheckout: Boolean,
     accountID: String?,
     sessionGeneration: Long,
+    restoredChoice: com.nash.skyos.ui.model.MerchDetailChoice?,
+    onRememberCartReturnChoice: (com.nash.skyos.ui.model.MerchDetailChoice) -> Unit,
     onDismiss: () -> Unit,
     onOpenCart: () -> Unit,
     onAddToCart: (String, String?, Int) -> Result<Unit>,
@@ -840,23 +855,44 @@ private fun MerchandiseDetailSheet(
     val detailScope = rememberCoroutineScope()
     val detailView = androidx.compose.ui.platform.LocalView.current
     // Phase 4: Detail wächst aus dem Produktplakat; Zurück, Wischen und „Weiter stöbern“ docken dort wieder an.
-    val productHero = rememberSkydownHeroStageState(heroId, heroRegistry, onClosed = onDismiss)
+    var pendingCartChoice by remember(item.id, accountID, sessionGeneration) {
+        mutableStateOf<com.nash.skyos.ui.model.MerchDetailChoice?>(null)
+    }
+    val productHero = rememberSkydownHeroStageState(heroId, heroRegistry, onClosed = {
+        val choice = pendingCartChoice
+        pendingCartChoice = null
+        onDismiss()
+        if (choice != null && choice.accountId == AppSessionStore.currentUser.value?.id &&
+            choice.sessionGeneration == AppSessionStore.sessionGeneration.value) {
+            onRememberCartReturnChoice(choice)
+            onOpenCart()
+        }
+    })
     val scrollState = rememberScrollState()
     val galleryHeroRegistry = remember { SkydownHeroRegistry() }
     var fullscreenGalleryInitialPage by rememberSaveable { mutableStateOf<Int?>(null) }
-    var selectedSize by rememberSaveable(item.id) { mutableStateOf("") }
     val colorOptions = remember(item.id, item.variants) {
         MerchProductOptions.colors(item)
     }
-    var selectedColor by rememberSaveable(item.id) { mutableStateOf(colorOptions.firstOrNull().orEmpty()) }
+    var selectedColor by rememberSaveable(item.id, accountID, sessionGeneration) {
+        mutableStateOf(if (restoredChoice == null) colorOptions.firstOrNull().orEmpty()
+            else MerchProductOptions.retained(restoredChoice.color, colorOptions))
+    }
     val sizeOptions = remember(item.id, item.variants, selectedColor) {
         MerchProductOptions.sizes(item, selectedColor)
+    }
+    var selectedSize by rememberSaveable(item.id, accountID, sessionGeneration) {
+        mutableStateOf(restoredChoice?.takeIf { it.color.isEmpty() || selectedColor.isNotEmpty() }?.let {
+            MerchProductOptions.retained(it.size, sizeOptions)
+        }.orEmpty())
     }
     LaunchedEffect(sizeOptions) {
         if (sizeOptions.none { it.equals(selectedSize, ignoreCase = true) }) selectedSize = ""
         else selectedSize = MerchProductOptions.retained(selectedSize, sizeOptions)
     }
-    var quantity by rememberSaveable(item.id) { mutableIntStateOf(1) }
+    var quantity by rememberSaveable(item.id, accountID, sessionGeneration) {
+        mutableIntStateOf(restoredChoice?.quantity?.takeIf { it in 1..10 } ?: 1)
+    }
     var cartAddState by remember(item.id, accountID, sessionGeneration, selectedSize, selectedColor, quantity,
         canCheckout, item.available, item.availableForSale, item.isArchived, item.price, item.currency, item.variants) {
         mutableStateOf<MerchCartAddState>(MerchCartAddState.Idle)
@@ -1087,7 +1123,12 @@ private fun MerchandiseDetailSheet(
                         }
                     },
                     onContinueShopping = productHero::close, onGoToCart = {
-                        if (isCurrentSession()) { onDismiss(); onOpenCart() }
+                        if (cartAddState == MerchCartAddState.Added && isCurrentSession() &&
+                            accountID != null && item.id != null && pendingCartChoice == null) {
+                            pendingCartChoice = com.nash.skyos.ui.model.MerchDetailChoice(
+                                checkNotNull(item.id), accountID, sessionGeneration, selectedSize, selectedColor, quantity)
+                            productHero.close()
+                        }
                     },
                 )
             }

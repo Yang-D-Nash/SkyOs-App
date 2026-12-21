@@ -66,7 +66,7 @@ internal fun MerchDetailPurchaseBar(
             // Ohne Preis steht der Hinweis schon unter dem Titel – keine zweite Gesamt-Spalte (wie iOS).
             val priceContent: @Composable () -> Unit = {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp), horizontalAlignment = Alignment.End) {
-                    Text(stringResource(R.string.order_total), style = SkydownBodyCaptionTextStyle,
+                    Text(stringResource(R.string.order_subtotal), style = SkydownBodyCaptionTextStyle,
                         color = scheme.onSurfaceVariant)
                     Text(totalPrice, style = SkydownPrimaryActionTextStyle, color = scheme.primary)
                 }
@@ -77,6 +77,8 @@ internal fun MerchDetailPurchaseBar(
                 Column(Modifier.weight(1f)) { selectionContent() }
                 if (priceKnown) priceContent()
             }
+            if (priceKnown) Text(stringResource(R.string.shop_detail_price_shipping_checkout),
+                style = SkydownBodyCaptionTextStyle, color = scheme.onSurfaceVariant)
             MerchCartAddFeedback(state, onContinueShopping, onGoToCart)
             if (state != MerchCartAddState.Added) {
                 BrandActionButton(actionTitle, onAdd, accent = scheme.primary, icon = Icons.Default.ShoppingBag,

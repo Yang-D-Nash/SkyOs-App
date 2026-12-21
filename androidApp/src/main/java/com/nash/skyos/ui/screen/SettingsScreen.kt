@@ -4730,7 +4730,7 @@ fun SettingsScreen(
                         BrandActionButton(
                             text = stringResource(R.string.settings_legal_skydown_link_cta),
                             onClick = {
-                                openExternalLink(context, "https://www.instagram.com/skydown_entertainment/")
+                                openExternalLink(context, "https://www.skydown.de/")
                             },
                             accent = MaterialTheme.colorScheme.skydownAccent(),
                             modifier = Modifier
@@ -4753,6 +4753,7 @@ fun SettingsScreen(
                                 .fillMaxWidth()
                                 .padding(top = 12.dp),
                         )
+                        SettingsPublicWebsiteLink(page = SettingsPublicWebsitePage.Support)
                         Text(
                             text = stringResource(R.string.settings_legal_availability_note),
                             modifier = Modifier.padding(top = 10.dp),
@@ -5153,6 +5154,10 @@ private fun SettingsLegalDocumentSheet(
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.82f),
                     )
                 }
+            }
+
+            documentType.publicWebsitePage?.let { page ->
+                item { SettingsPublicWebsiteLink(page = page) }
             }
 
             items(document.sections) { section ->

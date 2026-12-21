@@ -1,14 +1,14 @@
 {
   "status": "draft_not_uploaded",
   "releaseCandidate": null,
-  "publicNameProposal": "Skydown",
+  "publicNameProposal": "SKYDOWN",
   "de-DE": {
     "appleSubtitle": "Musik, Film & Produktionen",
     "applePromotionalText": "Entdecke die Artists hinter den Tracks, die Filme zur Musik und eigene Pieces. Alles in der Welt von SKYDOWN.",
     "appleKeywords": "künstler,tracks,musikvideos,studio,videoproduktion,schnitt,grading,merch",
     "playShortDescription": "Musik, Filme und eigene Kollektionen. Entdecke die Welt von SKYDOWN.",
     "description": "SKYDOWN verbindet Musik, Film und unabhängige Produktion. Entdecke die Menschen hinter den Werken und finde vom Track zum passenden Video.\n\nMUSIK & FILM\nStöbere nach Künstlern und entdecke ihre Songs, Videos und Projekte. Verknüpfte Inhalte zeigen, wie die Arbeiten zusammenhängen.\n\nPRODUKTION\nVergleiche Videopakete für Dreh oder Postproduktion und sende eine unverbindliche Projektanfrage. Den konkreten Leistungsumfang und Endpreis klärt SKYDOWN vor der Beauftragung.\n\nKOLLEKTIONEN\nEntdecke eigene Pieces mit Bildern und Produktdetails. Verfügbare Farben und Größen findest du beim jeweiligen Artikel.",
-    "releaseNotesDraft": "Godai zeigt laufende Antworten. Im großen Eingabefenster kannst du eine Antwort stoppen oder eine nicht abgeschlossene Anfrage im selben Chat erneut senden."
+    "releaseNotesDraft": "Entdecke Filme und Credits im SKYDOWN-Filmstreifen. ZweiZwei bleibt dein Musikbereich. Kehre aus Videos zu deiner Auswahl zurück, behalte Angaben zu einer Projektanfrage und erkenne beim Merch die Zwischensumme vor Versand."
   },
   "en-US": {
     "appleSubtitle": "Music, film & production",
@@ -16,7 +16,7 @@
     "appleKeywords": "artists,tracks,music videos,studio,video production,editing,grading,merch",
     "playShortDescription": "Music, films and original collections. Explore the world of SKYDOWN.",
     "description": "SKYDOWN brings together music, film and independent production. Discover the people behind the work and go from a track to its related video.\n\nMUSIC & FILM\nBrowse artists and explore their songs, videos and projects. Connected entries show how the work fits together.\n\nPRODUCTION\nCompare packages for filming or post-production and send a no-obligation project inquiry. SKYDOWN confirms the scope and final price before you commission any work.\n\nCOLLECTIONS\nExplore original pieces through photos and product details. See available colors and sizes on each item.",
-    "releaseNotesDraft": "Godai shows replies as they arrive. From the expanded composer, you can stop a reply or resend an unfinished request in the same chat."
+    "releaseNotesDraft": "Discover films and credits in the SKYDOWN filmstrip. ZweiZwei remains the music section. Return from videos to your selection, keep your project inquiry details, and see the merchandise subtotal before shipping."
   },
   "screenshots": [
     { "screen": "home", "de-DE": "Die Welt von SKYDOWN", "en-US": "The world of SKYDOWN" },

@@ -68,28 +68,38 @@
     ],
     "redirects": [
       {
+        "source": "/index.html",
+        "destination": "/",
+        "type": 301
+      },
+      {
+        "source": "/index",
+        "destination": "/",
+        "type": 301
+      },
+      {
         "regex": "^/paket/([a-z0-9][a-z0-9-]{0,62})$",
         "destination": "/produktion?paket=:1",
         "type": 302
       },
       {
         "source": "/impressum",
-        "destination": "/imprint.html",
+        "destination": "/imprint",
         "type": 301
       },
       {
         "source": "/legal/imprint",
-        "destination": "/imprint.html",
+        "destination": "/imprint",
         "type": 301
       },
       {
         "source": "/legal/terms",
-        "destination": "/terms.html",
+        "destination": "/terms",
         "type": 301
       },
       {
         "source": "/legal/privacy",
-        "destination": "/privacy.html",
+        "destination": "/privacy",
         "type": 301
       }
     ]

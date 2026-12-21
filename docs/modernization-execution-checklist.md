@@ -1,5 +1,20 @@
 # Modernisierung: verbindliche Umsetzungsliste
 
+## SKYDOWN · Website/App-Abgleich
+
+- [x] Sichtbare Markenlabels, App-Name, Standardtexte und lokaler Store-Entwurf aktualisiert. ZweiZwei bleibt der Musikbereich.
+- [x] Filmstreifen und offizielle Webziele in den nativen Home-Kapiteln; keine zusätzlichen Firebase-Abfragen.
+- [x] [Quellen, Plattformgrenzen und nächste Abnahme](skydown-platform-sync.md) dokumentiert.
+- [ ] Auf beiden Plattformen Filmwahl, Browser-Rückkehr, große Schrift, reduzierte Bewegung und Rechtstexte am nächsten Kandidaten abnehmen.
+- [x] Hauptdomain in beiden Paketparsern erkannt und lokal im Android-Manifest ausschließlich für `/paket/` ergänzt.
+- [ ] Android-Verifizierung am signierten Gerät belegen; selektive iOS-AASA und Entitlement separat abstimmen und abnehmen.
+- [x] Artist-Besuch von der Musikauswahl getrennt; sichtbare Suchseite und Videofilter beim Rückweg erhalten. Wiedergabe-Rückweg über geprüfte Quellidentität und begrenzte Positionssicherung.
+- [ ] Musik → Artist → Video → zurück auf iOS und Android mit gezielten Gerätefällen abnehmen.
+- [x] Paketentwurf beim Rückweg behalten, Paketwechsel bestätigen und Merch-Zwischensumme vom Checkout-Gesamtpreis trennen.
+- [ ] Paket- und Merch-Rückwege auf beiden Plattformen mit Tastatur, großer Schrift und geänderten Katalogoptionen am Gerät abnehmen.
+- [x] Godai-Entwürfe nach Gespräch getrennt und provisorische Fehlversuche vom Verlauf getrennt; Nutzerchat wiederholt mit derselben Sende-ID je Gespräch.
+- [ ] Chat-Zustellrennen und Godai-Stoppen/Wiederholen auf beiden Geräten abnehmen. Vor Änderungen an Modell oder Gateway die Zeit bis zum ersten Text und die Serverphasen separat messen.
+
 ## Synchronisierung nach 1.1.0
 
 - [x] Videopakete für iOS, Android und Backend bytegleich abgeglichen (Katalogstand 19.12.2026).
@@ -3858,3 +3873,122 @@ Ziel für die gesamte App: identische sichtbare Funktionen, Rollenrechte, Bedien
 - [x] Neuer lokaler DE/EN-Entwurf mit gemeinsamer Bildregie für Apple und Google; Anbieterangaben sind separat zur Verifikation vorgemerkt. Siehe [Store-Releaseakte](release/skydown-next-store-refresh.md).
 - [x] Read-only-Check für Feldlängen und zuordenbare Apple-/Google-Nachweise vorhanden. Erwarteter Entwurfszustand: noch nicht vollständig.
 - [ ] Kandidat, verifizierte Anbieterangaben, native Screenshots und Konsolenabnahme offen. Keine Uploads oder Storeänderungen.
+
+### SKYDOWN · Portfolio und App-Verweis
+- [x] App-Store-Link ohne fest eingetragene Versionsnummer, teilbare Auswahl nach Artist und Format, strukturierte Daten und Vorschautexte für Arbeiten, Produktion und Standard lokal vorbereitet. PDF-Hinweis entfernt.
+- [x] Statischer Abgleich von 15 Seiten, 11 Linkvorschauen und 15 Produktionspaketen. Deutscher App Store bei Prüfung am 20.12.2026 noch auf 1.1.0.
+- [x] Startseiteneinstieg mit direkter Anfrage und Preisliste. Lokale HTTP-Vorschau und statische Website-Prüfungen erfolgreich.
+- [ ] Bedienprüfung der Auswahl auf HTTPS, Freigabe und Hosting-Update offen. Eigene Domain erst nach STRATO-Freigabe umstellen.
+
+### SKYDOWN · Filmauswahl und Kanalnavigation
+- [x] Filmauswahl mit Vorschaubildern und Tastatursteuerung, sichtbaren Status für Portfolio-Filter, Projektbilder und direkte Sprünge zu den fünf Kanalprofilen lokal ergänzt.
+- [x] 983 lokale Verweise, 15 Seiten und 15 Pakete statisch geprüft. Neun Kanalverweise sowie Inlitore-Credits und Live-Set-Hinweis mit der Website-Matrix abgeglichen. Chrome-Vorschauen bei 320, 390 und 1200 Pixeln gesichtet.
+- [ ] Abnahme der Bedienung und Bestätigung aller externen Konten im eingeloggten Zustand offen. Hosting-Update nach Abnahme.
+
+### SKYDOWN · Drei Hero-Entwürfe
+- [x] Eine Slideshow mit Zweifel, Inlitore und Crumble. Je Projekt eine Vorschau, drei zugehörige Standbilder, Kurzbeschreibung und Filmcredits.
+- [x] Editorial als lokaler Standard, Brush und Filmfenster über die Vorschau vergleichbar. Statische Website-Prüfung und Sichtung in Chrome abgeschlossen.
+- [ ] Bedienabnahme auf Geräten und Veröffentlichung offen.
+
+### SKYDOWN · Brush und Übergänge
+- [x] Brush als Hero-Standard und für sichtbare Filmtitel, Karussellbeschriftungen, zentrale Startseitenabschnitte und Seiteneinstiege eingesetzt.
+- [x] Standbilder im Hero blenden bei direkter Auswahl ein. Projektwechsel verwenden den vorhandenen Filmschnitt. Auswahlfeedback für Bedienelemente ohne Positionsänderung.
+- [x] Mobile Ansichten auf 320 Pixel gesichtet. Umbruch für den Produktionsstandard korrigiert und statische Prüfung erfolgreich.
+- [ ] Geräteabnahme und Veröffentlichung offen.
+
+### SKYDOWN · Projekt-Cards im Hero
+- [x] Pro Slide eine vollständige Projekt-Card mit Brush-Titel oben sowie Filmframe, Beschreibung, Standbildern und Film-CTA. Wechsel verschiebt die gesamte Card innerhalb des Rahmens. Projektauswahl und Vorschau-Steuerung liegen außerhalb.
+- [x] Lokale Chrome-Ansichten bei 320 und 1440 Pixeln gesichtet. Statische Website-Prüfung mit 996 lokalen Verweisen erfolgreich.
+- [ ] Interaktive Geräteabnahme und Hosting-Update offen.
+
+### SKYDOWN · Ein Projekt pro Hero
+- [x] Die Startseite zeigt pro Slide ein zusammenhängendes Filmbild mit Artist, Brush-Titel, Format und Wiedergabe. Die Standbildauswahl liegt auf der jeweiligen Projektseite. Projektwechsel erfolgt per Pfeilen, Tastatur oder Wischen.
+- [x] Chrome-Vorschau für Zweifel bei 360 und 1280 Pixeln gesichtet. Die Bildausschnitte der zwei Hochkantprojekte wurden in separaten Desktop-Vorschauen geprüft.
+- [ ] Interaktive Abnahme und Hosting-Update offen.
+
+### SKYDOWN · Filmtitel im Hero
+- [x] Großformatiger Brush-Titel mit animiertem Pinselstrich, filmbezogene Akzentfarben und an die stumme Vorschau gekoppelte Fortschrittsanzeige. Reduzierte Bewegung berücksichtigt.
+- [x] Lokale Chrome-Ansichten bei 360 und 1280 Pixeln gesichtet. Navigation, 15 Produktionspakete, Skriptsyntax und 981 lokale Verweise statisch geprüft.
+- [ ] Interaktive Abnahme und Hosting-Update offen.
+
+### SKYDOWN · Filmrolle und Projektwechsel
+- [x] Startseite lokal um eine drehbare Auswahl aus zwölf vorhandenen Filmstills ergänzt. Das verlinkte Raster bleibt als Alternative und ohne JavaScript erhalten.
+- [x] Projektwechsel im Hero mit gemeinsamer Bild- und Textmaske. Statische Website-, Syntax- und Shop-Prüfungen sowie Desktop- und Mobilansicht in Chrome.
+- [ ] Bedienung und Bewegungsqualität auf echten Geräten abnehmen. Keine Veröffentlichung in diesem Schritt.
+
+### SKYDOWN · Startseite mit einem Filmeinstieg (ersetzt die Filmrolle)
+- [x] Zweite Projektauswahl entfernt. Die Vorschau im Hero hat eine Zeitachse mit Abspielposition. Das vollständige Portfolio bleibt unter Arbeiten erreichbar.
+- [x] Studio und Leistungen zusammengeführt, Grading direkt zur Anfrage verlinkt, Projektanfrage hinter Musik, Merch und App verschoben. Kapitelreihenfolge aktualisiert.
+- [x] Lokale Chrome-Ansichten bei 375 und 1280 Pixeln sowie statische Prüfungen. Bedienung, Timing und reale Geräte bleiben zur Abnahme offen.
+
+### SKYDOWN · Räumliche Filmauswahl im Archiv
+- [x] Die Filmspirale ersetzt die statische Kopfleiste von Arbeiten. Zwölf Standbilder, vier Filme, Credits aus dem Verzeichnis, direkter Sprung zur Liste. Der Hero behält die einzelne Filmvorschau.
+- [x] Mobile Archivverknüpfung sowie Navigation mit Fokus- und Bewegungseffekten. Statische Checks und lokale Chrome-Ansichten bei 375 und 1280 Pixeln.
+- [ ] Touch, Trackpad, Tastatur, Bewegungsqualität und Filter im Betrieb abnehmen. Keine Veröffentlichung.
+
+### SKYDOWN · Filmeinstieg und Anfrage aus einer Bildreferenz
+- [x] Die Startseite zeigt einen stummen Schnitt mit 217 Bildern bei 25 fps je Format. Zweifel, Inlitore und Crumble starten an den Bildern 0, 86 und 165. Der Schnitt und die Vorschaubilder sind mit `scripts/render_studio_reel.py` aus den vorhandenen Filmvorschauen reproduzierbar.
+- [x] Einzelbildwahl und Farbvorschau sind mit der Anfrage verbunden. Das Bild bleibt lokal. In den Entwurf kommen Filmtitel und Bildnummer mit Format oder die gewählte Farbreferenz. Manuelle Leistungsauswahl bleibt bei einem Referenzwechsel bestehen.
+- [x] Lokaler Browsercheck mit Freigabe. Chrome hat bei beiden automatischen Durchläufen (1440 × 900 und 390 × 844) je 217 Bilder ohne verworfene Frames gemeldet. Projekt, Credits und Schnittmarken stimmten. Bedienung per Tastatur, Maus und simuliertem Touch, Spulen, Drehen, reduzierte Bewegung, verzögerter oder blockierter Videoabruf, Filter, Spirale und Anfrage bis zur E-Mail-Vorschau geprüft. Layoutkontrolle des Filmeinstiegs an 18 verschiedenen Fenstergrößen.
+- [x] Website-Prüfung einschließlich Filmzuordnung und interner Verweise, statische Shop-Grenzen, Syntax und Diff-Leerraum geprüft.
+- [ ] Abnahme auf realen Mobilgeräten und in Safari offen. Externe Player und Mailversand waren vom lokalen Test ausgenommen. Kein App-Build und keine Veröffentlichung.
+
+### SKYDOWN · Filmleistungen und interaktiver Bildausschnitt
+- [x] Die Startseite unterscheidet Dreh vor Ort und Bearbeitung von vorhandenem Material. Sieben Wege zu Paketen oder Anfrage. Der Interviewfilm hat im Formular seine eigene Preiszuordnung. Alle 15 Pakete mit den lokalen Datenquellen abgeglichen.
+- [x] Ein Standbild aus „Zweifel“ lässt sich in 16:9 oder mit verschiebbarem 9:16-Rahmen vergleichen. Das Formular zeigt den Ausschnitt lokal. Die Nachricht beschreibt Motiv, Format und bei Hochformat die horizontale Position der Bildmitte. Der Film bleibt unverändert.
+- [x] Plattformangaben und Bildausschnitte bei „Hinter der Kamera“ sowie Brush-Titel für Musik, Kollektionen und App angepasst.
+- [x] Lokale Chrome-Prüfungen mit Maus, Tastatur, simuliertem Touch und reduzierter Bewegung. Bildausschnitt im Formular mit dem Quellbereich verglichen, vertikales Scrollen und alle sieben Ziele geprüft. Zehn Fensterbreiten von 320 bis 1920 Pixeln ohne horizontalen Seitenüberlauf.
+- [ ] Safari und echtes Mobilgerät bleiben offen. Keine externe Nachricht und keine Veröffentlichung.
+
+### SKYDOWN · Musik, Kollektionen und App-Motive
+- [x] Zum aktiven Song wechseln Plattencover, Filmstill, Lichtfarbe und Filmziel gemeinsam. Die Auswahl startet keinen externen Player.
+- [x] Die Startseite zeigt drei Kollektionen mit wechselnder Produktansicht. Im Katalog sind die 17 Designs je Kollektion von vorne und hinten vergleichbar. Die Detailansicht öffnet auf der ausgewählten Seite. Der Verkauf bleibt pausiert.
+- [x] Die drehbare App-Präsentation nutzt eigene Fotomotive. Das mittlere Motiv öffnet den zugehörigen Bereich auf der Website. Es handelt sich um eine Webgestaltung, keine Abbildung der aktuellen Bedienoberfläche der App.
+- [x] Lokal in Chrome mit Maus, Tastatur, simuliertem Touch und reduzierter Bewegung geprüft. Alle 34 Katalogansichten mit ihrer jeweiligen Detailansicht abgeglichen, einschließlich Bildquelle und Produktname. Katalog an neun Breiten zwischen 320 und 1920 Pixeln geprüft. Die Website-Prüfung gleicht Produkte, Bildpaare und Anzahl auf beiden Seiten ab.
+- [ ] Abnahme auf einem echten iPhone und in Safari offen. Externe Dienste ausgenommen. Kein App-Build und keine Veröffentlichung.
+
+### SKYDOWN · Filmseiten und Bildreferenz für die Anfrage
+- [x] „Zweifel“, „Inlitore“, „Crumble“ und „Realtalk“ zeigen neben dem Player je vier eigene Motive. Der Bildstreifen folgt dem Filmformat. Die Auswahl ist per Tastatur, Wischen und in der Vollbildansicht bedienbar. „Nächster Film“ zeigt eine Vorschau des Folgeprojekts. „Arbeiten & Artists“ führt zur jeweiligen Archivzeile.
+- [x] Die Bildanfrage übernimmt Film, Motiv, Nummer und Format in die Vorschau und den E-Mail-Entwurf. Das Foto selbst wird nicht angehängt. Bild entfernen, Projekttyp wechseln und Rückweg zum genauen Motiv sind lokal geprüft. Die statische Prüfung gleicht Reihenfolge, Dateien und Motivnamen ab.
+- [x] Chrome lokal mit vier Filmen an zwölf Fenstergrößen von 320 bis 1920 Pixeln geprüft. Alle 16 Bildzuordnungen, mobile Wischgesten, schnelle Bildwechsel, reduzierte Bewegung, Rückwege und die Folge aller vier Filmseiten geprüft. Ein abgebrochener Browserübergang in früheren Testläufen trat beim Wiederholen mit getrennten Wechseln des Geräteprofils und beim Durchklicken der Seiten nicht erneut auf.
+- [x] Statische Prüfung von 997 lokalen Verweisen, 15 Leistungspaketen, Shop-Grenzen, JavaScript-Syntax und Leerraum im Diff.
+- [ ] Safari und echtes iPhone offen. Externe Dienste waren blockiert. Player öffnen und schließen wurde lokal geprüft, die YouTube-Wiedergabe und das öffentliche Teilen bleiben offen. Kein Versand, App-Build, Installieren oder Veröffentlichen.
+
+### SKYDOWN · Kanäle und Hauptdomain · 20.12.2026
+- [x] Die Kanäle liegen vor den Filmen auf `links.html`. Fünf über ihre bisherigen Sprungmarken erreichbare Profile mit neun Plattformlinks. Ohne JavaScript bleibt das vollständige Verzeichnis lesbar.
+- [x] Lokales Chrome mit 13 Fenstergrößen von 320 bis 1920 Pixeln, fünf Profilen je Breite, Tastatur, simulierter Touchbedienung, Direktlinks, reduzierter Bewegung und Vorschaupause geprüft. 88 Prüfungen bestanden. 25 zusätzliche Prüfungen mit simulierter Teilen-Funktion und Zwischenablage. Es wurde nichts geteilt.
+- [x] Direkte Weiterleitungen für `/index.html`, `/index` und die vier bisherigen Rechtsseiten-Aliasse lokal vorbereitet. 18 Aufrufe im Firebase-Hosting-Emulator einschließlich Kampagnenparametern geprüft. Die lokale Änderung ist noch nicht auf dem Server.
+- [x] Gemeinsame Prüfung für Sitemap, robots.txt, Canonicals, strukturierte Daten und Social Cards. Der bestehende Host und eine getrennte Testkopie für skydown.de bestehen die statische Prüfung mit 11 Seiten in der Sitemap und 1.000 lokalen Verweisen.
+- [x] Bei Firebase Hosting ist skydown.de dem bestehenden Hosting-Angebot zugeordnet und www.skydown.de als Weiterleitung auf skydown.de eingetragen. DNS-Bestand auf Yotta gesichert.
+- [ ] STRATO-DNS, Eigentumsbestätigung, HTTPS und öffentliche Weiterleitung mit Pfad und Parametern prüfen. Erst nach Freigabe den Webstand und die Hauptadresse in der Website veröffentlichen. Safari und echtes iPhone offen. Kein App-Build und keine Veröffentlichung der lokalen Gestaltung.
+- [x] Startseite, Profil und Kanalübersicht nennen Yang D. Nashs Betreuung des ZweiZwei-YouTube-Kanals. Interaktive Projektauswahl lokal in Chrome von 320 bis 1440 px mit Tastatur, simulierter Touch-Eingabe und reduzierter Bewegung geprüft. Ohne JavaScript bleiben vier Links sichtbar. Einmaliger Abbruch der Seitenanimation zum App-Abschnitt, Ziel beim Nachtest erreicht. Safari und echtes iPhone offen. Keine Veröffentlichung.
+- [x] Lokale Navigation, Fußbereich, Touch-Bedienung, Galerie und vier Filmseiten überarbeitet. Seitenwechsel nutzen einen kurzen Einstieg im ersten Motiv ohne seitenübergreifende Snapshots. Chrome-Prüfung mit 16 Seiten bei 320, 393, 820 und 1280 px, separate Nachtests für App, Preise, Archiv und vier Bildgalerien mit Vollbild. Safari im iOS-Simulator für Hero, Menü, Profil und Direktlinks geprüft.
+- [ ] Erster Profilwechsel im iOS-Simulator mit vereinzelten längeren Frame-Abständen (52 ms im letzten Durchlauf). Auf physischem iPhone mit kaltem Cache und Mobilfunk nachprüfen. Keine Veröffentlichung.
+- [x] Profilgalerie auf Touch-Geräten mit nativem Scroll Snap und ruhender Vorschauleiste. Safari im Simulator, erster Wechsel in zwei abschließenden Läufen mit maximal 32 bzw. 35 ms zwischen Animationsframes, zuvor 54 ms. Keine Messung am physischen iPhone. Chrome mit Wischgeste, Rotation, Pfeiltasten und reduzierter Bewegung geprüft. Nach der visuellen Angleichung 16 Ansichten auf vier Breiten auf Überläufe und Menüposition geprüft.
+- [ ] Öffentliche DNS-Abfrage liefert 217.160.0.132 für skydown.de und www. HTTPS für beide Adressen beim Nachtest fehlgeschlagen. Design lokal, kein Deployment.
+- [x] Hauptadresse www.skydown.de lokal in Canonicals, Social Cards, strukturierten Daten, Sitemap und robots.txt vorbereitet. Website-Prüfung bestanden. Kein Deployment.
+- [ ] Alte 301-Antworten aus dem Cache abwarten, dann skydown.de auf www.skydown.de umleiten und HTTPS inklusive Pfad und Parametern prüfen.
+- [x] SKYDOWN lokal – zwölf Archivmotive und die Spirale verweisen auf das jeweilige Galeriebild. Der Website-Check vergleicht Motiv, Beschriftung und Ziel. Ungefiltertes Archiv ohne Gesamtzahl. Verlinkter Credit bei Zweifel unverändert.
+- [x] Chrome lokal – 16 Ansichten auf 320, 393, 820 und 1280 px auf horizontale Überläufe und Menüposition geprüft. Bei 390 und 1280 px alle Szenenziele, schnelles Spulen, Songwechsel und Produktzoom geprüft. Bei 390 px zusätzlich Bild 85 in Anfrage übernommen und Spirale geprüft. Für MP4-Spulen lokalen Server mit HTTP-Range-Unterstützung verwenden. Kein Versand, kein Deployment, kein Test am physischen iPhone.
+- [x] SKYDOWN – Einstieg „Zweifel“ mit parallelem Blaulichtmotiv, Kamerafahrt und Brush-Titel. Chrome lokal bei 320, 390 und 1200 px gesichtet. Reduzierte Bewegung und Übergabe an laufende Vorschau geprüft. Keine Veröffentlichung, kein physischer iPhone-Test.
+- [x] Überarbeitung „Zweifel“ – Seitenbild entfernt, langsame Öffnung mit weichem Randlicht und ruhigerem Titel. Lokaler Chrome in Desktop- und Mobilansicht. Bei 390 px 72 Messpunkte während Scrollen und Videostart ohne Zoomumkehr. Reduzierte Bewegung geprüft. Kein Deployment.
+- [x] SKYDOWN – Im Desktop-Hero weiche Übergänge an den Hochkantkanten von Inlitore und Crumble. Titel folgen den Schnitten bei Bild 86 und 165, vollständig sichtbar bei 98 und 177 sowie manueller Auswahl. In lokalem Chrome geprüft. Crumble-Ausschnitt bei 360 und 390 px mit sichtbarem Logo geprüft. Kein Deployment.
+- [x] Inlitore – Yang Movies × Jojee B2B Directa im Hero, Projektbeschreibung und Metadaten angeglichen. Renee Ramond bleibt unter Gesang. Namenskonflikt zwischen Profilgalerie und Hero beseitigt. Manueller Wechsel ohne Autoplay in Chrome und Textbreite von 320 bis 1280 px geprüft. Lokal.
+- [x] 20.12.2026 um 22:34 Uhr – Abgenommene Website über Firebase Hosting skydown-a6add veröffentlicht. HTTPS www.skydown.de, 54/54 Dateien im Vergleich, beide MP4-Teilabrufe HTTP 206. Keine App-, DNS- oder Datenbankänderungen.
+- [x] Lokaler Designentwurf nach der Veröffentlichung – einzeilige mobile Navigation, Titelpositionen und Filmsteuerung, Bildaufteilung Leistungen, Preisnavigation und Anfrage. 16 Ansichten in 4 Breiten lokal geprüft, Hero zusätzlich bis 1920 px. Menü, Escape, Paketöffnung, Rotation und Bildübernahme in Chrome getestet. Kein Mailversand, kein Deployment, kein physischer iPhone-Test.
+- [x] Lokale Website auf main – Filmvorschau in sechs ES-Module aufgeteilt, Schnittprüfung mit gemeinsamer Zeitachse, Animationen und Projektstile entkoppelt, gemeinsame statische Navigation für 15 Seiten. Anleitung docs/website-architecture.md. Statische Checks und lokale Chrome-Prüfungen mit vier Breiten, Schnittwechseln, reduzierter Bewegung und Anfrage ohne Versand bestanden. Keine Veröffentlichung und kein physischer iPhone-Test.
+- [x] Lokaler Szenenübergang Archiv → Film mit nativer View Transition, ruhiger Kopfzeile und getrenntem Textwechsel. Chrome bei 390 und 1280 px getestet, zwölf Bildziele geprüft. Ohne sichtbares Ziel normaler Seitenwechsel. Kein Gerätetest oder Deployment.
+- [x] Lokale App-Präsentation mit drehbaren Film-, Merch- und Musikmotiven. Chrome bei 320, 390 und 1280 px mit Touch-Emulation bzw. Maus, Pfeiltasten und Schaltflächen geprüft, bei 320 px mit reduzierter Bewegung. Keine aktuellen App-Screens bestätigt, kein physischer iPhone-Test, kein Deployment.
+- [x] Startseite gestrafft. Projektgalerie und zusätzliche Anfragewege bleiben im ausführlichen Profil. Nachweise bleiben auf beiden Seiten abgeglichen. Gemeinsame Studio-Fußzeile für elf Seiten. Alle 15 Seiten lokal in Chrome bei 390 und 1280 px auf Breite, Hauptüberschrift, interne Sprungziele und doppelte Ziele im unteren Menü geprüft. Keine Veröffentlichung.
+- [x] Lokaler Film-Hero mit App-Link im Handyrahmen und projektbezogenen Standbildern. Unterer Bereich mit rahmenlosen Themenkarten. Alle drei Projekte und Sprung zur App in Chrome bei 320, 390, 667 und 1280 px geprüft. Kein Gerätetest oder Deployment.
+- [x] Interaktiver 9:16-Sucher im Hero über denselben Videodecoder. Chrome mit 390 px Touch-Emulation und 1150 px Maus sowie Pfeiltasten, Escape und Link zur App geprüft. Kein physischer Gerätetest oder Deployment.
+- [x] Lokale Übergabe vom 9:16-Sucher zur Projektanfrage. Chrome bei 390 und 1150 px mit Touch-Emulation bzw. Maus, Pfeiltasten, Escape, Vorschautext und Entfernen der Referenz geprüft. Statische Website- und Syntaxprüfungen bestanden. Kein Versand, Gerätetest oder Deployment.
+- [x] Website lokal nach sieben Funktionsbereichen geordnet, Anfrage-ViewModel und gemeinsame Adapter ergänzt, Wiedergabe und Anzeige getrennt. Statische Modulprüfung ergänzt. 15 Seiten lokal auf zwei Breiten geprüft, Projekt- und Paketentwürfe sowie Übernahme von 9:16-Ausschnitten getestet. Kein Mailversand, kein Deployment, kein App-Build.
+- [x] Designsystem für alle 15 Seiten mit zentraler Schriftregistrierung, Farben, Typografie, Abständen, Bewegungen und statischen Regeln. Fünf Komponentenstyles ausgelagert. Vorher-Nachher-Vergleich ausgewählter berechneter Stile bei 390 und 1280 px. Ausschließlich die beabsichtigte Änderung an der Mindesthöhe des Filmdialogs blieb übrig. Dialoge, Anfrage und Sucher lokal in Chrome geprüft. Keine externe Wiedergabe oder Veröffentlichung.
+- [x] Interaktiver Filmstreifen und Sucher mit lokaler Einzelbildvorschau. Chrome bei 390 und 1150 px mit Touch-Emulation, Maus, Tastatur, Bildwechsel, Escape und Übergabe an die Anfrage geprüft. Kein Deployment oder Gerätetest.
+- [x] Gemeinsame Scrollanimationen auf 15 Seiten eingebunden. Lokale Chrome-Prüfung von Einstiegen, Kapitelmenü und reduzierter Bewegung bei 390 und 1150 px sowie Seitenprüfung bei 390 und 1280 px. Kein Gerätetest oder Deployment.
+- [x] Geräteansicht für Film, Merch und Musik sowie einzeln aufklappbare Filmleistungen und App-Details lokal bei 390 und 1150 px in Chrome geprüft. Keine Veröffentlichung.
+- [x] SKYDOWN-Themenwechsel mit eigener Bildwelt, Text und Licht. Technische Details auf Wunsch und über Direktlinks. Schnelle Themenwechsel, Aufklappen und Direktaufruf lokal bei 390 und 1150 px in Chrome geprüft. Kein Deployment.
+- [x] Startseite mit acht Themen statt langer Abschnittsfolge. Lokal in Chrome bei 390 und 1150 px Themenwechsel, Verlauf, Eingabeerhalt und Bildübernahme geprüft. Zusätzlich Direktlinks, Tastatur und App-Querverweise bei 390 px geprüft. Kein Deployment.
+- [x] Kapitellicht und Themenanimationen sowie mobiler Backstage-Filmstreifen lokal geprüft. Chrome mit fünf Breiten von 360 bis 1150 px, Touch-Wischgeste bei 390 px, reduzierte Bewegung, Direktlinks und Übergabe an die Anfrage. Kein Test am physischen Gerät, kein Deployment.
+- [x] SKYDOWN-App-Name, Store-Link, Icon und Vorlagen auf 15 Seiten lokal abgeglichen. Navigation, 15 Pakete, Linkvertrag und Website-Prüfungen bestanden. Chrome bei 390 und 1280 px. Offene native Textstellen in docs/website-app-abgleich.md. Kein App-Build oder Deployment.

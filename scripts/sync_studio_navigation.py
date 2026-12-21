@@ -46,7 +46,7 @@ def navigation(page):
       {item('Projekt anfragen ↗',contact)}</div>
     <div><strong>Produktion</strong>{link('Arbeiten &amp; Artists','arbeiten')}{link('Leistungen','produktion')}{item('Pakete &amp; Preise',price)}{item('Drehgenehmigungen',prefix+'produktion.html#freigaben')}</div>
     <div><strong>Studio</strong>{link('Yang D. Nash','profil')}{link('Produktionsstandard','standard')}{item('Qualifikationen',home+'#profil')}{item('Kanäle',channels)}</div>
-    <div><strong>Entdecken</strong>{item('Musik',music)}{link('Merch','merch')}{item('Skydown x 22',home+'#app')}{link('Support','support')}</div>
+    <div><strong>Entdecken</strong>{item('Musik',music)}{link('Merch','merch')}{item('SKYDOWN-App',home+'#app')}{link('Support','support')}</div>
   </nav>"""
     return header, footer
 

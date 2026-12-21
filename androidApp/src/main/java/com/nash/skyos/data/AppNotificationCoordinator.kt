@@ -126,7 +126,9 @@ object AppNotificationCoordinator {
         data.forEach { (key, value) -> intent.putExtra(key, value) }
         val pending = PendingIntent.getActivity(appContext, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val notification = NotificationCompat.Builder(appContext, "skyos_$category").setSmallIcon(R.drawable.ic_notification_skyos)
-            .setContentTitle("Skydown").setContentText("Es gibt Neuigkeiten in deiner App.").setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setContentTitle(appContext.getString(R.string.app_name))
+            .setContentText(appContext.getString(R.string.notification_app_update_generic))
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setContentIntent(pending).setAutoCancel(true).setOnlyAlertOnce(true).build()
         try {
             NotificationManagerCompat.from(appContext).notify(data["group"] ?: data.getValue("eventId"), 0, notification)

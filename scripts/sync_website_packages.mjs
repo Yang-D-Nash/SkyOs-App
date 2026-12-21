@@ -27,6 +27,7 @@ function row(p, group) {
 const markup = `
       <div class="studio-section-head"><h2 id="price-title">Pakete &amp; Preise</h2><span>Stand ${escape(data.stand.split('-').reverse().join('.'))}</span></div>
       <p>${escape(data.hinweis)}</p>
+      <p class="package-note">Ohne installierte App öffnet der Paketlink diese Preisübersicht im Browser.</p>
       <nav class="price-nav" aria-label="Zum Paketbereich">${[...new Set(data.bereiche.map(g => g.bereich))].map(mode =>
         `<div><h3>${mode === 'Vor Ort' ? 'Mit Dreh vor Ort' : 'Schnitt aus deinem Material'}</h3>${data.bereiche.filter(g => g.bereich === mode).map(g =>
           `<a href="#gruppe-${g.pakete[0].id}">${escape(g.gruppe)}<span aria-hidden="true">↓</span></a>`).join('')}</div>`).join('')}</nav>

@@ -780,7 +780,7 @@ fun ArtistPageScreen(
                             },
                         )
                     }
-                    item {
+                    item(key = "artist-catalog:$playbackGeneration:${page.slug}") {
                         com.nash.skyos.ui.component.ArtistMusicVideoCatalog(
                             artist = routeArtistName,
                             catalogContextID = "$playbackGeneration|${page.slug}",

@@ -4,7 +4,8 @@ import SwiftUI
 struct ShopProductDetailDestination: View {
     let selectedItem: MerchandiseItem
     @ObservedObject var viewModel: MerchandiseViewModel
-    let onOpenCart: () -> Void
+    let restoredChoice: MerchDetailChoice?
+    let onOpenCart: (MerchDetailChoice) -> Void
     let onAddedToCart: () -> Void
     @EnvironmentObject private var authManager: AuthManager
     @Environment(\.dismiss) private var dismiss
@@ -28,9 +29,10 @@ struct ShopProductDetailDestination: View {
                               let current = currentItem else { return false }
                         return viewModel.isStoreOpen && MerchProductOptions.samePurchaseSource(item, current)
                     },
-                    onOpenCart: {
+                    restoredChoice: restoredChoice,
+                    onOpenCart: { choice in
                         guard authManager.currentSessionIdentity == sessionIdentity else { return }
-                        onOpenCart()
+                        onOpenCart(choice)
                     },
                     onAddedToCart: {
                         guard authManager.currentSessionIdentity == sessionIdentity else { return }

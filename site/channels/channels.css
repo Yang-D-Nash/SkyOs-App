@@ -1,0 +1,134 @@
+.channel-share:not([hidden]){display:flex;align-items:center;gap:0 12px;flex-wrap:wrap}
+.channel-share button[hidden]{display:none}
+.channel-share button{display:inline-flex;align-items:center;gap:10px;min-height:var(--sd-target);background:transparent;color:#bcc7d1;font:inherit;font-size:.81rem;border:0;cursor:pointer;padding:0 4px}
+.channel-share button:hover{color:var(--tint)}
+.channel-share [role=status]{color:var(--tint);font-size:.82rem;max-width:100%}
+.channel-share input{width:100%;font-size:16px;background:#141d23;color:white;border:1px solid #fff4;padding:var(--sd-space-8)}
+
+/* Each channel occupies a frame of the same strip. Only the selected frame
+   exposes outbound actions. The poster stays in place during the reveal. */
+.network-list {padding-block:clamp(16px,2.2vw,40px) clamp(56px,8vw,140px)}
+.channel-head {display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;margin-bottom:clamp(16px,2vw,32px)}
+.channel-head h1 {margin-right:auto;font:400 clamp(1.48rem,2.2vw,2.3rem)/1.16 var(--sd-font-body),sans-serif}
+.channel-head>a {display:inline-flex;align-items:center;gap:var(--sd-space-12);height:44px;font-size:.94rem;text-decoration:none}
+.channel-head>a span {color:var(--sd-sky);font-size:1.28em}
+.channel-jump {display:flex;gap:var(--sd-space-12);flex-wrap:wrap}
+.channel-jump a {display:flex;align-items:center;min-height:var(--sd-target);color:white;text-decoration:none}
+.network-row {
+  --tint:#bfdeff;--focal:43% 57%;
+  position:relative;display:flex;align-items:end;isolation:isolate;
+  min-height:clamp(490px,64svh,780px);min-width:0;overflow:hidden;
+  color:#fff;background:#080e15;scroll-margin-block-start:5rem;
+}
+#yang-d-nash {--tint:#f5e0c3;--focal:45% 71%}
+#yang-movies {--tint:#bbf6ed;--focal:52% 52%}
+#zweizwei {--tint:#ffdda7;--focal:52% 38%}
+#blank {--tint:#c8caff;--focal:42% 42%}
+.channel-cover,.network-row::after {
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:var(--focal);z-index:-2;
+}
+.network-row::after {
+  content:"";z-index:-1;
+  background:linear-gradient(0deg,#02050afc 0%,#03060be0 18%,#05070d85 46%,transparent 77%),
+             linear-gradient(110deg,#04091161,transparent 58%);
+}
+.channel-mark {position:absolute;top:24px;right:5%;width:clamp(40px,4.7vw,85px);height:12%;object-fit:contain}
+#zweizwei .channel-mark {mix-blend-mode:screen}
+.channel-copy {width:100%;min-width:0;padding:clamp(20px,3vw,48px)}
+.network-row h2 {font:400 clamp(2.2rem,5.3vw,5.75rem)/1.18 var(--sd-font-brush),var(--sd-font-body),sans-serif;letter-spacing:0;color:#fff8e9;overflow-wrap:anywhere}
+.channel-title p {font-size:clamp(.94rem,1.3vw,1.35rem);margin:.35em 0 0;text-wrap:pretty}
+.channel-action {display:inline-flex;align-items:center;min-height:var(--sd-target);color:var(--tint);font-size:var(--sd-size-small);text-decoration:none}
+.channel-action:hover,.channel-head>a:hover {text-decoration:underline;text-underline-offset:5px}
+.handles {margin-top:clamp(10px,1.4vw,25px)}
+.handles a {
+  display:grid;grid-template-columns:24px minmax(0,1fr) 22px;
+  min-height:54px;align-items:center;gap:var(--sd-space-12);padding:8px 2px;
+  border-top:1px solid #ffffff50;text-decoration:none;
+}
+.handles span {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:1px 10px}
+.handles small {font-size:.84rem;color:#d9e0ea;overflow-wrap:anywhere}
+.handles svg,.handles i {color:var(--tint)}
+.handles i {font-size:1.18rem;text-align:right;font-style:normal}
+.handles a:is(:hover,:focus-visible) :is(span,small){color:var(--tint)}
+.channel-share:not([hidden]) {border-top:1px solid #ffffff50;padding-top:5px}
+.channel-stage.interactive {
+  display:grid;grid-template-columns:var(--tracks);gap:clamp(3px,.45vw,8px);
+  touch-action:pan-y pinch-zoom;scroll-margin-top:14px;
+}
+.interactive .channel-jump {display:contents}
+.interactive .channel-jump a,.interactive .network-row {grid-column:var(--slot);grid-row:1;min-width:0}
+.interactive .channel-jump a {
+  position:relative;z-index:1;isolation:isolate;overflow:hidden;
+  flex-direction:column;justify-content:space-between;
+  background:linear-gradient(#05070d85,transparent 35%,#030509b8);
+  padding:clamp(18px,2.5vw,36px) 0;color:#fff;
+}
+.interactive .channel-jump a:focus-visible {outline-offset:-4px;box-shadow:none}
+.channel-jump .channel-thumb {display:none}
+.channel-jump span:first-child {font:400 .83rem/1.1 var(--sd-font-body),sans-serif;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.channel-jump span:last-child {
+  font:600 clamp(1.4rem,2.28vw,2.65rem)/1 var(--sd-font-display),sans-serif;
+  text-transform:uppercase;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;
+}
+.interactive .network-row[inert] :is(.channel-copy,.channel-mark) {visibility:hidden}
+.interactive .network-row[inert]::after {background:#08090f36}
+.interactive a[aria-selected="true"] {align-self:start;justify-self:start;justify-content:center;min-width:54px;margin:var(--sd-space-12);background:none;padding:0}
+.interactive a[aria-selected="true"] span:last-child {position:absolute;overflow:hidden;clip-path:inset(50%);height:1px;width:1px}
+.interactive a[aria-selected="true"] span:first-child {border-bottom:2px solid var(--sd-sky);padding-block:7px}
+@media(min-width:881px){
+  .channel-stage {container-type:inline-size}
+  .interactive .channel-copy {width:calc(60cqw - 2vw);flex-shrink:0}
+  .interactive .channel-jump a[aria-selected="false"]:hover {background:#04091238}
+}
+@media(max-width:880px){
+  .channel-head {gap:4px 12px}
+  .channel-head>a {font-size:.84rem;gap:6px}
+  .channel-stage.interactive {grid-template-columns:repeat(5,minmax(0,1fr));row-gap:var(--sd-space-12)}
+  .interactive .network-row {grid-column:1/-1;grid-row:2;scroll-margin-top:clamp(110px,16vw,150px)}
+  .interactive .network-row[inert] {visibility:hidden}
+  .interactive .channel-jump a[role=tab] {
+    padding:4px 0 8px;width:100%;height:100%;margin:0;min-width:0;min-height:75px;
+    background:transparent;justify-content:center;gap:5px;border-bottom:1px solid #fff4;
+  }
+  .interactive .channel-jump a[aria-selected="true"] {border-color:var(--sd-sky);box-shadow:inset 0 -2px var(--sd-sky)}
+  .interactive .channel-jump [role=tab] span:last-child {
+    position:static;writing-mode:horizontal-tb;transform:none;width:auto;height:auto;
+    clip-path:none;overflow:visible;white-space:normal;text-align:center;font-size:clamp(.8rem,2.9vw,1.12rem);overflow-wrap:anywhere;
+  }
+  .interactive .channel-jump a[role=tab] span:first-child {display:none}
+  .channel-jump .channel-thumb {
+    display:block;width:100%;height:clamp(34px,10.8vw,60px);object-fit:cover;
+    opacity:.68;transition:opacity var(--sd-time-control) ease;
+  }
+  .channel-jump [aria-selected="true"] .channel-thumb {opacity:1}
+  .channel-jump #select-yang-d-nash img {object-position:50% 62%}
+  .interactive .channel-jump a[role=tab] {justify-content:start}
+  .channel-share:not([hidden]) {column-gap:var(--sd-space-8)}
+  .channel-share button {gap:6px;font-size:var(--sd-size-caption)}
+  .network-row {min-height:clamp(455px,60svh,610px)}
+  .network-row h2 {font-size:clamp(1.95rem,9vw,3.55rem)}
+  .channel-copy {padding:clamp(14px,4vw,32px)}
+  .handles a {font-size:var(--sd-size-meta);gap:7px;min-height:52px}
+  .handles small {font-size:.79rem}
+}
+.network .premiere .brush-title {
+  color:#fff8e9;font:400 clamp(2.4rem,7.3vw,7.3rem)/1.2 var(--sd-font-brush),var(--sd-font-body),sans-serif;
+  letter-spacing:0;text-transform:none;
+}
+@media(prefers-reduced-motion:no-preference){
+  .interactive .network-row:not([inert]) .channel-copy {animation:channel-copy .5s ease-out backwards}
+  .handles i,.channel-head>a span {transition:transform .26s ease-out}
+  .handles a:is(:hover,:focus-visible) i {transform:translate(2px,-2px)}
+  .channel-head>a:hover span {transform:translateY(3px)}
+}
+@media(min-width:881px) and (prefers-reduced-motion:no-preference){
+  .channel-stage.interactive {transition:grid-template-columns .58s cubic-bezier(.22,.75,.19,1)}
+  .channel-cover {transition:transform var(--sd-time-enter) ease}
+  .network-row[inert] .channel-cover {transform:scale(1.1)}
+  .interactive .network-row:not([inert]) .channel-copy {animation-delay:.19s}
+}
+@keyframes channel-copy {from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(forced-colors:active){
+  .interactive .channel-jump a[aria-selected="true"]{outline:2px solid Highlight;outline-offset:-3px}
+}

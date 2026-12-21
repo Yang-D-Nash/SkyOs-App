@@ -7,10 +7,15 @@
     <string name="attribution_auth">Autenticazione e accesso</string>
     <string name="attribution_commerce">Store e checkout</string>
     <string name="attribution_ai">Strumenti IA e di automazione</string>
-    <string name="brand_system_name">Skydown</string>
-    <string name="brand_product_name">Skydown</string>
-    <string name="brand_music_name">ZweiZwei / 22</string>
-    <string name="brand_merch_name">Skydown</string>
+    <string name="brand_system_name">SKYDOWN</string>
+    <string name="brand_product_name">SKYDOWN</string>
+    <string name="brand_music_name">ZweiZwei</string>
+    <string name="home_public_development">Sviluppo di app e Godai</string>
+    <string name="home_public_channels">Canali ufficiali</string>
+    <string name="home_public_backstage">Dietro la camera</string>
+    <string name="home_public_grading">Color grading</string>
+    <string name="home_public_project_hint">Apre il film e i crediti sul sito.</string>
+    <string name="brand_merch_name">SKYDOWN</string>
 
     <string name="tabs_merch">Merch</string>
     <string name="tabs_music">Musica</string>
@@ -144,7 +149,7 @@
 
     <string name="auth_close">Chiudi</string>
     <string name="auth_login_title">Accedi</string>
-    <string name="auth_login_welcome">Benvenuto in Skydown</string>
+    <string name="auth_login_welcome">Benvenuto in SKYDOWN</string>
     <string name="auth_login_subtitle">Accedi per usare il tuo account e gli strumenti per creator.</string>
     <string name="auth_entry_subtitle_ai">Già live: promemoria con push, attività e note salvate. Prossimamente: memoria del profilo di più lunga durata e automazioni di follow-up più intelligenti.</string>
     <string name="auth_entry_subtitle_merch">Segui ordini e consegne in un unico posto quando sei pronto.</string>
@@ -306,7 +311,7 @@
     <string name="settings_membership_ops_rerun">Ripeti un esperimento simile</string>
     <string name="settings_admin_headers_home_header_uploading">L\'intestazione della Home viene applicata.</string>
     <string name="settings_admin_headers_home_eyebrow">Eyebrow della Home</string>
-    <string name="settings_admin_headers_home_eyebrow_placeholder">es. Benvenuto in Skydown</string>
+    <string name="settings_admin_headers_home_eyebrow_placeholder">es. Benvenuto in SKYDOWN</string>
     <string name="settings_admin_headers_home_title">Titolo della Home</string>
     <string name="settings_admin_headers_home_title_placeholder">es. Il tuo spazio per musica, store e visual</string>
     <string name="settings_admin_headers_home_subtitle">Sottotitolo della Home</string>
@@ -438,7 +443,7 @@
     <string name="landing_eyebrow_music">Musica</string>
     <string name="landing_eyebrow_video">Video</string>
     <string name="landing_eyebrow_store">Store</string>
-    <string name="home_hero_title">Skydown</string>
+    <string name="home_hero_title">SKYDOWN</string>
     <string name="home_hero_live_count">%1$d/%2$d live</string>
     <string name="home_hero_detail">Open music, videos or merch.</string>
     <string name="home_productivity_today">Oggi</string>
@@ -2016,7 +2021,7 @@ Messaggio:
     <string name="spotify_error_api_with_code_payload">Errore API Spotify %1$d: %2$s</string>
     <string name="home_error_unknown_viewmodel_class">Classe ViewModel sconosciuta: %1$s</string>
     <string name="notification_channel_productivity_name" translatable="true">Promemoria e produttività</string>
-    <string name="notification_channel_productivity_description" translatable="true">Promemoria basati sull\'orario che crei nella Home di Skydown.</string>
+    <string name="notification_channel_productivity_description" translatable="true">Promemoria basati sull\'orario che crei nella Home di SKYDOWN.</string>
     <string name="notification_productivity_reminder_title" translatable="true">Promemoria</string>
     <string name="home_task_due_sublabel" translatable="true">Scadenza (facoltativa)</string>
     <string name="home_task_clear_due" translatable="true">Cancella</string>
@@ -2300,7 +2305,10 @@ Messaggio:
     <string name="shop_error_title">Problema di connessione con lo shop</string>
     <string name="shop_error_action_retry">Aggiorna</string>
     <string name="shop_error_tag_retry">RIPROVA</string>
-    <string name="settings_legal_skydown_link_cta">Apri il link Skydown</string>
+    <string name="settings_legal_skydown_link_cta">Apri il sito web di SKYDOWN</string>
+    <string name="settings_legal_read_online">Leggi sul sito web</string>
+    <string name="settings_legal_online_support">Assistenza sul sito web</string>
+    <string name="notification_app_update_generic">Ci sono novità nella tua app.</string>
     <string name="auth_validation_email_required">Inserisci il tuo indirizzo email per continuare.</string>
     <string name="auth_validation_email_invalid">Usa un indirizzo email valido.</string>
     <string name="auth_validation_password_required">Inserisci la tua password.</string>

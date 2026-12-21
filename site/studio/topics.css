@@ -1,0 +1,51 @@
+.home .studio-main {--film-height:calc(100svh - 58px)}
+@media(max-width:880px) {
+  .home .studio-main {--film-height:calc(100svh - 90px)}
+}
+.studio-topics {
+  position:sticky; top:0; z-index:12;
+  display:grid; grid-template-columns:repeat(8,minmax(0,1fr));
+  gap:0;
+  background:linear-gradient(180deg,#0c1016,#07090c);
+  border-block:1px solid #ffffff20;
+}
+.studio-topics a:not([hidden]) {
+  position:relative;display:flex;align-items:center;justify-content:center;gap:8px;
+  min-height:56px;padding-inline:4px;
+  color:#b5bcc6;text-decoration:none;
+  font:500 clamp(.85rem,1.04vw,1.1rem)/1.2 var(--sd-font-body),sans-serif;
+}
+.studio-topics a::after {
+  content:"";position:absolute;inset:auto 18% 0;height:2px;scale:0 1;
+  background:linear-gradient(90deg,transparent,var(--light),transparent);
+}
+.studio-topics a:is([aria-current],:hover,:focus-visible) {color:white}
+.studio-topics a[aria-current]::after {scale:1}
+.home .has-topics > [data-away] {display:none!important}
+.home .has-topics {--topic-offset:58px}
+.home .has-topics > section[id],.home .has-topics > section[id] [id] {scroll-margin-top:var(--topic-offset)}
+.home .has-topics > section[id]:not(#entwicklung) {margin-top:0}
+.home .has-topics > :is(#produktion,#profil,#einblicke,#color,#kontakt) {padding-top:clamp(24px,4vw,70px)}
+html.sd-local-jump:has(.has-topics) {scroll-behavior:auto}
+@media (max-width:880px) {
+  .home .has-topics {--topic-offset:90px}
+  .studio-topics {display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+  .studio-topics a:not([hidden]) {min-height:44px;font-size:clamp(.73rem,3.3vw,.94rem);padding:0}
+  .studio-topics a:not([hidden]) {gap:4px}
+  .studio-topics svg {width:14px;height:14px}
+}
+@media (max-width:375px), (min-width:881px) and (max-width:1030px) {
+  .studio-topics svg {display:none}
+}
+@media (max-height:480px) {
+  .studio-topics {position:relative}
+  .home .has-topics {--topic-offset:0px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .studio-topics a::after {transition:scale .28s var(--sd-ease-lift)}
+  .studio-topics a {transition:color .18s ease}
+
+}
+@media print {
+  .studio-topics {display:none}
+}

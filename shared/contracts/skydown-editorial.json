@@ -1,0 +1,13 @@
+{
+  "origin": "https://www.skydown.de/",
+  "films": [
+    { "title": "Zweifel", "asset": "zweifel", "slug": "zweifel" },
+    { "title": "Inlitore", "asset": "inlitore", "slug": "in-litore" },
+    { "title": "Crumble", "asset": "crumble", "slug": "crumble" },
+    { "title": "Realtalk", "asset": "realtalk", "slug": "realtalk" }
+  ],
+  "routes": {
+    "film": ["#einblicke", "#color", "standard"],
+    "development": ["profil", "standard#app", "links"]
+  }
+}

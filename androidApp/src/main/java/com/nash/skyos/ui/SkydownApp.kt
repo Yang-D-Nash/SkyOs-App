@@ -1834,7 +1834,8 @@ private fun ZweizweiMusicLaneScreen(
                 onOpenSettings = onOpenSettings,
                 onGuestSignIn = onGuestSignIn,
                 onOpenArtistPage = { artistName ->
-                    catalogInitialArtist = artistName
+                    // The profile is a temporary destination, not a new listening selection.
+                    catalogInitialArtist = highlightedSocialArtist
                     selectedArtistPage = artistName
                     artistPageReturnDestination = ZweizweiMusicDestination.Catalog
                     destination = ZweizweiMusicDestination.ArtistPage

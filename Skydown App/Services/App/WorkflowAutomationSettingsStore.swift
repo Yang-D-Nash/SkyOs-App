@@ -2,12 +2,14 @@ import Foundation
 import FirebaseFirestore
 import FirebaseFunctions
 
+private let ownerWorkflowDefaultName = "SKYDOWN Owner Activepieces Flow"
+
 struct WorkflowAutomationSettings: Equatable {
     var provider: String = "activepieces"
     var scope: String = "owner_global"
     var isEnabled: Bool = false
     var sendsUserContext: Bool = true
-    var workflowName: String = "22kydwn Owner Activepieces Flow"
+    var workflowName: String = ownerWorkflowDefaultName
     var baseURL: String = ""
     var webhookPath: String = ""
     var authHeaderName: String = "X-22kydwn-Automation-Key"
@@ -132,7 +134,7 @@ final class FirestoreAutomationSettingsService: WorkflowAutomationSettingsServic
         WorkflowAutomationSettings(
             provider: "activepieces",
             scope: scope == "user_personal" ? "user_personal" : "owner_global",
-            workflowName: scope == "user_personal" ? "Persoenlicher Workflow" : "22kydwn Owner Activepieces Flow"
+            workflowName: scope == "user_personal" ? "Persoenlicher Workflow" : ownerWorkflowDefaultName
         )
     }
 
@@ -145,7 +147,7 @@ final class FirestoreAutomationSettingsService: WorkflowAutomationSettingsServic
             scope: scope,
             isEnabled: data["isEnabled"] as? Bool ?? false,
             sendsUserContext: data["sendsUserContext"] as? Bool ?? true,
-            workflowName: (data["workflowName"] as? String)?.trimmedNonEmpty ?? (isPersonalScope ? "Persönlicher Workflow" : "22kydwn Owner Activepieces Flow"),
+            workflowName: (data["workflowName"] as? String)?.trimmedNonEmpty ?? (isPersonalScope ? "Persönlicher Workflow" : ownerWorkflowDefaultName),
             baseURL: normalizeAutomationBaseURL(data["baseURL"] as? String) ?? "",
             webhookPath: normalizeAutomationWebhookPath(data["webhookPath"] as? String) ?? "",
             authHeaderName: (data["authHeaderName"] as? String)?.trimmed ?? "",
@@ -162,7 +164,7 @@ final class FirestoreAutomationSettingsService: WorkflowAutomationSettingsServic
             "scope": isPersonalScope ? "user_personal" : "owner_global",
             "isEnabled": settings.isEnabled,
             "sendsUserContext": settings.sendsUserContext,
-            "workflowName": settings.workflowName.trimmedNonEmpty ?? (isPersonalScope ? "Persönlicher Workflow" : "22kydwn Owner Activepieces Flow"),
+            "workflowName": settings.workflowName.trimmedNonEmpty ?? (isPersonalScope ? "Persönlicher Workflow" : ownerWorkflowDefaultName),
             "baseURL": normalizeAutomationBaseURL(settings.baseURL) ?? "",
             "webhookPath": normalizeAutomationWebhookPath(settings.webhookPath) ?? "",
             "authHeaderName": settings.authHeaderName.trimmed,

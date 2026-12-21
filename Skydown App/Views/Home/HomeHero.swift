@@ -25,7 +25,7 @@ struct HomeHeroIntroCard: View {
     }
 
     private var dynamicTitle: String {
-        nonempty(featuredTrack?.trackName) ?? AppLocalized.text("home.hero.title", fallback: "Skydown")
+        nonempty(featuredTrack?.trackName) ?? AppLocalized.text("home.hero.title", fallback: "SKYDOWN")
     }
     private var dynamicSubtitle: String {
         if hidesThirdPartyMediaSurfaces {

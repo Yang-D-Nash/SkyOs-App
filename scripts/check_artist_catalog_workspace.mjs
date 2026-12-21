@@ -101,7 +101,7 @@ assert(androidArtist.includes('catalogContextID = "$playbackGeneration|${page.sl
 assert(androidArtist.includes('isLoadingTracks by remember(page.slug) { mutableStateOf(true) }') &&
   androidArtist.includes('kotlinx.coroutines.currentCoroutineContext().ensureActive()'),
   'Initial Android Artist load is not an empty result; cancelled transport responses cannot publish');
-assert(androidCatalog.includes('ArtistCatalogTrackSource.focused(tracks, tracksReady, playback)') &&
+assert(androidCatalog.includes('ArtistCatalogTrackSource.focused(tracks, currentTracksReady.value, playback)') &&
   androidCatalog.includes('ArtistCatalogTrackSource.current(track, currentTracks.value, currentTracksReady.value)') &&
   androidCatalog.includes('val allowsArtistAction = { currentContext.value == catalogContextID && isArtistContextCurrent() }'),
   'Focused and actionable Android songs must come from the current ready source');
@@ -113,7 +113,7 @@ assert(precedes(androidActivate, 'ArtistCatalogTrackSource.current(', 'onBeforeV
   'Android source revalidation precedes media pause and external handoff');
 assert(androidCatalog.includes('ArtistCatalogWorkspace(state = workspace') &&
   androidCatalog.indexOf('selected?.let { video ->') > androidCatalog.indexOf('ArtistCatalogWorkspace(state = workspace') &&
-  androidCatalog.includes('it.id == opened.id && it.openUrl == opened.openUrl'),
+    androidCatalog.includes('SongVideoHandoff.currentVideo(opened, credited) == null'),
   'Android modal and source revalidation remain above/outside the conditional pane');
 for (const [path, expected] of [
   [ios + 'Models/Music/ArtistCatalogFocusSource.swift', 'originalURL(track)?.absoluteString'],

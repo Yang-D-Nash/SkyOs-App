@@ -802,7 +802,7 @@ struct SettingsView: View {
                                 .foregroundColor(AppColors.secondaryText(for: effectiveColorScheme))
 
                             SkydownBrandActionButton(
-                                title: AppLocalized.text("settings.legal.skydown_link_cta", fallback: "Open Skydown link"),
+                                title: AppLocalized.text("settings.legal.skydown_link_cta", fallback: "SKYDOWN website"),
                                 systemImage: "link",
                                 accent: AppColors.accentMystic(for: effectiveColorScheme),
                                 colorScheme: effectiveColorScheme,
@@ -811,7 +811,7 @@ struct SettingsView: View {
                                 cornerRadius: SkydownLayout.denseRadius,
                                 verticalPadding: 10,
                                 action: {
-                                    guard let url = URL(string: "https://www.instagram.com/skydown_entertainment/") else {
+                                    guard let url = URL(string: "https://www.skydown.de/") else {
                                         return
                                     }
                                     openURL(url)
@@ -4138,12 +4138,13 @@ struct SettingsView: View {
     }
 
     @ViewBuilder
-    private func policyDocumentView(title: String, text: String) -> some View {
+    private func policyDocumentView(title: String, text: String, websiteURL: URL? = nil) -> some View {
         PolicyView(
             title: title,
             text: text,
             lastUpdated: legalContentStore.settings.resolvedLastUpdatedLabel,
-            supportEmail: legalContentStore.settings.resolvedSupportEmail
+            supportEmail: legalContentStore.settings.resolvedSupportEmail,
+            websiteURL: websiteURL
         )
     }
 
@@ -4174,12 +4175,14 @@ struct SettingsView: View {
         case .privacyPolicy:
             policyDocumentView(
                 title: AppLocalized.text("policy.title.privacy", fallback: "Privacy policy"),
-                text: legalContentStore.settings.privacyPolicyText
+                text: legalContentStore.settings.privacyPolicyText,
+                websiteURL: URL(string: "https://www.skydown.de/privacy")
             )
         case .termsOfService:
             policyDocumentView(
                 title: AppLocalized.text("policy.title.termsOfService", fallback: "Terms of use"),
-                text: legalContentStore.settings.termsOfServiceText
+                text: legalContentStore.settings.termsOfServiceText,
+                websiteURL: URL(string: "https://www.skydown.de/terms")
             )
         case .subscriptionTerms:
             policyDocumentView(
@@ -4194,7 +4197,8 @@ struct SettingsView: View {
         case .imprintInfo:
             policyDocumentView(
                 title: AppLocalized.text("settings.legal.imprint", fallback: "Imprint / company info"),
-                text: legalContentStore.settings.imprintInfoText
+                text: legalContentStore.settings.imprintInfoText,
+                websiteURL: URL(string: "https://www.skydown.de/imprint")
             )
         case .openSourceLicenses:
             OpenSourceLicensesView()

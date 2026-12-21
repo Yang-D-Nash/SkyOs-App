@@ -3,10 +3,10 @@ package com.nash.skyos.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nash.skyos.model.chat.ChatMessage
-import com.nash.skyos.model.chat.ChatProfile
 import com.nash.skyos.model.chat.ChatSummary
 import com.nash.skyos.model.chat.DirectChatRecipient
 import com.nash.skyos.model.chat.DirectChatRepository
+import com.nash.skyos.model.chat.DirectChatSendAttempt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -14,18 +14,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.util.UUID
-
-data class DirectChatState(
-    val sessionRevision: Long = 0,
-    val profile: ChatProfile? = null, val ready: Boolean = false, val busy: Boolean = false,
-    val inboxLoaded: Boolean = false, val inboxLoading: Boolean = false,
-    val sending: Boolean = false, val error: String? = null, val live: Boolean = false,
-    val liveError: String? = null, val chats: List<ChatSummary> = emptyList(),
-    val messages: List<ChatMessage> = emptyList(), val selected: ChatSummary? = null,
-    val inboxCursor: String? = null, val messageCursor: String? = null,
-    val drafts: Map<String, String> = emptyMap(),
-)
 
 class DirectChatViewModel(repository: DirectChatRepository) : ViewModel() {
     private val repository = com.nash.skyos.model.chat.SessionBoundDirectChatRepository(repository)
@@ -41,8 +29,7 @@ class DirectChatViewModel(repository: DirectChatRepository) : ViewModel() {
     private var connectionGeneration = 0
     private var liveScope: Pair<String?, String?>? = null
     private var messageGeneration = 0
-    private data class Pending(val chat: String, val text: String, val id: String)
-    private var pending: Pending? = null
+    private val pending = mutableMapOf<String, DirectChatSendAttempt>()
     private var operationGeneration = 0
     private var operationJob: Job? = null
     private val stopAccountObservation = this.repository.observeAccountChanges { clearPrivateState() }
@@ -51,7 +38,7 @@ class DirectChatViewModel(repository: DirectChatRepository) : ViewModel() {
         operationGeneration++
         operationJob?.cancel(); operationJob = null
         disconnect()
-        pending = null
+        pending.clear()
         mutable.value = DirectChatState(sessionRevision = mutable.value.sessionRevision + 1)
     }
 
@@ -65,10 +52,6 @@ class DirectChatViewModel(repository: DirectChatRepository) : ViewModel() {
     fun updateDraft(chatId: String, text: String) {
         mutable.update { it.copy(drafts = if (text.isEmpty()) it.drafts - chatId else it.drafts + (chatId to text)) }
     }
-    fun clearDraft(chatId: String, matching: String) {
-        mutable.update { if (it.drafts[chatId] == matching) it.copy(drafts = it.drafts - chatId) else it }
-    }
-
     private fun operation(body: suspend () -> Unit) {
         if (mutable.value.busy) return
         mutable.update { it.copy(busy = true, error = null) }
@@ -77,7 +60,7 @@ class DirectChatViewModel(repository: DirectChatRepository) : ViewModel() {
             try { body() }
             catch (cancel: CancellationException) { throw cancel }
             catch (error: Exception) { if (generation == operationGeneration) mutable.update { it.copy(error = error.localizedMessage ?: "Chat momentan nicht erreichbar.") } }
-            finally { if (generation == operationGeneration) mutable.update { it.copy(busy = false, sending = false) } }
+            finally { if (generation == operationGeneration) mutable.update { it.copy(busy = false, sending = false, sendingChatId = null) } }
         }
     }
     fun loadIfNeeded() {
@@ -183,21 +166,41 @@ class DirectChatViewModel(repository: DirectChatRepository) : ViewModel() {
         if (mutable.value.selected?.id != selected.id || (!older && revision != messagesRevision)) return@operation
         mutable.update { it.copy(messages = if (older) (page.items + it.messages).distinctBy(ChatMessage::id) else page.items,
             messageCursor = page.cursor) }
+        reconcileDelivery(selected.id, page.items)
     }
-    fun send(text: String, completed: () -> Unit) = operation {
-        val chat = mutable.value.selected ?: return@operation
-        require(text.isNotBlank() && text.length <= 2000) { "Bitte 1–2000 Zeichen eingeben." }
-        mutable.update { it.copy(sending = true) }
-        if (pending?.chat != chat.id || pending?.text != text) pending = Pending(chat.id, text, UUID.randomUUID().toString())
-        val request = pending ?: return@operation
-        val confirmedId = repository.send(chat.id, text, request.id)
-        val now = System.currentTimeMillis()
-        mutable.update { current -> current.copy(
-            messages = if (current.selected?.id == chat.id && current.messages.none { it.id == confirmedId })
-                current.messages + ChatMessage(confirmedId, text, true, now) else current.messages,
-            chats = current.chats.map { if (it.id == chat.id) it.copy(updatedAt = now) else it }.sortedByDescending { it.updatedAt },
-        ) }
-        pending = null; completed()
+    fun send(text: String, expectedChatId: String? = mutable.value.selected?.id, completed: () -> Unit = {}) = operation {
+        val chat = mutable.value.selected?.takeIf { it.id == expectedChatId } ?: return@operation
+        if (chat.status != "active" || pending[chat.id]?.let { it.text != text } == true) return@operation
+        require(DirectChatSendAttempt.canSend(text)) {
+            com.nash.skyos.data.AppTextResolver.string(com.nash.skyos.R.string.chat_composer_invalid_message)
+        }
+        val generation = operationGeneration
+        val request = pending.getOrPut(chat.id) { DirectChatSendAttempt(text) }
+        mutable.update { it.copy(sending = true, sendingChatId = chat.id, unconfirmedTexts = it.unconfirmedTexts + (chat.id to text)) }
+        val confirmedId = try { repository.send(chat.id, text, request.id) }
+            catch (cancel: CancellationException) { throw cancel }
+            catch (_: Exception) { return@operation } // Composer reports the unconfirmed delivery for this chat only.
+        if (generation != operationGeneration) return@operation
+        mutable.update { current ->
+            val (messages, chats) = request.projection(chat.id, confirmedId, current.selected?.id,
+                current.messages, current.chats, System.currentTimeMillis())
+            current.copy(messages = messages, chats = chats)
+        }
+        confirmSend(chat.id, request); completed()
+    }
+
+    private fun confirmSend(chatId: String, request: DirectChatSendAttempt) {
+        if (pending[chatId]?.id != request.id) return
+        pending.remove(chatId)
+        mutable.update { current ->
+            current.copy(unconfirmedTexts = current.unconfirmedTexts - chatId,
+                drafts = if (current.drafts[chatId] == request.text) current.drafts - chatId else current.drafts)
+        }
+    }
+
+    private fun reconcileDelivery(chatId: String, messages: List<ChatMessage>) {
+        val request = pending[chatId] ?: return
+        if (request.isConfirmed(messages)) confirmSend(chatId, request)
     }
     fun act(action: String, reason: String? = null) = operation {
         val chat = mutable.value.selected ?: return@operation
@@ -283,6 +286,7 @@ class DirectChatViewModel(repository: DirectChatRepository) : ViewModel() {
                             live = current.live || !page.cached, liveError = if (page.cached) current.liveError else null)
                     }
                 }
+                if (!page.cached) reconcileDelivery(selected.id, page.items)
             }, onFailure = { disconnect(); mutable.update { it.copy(messages = emptyList(), live = false,
                 liveError = "Nachrichten sind live nicht erreichbar. Bitte erneut verbinden.") } }) }
         }

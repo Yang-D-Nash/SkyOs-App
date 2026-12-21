@@ -1,15 +1,16 @@
 # SKYDOWN · Storeauftritt für das nächste Update
 
-Status: lokaler Entwurf. Keine Version hochgeladen, keine Konsolenfelder geändert,
-kein Bildsatz am nächsten Kandidaten aufgenommen.
+Status: lokaler Entwurf für den [aktuellen Matrix-Stand](../skydown-platform-sync.md).
+Kein neuer Kandidat signiert oder hochgeladen, keine Konsolenfelder geändert
+und kein Bildsatz für den nächsten Build aufgenommen.
 
 ## Ein Stand für beide Stores
 
 - [DE/EN-Entwurf](skydown-next-store-metadata.json): öffentlicher Name,
   Apple-Untertitel, Werbetext und Suchbegriffe, Google-Kurztext, Langtexte und vorläufige
-  Versionshinweise. **Skydown** ist der geplante Store-Name und bereits der
-  App-Name unter dem Icon in den nativen Projektquellen. **SKYDOWN** bleibt
-  der Schriftzug für Design und redaktionelle Texte. Die bestehenden App-Einträge,
+  Versionshinweise. **SKYDOWN** ist der Produktname und der nächste Listing-Entwurf.
+  Die öffentliche Apple-Seite zeigt aktuell „Skydown“ und Version 1.1.1.
+  Die bestehenden App-Einträge,
   Paket- und Bundle-IDs bleiben bestehen. Die Beschreibung für
   Produktion wird nur verwendet, wenn der konkrete Kandidat diesen Anfrageweg
   tatsächlich anbietet. Godai-Hinweise nur nach Abnahme beider Plattformen.
@@ -24,11 +25,16 @@ kein Bildsatz am nächsten Kandidaten aufgenommen.
 
 ## Gewerbe, Marke und öffentliche Informationen
 
-*Skydown* ist der Produktname. Verkäufer-/Entwickleridentität und Händlerdaten
+**SKYDOWN** ist der Produktname. Verkäufer-/Entwickleridentität und Händlerdaten
 werden separat anhand der Bestätigung und der bereits verifizierten Angaben
 geprüft. Keine Rechtsform, Umsatzsteuer-ID, Register- oder Kontaktdaten aus
 Entwürfen ableiten. Keine privaten Daten oder Künstleridentitäten in
 Marketingtexte, Testbilder oder dieses Repository übernehmen.
+
+Die angekündigte USt-Angabe steht noch aus. Erst nach Eingang prüfen, welcher
+amtliche Identifikator vorliegt und für welche vorgesehenen Felder er verwendet
+werden soll. Keine Steuernummer als USt-IdNr. einsetzen; keine Änderungen an
+Steuersätzen, bestehenden Rechnungen oder Zahlungsfreigaben aus diesem Entwurf ableiten.
 
 - Apple: Verkäuferanzeige, Händlerstatus und öffentlich sichtbare Kontaktdaten
   in App Store Connect mit den belegten Daten abgleichen. [Apple: EU-Händlerangaben](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements/)
@@ -97,7 +103,7 @@ nicht deren Echtheit, die Bilddateien selbst oder den Livezustand in den
 Stores. Keine der Optionen lädt etwas hoch oder erteilt eine Freigabe.
 
 - [ ] Kandidat und sichtbare Funktionen je Plattform bestätigt.
-- [ ] Anbieterinformationen verifiziert und zur Veröffentlichung freigegeben.
+- [ ] Anbieterinformationen einschließlich der noch ausstehenden USt-Angabe geprüft und für die vorgesehenen öffentlichen Stellen freigegeben.
 - [ ] Links und Store-Erklärungen anhand des Kandidaten geprüft.
 - [ ] Native Bildserie in DE/EN geprüft und dem Build zugeordnet.
 - [ ] Textstand, Screens und Review-Hinweise im Store-Entwurf abgeglichen.

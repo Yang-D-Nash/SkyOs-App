@@ -1,0 +1,79 @@
+/* Each chapter carries the colour of its key light into the selector. */
+.studio-topics a, .has-topics > section {--light:#a0dfff}
+.studio-topics :is([href="#einblicke"],[href="#shop"]),.has-topics > :is(#einblicke,#shop) {--light:#ffc99a}
+.studio-topics :is([href="#musik"],[href="#profil"]),.has-topics > :is(#musik,#profil) {--light:#d0bdff}
+.studio-topics svg {stroke:currentColor;fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.studio-topics a::before {
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse at 50% 110%,color-mix(in srgb,var(--light) 19%,transparent),transparent 74%);
+}
+.studio-topics :is([aria-current],:focus-visible,:hover)::before {opacity:1}
+.studio-topics :is([aria-current],:focus-visible,:hover) svg {color:var(--light)}
+.home .has-topics > :is(#produktion,#profil,#einblicke,#color) {
+  isolation:isolate;position:relative;
+}
+#produktion {--still:url('../assets/zweifel-1.webp')}
+#profil {--still:url('../assets/skydown-logo.png')}
+#einblicke {--still:url('../assets/kokaina-bts.webp')}
+#color {--still:url('../assets/zweifel-2.webp')}
+.home .has-topics > :is(#produktion,#profil,#einblicke,#color)::before {
+  content:""; position:absolute; pointer-events:none;z-index:-1;
+  inset:0 calc(-1 * var(--gutter)) auto;height:min(70vh,610px);
+  background:radial-gradient(ellipse at 73% 0%,color-mix(in srgb,var(--light) 13%,transparent),transparent 65%),
+    linear-gradient(90deg,#050708f7,#060911b8),var(--still) center 38% / cover no-repeat;
+  mask-image:linear-gradient(black,transparent);
+}
+.home .has-topics > #profil::before {
+  background-size:auto,auto,auto 120%;background-position:center,center,88% 28%;
+}
+@media(prefers-reduced-motion:no-preference) {
+  .studio-topics a::before,.studio-topics svg {transition:opacity .42s ease,color .25s ease}
+  .studio-topics [aria-current] path {animation:trace-mark .64s var(--sd-ease-reveal)}
+  @keyframes trace-mark {from {stroke-dasharray:0 160}to {stroke-dasharray:160 160}}
+  .home .has-topics > :is(#produktion,#profil,#einblicke,#color)::before {
+    animation:develop-light var(--sd-time-scene) var(--sd-ease-reveal)
+  }
+  @keyframes develop-light {from {opacity:.18}}
+  .has-topics #produktion .framing-stage {
+    animation:open-gate .75s var(--sd-ease-reveal)
+  }
+  @keyframes open-gate {from {clip-path:inset(14% 0)} to {clip-path:inset(0)}}
+  .has-topics #einblicke .stories a {
+    animation:contact-print .72s var(--sd-ease-reveal) backwards
+  }
+  .has-topics #einblicke .stories a:nth-child(2) {animation-delay:90ms}
+  .has-topics #einblicke .stories a:nth-child(3) {animation-delay:180ms}
+  @keyframes contact-print {from {opacity:.4;translate:0 10px}}
+  .has-topics #color .treatment {animation:colour-pass .85s var(--sd-ease-reveal)}
+  .has-topics #color .compare:is(:active,:focus-within) .treatment,
+  .has-topics #produktion .framing-stage:is(:active,:focus-within) {clip-path:none!important}
+  @keyframes colour-pass {from {clip-path:inset(0 0 0 90%)}to {clip-path:inset(0)}}
+  .has-topics #profil .author-name {animation:sign-name .8s var(--sd-ease-reveal)}
+  @keyframes sign-name {from {clip-path:inset(-25% 80% -25% -10%)}to {clip-path:inset(-25% -10%)}}
+  .has-topics #musik .disc {animation:pressing .95s var(--sd-ease-reveal)}
+  @keyframes pressing {from {translate:-24% 0;rotate:-54deg}}
+  .has-topics #shop .look-campaign > img {animation:campaign-lens 1s var(--sd-ease-reveal)}
+  @keyframes campaign-lens {from {scale:1.06;opacity:.6}}
+  .has-topics #app .app-backdrop {animation:develop-light 1s ease-out}
+  .has-topics #kontakt .booking-art img {animation:develop-light .75s ease-out}
+}
+
+.story-picker {display:none}
+@media (max-width:760px) {
+  .story-picker {display:flex;align-items:stretch;justify-content:space-between;gap:8px;margin-bottom:12px}
+  .story-picker button {
+    background:none;border:0;border-bottom:1px solid #ffffff24;color:#c0c6ce;
+    font:500 clamp(.78rem,3.3vw,.96rem)/1.3 var(--sd-font-body),sans-serif;
+    min-height:44px;padding:4px;cursor:pointer;text-wrap:balance;
+  }
+  .story-picker [aria-pressed=true] {border-color:var(--light);color:var(--light)}
+  .story-picker + .stories {
+    display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;
+    overscroll-behavior-x:contain;scrollbar-width:none;
+  }
+  .story-picker + .stories a {
+    flex:0 0 100%;scroll-snap-align:start;
+    aspect-ratio:auto;min-height:clamp(270px,49svh,500px);
+  }
+  .story-picker + .stories a:focus-visible {outline-offset:-4px}
+}

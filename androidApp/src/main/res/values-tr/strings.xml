@@ -7,10 +7,15 @@
     <string name="attribution_auth">Kimlik doğrulama ve giriş</string>
     <string name="attribution_commerce">Mağaza ve ödeme</string>
     <string name="attribution_ai">Yapay zekâ ve otomasyon araçları</string>
-    <string name="brand_system_name">Skydown</string>
-    <string name="brand_product_name">Skydown</string>
-    <string name="brand_music_name">ZweiZwei / 22</string>
-    <string name="brand_merch_name">Skydown</string>
+    <string name="brand_system_name">SKYDOWN</string>
+    <string name="brand_product_name">SKYDOWN</string>
+    <string name="brand_music_name">ZweiZwei</string>
+    <string name="home_public_development">Uygulama geliştirme ve Godai</string>
+    <string name="home_public_channels">Resmî kanallar</string>
+    <string name="home_public_backstage">Kamera arkası</string>
+    <string name="home_public_grading">Renk düzenleme</string>
+    <string name="home_public_project_hint">Filmi ve yapım bilgilerini web sitesinde açar.</string>
+    <string name="brand_merch_name">SKYDOWN</string>
 
     <string name="tabs_merch">Merch</string>
     <string name="tabs_music">Müzik</string>
@@ -144,7 +149,7 @@
 
     <string name="auth_close">Kapat</string>
     <string name="auth_login_title">Giriş yap</string>
-    <string name="auth_login_welcome">Skydown\'a hoş geldin</string>
+    <string name="auth_login_welcome">SKYDOWN\'a hoş geldin</string>
     <string name="auth_login_subtitle">Hesabına ve yaratıcı araçlara erişmek için giriş yap.</string>
     <string name="auth_entry_subtitle_ai">Şu anda canlı: anlık bildirimli hatırlatıcılar, kayıtlı görevler ve notlar. Sırada: daha uzun ömürlü profil hafızası ve daha akıllı takip otomasyonları.</string>
     <string name="auth_entry_subtitle_merch">Hazır olduğunda siparişleri ve teslimatı tek yerden takip et.</string>
@@ -306,7 +311,7 @@
     <string name="settings_membership_ops_rerun">Benzer deneyi yeniden çalıştır</string>
     <string name="settings_admin_headers_home_header_uploading">Ana Sayfa başlığı uygulanıyor.</string>
     <string name="settings_admin_headers_home_eyebrow">Ana Sayfa üst etiketi</string>
-    <string name="settings_admin_headers_home_eyebrow_placeholder">ör. Skydown\'a hoş geldin</string>
+    <string name="settings_admin_headers_home_eyebrow_placeholder">ör. SKYDOWN\'a hoş geldin</string>
     <string name="settings_admin_headers_home_title">Ana Sayfa başlığı</string>
     <string name="settings_admin_headers_home_title_placeholder">ör. Müzik, mağaza ve görseller için alanın</string>
     <string name="settings_admin_headers_home_subtitle">Ana Sayfa alt başlığı</string>
@@ -438,7 +443,7 @@
     <string name="landing_eyebrow_music">Müzik</string>
     <string name="landing_eyebrow_video">Video</string>
     <string name="landing_eyebrow_store">Mağaza</string>
-    <string name="home_hero_title">Skydown</string>
+    <string name="home_hero_title">SKYDOWN</string>
     <string name="home_hero_live_count">%1$d/%2$d canlı</string>
     <string name="home_hero_detail">Open music, videos or merch.</string>
     <string name="home_productivity_today">Bugün</string>
@@ -2015,7 +2020,7 @@ Mesaj:
     <string name="spotify_error_api_with_code_payload">Spotify API hatası %1$d: %2$s</string>
     <string name="home_error_unknown_viewmodel_class">Bilinmeyen ViewModel sınıfı: %1$s</string>
     <string name="notification_channel_productivity_name" translatable="true">Hatırlatıcılar ve üretkenlik</string>
-    <string name="notification_channel_productivity_description" translatable="true">Skydown Ana Sayfa\'da oluşturduğun zamana bağlı hatırlatıcılar.</string>
+    <string name="notification_channel_productivity_description" translatable="true">SKYDOWN Ana Sayfa\'da oluşturduğun zamana bağlı hatırlatıcılar.</string>
     <string name="notification_productivity_reminder_title" translatable="true">Hatırlatıcı</string>
     <string name="home_task_due_sublabel" translatable="true">Vade (isteğe bağlı)</string>
     <string name="home_task_clear_due" translatable="true">Temizle</string>
@@ -2299,7 +2304,10 @@ Mesaj:
     <string name="shop_error_title">Mağaza bağlantı sorunu</string>
     <string name="shop_error_action_retry">Yenile</string>
     <string name="shop_error_tag_retry">TEKRAR DENE</string>
-    <string name="settings_legal_skydown_link_cta">Skydown bağlantısını aç</string>
+    <string name="settings_legal_skydown_link_cta">SKYDOWN web sitesini aç</string>
+    <string name="settings_legal_read_online">Web sitesinde oku</string>
+    <string name="settings_legal_online_support">Web sitesinde destek</string>
+    <string name="notification_app_update_generic">Uygulamanızda yeni gelişmeler var.</string>
     <string name="auth_validation_email_required">Devam etmek için e-posta adresini gir.</string>
     <string name="auth_validation_email_invalid">Geçerli bir e-posta adresi kullan.</string>
     <string name="auth_validation_password_required">Parolanı gir.</string>

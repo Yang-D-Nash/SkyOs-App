@@ -18,6 +18,8 @@ struct PolicyView: View {
     var supportEmail: String? = nil
     /// Short operational disclaimer — not the legal text itself. Keep distinct styling.
     var showTransparencyNote: Bool = true
+    /// Optional public counterpart; the local policy and its revision stay available offline.
+    var websiteURL: URL? = nil
 
     private var parsedParagraphs: [String] {
         text
@@ -42,6 +44,15 @@ struct PolicyView: View {
                         .font(.inter(.subheadline).weight(.semibold))
                         .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                         .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+
+                    if let websiteURL {
+                        Link(destination: websiteURL) {
+                            Label(AppLocalized.text("settings.legal.skydown_link_cta", fallback: "SKYDOWN website"),
+                                  systemImage: "arrow.up.right")
+                                .font(AppTypography.bodyCaption)
+                                .frame(minHeight: SkydownLayout.minimumTouchTarget)
+                        }
                     }
 
                     if showTransparencyNote {

@@ -8,9 +8,14 @@
 "artist.catalog.result_summary" = "動画：%1$d · 作品：%2$d";
 "artist.catalog.live" = "配信";
 "offline.banner.title" = "オフライン";
-"brand.system.name" = "Skydown";
-"brand.product.name" = "Skydown";
-"brand.music.name" = "ZweiZwei / 22";
+"brand.system.name" = "SKYDOWN";
+"brand.product.name" = "SKYDOWN";
+"brand.music.name" = "ZweiZwei";
+"home.public.development" = "アプリ開発とGodai";
+"home.public.channels" = "公式チャンネル";
+"home.public.backstage" = "撮影の舞台裏";
+"home.public.grading" = "カラーグレーディング";
+"home.public.project_hint" = "ウェブサイトで映像とクレジットを開きます。";
 "brand.merch.name" = "Skydown";
 "offline.banner.message" = "接続がありません。キャッシュされた内容を表示しながら操作を続けられます。";
 "settings.system_language" = "システム言語";
@@ -163,7 +168,7 @@
 "landing.video.detail" = "ビデオを公開する。";
 "landing.merch.detail" = "オープンマーチャンダイズ";
 
-"home.hero.title" = "Skydown";
+"home.hero.title" = "SKYDOWN";
 "home.hero.live_count" = "%d/%dライブ";
 "home.hero.detail" = "音楽、ビデオ、グッズを開く。";
 
@@ -1672,7 +1677,7 @@
 "auth.register.ai_disclosure.title" = "AIデータ共有";
 "auth.register.ai_disclosure.body" = "オンにすると、Bot、Visuals、Agentが応答できるよう、Skydownは、AIプロンプト、任意のファイル添付、直近の会話コンテキスト、アカウント識別子、利用メタデータ、AIの出力を、Skydown AIゲートウェイを通じて、変更される可能性のあるAIプロバイダー（Google Gemini、NVIDIA、Mistral、Groq、Cloudflare、OpenRouter、Zhipuなど）に送信します。AIはオプトインするまでオフのままで、後からプロフィールまたは設定でオフにできます。";
 "auth.entry.subtitle.music.account" = "サインインしてアカウントにアクセスします。ゲストとして音楽を楽しむこともできます。";
-"settings.legal.skydown_link_cta" = "Skydownのリンクを開く";
+"settings.legal.skydown_link_cta" = "SKYDOWNのウェブサイト";
 "ai.consent.hub_disclosure" = "Bot、Visuals、Agentを使用するには、AIプロンプト、任意の添付ファイル、直近のコンテキスト、アカウントID、利用メタデータ、AIの出力を、Skydown AIゲートウェイを通じて、変更される可能性のあるAIプロバイダー（Google Gemini、NVIDIA、Mistral、Groq、Cloudflare、OpenRouter、Zhipuなど）に送信することをSkydownに許可してください。許可するまで何も送信されません。";
 "ai.consent.allow_button" = "AIデータ共有を許可";
 "ai.consent.enabled.toast" = "AIデータ共有を有効にしました。";

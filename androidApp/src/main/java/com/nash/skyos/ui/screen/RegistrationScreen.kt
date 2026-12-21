@@ -540,6 +540,10 @@ private fun RegistrationLegalDocumentSheet(
                 }
             }
 
+            documentType.publicWebsitePage?.let { page ->
+                item { SettingsPublicWebsiteLink(page = page) }
+            }
+
             items(document.sections) { section ->
                 SkydownCard {
                     Text(

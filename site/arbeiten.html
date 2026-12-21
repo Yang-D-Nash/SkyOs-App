@@ -3,37 +3,62 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Arbeiten und Artists · SKYDOWN</title>
-  <meta name="description" content="App-Entwicklung, Musikvideos, Liveauftritte und Einblicke am Set. Entdecke die Arbeiten von SKYDOWN, Yang Movies und ZweiZwei nach Artist und Projekt.">
-  <link rel="canonical" href="https://skydown-a6add.web.app/arbeiten">
+  <title>Musikvideos, Livefilme und Artists · SKYDOWN</title>
+  <meta name="description" content="Entdecke Musikvideos, Festivalfilme und Aufnahmen vom Set. Filtere nach Artists oder Projektart und sieh dir die App SKYDOWN an.">
+  <link rel="canonical" href="https://www.skydown.de/arbeiten">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="de_DE">
   <meta property="og:site_name" content="SKYDOWN">
-  <meta property="og:title" content="Arbeiten und Artists · SKYDOWN">
-  <meta property="og:description" content="App-Entwicklung, Musikvideos, Liveauftritte und Einblicke am Set. Entdecke die Arbeiten von SKYDOWN, Yang Movies und ZweiZwei nach Artist und Projekt.">
-  <meta property="og:url" content="https://skydown-a6add.web.app/arbeiten">
-  <meta property="og:image" content="https://skydown-a6add.web.app/assets/social/produktion.jpg">
+  <meta property="og:title" content="Musikvideos, Livefilme und Artists · SKYDOWN">
+  <meta property="og:description" content="Entdecke Musikvideos, Festivalfilme und Aufnahmen vom Set. Filtere nach Artists oder Projektart und sieh dir die App SKYDOWN an.">
+  <meta property="og:url" content="https://www.skydown.de/arbeiten">
+  <meta property="og:image" content="https://www.skydown.de/assets/social/produktion.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Arbeiten und Artists · SKYDOWN">
+  <meta property="og:image:alt" content="Yang Movies · Eine Gruppe an einer Wand, eine Person im Lichtkegel.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Arbeiten und Artists · SKYDOWN">
-  <meta name="twitter:description" content="App-Entwicklung, Musikvideos, Liveauftritte und Einblicke am Set. Entdecke die Arbeiten von SKYDOWN, Yang Movies und ZweiZwei nach Artist und Projekt.">
-  <meta name="twitter:image" content="https://skydown-a6add.web.app/assets/social/produktion.jpg">
-  <meta name="twitter:image:alt" content="Arbeiten und Artists · SKYDOWN">
-  <link rel="icon" href="assets/22kyos-brand-mark.png" type="image/png">
-  <link rel="stylesheet" href="styles.css">
+  <meta name="twitter:title" content="Musikvideos, Livefilme und Artists · SKYDOWN">
+  <meta name="twitter:description" content="Entdecke Musikvideos, Festivalfilme und Aufnahmen vom Set. Filtere nach Artists oder Projektart und sieh dir die App SKYDOWN an.">
+  <meta name="twitter:image" content="https://www.skydown.de/assets/social/produktion.jpg">
+  <meta name="twitter:image:alt" content="Yang Movies · Eine Gruppe an einer Wand, eine Person im Lichtkegel.">
+  <link rel="icon" href="assets/skydown-app.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/skydown-app.png" sizes="180x180">
+  <link rel="stylesheet" href="shared/tokens.css">
+  <link rel="stylesheet" href="shared/styles.css">
   <link rel="preload" href="assets/SKYDOWNBrush-Regular.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="production.css">
-  <script src="arbeiten.js" defer></script>
-  <link rel="stylesheet" href="arbeiten.css">
+  <link rel="stylesheet" href="shared/production.css">
+  <script src="portfolio/arbeiten.js" defer></script>
+  <script type="module" src="shared/share.js"></script>
+  <link rel="stylesheet" href="portfolio/arbeiten.css">
   <link rel="preload" href="assets/BarlowCondensed-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="craft.css">
+  <link rel="stylesheet" href="studio/craft.css">
 
-  <link rel="stylesheet" href="access.css">
-  <link rel="stylesheet" href="studio-nav.css">
-  <script defer src="studio-nav.js"></script>
+  <link rel="stylesheet" href="shared/access.css">
+  <link rel="stylesheet" href="shared/studio-nav.css">
+  <link rel="stylesheet" href="portfolio/helix.css">
+  <script defer src="portfolio/helix.js"></script>
+  <script defer src="shared/studio-nav.js"></script>
+  <link rel="stylesheet" href="shared/flow.css">
+  <script type="module" src="shared/flow.js"></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "url": "https://www.skydown.de/arbeiten",
+  "name": "Musikvideos, Livefilme und Artists · SKYDOWN",
+  "description": "Entdecke Musikvideos, Festivalfilme und Aufnahmen vom Set. Filtere nach Artists oder Projektart und sieh dir die App SKYDOWN an.",
+  "inLanguage": "de",
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://www.skydown.de/#studio",
+    "name": "SKYDOWN",
+    "url": "https://www.skydown.de/"
+  }
+}
+  </script>
+  <link rel="stylesheet" href="shared/scene-transition.css">
+  <script defer blocking="render" src="shared/scene-transition.js"></script>
 </head>
 <body class="studio-site inner archive">
   <a class="skip-link" href="#inhalt">Zum Inhalt</a>
@@ -61,14 +86,23 @@
   </header>
 
   <main id="inhalt" tabindex="-1" class="studio-shell">
-    <section class="reel-wall" aria-label="Film und App">
-      <a href="filme/in-litore.html"><img src="assets/in-litore-2.webp" alt=""><span>Inlitore ↗</span></a>
-      <a href="filme/crumble.html"><img src="assets/crumble-card.webp" alt=""><span>Crumble ↗</span></a>
-      <a href="#app-studio" class="app-cover"><img src="assets/app-store-icon.jpg" alt=""><span>App &amp; KI ↓</span></a>
+    <section class="helix" hidden aria-label="Filmspirale" aria-roledescription="Karussell">
+      <div class="helix-view" aria-hidden="true"><div class="helix-reel"></div></div>
+      <div class="helix-info">
+        <p class="kicker">Yang Movies &nbsp; / &nbsp; Filmauswahl</p>
+        <a class="helix-film" aria-live="polite" aria-atomic="true">
+          <strong></strong><span></span><em>Film &amp; Credits ↗</em>
+        </a>
+        <div class="helix-nav">
+          <button type="button" aria-label="Vorheriger Film">←</button>
+          <button type="button" aria-label="Nächster Film">→</button>
+          <a href="#archiv">Zur Liste ↓</a>
+        </div>
+      </div>
     </section>
-    <div class="archive-head">
+    <div class="archive-head" id="archiv">
       <div><span class="kicker">Yang Movies &nbsp; / &nbsp; SKYDOWN &nbsp; / &nbsp; ZweiZwei</span>
-      <h1>Arbeiten &amp; Artists</h1></div>
+      <h1 class="brush-title">Arbeiten &amp; Artists</h1></div>
       <label hidden for="find-work">Suche<input id="find-work" type="search" placeholder="Artist, Titel oder Format" autocomplete="off"></label>
     </div>
     <div class="work-types" hidden role="group" aria-label="Projektart auswählen"></div>
@@ -78,12 +112,19 @@
       </aside>
       <section id="works" aria-label="Arbeiten" tabindex="-1">
         <div class="filter-line" hidden><output aria-live="polite"></output><button type="button">Alle zeigen ×</button></div>
+        <div id="selection" hidden>
+          <div class="share-bar" hidden>
+            <button type="button" class="native-share" hidden>Auswahl teilen ↗</button>
+            <button type="button" class="copy-link">Link zur Auswahl kopieren</button>
+            <span role="status"></span>
+          </div>
+        </div>
       <article data-kind="App" id="app-studio">
-        <div><h2>Skydown x 22</h2><p>Yang D. Nash</p></div>
+        <div class="work-identity"><img src="assets/skydown-app.png" width="96" height="96" alt="" loading="lazy"><div><h2>SKYDOWN</h2><p>Yang D. Nash</p></div></div>
         <span>App &amp; KI</span>
-        <div class="cuts"><a href="index.html#entwicklung">Entwicklung ↗</a><a href="https://apps.apple.com/de/app/skydown-x-22/id6761268946" rel="noopener noreferrer">App Store ↗</a></div>
+        <div class="cuts"><a href="index.html#entwicklung">Entwicklung ↗</a><a href="https://apps.apple.com/de/app/skydown/id6761268946" rel="noopener noreferrer">App Store ↗</a></div>
         <div class="app-story">
-          <p>Yang D. Nash verantwortet Produktdesign und native Entwicklung für iOS und Android. Skydown x 22 verknüpft Musik, Filmfassungen und Artist-Credits in einem gemeinsamen Katalog. Godai verarbeitet Text- und Bildanfragen.</p>
+          <p>Yang D. Nash verantwortet Produktdesign und native Entwicklung für iOS und Android. SKYDOWN verknüpft Musik, Filmfassungen und Artist-Credits in einem gemeinsamen Katalog. Godai verarbeitet Text- und Bildanfragen.</p>
           <a href="profil.html#mobile">iOS &amp; Android · Qualifikationen ↗</a> &nbsp; <a href="standard.html#app">Entwicklungsstandard ↗</a>
         </div>
       </article>
@@ -92,10 +133,15 @@
         <span>Musikvideo</span>
         <div class="cuts"><a href="https://www.youtube.com/watch?v=Y78uqYtMOag" rel="noopener noreferrer" aria-label="BADMEN · Film">Film ↗</a><a href="https://www.youtube.com/watch?v=-ZdZBCIoWWo" rel="noopener noreferrer" aria-label="BADMEN · Performance">Performance ↗</a><a href="https://www.youtube.com/shorts/7AbBJycBeHE" rel="noopener noreferrer" aria-label="BADMEN · Am Set">Am Set ↗</a></div>
       </article>
-      <article data-kind="Live">
-        <div><h2>Inlitore</h2><p>Jojee · Directa · Renee Ramond</p></div>
+      <article data-kind="Live" id="film-in-litore">
+        <div class="work-identity"><img src="assets/in-litore.webp" width="96" height="64" alt="" loading="lazy"><div><h2>Inlitore</h2><p>Jojee · Directa · Renee Ramond</p></div></div>
         <span>Live</span>
         <div class="cuts"><a href="filme/in-litore.html" aria-label="Inlitore · Film &amp; Credits">Film &amp; Credits ↗</a><a href="https://www.youtube.com/watch?v=4mzWG77LfZU" rel="noopener noreferrer" aria-label="Inlitore · Zwei Perspektiven">Zwei Perspektiven ↗</a><a href="https://www.youtube.com/shorts/anUiNl4XoeY" rel="noopener noreferrer" aria-label="Inlitore · 120 fps">120 fps ↗</a></div>
+        <div class="scene-links">
+          <a href="filme/in-litore.html#bild-2" aria-label="Inlitore · Back to back"><img src="assets/in-litore-0.webp" alt="" loading="lazy" decoding="async"><span>Back to back</span></a>
+          <a href="filme/in-litore.html#bild-3" aria-label="Inlitore · Bühnenlicht"><img src="assets/in-litore-1.webp" alt="" loading="lazy" decoding="async"><span>Bühnenlicht</span></a>
+          <a href="filme/in-litore.html#bild-4" aria-label="Inlitore · Publikum"><img src="assets/in-litore-2.webp" alt="" loading="lazy" decoding="async"><span>Publikum</span></a>
+        </div>
       </article>
       <article data-kind="Musikvideo">
         <div><h2>Baddest</h2><p>Yang D. Nash · ThaDude · MAVE040 · Tangajoe007</p></div>
@@ -112,20 +158,30 @@
         <span>Musikvideo</span>
         <div class="cuts"><a href="https://www.youtube.com/watch?v=1NLPTcnSp5U" rel="noopener noreferrer" aria-label="Forrest Gump · Film">Film ↗</a><a href="https://www.youtube.com/shorts/K-knXVBXCZQ" rel="noopener noreferrer" aria-label="Forrest Gump · Am Set">Am Set ↗</a></div>
       </article>
-      <article data-kind="Musikvideo">
-        <div><h2>Crumble</h2><p>MAVE040</p></div>
+      <article data-kind="Musikvideo" id="film-crumble">
+        <div class="work-identity"><img src="assets/crumble-card.webp" width="96" height="64" alt="" loading="lazy"><div><h2>Crumble</h2><p>MAVE040</p></div></div>
         <span>Musikvideo</span>
         <div class="cuts"><a href="filme/crumble.html" aria-label="Crumble · Film &amp; Credits">Film &amp; Credits ↗</a><a href="index.html#track-crumble" aria-label="Crumble · Track">Track ↗</a></div>
+        <div class="scene-links">
+          <a href="filme/crumble.html#bild-2" aria-label="Crumble · Gegenlicht"><img src="assets/crumble-0.webp" alt="" loading="lazy" decoding="async"><span>Gegenlicht</span></a>
+          <a href="filme/crumble.html#bild-3" aria-label="Crumble · Parkhaus"><img src="assets/crumble-1.webp" alt="" loading="lazy" decoding="async"><span>Parkhaus</span></a>
+          <a href="filme/crumble.html#bild-4" aria-label="Crumble · Fassade"><img src="assets/crumble-2.webp" alt="" loading="lazy" decoding="async"><span>Fassade</span></a>
+        </div>
       </article>
       <article data-kind="Live">
         <div><h2>Hill of Dreams</h2><p>Luca-Dante Spadafora</p></div>
         <span>Live</span>
         <div class="cuts"><a href="https://www.instagram.com/reel/DcyYOI1jDZw/" rel="noopener noreferrer" aria-label="Hill of Dreams · Mainstage · Instagram">Mainstage · Instagram ↗</a></div>
       </article>
-      <article data-kind="Musikvideo">
-        <div><h2>Zweifel</h2><p>Tangajoe007</p></div>
+      <article data-kind="Musikvideo" id="film-zweifel">
+        <div class="work-identity"><img src="assets/zweifel.webp" width="96" height="64" alt="" loading="lazy"><div><h2>Zweifel</h2><p>Tangajoe007</p></div></div>
         <span>Musikvideo</span>
         <div class="cuts"><a href="filme/zweifel.html" aria-label="Zweifel · Film &amp; Credits">Film &amp; Credits ↗</a><a href="https://www.youtube.com/shorts/QyP1cJAq0oI" rel="noopener noreferrer" aria-label="Zweifel · Grading">Grading ↗</a></div>
+        <div class="scene-links">
+          <a href="filme/zweifel.html#bild-2" aria-label="Zweifel · Lichtkegel"><img src="assets/zweifel-0.webp" alt="" loading="lazy" decoding="async"><span>Lichtkegel</span></a>
+          <a href="filme/zweifel.html#bild-3" aria-label="Zweifel · Blaulicht"><img src="assets/zweifel-1.webp" alt="" loading="lazy" decoding="async"><span>Blaulicht</span></a>
+          <a href="filme/zweifel.html#bild-4" aria-label="Zweifel · Drei Perspektiven"><img src="assets/zweifel-2.webp" alt="" loading="lazy" decoding="async"><span>Drei Perspektiven</span></a>
+        </div>
       </article>
       <article data-kind="Musikvideo">
         <div><h2>Jeden Tag</h2><p>JANNO · MAVE040</p></div>
@@ -157,10 +213,15 @@
         <span>Live</span>
         <div class="cuts"><a href="https://www.instagram.com/reel/DcyUEwRjDLj/" rel="noopener noreferrer" aria-label="Liveauftritte · Aufnahmen · Instagram">Aufnahmen · Instagram ↗</a></div>
       </article>
-      <article data-kind="Musikvideo">
-        <div><h2>Realtalk</h2><p>MAVE040</p></div>
+      <article data-kind="Musikvideo" id="film-realtalk">
+        <div class="work-identity"><img src="assets/realtalk-card.webp" width="96" height="64" alt="" loading="lazy"><div><h2>Realtalk</h2><p>MAVE040</p></div></div>
         <span>Musikvideo</span>
         <div class="cuts"><a href="filme/realtalk.html" aria-label="Realtalk · Film &amp; Credits">Film &amp; Credits ↗</a><a href="index.html#track-realtalk" aria-label="Realtalk · Track">Track ↗</a></div>
+        <div class="scene-links">
+          <a href="filme/realtalk.html#bild-2" aria-label="Realtalk · Lichtwaben"><img src="assets/realtalk-0.webp" alt="" loading="lazy" decoding="async"><span>Lichtwaben</span></a>
+          <a href="filme/realtalk.html#bild-3" aria-label="Realtalk · Tunnel"><img src="assets/realtalk-1.webp" alt="" loading="lazy" decoding="async"><span>Tunnel</span></a>
+          <a href="filme/realtalk.html#bild-4" aria-label="Realtalk · Barbershop"><img src="assets/realtalk-2.webp" alt="" loading="lazy" decoding="async"><span>Barbershop</span></a>
+        </div>
       </article>
       <article data-kind="Musikvideo">
         <div><h2>Lifestyle</h2><p>MAVE040 · Tangajoe007</p></div>
@@ -191,17 +252,16 @@
       </section>
     </div>
     <p class="archive-note">Die Namen beziehen sich auf die gezeigten Arbeiten und gefilmten Auftritte. Beim ZweiZwei Sampler stammt der Schnitt des Snippets von SKYDOWN.</p>
-    <nav class="archive-end" aria-label="Weiter zu"><a href="produktion.html">Leistungen &amp; Preise ↗</a><a href="index.html#kontakt">Projekt anfragen ↗</a><a href="index.html#app">Skydown x 22 ↗</a></nav>
+    <nav class="archive-end" aria-label="Weiter zu"><a href="produktion.html">Leistungen &amp; Preise ↗</a><a href="index.html#kontakt">Projekt anfragen ↗</a><a href="index.html#app">SKYDOWN-App ↗</a></nav>
   </main>
   <nav class="sd-directory" aria-label="SKYDOWN im Überblick">
-    <div><strong>SKYDOWN</strong><span>Filmproduktion &amp; Entwicklung<br>Hamburg · Yang D. Nash</span>
-      <a href="index.html#kontakt">Projekt anfragen ↗</a></div>
-    <div><strong>Produktion</strong><a href="arbeiten.html" aria-current="page">Arbeiten &amp; Artists</a><a href="produktion.html">Leistungen</a><a href="produktion.html#preise">Pakete &amp; Preise</a><a href="produktion.html#freigaben">Drehgenehmigungen</a></div>
-    <div><strong>Studio</strong><a href="profil.html">Yang D. Nash</a><a href="standard.html">Produktionsstandard</a><a href="index.html#profil">Qualifikationen</a><a href="links.html#kanaele">Kanäle</a></div>
-    <div><strong>Entdecken</strong><a href="index.html#musik">Musik</a><a href="merch.html">Merch</a><a href="index.html#app">Skydown x 22</a><a href="support.html">Support</a></div>
+    <div><strong>SKYDOWN</strong><a href="index.html#kontakt">Projekt anfragen ↗</a></div>
+    <div><strong>Produktion</strong><a href="produktion.html#preise">Pakete &amp; Preise</a></div>
+    <div><strong>Studio</strong><a href="profil.html">Yang D. Nash</a><a href="standard.html">Produktionsstandard</a></div>
+    <div><strong>Entdecken</strong><a href="index.html#app">SKYDOWN-App</a><a href="support.html">Support</a></div>
   </nav>
   <footer class="studio-footer studio-shell">
-    <span>SKYDOWN · Hamburg</span>
+    <a href="#inhalt">Nach oben ↑</a>
     <nav aria-label="Weitere Links">
       <a href="links.html" class="all-links">Alle Kanäle ↗</a>
       <a rel="noopener noreferrer" href="https://www.instagram.com/skydown_entertainment/" aria-label="SKYDOWN auf Instagram"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.5" cy="6.6" r=".65"/></svg></a>

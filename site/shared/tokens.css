@@ -1,0 +1,72 @@
+@font-face{font-family:"SKYDOWN Brush";src:url(../assets/SKYDOWNBrush-Regular.ttf) format("truetype");font-display:swap}
+@font-face{font-family:Inter;src:url(../assets/inter_regular.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"Barlow Condensed";src:url(../assets/BarlowCondensed-SemiBold.ttf) format("truetype");font-weight:600;font-display:swap}
+
+/* Shared values. Film-specific lighting and framing stay with the feature. */
+:root {
+  --sd-surface: #090a0d;
+  --sd-canvas: #08090b;
+  --sd-focus: #bde8ff;
+  --sd-sky: #c3e4ff;
+  --sd-link: #c3e3f7;
+  --sd-paper: #fffaf0;
+  --sd-ivory: #fff6e8;
+  --sd-rule: #ffffff36;
+  --sd-line: #ffffff32;
+  --sd-ink: #07131f;
+
+  --sd-font-brush: "SKYDOWN Brush";
+  --sd-font-display: "Barlow Condensed";
+  --sd-font-body: Inter;
+  --sd-title: 600 clamp(2.5rem,5.4vw,6.6rem)/1.04 var(--sd-font-display), sans-serif;
+  --sd-size-caption: .8rem;
+  --sd-size-label: .88rem;
+  --sd-size-small: .9rem;
+  --sd-size-meta: .92rem;
+  --sd-size-detail: .95rem;
+
+  --sd-target: 44px;
+  --sd-space-4: 4px;
+  --sd-space-8: 8px;
+  --sd-space-12: 12px;
+  --sd-space-16: 16px;
+  --sd-space-20: 20px;
+  --sd-space-24: 24px;
+  --sd-space-32: 32px;
+
+  --sd-ease-reveal: cubic-bezier(.16,1,.3,1);
+  --sd-ease-slide: cubic-bezier(.2,.8,.2,1);
+  --sd-ease-scene: cubic-bezier(.22,.74,.18,1);
+  --sd-ease-lift: cubic-bezier(.16,.8,.2,1);
+  --sd-time-quick: .18s;
+  --sd-time-control: .28s;
+  --sd-time-fade: .32s;
+  --sd-time-shift: .45s;
+  --sd-time-enter: .65s;
+  --sd-time-scene: 1s;
+  --sd-time-beat: .12s;
+}
+
+/* Base document and legal pages */
+:root {
+  --bg: #0d1522;
+  --bg-elevated: #121d2f;
+  --bg-soft: #17253a;
+  --text: #eef4fb;
+  --text-muted: #b2c1d6;
+  --accent: #8ea8c9;
+  --accent-strong: #c7d8ea;
+  --border: rgba(255, 255, 255, 0.1);
+  --shadow: 0 20px 60px rgba(0, 0, 0, 0.28);
+  --radius: 20px;
+  --content-width: 1120px;
+}
+
+.studio-site {
+  --studio-background: #0c0d0e;
+  --studio-surface: #161819;
+  --studio-text: #f1eee8;
+  --studio-muted: #bcb8b0;
+  --studio-line: #343536;
+  --studio-accent: #ead9bd;
+}

@@ -385,7 +385,7 @@ private fun ArtistPagerCard(
         modifier = Modifier.fillMaxWidth().testTag("music.artist.search"))
     val safeArtists = if (search.isBlank()) artists.ifEmpty { listOf(selectedArtist) } else artists
     var artistPage by rememberSaveable { mutableIntStateOf(0) }
-    com.nash.skyos.ui.component.SkydownResetOnRealChange("$search\u0001${safeArtists.hashCode()}") { artistPage = 0 }
+    com.nash.skyos.ui.component.SkydownResetOnRealChange(search) { artistPage = 0 }
     val lastArtistPage = (safeArtists.size - 1).coerceAtLeast(0) / 6
     val currentArtistPage = artistPage.coerceIn(0, lastArtistPage)
     val visibleArtists = safeArtists.drop(currentArtistPage * 6).take(6)

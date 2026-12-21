@@ -8,9 +8,14 @@
 "artist.catalog.result_summary" = "Video’s: %1$d · Werken: %2$d";
 "artist.catalog.live" = "Streams";
 "offline.banner.title" = "Offline";
-"brand.system.name" = "Skydown";
-"brand.product.name" = "Skydown";
-"brand.music.name" = "ZweiZwei / 22";
+"brand.system.name" = "SKYDOWN";
+"brand.product.name" = "SKYDOWN";
+"brand.music.name" = "ZweiZwei";
+"home.public.development" = "Appontwikkeling en Godai";
+"home.public.channels" = "Officiële kanalen";
+"home.public.backstage" = "Achter de camera";
+"home.public.grading" = "Kleurcorrectie";
+"home.public.project_hint" = "Opent de film en credits op de website.";
 "brand.merch.name" = "Skydown";
 "offline.banner.message" = "Geen verbinding. Je ziet cache-inhoud en kunt doorgaan.";
 "settings.system_language" = "Systeemtaal";
@@ -163,7 +168,7 @@
 "landing.video.detail" = "Open video's.";
 "landing.merch.detail" = "Merch openen.";
 
-"home.hero.title" = "Skydown";
+"home.hero.title" = "SKYDOWN";
 "home.hero.live_count" = "%d/%d live";
 "home.hero.detail" = "Open muziek, video's of merch.";
 
@@ -1672,7 +1677,7 @@
 "auth.register.ai_disclosure.title" = "AI-gegevens delen";
 "auth.register.ai_disclosure.body" = "Als je dit inschakelt, stuurt Skydown je AI-prompts, optionele bijlagen, recente gesprekscontext, accountidentificatie, gebruiksmetadata en AI-uitvoer via de Skydown AI-gateway naar wisselende AI-aanbieders (waaronder Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu), zodat Bot, Visuals en Agent kunnen antwoorden. AI blijft uit totdat je toestemming geeft en je kunt het later weer uitzetten in Profiel of Instellingen.";
 "auth.entry.subtitle.music.account" = "Log in om toegang te krijgen tot je account. Je kunt muziek ook als gast verkennen.";
-"settings.legal.skydown_link_cta" = "Skydown-link openen";
+"settings.legal.skydown_link_cta" = "SKYDOWN-website";
 "ai.consent.hub_disclosure" = "Om Bot, Visuals of Agent te gebruiken, sta je Skydown toe je AI-prompts, optionele bijlagen, recente context, account-ID, gebruiksmetadata en AI-uitvoer via de Skydown AI-gateway naar wisselende AI-aanbieders te sturen (waaronder Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu). Er wordt niets verstuurd totdat je dit toestaat.";
 "ai.consent.allow_button" = "AI-gegevens delen toestaan";
 "ai.consent.enabled.toast" = "Delen van AI-gegevens ingeschakeld.";

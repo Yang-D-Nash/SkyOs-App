@@ -3,7 +3,8 @@ import Foundation
 
 /// Single place to swap the Skydown typefaces (Android twin: `ui/theme/SkydownFonts.kt`).
 ///
-/// All files come from github.com/google/fonts (main) and live in `Resources/Fonts` with the same
+/// The bespoke editorial face comes from the SKYDOWN website; the other faces come from google/fonts.
+/// Files live in `Resources/Fonts` with the same
 /// lowercase file names as `androidApp/src/main/res/font`. Licence texts live in `Resources/Licenses`.
 /// To exchange a face: replace the `.ttf` on both platforms, update `postScriptName`, the licence entry and,
 /// if needed, the floors below.
@@ -19,6 +20,7 @@ enum SkydownFonts {
     static let spray = Face(file: "rubik_spray_paint_regular", postScriptName: "RubikSprayPaint-Regular")
     /// Caveat Brush: accents and short titles.
     static let brush = Face(file: "caveat_brush_regular", postScriptName: "CaveatBrush-Regular")
+    static let editorial = Face(file: "skydown_brush_regular", postScriptName: "SKYDOWNBrush-Regular")
     /// Permanent Marker: badges and calls to action.
     static let marker = Face(file: "permanent_marker_regular", postScriptName: "PermanentMarker-Regular")
     /// Inter (static instances of the google/fonts variable font, opsz 14): every other text.
@@ -33,7 +35,7 @@ enum SkydownFonts {
     /// Display line height window (multiple of the font size).
     static let displayLineHeight: ClosedRange<CGFloat> = 1.1...1.2
 
-    static let graffitiFaces: [Face] = [display, spray, brush, marker, interRegular, interMedium, interSemiBold]
+    static let graffitiFaces: [Face] = [display, spray, brush, editorial, marker, interRegular, interMedium, interSemiBold]
 
     /// Registers the bundled graffiti faces for this process (idempotent; CoreText ignores duplicates).
     static func register() {

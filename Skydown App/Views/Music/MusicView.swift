@@ -324,12 +324,13 @@ struct MusicView: View {
             artistHeroSourceID = nil
         }) { sheet in
             switch sheet {
-            case .artistPage:
+            case .artistPage(let name, let brand, let pageID):
                 ArtistPageView(
                     authManager: services.authManager,
                     store: artistPagesStore,
-                    brand: selectedCatalogPage.brand,
-                    artistName: selectedArtist
+                    brand: brand,
+                    artistName: name,
+                    boundPageID: pageID
                 )
                 // Phase 5: Portrait wächst in die Künstlerseite und kehrt beim Schließen zurück.
                 .skydownHeroDestination(artistHeroSourceID, in: artistHeroNamespace)
@@ -349,6 +350,14 @@ struct MusicView: View {
     private func presentSheet(_ sheet: MusicPresentedSheet) {
         if case .youTube = sheet { audioManager.pause() }
         sheetPresentation.request(sheet)
+    }
+
+    private func openArtistPage(_ page: ArtistPage, source: String? = nil) {
+        guard sheetPresentation.activeItem == nil else { return }
+        artistHeroSourceID = source
+        if source != nil { SkydownHeroFeedback.open() }
+        presentSheet(.artistPage(name: page.artistName, brand: page.brand,
+                                 pageID: page.isPlaceholder ? nil : page.id))
     }
 
     private var musicMasthead: some View {
@@ -384,9 +393,7 @@ struct MusicView: View {
             artist: page.artistName, tagline: page.tagline, imageURL: image,
             colorScheme: colorScheme,
             onOpenArtist: brand.showsArtistPages && !catalogLookupName.isEmpty ? {
-                artistHeroSourceID = SkydownHeroSourceID.artistPortrait("stage.\(page.artistName)")
-                SkydownHeroFeedback.open()
-                presentSheet(.artistPage)
+                openArtistPage(page, source: SkydownHeroSourceID.artistPortrait("stage.\(page.artistName)"))
             } : nil,
             onOpenSpotify: spotifyURL.map { url in { audioManager.pause(); openURL(url) } }, compact: true,
             track: track,
@@ -434,7 +441,7 @@ struct MusicView: View {
                 }
                 Spacer(minLength: 0)
                 if brand.showsArtistPages {
-                    Button(AppLocalized.text("shop.lane.kind.all", fallback: "Alle")) { presentSheet(.artistPage) }
+                    Button(AppLocalized.text("music.card.artist_page", fallback: "Artist page")) { openArtistPage(selectedCatalogPage) }
                         .font(.inter(.subheadline).weight(.semibold))
                         .foregroundStyle(AppColors.spotify(for: colorScheme))
                         .frame(minHeight: 44)
@@ -577,10 +584,7 @@ struct MusicView: View {
                             imageURL: page.profileImageURL ?? page.heroImageURL,
                             colorScheme: colorScheme, isSelected: selectedArtist == artist,
                             onOpenArtist: {
-                                selectedArtist = artist
-                                artistHeroSourceID = SkydownHeroSourceID.artistPortrait("card.\(artist)")
-                                SkydownHeroFeedback.open()
-                                presentSheet(.artistPage)
+                                openArtistPage(page, source: SkydownHeroSourceID.artistPortrait("card.\(artist)"))
                             },
                             onOpenSpotify: spotifyURL.map { url in { openURL(url) } }
                         )
@@ -627,7 +631,6 @@ struct MusicView: View {
         }
         .onChange(of: artistSearch) { _, _ in artistPage = 0 }
         .onChange(of: artists, initial: true) { _, _ in
-            artistPage = 0
             if case .found(let page) = ArtistPageCatalogResolver.resolve(name: selectedArtist, pages: artistPagesStore.pages),
                page.artistName != selectedArtist { selectedArtist = page.artistName }
         }
@@ -705,12 +708,12 @@ private struct MusicTrackRequestID: Hashable {
 }
 
 private enum MusicPresentedSheet: Identifiable, Equatable {
-    case artistPage
+    case artistPage(name: String, brand: ArtistPageBrand, pageID: String?)
     case youTube(SkydownYouTubeVideoItem)
 
     var id: String {
         switch self {
-        case .artistPage: return "artist-page"
+        case .artistPage(let name, let brand, let pageID): return "artist-page:\(pageID ?? "\(brand.rawValue):\(name)")"
         case .youTube(let item): return "youtube-\(item.id)"
         }
     }

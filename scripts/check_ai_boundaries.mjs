@@ -72,7 +72,14 @@ for (const [collection, field, sessionScoped] of [["aiSessions", "updatedAt", fa
 }
 const start = backend.indexOf("exports.generateAiText =");
 const end = backend.indexOf("exports.generateAiVisual =", start);
-if (start < 0 || end < start || !backend.slice(start, end).includes("runAuthorizedAiText")) {
+const textCallable = read("functions/src/ai/text-callable.js");
+const textStream = read("functions/src/security/ai-text-stream.js");
+const authorize = textStream.indexOf("const usage = await authorize()");
+const generate = textStream.indexOf("await generate(usage)");
+if (start < 0 || end < start || !backend.slice(start, end).includes("createAiTextCallableHandler({") ||
+    !textCallable.includes("await runAuthorizedAiText({") ||
+    !textCallable.includes("authorize: () => authorizeAiUsage({") ||
+    !textCallable.includes("return generateAiTextReply({") || authorize < 0 || generate <= authorize) {
   violations.push("generateAiText must retain the authorize-before-generate boundary.");
 }
 if (violations.length) {

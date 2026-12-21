@@ -3,36 +3,56 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Produktionsstandard · SKYDOWN</title>
-  <meta name="description" content="Wie Yang D. Nash bei SKYDOWN Film, Ton und App-Entwicklung plant und prüft. Eigener Arbeitsstandard mit PDF zum Download.">
-  <link rel="canonical" href="https://skydown-a6add.web.app/standard">
+  <title>Produktionsstandard für Film, Ton und Apps · SKYDOWN</title>
+  <meta name="description" content="Wie SKYDOWN Bild, Farbe und Ton vor der Übergabe prüft und welche Schritte eine App von der Planung bis zur Freigabe durchläuft.">
+  <link rel="canonical" href="https://www.skydown.de/standard">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="de_DE">
   <meta property="og:site_name" content="SKYDOWN">
-  <meta property="og:title" content="Produktionsstandard · SKYDOWN">
-  <meta property="og:description" content="Wie Yang D. Nash bei SKYDOWN Film, Ton und App-Entwicklung plant und prüft. Eigener Arbeitsstandard mit PDF zum Download.">
-  <meta property="og:url" content="https://skydown-a6add.web.app/standard">
-  <meta property="og:image" content="https://skydown-a6add.web.app/assets/social/produktion.jpg">
+  <meta property="og:title" content="Produktionsstandard für Film, Ton und Apps · SKYDOWN">
+  <meta property="og:description" content="Wie SKYDOWN Bild, Farbe und Ton vor der Übergabe prüft und welche Schritte eine App von der Planung bis zur Freigabe durchläuft.">
+  <meta property="og:url" content="https://www.skydown.de/standard">
+  <meta property="og:image" content="https://www.skydown.de/assets/social/produktion.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Produktionsstandard · SKYDOWN">
+  <meta property="og:image:alt" content="Yang Movies · Eine Gruppe an einer Wand, eine Person im Lichtkegel.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Produktionsstandard · SKYDOWN">
-  <meta name="twitter:description" content="Wie Yang D. Nash bei SKYDOWN Film, Ton und App-Entwicklung plant und prüft. Eigener Arbeitsstandard mit PDF zum Download.">
-  <meta name="twitter:image" content="https://skydown-a6add.web.app/assets/social/produktion.jpg">
-  <meta name="twitter:image:alt" content="Produktionsstandard · SKYDOWN">
-  <link rel="icon" href="assets/22kyos-brand-mark.png" type="image/png">
-  <link rel="stylesheet" href="styles.css">
+  <meta name="twitter:title" content="Produktionsstandard für Film, Ton und Apps · SKYDOWN">
+  <meta name="twitter:description" content="Wie SKYDOWN Bild, Farbe und Ton vor der Übergabe prüft und welche Schritte eine App von der Planung bis zur Freigabe durchläuft.">
+  <meta name="twitter:image" content="https://www.skydown.de/assets/social/produktion.jpg">
+  <meta name="twitter:image:alt" content="Yang Movies · Eine Gruppe an einer Wand, eine Person im Lichtkegel.">
+  <link rel="icon" href="assets/skydown-app.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/skydown-app.png" sizes="180x180">
+  <link rel="stylesheet" href="shared/tokens.css">
+  <link rel="stylesheet" href="shared/styles.css">
   <link rel="preload" href="assets/SKYDOWNBrush-Regular.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="production.css">
-  <link rel="stylesheet" href="standard.css">
+  <link rel="stylesheet" href="shared/production.css">
+  <link rel="stylesheet" href="studio/standard.css">
   <link rel="preload" href="assets/BarlowCondensed-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="craft.css">
+  <link rel="stylesheet" href="studio/craft.css">
 
-  <link rel="stylesheet" href="access.css">
-  <link rel="stylesheet" href="studio-nav.css">
-  <script defer src="studio-nav.js"></script>
+  <link rel="stylesheet" href="shared/access.css">
+  <link rel="stylesheet" href="shared/studio-nav.css">
+  <script defer src="shared/studio-nav.js"></script>
+  <link rel="stylesheet" href="shared/flow.css">
+  <script type="module" src="shared/flow.js"></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "url": "https://www.skydown.de/standard",
+  "name": "Produktionsstandard für Film, Ton und Apps · SKYDOWN",
+  "description": "Wie SKYDOWN Bild, Farbe und Ton vor der Übergabe prüft und welche Schritte eine App von der Planung bis zur Freigabe durchläuft.",
+  "inLanguage": "de",
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://www.skydown.de/#studio",
+    "name": "SKYDOWN",
+    "url": "https://www.skydown.de/"
+  }
+}
+  </script>
 </head>
 <body class="studio-site inner standard">
   <a class="skip-link" href="#inhalt">Zum Inhalt</a>
@@ -62,7 +82,7 @@
   <main id="inhalt" tabindex="-1" class="studio-shell">
     <div class="cover">
       <span class="kicker">SKYDOWN · Hamburg</span>
-      <h1>Produktionsstandard</h1>
+      <h1 class="brush-title">Produktions<wbr>standard</h1>
       <p>SKYDOWN dokumentiert hier die eigenen Kriterien für Filmproduktion und Softwareentwicklung. Für Kundenprojekte gilt der im Angebot vereinbarte Leistungsumfang.</p>
       <nav aria-label="Produktionsstandard"><a href="#film">Film &amp; Ton ↓</a><a href="#app">App &amp; KI ↓</a></nav>
     </div>
@@ -86,9 +106,9 @@
     <section class="sheet" id="app" aria-labelledby="title-app">
       <div class="rule"><span class="mark">SKYDOWN</span><span>Eigener Produktionsstandard &nbsp; / &nbsp; 02</span></div>
       <h2 id="title-app">App &amp; KI</h2>
-      <p class="intro">Skydown x 22 ist eine Eigenentwicklung von SKYDOWN. Die folgenden Kriterien beschreiben die technische Umsetzung und die Prüfung von Änderungen.</p>
+      <p class="intro">Die SKYDOWN-App verbindet Musik, Filme und Merch. Die folgenden Kriterien beschreiben die technische Umsetzung und die Prüfung von Änderungen.</p>
       <ol role="list">
-        <li><h3>Informationsarchitektur</h3><p>Bei Skydown x 22 kann ein Titel zu mehreren Videos gehören. Wir trennen Werk, Fassung und beteiligte Artists, damit die Auswahl eines Films zur richtigen Aufnahme führt.</p></li>
+        <li><h3>Informationsarchitektur</h3><p>In der SKYDOWN-App kann ein Titel zu mehreren Videos gehören. Wir trennen Werk, Fassung und beteiligte Artists, damit die Auswahl eines Films zur richtigen Aufnahme führt.</p></li>
         <li><h3>Interaktionsdesign</h3><p>Für jede Ansicht planen wir Ladezustand, leere Ergebnisse und Fehlerfälle. Bei vergrößerter Schrift prüfen wir Umbrüche und Bedienflächen. Für Screenreader legen wir Lesereihenfolge und Beschriftungen fest.</p></li>
         <li><h3>Native Oberflächen</h3><p>Auf iOS setzen wir SwiftUI ein, auf Android Jetpack Compose. Die Oberfläche zeigt den aktuellen Zustand an. ViewModels koordinieren Nutzeraktionen und halten die Darstellung bei Änderungen konsistent.</p></li>
         <li><h3>Datenzugriff</h3><p>Eigene Schnittstellen kapseln die Anbindung an Firebase. Wir gleichen Paketkennungen, Leistungsumfang und Preise zwischen iOS, Android und dem Anfragesystem ab. Der Videokatalog ordnet Fassungen über eindeutige IDs zu.</p></li>
@@ -98,17 +118,16 @@
       <p class="decision">Dieser Standard beschreibt das Verfahren. Ob eine bestimmte Version die Prüfung bestanden hat, wird für den jeweiligen Release gesondert dokumentiert.</p>
       <div class="signoff"><span>Yang D. Nash · Gründer &amp; CEO</span><span>Fassung 1.0 · 19.12.2026</span></div>
     </section>
-    <nav class="standard-links" aria-label="Mehr von SKYDOWN"><a href="profil.html">Qualifikationen ↗</a><a href="arbeiten.html">Arbeiten &amp; Artists ↗</a><a href="index.html#app">Skydown x 22 ↗</a><a href="privacy.html">Datenschutz ↗</a></nav>
+    <nav class="standard-links" aria-label="Mehr von SKYDOWN"><a href="profil.html">Qualifikationen ↗</a><a href="arbeiten.html">Arbeiten &amp; Artists ↗</a><a href="index.html#app">SKYDOWN-App ↗</a><a href="privacy.html">Datenschutz ↗</a></nav>
   </main>
   <nav class="sd-directory" aria-label="SKYDOWN im Überblick">
-    <div><strong>SKYDOWN</strong><span>Filmproduktion &amp; Entwicklung<br>Hamburg · Yang D. Nash</span>
-      <a href="index.html#kontakt">Projekt anfragen ↗</a></div>
-    <div><strong>Produktion</strong><a href="arbeiten.html">Arbeiten &amp; Artists</a><a href="produktion.html">Leistungen</a><a href="produktion.html#preise">Pakete &amp; Preise</a><a href="produktion.html#freigaben">Drehgenehmigungen</a></div>
-    <div><strong>Studio</strong><a href="profil.html">Yang D. Nash</a><a href="standard.html" aria-current="page">Produktionsstandard</a><a href="index.html#profil">Qualifikationen</a><a href="links.html#kanaele">Kanäle</a></div>
-    <div><strong>Entdecken</strong><a href="index.html#musik">Musik</a><a href="merch.html">Merch</a><a href="index.html#app">Skydown x 22</a><a href="support.html">Support</a></div>
+    <div><strong>SKYDOWN</strong><a href="index.html#kontakt">Projekt anfragen ↗</a></div>
+    <div><strong>Produktion</strong><a href="arbeiten.html">Arbeiten &amp; Artists</a><a href="produktion.html#preise">Pakete &amp; Preise</a></div>
+    <div><strong>Studio</strong><a href="profil.html">Yang D. Nash</a></div>
+    <div><strong>Entdecken</strong><a href="index.html#app">SKYDOWN-App</a><a href="support.html">Support</a></div>
   </nav>
   <footer class="studio-footer studio-shell">
-    <span>SKYDOWN · Hamburg</span>
+    <a href="#inhalt">Nach oben ↑</a>
     <nav aria-label="Weitere Links">
       <a href="links.html" class="all-links">Alle Kanäle ↗</a>
       <a rel="noopener noreferrer" href="https://www.instagram.com/skydown_entertainment/" aria-label="SKYDOWN auf Instagram"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.5" cy="6.6" r=".65"/></svg></a>

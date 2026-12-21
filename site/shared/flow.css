@@ -1,0 +1,55 @@
+/* Each beat overlaps the previous one. No input is delayed. */
+@media screen and (prefers-reduced-motion:no-preference) {
+  [data-entrance="title"] {
+    animation:sd-enter-title var(--sd-time-scene) var(--sd-ease-reveal) backwards;
+  }
+  [data-entrance="copy"] {
+    animation:sd-enter-copy var(--sd-time-enter) var(--sd-ease-lift) var(--sd-time-beat) backwards;
+  }
+  [data-entrance="plate"] {
+    animation:sd-enter-plate var(--sd-time-scene) var(--sd-ease-scene) backwards;
+  }
+  [data-entrance="vinyl"] {
+    animation:sd-enter-vinyl var(--sd-time-scene) var(--sd-ease-slide) backwards;
+  }
+  @keyframes sd-enter-title {from {opacity:.55; translate:0 12px}}
+  @keyframes sd-enter-copy {from {opacity:.65; translate:0 7px}}
+  @keyframes sd-enter-plate {
+    from {clip-path:inset(5% 2% 5% 2%); scale:1.04; opacity:.72}
+    to {clip-path:inset(0); scale:1; opacity:1}
+  }
+  @keyframes sd-enter-vinyl {from {translate:-18% 0;rotate:-38deg}}
+  @media(min-width:761px) {
+    .stories a:nth-child(2) [data-entrance] {animation-delay:var(--sd-time-beat)}
+    .stories a:nth-child(3) [data-entrance] {animation-delay:calc(2 * var(--sd-time-beat))}
+  }
+  .studio-site :is(.studio-button,.watch-now,.feature-nav button,.lab-tools button,.look-sides button,.booking-actions button) {
+    transition-property:background-color,border-color,color,scale;
+    transition-duration:var(--sd-time-quick);
+  }
+  .studio-site :is(.studio-button,.watch-now,.feature-nav button,.lab-tools button,.look-sides button,.booking-actions button):active {
+    scale:.97;
+    transition-duration:70ms;
+  }
+  .studio-site :is(.craft-levels,.proof-book,.booking-options) details[open] > :not(summary) {
+    animation:sd-enter-detail var(--sd-time-fade) var(--sd-ease-lift) backwards;
+  }
+  @keyframes sd-enter-detail {from{opacity:.55;translate:0 -4px}}
+  .studio-site :is(.craft-levels,.proof-book,.booking-options) summary {
+    transition:color var(--sd-time-quick) ease;
+  }
+  .studio-site :is(.craft-levels,.proof-book,.booking-options) summary:is(:hover,:focus-visible) {
+    color:var(--sd-focus);
+  }
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  #chapters:popover-open {
+    transform-origin:bottom right;
+    animation:sd-menu-open var(--sd-time-control) var(--sd-ease-reveal);
+  }
+  @keyframes sd-menu-open {from{opacity:.55;transform:translateY(6px) scale(.98)}}
+  #chapters a {transition:background-color var(--sd-time-quick),color var(--sd-time-quick)}
+  .chapter-dock svg path {transition:transform var(--sd-time-control) var(--sd-ease-scene);transform-origin:center}
+  .chapter-dock:has(:popover-open) svg path:first-child {transform:rotate(45deg) translateY(3px)}
+  .chapter-dock:has(:popover-open) svg path:last-child {transform:rotate(-45deg) translateY(-3px)}
+}

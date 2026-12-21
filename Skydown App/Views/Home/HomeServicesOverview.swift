@@ -8,6 +8,7 @@ struct HomeServicesOverview: View {
     @State private var expanded: Chapter? = nil
     @State private var showsProjectDraft = false
     @State private var showsBrandStory = false
+    @SceneStorage("home.editorial.selected-film") private var selectedFilmSlug = ""
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.colorSchemeContrast) private var contrast
@@ -33,7 +34,7 @@ struct HomeServicesOverview: View {
             switch self {
             case .video: return AppLocalized.text("home.chapter.video.preview", fallback: "Musikvideo und Liveproduktion")
             case .studio: return AppLocalized.text("home.chapter.studio.preview", fallback: "Aufnahme und Postproduktion")
-            case .development: return AppLocalized.text("home.chapter.development.preview", fallback: "Skydown x 22")
+            case .development: return AppLocalized.text("home.chapter.development.preview", fallback: "SKYDOWN")
             case .merch: return AppLocalized.text("home.chapter.merch.preview", fallback: "SKYDOWN Kollektionen")
             }
         }
@@ -49,7 +50,7 @@ struct HomeServicesOverview: View {
             switch self {
             case .video: return AppLocalized.text("home.chapter.video.detail", fallback: "Bei Musikvideos synchronisieren wir die Performance mit dem Audiomaster. Für Livefilme verbinden wir die Kameraperspektiven von Bühne und Publikum im Multicam-Schnitt.")
             case .studio: return AppLocalized.text("home.chapter.studio.detail", fallback: "Vor der Aufnahme stimmen wir Arrangement und Vocalspuren ab. Im Mix bearbeiten wir die Einzelspuren und legen die Balance zwischen Stimme und Instrumental fest.")
-            case .development: return AppLocalized.text("home.chapter.development.detail", fallback: "Skydown x 22 verbindet den Film- und Musikkatalog mit dem Shop. Die App nutzt SwiftUI auf iOS und Jetpack Compose auf Android. Godai unterstützt Text- und Bildanfragen.")
+            case .development: return AppLocalized.text("home.chapter.development.detail", fallback: "SKYDOWN verbindet den Film- und Musikkatalog mit dem Shop. Die App nutzt SwiftUI auf iOS und Jetpack Compose auf Android. Godai unterstützt Text- und Bildanfragen.")
             case .merch: return AppLocalized.text("home.chapter.merch.detail", fallback: "SKYDOWN entwickelt die Motive der Kollektionen. Im Shop findest du die verfügbaren Artikel, Farben und Größen.")
             }
         }
@@ -168,7 +169,8 @@ struct HomeServicesOverview: View {
                         .fixedSize(horizontal: false, vertical: true)
                     if chapter == .video || chapter == .development {
                         HomePublicStudioLinks(accent: AppColors.accent(for: colorScheme),
-                                              development: chapter == .development)
+                                              development: chapter == .development,
+                                              selectedFilmSlug: $selectedFilmSlug)
                     }
                     if chapter == .studio {
                         VStack(alignment: .leading, spacing: 8) {

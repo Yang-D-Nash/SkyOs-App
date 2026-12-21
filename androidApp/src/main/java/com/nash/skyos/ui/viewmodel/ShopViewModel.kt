@@ -38,6 +38,7 @@ class ShopViewModel : ViewModel() {
     private var categoryData: Map<String, Map<String, Any>> = emptyMap()
     private var allItems: List<MerchandiseItem> = emptyList()
     private var refreshGeneration = 0L
+    private var cartReturnChoice: com.nash.skyos.ui.model.MerchDetailChoice? = null
 
     init {
         viewModelScope.launch {
@@ -49,6 +50,11 @@ class ShopViewModel : ViewModel() {
                 categoryData = snapshot?.documents?.associate { it.id to it.data.orEmpty() }.orEmpty()
                 applyVisibleItems()
             }
+        viewModelScope.launch {
+            AppSessionStore.sessionGeneration.collect { generation ->
+                if (cartReturnChoice?.sessionGeneration != generation) cartReturnChoice = null
+            }
+        }
         viewModelScope.launch {
             AppContainer.currentUser.collectLatest { user ->
                 _uiState.update {
@@ -99,6 +105,15 @@ class ShopViewModel : ViewModel() {
     fun dismissSelectedItem() {
         _uiState.update { it.copy(selectedItem = null) }
     }
+
+    internal fun rememberCartReturnChoice(choice: com.nash.skyos.ui.model.MerchDetailChoice) {
+        if (choice.accountId == AppContainer.currentUser.value?.id &&
+            choice.sessionGeneration == AppSessionStore.sessionGeneration.value) cartReturnChoice = choice
+    }
+
+    internal fun detailChoice(productId: String?): com.nash.skyos.ui.model.MerchDetailChoice? =
+        cartReturnChoice?.takeIf { it.productId == productId && it.accountId == AppContainer.currentUser.value?.id &&
+            it.sessionGeneration == AppSessionStore.sessionGeneration.value }
 
     fun clearError() {
         clearTransientMessages(clearError = true, clearToast = false)

@@ -90,7 +90,8 @@ assert(precedes(swiftAdd, 'guard canOrder', 'cartVM.addItem(') &&
   'Swift checks actual catalog/session eligibility before addition and again before publishing success');
 assert(destination.includes('.id(sessionIdentity)') &&
   destination.includes('authManager.currentSessionIdentity == sessionIdentity') &&
-  swiftDetail.includes('authManager.currentSessionIdentity == routeSessionIdentity'),
+  swiftDetail.includes('session == authManager.currentSessionIdentity') &&
+  read(ios + 'Views/Shop/ShopView.swift').includes('requestedSession == authManager.currentSessionIdentity'),
   'Swift modal state and delayed cart return are bound to account epoch, not UID alone');
 const shopModel = read(android + 'ui/viewmodel/ShopViewModel.kt');
 const androidAdd = between(shopModel, 'fun addSelectionToCart(', '\n    fun refresh()');
@@ -108,7 +109,8 @@ assert(cartSession.includes('uid != expectedAccountID') && cartSession.includes(
 assert(shop.includes('val detailAccountID = currentUser?.id') && shop.includes('val detailSessionGeneration = sessionGeneration') &&
   shop.includes('expectedAccountID = detailAccountID') && shop.includes('expectedSessionGeneration = detailSessionGeneration') &&
   shop.includes('AppSessionStore.sessionGeneration.value == sessionGeneration') &&
-  shop.includes('if (isCurrentSession()) { onDismiss(); onOpenCart() }'),
+  shop.includes('choice.accountId == AppSessionStore.currentUser.value?.id') &&
+  shop.includes('choice.sessionGeneration == AppSessionStore.sessionGeneration.value'),
   'Android captures immutable callback identity and gates cart return on the actual current epoch');
 assert(shop.includes('selected.id?.takeIf(String::isNotBlank)') &&
   shop.includes('uiState.items.singleOrNull { it.id == id }') &&

@@ -8,6 +8,8 @@ struct YouTubeEmbedPlayerView: View {
     var body: some View {
         YouTubeEmbedPlayerContent(item: item, originArtist: originArtist, session: services.youTubePlaybackSession)
             .id(YouTubePlayerIdentity(id: item.id, url: item.urlString))
+            // Use the visible close action so the bounded position capture runs before teardown.
+            .interactiveDismissDisabled()
     }
 }
 
@@ -151,6 +153,7 @@ private struct YouTubeEmbedPlayerContent: View {
                 }
             }
             .disabled(isClosing)
+            .accessibilityAction(.escape) { captureThen { dismiss() } }
         }
     }
 

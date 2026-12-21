@@ -3,6 +3,7 @@ import SwiftUI
 struct ProductionPackageView: View {
     var initialPackageID: String? = nil
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dismiss) private var dismiss
     @State private var catalog = ProductionPackageCatalog.load()
     @State private var remote: Bool?
     @State private var selected: ProductionPackageCatalog.Package?
@@ -10,6 +11,9 @@ struct ProductionPackageView: View {
     @State private var review = false
     @State private var appliedInitialPackage = false
     @State private var unavailableInitialPackage = false
+    @State private var draftPackageID: String?
+    @State private var replacementPackage: ProductionPackageCatalog.Package?
+    @State private var confirmExit = false
     @StateObject private var store = ProductionPackageInquiryStore()
 
     private var keys: [String] {
@@ -18,6 +22,7 @@ struct ProductionPackageView: View {
     }
 
     var body: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             LazyVStack(alignment: .leading, spacing: SkydownLayout.screenHorizontalPadding) {
                 if let catalog {
@@ -26,17 +31,17 @@ struct ProductionPackageView: View {
                             title: AppLocalized.text("production_calculator.production_calculator.request_sent", fallback: "Anfrage gesendet"),
                             message: "SKYDOWN bestätigt Umfang, Termin und Endpreis, bevor du verbindlich annimmst.",
                             colorScheme: colorScheme, tone: .success
-                        )
+                        ).id("production.receipt")
                         Text(receipt.requestID).font(.inter(.caption)).textSelection(.enabled)
                             .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                         SkydownBrandActionButton(title: "Zur Paketübersicht", systemImage: "chevron.backward",
                                                  accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme,
                                                  role: .muted) { resetSelection() }
                     } else if let selected {
-                        packageCard(selected)
+                        packageCard(selected).id("production.form")
                         form(catalog)
                     } else {
-                        ProductionPackageHero(colorScheme: colorScheme)
+                        ProductionPackageHero(colorScheme: colorScheme).id("production.overview")
                         if unavailableInitialPackage {
                             Text("Dieses Paket ist nicht im aktuellen Katalog. Wähle eine verfügbare Leistung.")
                                 .font(.inter(.subheadline))
@@ -52,10 +57,8 @@ struct ProductionPackageView: View {
                                     .padding(.top, SkydownLayout.stackSpacingCompact)
                                     .accessibilityAddTraits(.isHeader)
                                 ForEach(Array(group.pakete.enumerated()), id: \.element.id) { index, package in
-                                    packageCard(package, shot: index + 1) {
-                                        selected = package
-                                        store.resetDraft()
-                                    }
+                                    packageCard(package, shot: index + 1) { choosePackage(package) }
+                                        .id("production.package.\(package.id)")
                                 }
                             }
                             DisclosureGroup(AppLocalized.text("production_calculator.production_package.what_the_package_doesn", fallback: "Was im Paket nicht enthalten ist")) {
@@ -78,10 +81,40 @@ struct ProductionPackageView: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }.padding(SkydownLayout.screenHorizontalPadding).frame(maxWidth: 700)
         }
+        .onChange(of: selected?.id) { previous, current in
+            if current != nil { proxy.scrollTo("production.form", anchor: .top) }
+            else if let previous { proxy.scrollTo("production.package.\(previous)", anchor: .top) }
+        }
+        .onChange(of: review) { _, isReview in
+            if isReview { proxy.scrollTo("production.review", anchor: .top) }
+        }
+        .onChange(of: store.receipt?.requestID) { _, receipt in
+            if receipt != nil { proxy.scrollTo("production.receipt", anchor: .top) }
+        }
+        }
         .background { SkydownScreenBackground(colorScheme: colorScheme) }
         .foregroundStyle(AppColors.text(for: colorScheme))
         .tint(AppColors.accent(for: colorScheme))
         .navigationTitle("SKYDOWN")
+        .toolbar {
+            if selected != nil && store.receipt == nil {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button(review ? "Angaben ändern" : "Pakete", systemImage: "chevron.backward") {
+                        if review { review = false } else { selected = nil }
+                    }
+                    .disabled(store.sending)
+                }
+            }
+            if selected == nil || store.receipt != nil {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(AppLocalized.text("common.close", fallback: "Schließen")) {
+                        if (hasDraft || store.hasAttempt) && store.receipt == nil { confirmExit = true }
+                        else { dismiss() }
+                    }
+                    .disabled(store.sending)
+                }
+            }
+        }
         .onAppear {
             store.observeAccounts { resetSelection() }
             if !appliedInitialPackage, let initialPackageID {
@@ -89,7 +122,7 @@ struct ProductionPackageView: View {
                 if let group = catalog?.bereiche.first(where: { $0.pakete.contains { $0.id == initialPackageID } }),
                    let package = group.pakete.first(where: { $0.id == initialPackageID }) {
                     remote = group.bereich == "Auf Distanz"
-                    selected = package
+                    choosePackage(package)
                 } else {
                     unavailableInitialPackage = true
                 }
@@ -97,6 +130,28 @@ struct ProductionPackageView: View {
         }
         // No reset here: onDisappear also fires on a tab switch. Popping the screen discards its state anyway.
         .onDisappear { store.stopObserving() }
+        .interactiveDismissDisabled(store.receipt == nil && (selected != nil || hasDraft || store.hasAttempt))
+        .navigationBarBackButtonHidden(store.sending || (store.receipt == nil && (selected != nil || hasDraft || store.hasAttempt)))
+        .alert("Paket wechseln?", isPresented: Binding(
+            get: { replacementPackage != nil }, set: { if !$0 { replacementPackage = nil } })) {
+            Button("Entwurf verwerfen und wechseln", role: .destructive) {
+                if let replacementPackage { selectPackage(replacementPackage) }
+                replacementPackage = nil
+            }
+            Button("Behalten", role: .cancel) { replacementPackage = nil }
+        } message: {
+            Text(store.hasAttempt
+                ? "Der Versand des bisherigen Entwurfs ist nicht bestätigt. Beim Wechsel kannst du ihn hier nicht mehr mit derselben Vorgangs-ID prüfen."
+                : "Deine Angaben bleiben beim bisherigen Paket und werden beim Wechsel verworfen.")
+        }
+        .confirmationDialog("Anfrage verlassen?", isPresented: $confirmExit, titleVisibility: .visible) {
+            Button("Entwurf verwerfen und schließen", role: .destructive) { resetSelection(); dismiss() }
+            Button("Behalten", role: .cancel) {}
+        } message: {
+            Text(store.hasAttempt
+                ? "Der Versand ist nicht bestätigt. Wenn du jetzt schließt, kannst du diesen Versuch hier nicht erneut prüfen."
+                : "Beim Schließen wird der Entwurf verworfen.")
+        }
     }
 
     private var routes: some View {
@@ -125,8 +180,9 @@ struct ProductionPackageView: View {
                     packagePrice(package)
                 }.fixedSize(horizontal: false, vertical: true)
             }
-            if !package.steuer.isEmpty {
-                Text(package.steuer).font(.inter(.caption)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
+            if package.preis != nil && !package.steuer.isEmpty {
+                Text(package.steuer)
+                    .font(.inter(.caption)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
             }
             VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingMicro) {
                 Text(AppLocalized.text("production_calculator.production_package.you_get", fallback: "Du bekommst")).bold()
@@ -153,7 +209,7 @@ struct ProductionPackageView: View {
 
     @ViewBuilder
     private func packagePrice(_ package: ProductionPackageCatalog.Package) -> some View {
-        if package.ab {
+        if package.ab && package.preis != nil {
             Text(AppLocalized.text("production_calculator.production_package.from", fallback: "ab"))
                 .italic().font(.inter(.caption))
         }
@@ -166,6 +222,8 @@ struct ProductionPackageView: View {
         return VStack(alignment: .leading, spacing: 12) {
             Text(review ? "Angaben prüfen" : "Unverbindliche Anfrage").font(AppTypography.workspaceTitle)
                 .fixedSize(horizontal: false, vertical: true)
+                .id("production.review")
+            if !review { Text(catalog.hinweis).font(.inter(.footnote)) }
             ForEach(Array(zip(keys, labels)), id: \.0) { key, label in
                 VStack(alignment: .leading, spacing: 5) {
                     if review {
@@ -210,15 +268,34 @@ struct ProductionPackageView: View {
                                          }) { review = true }
                 SkydownBrandActionButton(title: "Zur Paketübersicht", systemImage: "chevron.backward",
                                          accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme,
-                                         role: .muted) { resetSelection() }
+                                         role: .muted) { selected = nil }
             }
         }
     }
 
     private func resetSelection() {
         selected = nil
+        draftPackageID = nil
+        replacementPackage = nil
+        confirmExit = false
         fields = [:]
         review = false
         store.resetDraft()
+    }
+
+    private var hasDraft: Bool { fields.values.contains { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } }
+
+    private func choosePackage(_ package: ProductionPackageCatalog.Package) {
+        if draftPackageID != nil, draftPackageID != package.id, hasDraft || store.hasAttempt {
+            replacementPackage = package
+        } else {
+            selectPackage(package)
+        }
+    }
+
+    private func selectPackage(_ package: ProductionPackageCatalog.Package) {
+        if draftPackageID != package.id { resetSelection() }
+        draftPackageID = package.id
+        selected = package
     }
 }

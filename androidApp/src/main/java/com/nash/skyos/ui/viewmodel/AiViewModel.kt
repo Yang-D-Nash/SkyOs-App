@@ -58,6 +58,8 @@ class AiViewModel(
     private var remoteHistoryListener: ListenerRegistration? = null
     private var activeRequestContext: InFlightRequestContext? = null
     private var activeTextTiming: AiTextTiming? = null
+    private var transientTurn: com.nash.skyos.ui.model.GodaiTransientTurn? = null
+    private val conversationDrafts = mutableMapOf<String, com.nash.skyos.ui.model.GodaiConversationDraft>()
     /** Freigegebene Person für Bilder (Owner 05.12.2026); nur im Bild-Modus wirksam. */
     val personaSelection = AiPersonaSelectionController(viewModelScope)
     /** Seitenleiste: Projekt/Assistent des Chats, mit dem eine Frage gesendet wird. */
@@ -108,6 +110,8 @@ class AiViewModel(
                 }
                 if (userKey != currentUserKey || userId != currentUserId) {
                     invalidateConversation(cancelActiveRequest = true)
+                    conversationDrafts.clear()
+                    transientTurn = null
                     _uiState.update { it.forAccountChange(advanceRevision = currentUserKey != null) }
                     remoteHistoryListener?.remove()
                     remoteHistoryListener = null
@@ -115,7 +119,7 @@ class AiViewModel(
                     currentUserKey = userKey
                     currentSessionId = null
                     restoreHistory()
-                    hydrateRemoteHistoryIfNeeded(currentSessionId)
+                    hydrateRemoteHistoryIfNeeded()
                     startRemoteHistoryObservation()
                     // After app relaunch (new process) or account switch: empty composer; past threads stay in the history sheet.
                     if (!userId.isNullOrBlank()) {
@@ -197,7 +201,11 @@ class AiViewModel(
         invalidateConversation(cancelActiveRequest = true)
         val notice = AppTextResolver.string(R.string.ai_response_stopped)
         _uiState.update { state ->
-            state.copy(botPhase = BotInteractionPhase.Idle, messages = state.messages.map { message ->
+            val keptDraft = state.draft.ifBlank { transientTurn?.prompt.orEmpty() }
+            state.copy(draft = keptDraft,
+                composerMode = if (state.draft.isBlank()) transientTurn?.mode ?: state.composerMode else state.composerMode,
+                botPhase = if (keptDraft.isBlank()) BotInteractionPhase.Idle else BotInteractionPhase.Typing,
+                messages = state.messages.map { message ->
                 if (!message.isStreaming) message else message.copy(
                     text = if (message.text.isBlank()) notice else "${message.text}\n\n[$notice]",
                     isStreaming = false,
@@ -227,23 +235,13 @@ class AiViewModel(
         }
 
         val timing = AiTextTiming.start { aiChatClient.delivery }
-        val activeSessionId = ensureCurrentSessionId()
-        val userMessage = AiMessage(role = AiMessageRole.User, text = trimmedPrompt)
-        val assistantMessage = AiMessage(role = AiMessageRole.Assistant, text = "", isStreaming = true)
-        val assistantMessageId = assistantMessage.id
+        val activeSessionId = refreshSessionState()
         val history = buildHistoryContext()
+        val textModeAtSend = _uiState.value.textMode.rawValue
         val requestContext = makeRequestContext(levelAtSend, activeSessionId)
         val workspaceAtSend = workspaceSelectionProvider?.invoke(activeSessionId)
 
-        _uiState.update {
-            it.copy(
-                draft = "",
-                botPhase = BotInteractionPhase.Sending,
-                errorMessage = null,
-                lastDecision = null,
-                messages = it.messages + userMessage + assistantMessage,
-            )
-        }
+        val assistantMessageId = stageTurn(trimmedPrompt, AiComposerMode.Text, BotInteractionPhase.Sending)
 
         timing?.feedback()
         activeTextTiming = timing
@@ -253,7 +251,7 @@ class AiViewModel(
             try {
                 val result = aiChatClient.generateText(
                     prompt = buildPrompt(trimmedPrompt, history),
-                    mode = _uiState.value.textMode.rawValue,
+                    mode = textModeAtSend,
                     aiLevel = levelAtSend.rawValue,
                     workspace = workspaceAtSend,
                     onPartial = { partial ->
@@ -268,21 +266,22 @@ class AiViewModel(
                 if (!isRequestContextActive(requestContext)) { releaseStaleRequest(requestContext, assistantMessageId); return@launch }
 
                 AiConversationHistoryStore.updateRetentionDays(result.historyRetentionDays)
-                val savedResult = AiConversationHistoryStore.saveEntry(
+                val terminalPhase = resolveTerminalPhase(result.decision)
+                val savedResult = if (terminalPhase == BotInteractionPhase.Blocked || terminalPhase == BotInteractionPhase.Retryable) null
+                else AiConversationHistoryStore.saveEntry(
                     userKey = requestContext.userKeyAtSend,
                     source = AiConversationHistorySource.Bot,
                     sessionId = requestContext.sessionIdAtSend,
                     prompt = trimmedPrompt,
                     response = result.text,
                 )
-                savedResult?.let(::syncSavedEntryToRemote)
+                savedResult?.let { syncSavedEntryToRemote(it); transientTurn = null }
                 refreshSessionState(requestContext.sessionIdAtSend)
                 updateAssistantMessage(
                     messageId = assistantMessageId,
                     text = result.text,
                     isStreaming = false,
                 )
-                val terminalPhase = resolveTerminalPhase(result.decision)
                 if (terminalPhase != BotInteractionPhase.Blocked && terminalPhase != BotInteractionPhase.Retryable &&
                     result.text.isNotBlank()
                 ) timing?.firstText(AiTextTiming.Source.Final)
@@ -312,14 +311,6 @@ class AiViewModel(
                 val assistantText = if (partial.isEmpty()) userFacingErrorMessage(error)
                     else partial + "\n\n" + AppTextResolver.string(R.string.ai_reply_interrupted)
                 val decision = decisionFor(error)
-                val savedResult = AiConversationHistoryStore.saveEntry(
-                    userKey = requestContext.userKeyAtSend,
-                    source = AiConversationHistorySource.Bot,
-                    sessionId = requestContext.sessionIdAtSend,
-                    prompt = trimmedPrompt,
-                    response = assistantText,
-                )
-                savedResult?.let(::syncSavedEntryToRemote)
                 refreshSessionState(requestContext.sessionIdAtSend)
                 updateAssistantMessage(
                     messageId = assistantMessageId,
@@ -355,22 +346,11 @@ class AiViewModel(
             return
         }
 
-        val activeSessionId = ensureCurrentSessionId()
+        val activeSessionId = refreshSessionState()
         val personaAtSend = personaSelection.state.value.selected
-        val userMessage = AiMessage(role = AiMessageRole.User, text = trimmedPrompt)
-        val assistantMessage = AiMessage(role = AiMessageRole.Assistant, text = "", isStreaming = true)
-        val assistantMessageId = assistantMessage.id
         val requestContext = makeRequestContext(levelAtSend, activeSessionId)
-
-        _uiState.update {
-            it.copy(
-                draft = "",
-                botPhase = BotInteractionPhase.ToolPending,
-                errorMessage = null,
-                lastDecision = null,
-                messages = it.messages + userMessage + assistantMessage,
-            )
-        }
+        val visualPromptAtSend = if (personaAtSend == null) buildVisualPrompt(trimmedPrompt) else trimmedPrompt
+        val assistantMessageId = stageTurn(trimmedPrompt, AiComposerMode.Visual, BotInteractionPhase.ToolPending)
 
         activeRequestContext = requestContext
         activeRequestJob?.cancel()
@@ -378,14 +358,16 @@ class AiViewModel(
             try {
                 // Mit Person geht nur die Szene mit; das Gesicht kommt serverseitig aus der freigegebenen Referenz.
                 val result = aiImageClient.generateVisual(
-                    prompt = if (personaAtSend == null) buildVisualPrompt(trimmedPrompt) else trimmedPrompt,
+                    prompt = visualPromptAtSend,
                     aiLevel = levelAtSend.rawValue,
                     personaId = personaAtSend?.id,
                 )
-                if (!isRequestContextActive(requestContext)) return@launch
+                if (!isRequestContextActive(requestContext)) { releaseStaleRequest(requestContext, assistantMessageId); return@launch }
 
                 AiConversationHistoryStore.updateRetentionDays(result.historyRetentionDays)
-                val savedResult = AiConversationHistoryStore.saveEntry(
+                val terminalPhase = resolveTerminalPhase(result.decision)
+                val savedResult = if (terminalPhase == BotInteractionPhase.Blocked || terminalPhase == BotInteractionPhase.Retryable) null
+                else AiConversationHistoryStore.saveEntry(
                     userKey = requestContext.userKeyAtSend,
                     source = AiConversationHistorySource.Bot,
                     sessionId = requestContext.sessionIdAtSend,
@@ -394,7 +376,7 @@ class AiViewModel(
                     imageBytes = result.imageBytes,
                     imageMimeType = result.mimeType,
                 )
-                savedResult?.let(::syncSavedEntryToRemote)
+                savedResult?.let { syncSavedEntryToRemote(it); transientTurn = null }
                 refreshSessionState(requestContext.sessionIdAtSend)
                 updateAssistantMessage(
                     messageId = assistantMessageId,
@@ -407,26 +389,19 @@ class AiViewModel(
                     it.copy(
                         usageSnapshot = result.usage,
                         lastDecision = result.decision,
-                        botPhase = resolveTerminalPhase(result.decision),
-                        draft = resolveTerminalPhase(result.decision).draftAfterResponse(it.draft, trimmedPrompt),
+                        botPhase = terminalPhase,
+                        draft = terminalPhase.draftAfterResponse(it.draft, trimmedPrompt),
                     )
                 }
             } catch (error: Throwable) {
-                if (error is CancellationException || !isRequestContextActive(requestContext)) {
+                if (error is CancellationException) {
                     clearActiveRequestIfNeeded(requestContext)
                     return@launch
                 }
+                if (!isRequestContextActive(requestContext)) { releaseStaleRequest(requestContext, assistantMessageId); return@launch }
 
                 val assistantText = userFacingErrorMessage(error)
                 val decision = decisionFor(error)
-                val savedResult = AiConversationHistoryStore.saveEntry(
-                    userKey = requestContext.userKeyAtSend,
-                    source = AiConversationHistorySource.Bot,
-                    sessionId = requestContext.sessionIdAtSend,
-                    prompt = trimmedPrompt,
-                    response = assistantText,
-                )
-                savedResult?.let(::syncSavedEntryToRemote)
                 refreshSessionState(requestContext.sessionIdAtSend)
                 updateAssistantMessage(
                     messageId = assistantMessageId,
@@ -451,15 +426,19 @@ class AiViewModel(
     }
 
     fun startNewConversation() {
+        if (_uiState.value.botPhase.isBusy) return
+        keepDraftBeforeLeaving()
         invalidateConversation(cancelActiveRequest = true)
         // Kein Verlauf voller leerer „Neuer Chat“-Einträge (Owner 04.12., wie iOS): ein nie benutzter Chat wird
         // wiederverwendet; neue bleiben lokal, bis die erste Nachricht gespeichert ist (das synchronisiert mit).
         val source = AiConversationHistorySource.Bot
         val newSession = AiConversationHistoryStore.sessionsFor(currentUserKey, source).firstOrNull {
             it.title == AiConversationHistorySession.DEFAULT_SESSION_TITLE &&
+                conversationDrafts[it.id] == null &&
                 AiConversationHistoryStore.entriesForSession(currentUserKey, source, it.id).isEmpty()
         } ?: AiConversationHistoryStore.createSession(userKey = currentUserKey, source = source)
         currentSessionId = newSession.id
+        loadConversationDraft(newSession.id)
         refreshSessionState(newSession.id)
         _uiState.update { currentState ->
             currentState.copy(
@@ -475,9 +454,11 @@ class AiViewModel(
         if (_uiState.value.botPhase.isBusy || _uiState.value.sessions.none { it.sessionId == sessionId }) return false
         if (AiConversationHistoryStore.sessionsFor(currentUserKey, AiConversationHistorySource.Bot).none { it.id == sessionId }) return false
         if (sessionId == currentSessionId) return true
+        keepDraftBeforeLeaving()
         invalidateConversation(cancelActiveRequest = true)
         currentSessionId = sessionId
         restoreHistory(sessionId)
+        loadConversationDraft(sessionId)
         return currentSessionId == sessionId
     }
 
@@ -512,6 +493,7 @@ class AiViewModel(
     fun deleteConversation(sessionId: String): Boolean {
         if (_uiState.value.botPhase.isBusy || _uiState.value.sessions.none { it.sessionId == sessionId }) return false
         val isActive = sessionId == currentSessionId
+        conversationDrafts.remove(sessionId)
         if (isActive) invalidateConversation(cancelActiveRequest = true)
         AiConversationHistoryStore.deleteSession(
             userKey = currentUserKey,
@@ -520,8 +502,11 @@ class AiViewModel(
         )
         deleteSessionFromRemote(sessionId)
         if (isActive) {
+            transientTurn = null
+            _uiState.update { it.copy(draft = "") }
             currentSessionId = null
             restoreHistory()
+            currentSessionId?.let(::loadConversationDraft)
         } else {
             refreshSessionState()
         }
@@ -532,6 +517,9 @@ class AiViewModel(
     fun deleteAllConversations(): Boolean {
         if (_uiState.value.botPhase.isBusy) return false
         invalidateConversation(cancelActiveRequest = true)
+        conversationDrafts.clear()
+        transientTurn = null
+        _uiState.update { it.copy(draft = "") }
         val source = AiConversationHistorySource.Bot
         AiConversationHistoryStore.sessionsFor(currentUserKey, source).forEach {
             AiConversationHistoryStore.deleteSession(userKey = currentUserKey, source = source, sessionId = it.id)
@@ -567,18 +555,7 @@ class AiViewModel(
         super.onCleared()
     }
 
-    private fun ensureCurrentSessionId(): String {
-        val session = AiConversationHistoryStore.ensureSession(
-            userKey = currentUserKey,
-            source = AiConversationHistorySource.Bot,
-            preferredSessionId = currentSessionId,
-        )
-        currentSessionId = session.id
-        refreshSessionState(session.id)
-        return session.id
-    }
-
-    private fun refreshSessionState(preferredSessionId: String? = currentSessionId) {
+    private fun refreshSessionState(preferredSessionId: String? = currentSessionId): String {
         val activeSession = AiConversationHistoryStore.ensureSession(
             userKey = currentUserKey,
             source = AiConversationHistorySource.Bot,
@@ -597,6 +574,7 @@ class AiViewModel(
                 activeSessionTitle = activeSnapshot?.title ?: activeSession.title,
             )
         }
+        return activeSession.id
     }
 
     private fun makeRequestContext(
@@ -609,6 +587,35 @@ class AiViewModel(
         sessionIdAtSend = sessionIdAtSend,
         aiLevelAtSend = levelAtSend,
     )
+
+    private fun stageTurn(prompt: String, mode: AiComposerMode, phase: BotInteractionPhase): String {
+        val previous = transientTurn
+        val same = previous?.takeIf { it.prompt == prompt && it.mode == mode }
+        val turn = com.nash.skyos.ui.model.GodaiTransientTurn(prompt, mode,
+            same?.user ?: AiMessage(role = AiMessageRole.User, text = prompt),
+            same?.assistant ?: AiMessage(role = AiMessageRole.Assistant, text = "", isStreaming = true))
+        transientTurn = turn
+        _uiState.update { state ->
+            state.copy(draft = "", botPhase = phase, errorMessage = null, lastDecision = null,
+                messages = state.messages.filter { previous?.contains(it.id) != true } + turn.user + turn.assistant)
+        }
+        return turn.assistant.id
+    }
+
+    private fun keepDraftBeforeLeaving() {
+        currentSessionId?.let { id ->
+            val state = _uiState.value
+            if (state.draft.isEmpty()) conversationDrafts.remove(id)
+            else conversationDrafts[id] = com.nash.skyos.ui.model.GodaiConversationDraft(state.draft, state.composerMode)
+        }
+        transientTurn = null
+    }
+
+    private fun loadConversationDraft(sessionId: String) {
+        val saved = conversationDrafts.remove(sessionId)
+        _uiState.update { it.copy(draft = saved?.text.orEmpty(), composerMode = saved?.mode ?: it.composerMode,
+            botPhase = if (saved?.text.isNullOrEmpty()) BotInteractionPhase.Idle else BotInteractionPhase.Typing) }
+    }
 
     private fun isRequestContextActive(context: InFlightRequestContext): Boolean =
         activeRequestContext == context &&
@@ -624,7 +631,8 @@ class AiViewModel(
         clearActiveRequestIfNeeded(context)
         _uiState.update { state ->
             state.copy(messages = state.messages.map { if (it.id == assistantMessageId) it.copy(isStreaming = false) else it },
-                botPhase = if (state.botPhase.isBusy) BotInteractionPhase.Idle else state.botPhase)
+                draft = state.draft.ifBlank { transientTurn?.prompt.orEmpty() },
+                botPhase = if (state.botPhase.isBusy) BotInteractionPhase.Retryable else state.botPhase)
         }
     }
 
@@ -699,6 +707,8 @@ class AiViewModel(
         }
 
         _uiState.update { currentState ->
+            val provisional = currentState.messages.filter { transientTurn?.contains(it.id) == true }
+            if (provisional.isNotEmpty()) return@update currentState.copy(messages = restoredMessages + provisional)
             currentState.copy(
                 messages = restoredMessages,
                 botPhase = if (restoredMessages.isEmpty() && currentState.draft.isNotBlank()) {
@@ -713,7 +723,7 @@ class AiViewModel(
     }
 
     private fun buildHistoryContext(): List<String> {
-        val relevantMessages = _uiState.value.messages.takeLast(12)
+        val relevantMessages = _uiState.value.messages.filter { transientTurn?.contains(it.id) != true }.takeLast(12)
 
         return relevantMessages.map { message ->
             val prefix = if (message.role == AiMessageRole.User) "Nutzer" else "Bot"
@@ -726,7 +736,7 @@ class AiViewModel(
             ?: user?.email?.takeIf { it.isNotBlank() }
     }
 
-    private fun hydrateRemoteHistoryIfNeeded(preferredSessionId: String?) {
+    private fun hydrateRemoteHistoryIfNeeded() {
         remoteHydrationJob?.cancel()
         val userId = currentUserId ?: return
         val userKey = currentUserKey
@@ -763,7 +773,8 @@ class AiViewModel(
                     sessions = snapshot.sessions,
                     entries = snapshot.entries,
                 )
-                restoreHistory(preferredSessionId)
+                if (_uiState.value.botPhase.isBusy) refreshSessionState(currentSessionId)
+                else restoreHistory(currentSessionId)
             }
         }
     }

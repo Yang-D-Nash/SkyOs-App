@@ -1,0 +1,11 @@
+/* Product views and enquiry preview */
+.product-view .angles button{
+ display:flex;align-items:center;gap:var(--sd-space-8);min-height:50px;
+ padding:5px 14px 5px 5px;border-radius:12px;font-size:var(--sd-size-label)
+}
+.product-view .angles img{width:42px;height:42px;object-fit:contain;background:#efefed;border-radius:7px}
+.product-view .angles{padding:10px;gap:10px}
+.product-view .zoom-tip{padding-inline:var(--sd-space-12)}
+.product-view .pair img{max-height:calc(100svh - 220px);object-fit:contain}
+.product-view form button{min-width:var(--sd-target);min-height:var(--sd-target)}
+@media(max-height:400px){.product-view .pair img{max-height:none}}

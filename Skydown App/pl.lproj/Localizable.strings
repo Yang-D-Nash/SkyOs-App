@@ -8,9 +8,14 @@
 "artist.catalog.result_summary" = "Filmy: %1$d · Utwory: %2$d";
 "artist.catalog.live" = "Transmisje";
 "offline.banner.title" = "Nieaktywny";
-"brand.system.name" = "Skydown";
-"brand.product.name" = "Skydown";
-"brand.music.name" = "ZweiZwei / 22";
+"brand.system.name" = "SKYDOWN";
+"brand.product.name" = "SKYDOWN";
+"brand.music.name" = "ZweiZwei";
+"home.public.development" = "Tworzenie aplikacji i Godai";
+"home.public.channels" = "Oficjalne kanały";
+"home.public.backstage" = "Za kamerą";
+"home.public.grading" = "Korekcja barw";
+"home.public.project_hint" = "Otwiera film i napisy końcowe na stronie.";
 "brand.merch.name" = "Skydown";
 "offline.banner.message" = "Brak polaczenia. Widzisz tresci z pamieci podrecznej i mozesz kontynuowac.";
 "settings.system_language" = "Jezyk systemu";
@@ -163,7 +168,7 @@
 "landing.video.detail" = "Otwarte materiały wideo.";
 "landing.merch.detail" = "Otwarty towar.";
 
-"home.hero.title" = "Skydown";
+"home.hero.title" = "SKYDOWN";
 "home.hero.live_count" = "%d/%d na żywo";
 "home.hero.detail" = "Otwórz muzykę, filmy lub towary.";
 
@@ -1672,7 +1677,7 @@
 "auth.register.ai_disclosure.title" = "Udostępnianie danych AI";
 "auth.register.ai_disclosure.body" = "Jeśli to włączysz, Skydown wysyła Twoje prompty AI, opcjonalne załączniki, niedawny kontekst rozmowy, identyfikator konta, metadane użycia i wyniki AI do zmieniających się dostawców AI przez bramkę AI Skydown (w tym Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu), aby Bot, Visuals i Agent mogły odpowiadać. AI pozostaje wyłączone, dopóki się nie zgodzisz, a później możesz je wyłączyć w Profilu lub Ustawieniach.";
 "auth.entry.subtitle.music.account" = "Zaloguj się, aby uzyskać dostęp do konta. Muzykę możesz też odkrywać jako gość.";
-"settings.legal.skydown_link_cta" = "Otwórz link Skydown";
+"settings.legal.skydown_link_cta" = "Witryna SKYDOWN";
 "ai.consent.hub_disclosure" = "Aby korzystać z Bota, Visuals lub Agenta, zezwól Skydown na wysyłanie Twoich promptów AI, opcjonalnych załączników, niedawnego kontekstu, ID konta, metadanych użycia i wyników AI do zmieniających się dostawców AI przez bramkę AI Skydown (w tym Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu). Nic nie jest wysyłane, dopóki na to nie zezwolisz.";
 "ai.consent.allow_button" = "Zezwól na udostępnianie danych AI";
 "ai.consent.enabled.toast" = "Udostępnianie danych AI włączone.";

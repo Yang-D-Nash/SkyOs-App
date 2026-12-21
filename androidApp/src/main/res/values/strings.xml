@@ -2,6 +2,11 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="home_public_profile">Profile &amp; qualifications</string>
     <string name="home_public_standard">SKYDOWN production standard</string>
+    <string name="home_public_development">App development &amp; Godai</string>
+    <string name="home_public_channels">Official channels</string>
+    <string name="home_public_backstage">Behind the camera</string>
+    <string name="home_public_grading">Color grading</string>
+    <string name="home_public_project_hint">Film and credits on the website</string>
     <string name="video_player_invalid_title">Video unavailable</string>
     <string name="video_player_invalid_body">This video link is unavailable. Go back and choose another video.</string>
     <string name="music_related_show_selected">Show selection</string>
@@ -33,16 +38,16 @@
     <string name="ai_prompt_too_long">Please shorten your request to at most 10,000 characters.</string>
     <string name="ai_response_stop">Stop response</string>
     <string name="ai_response_stopped">Response stopped</string>
-    <string name="app_name" translatable="false">Skydown</string>
+    <string name="app_name" translatable="false">SKYDOWN</string>
     <string name="attribution_core">Core app interactions</string>
     <string name="attribution_media">Media playback and video</string>
     <string name="attribution_auth">Authentication and sign-in</string>
     <string name="attribution_commerce">Store and checkout</string>
     <string name="attribution_ai">AI and automation tools</string>
-    <string name="brand_system_name">Skydown</string>
-    <string name="brand_product_name">Skydown</string>
-    <string name="brand_music_name">ZweiZwei / 22</string>
-    <string name="brand_merch_name">Skydown</string>
+    <string name="brand_system_name">SKYDOWN</string>
+    <string name="brand_product_name">SKYDOWN</string>
+    <string name="brand_music_name">ZweiZwei</string>
+    <string name="brand_merch_name">SKYDOWN</string>
 
     <string name="tabs_merch">Merch</string>
     <string name="tabs_music">Music</string>
@@ -147,7 +152,10 @@
     <string name="open_source_licenses_type">Licence: %1$s</string>
     <string name="open_source_licenses_show_text">Show licence text</string>
     <string name="open_source_licenses_hide_text">Hide licence text</string>
-    <string name="settings_legal_skydown_link_cta">Open Skydown link</string>
+    <string name="settings_legal_skydown_link_cta">Open the SKYDOWN website</string>
+    <string name="settings_legal_read_online">Read on the website</string>
+    <string name="settings_legal_online_support">Support website</string>
+    <string name="notification_app_update_generic">There’s an update in your app.</string>
     <string name="settings_legal_support_cta">Send support request</string>
     <string name="settings_legal_availability_note">All help and legal documents are available here in the app.</string>
     <string name="settings_legal_support_email_placeholder">Use the real public support address of your organization (not a sample domain).</string>
@@ -181,7 +189,7 @@
 
     <string name="auth_close">Close</string>
     <string name="auth_login_title">Sign in</string>
-    <string name="auth_login_welcome">Welcome to Skydown</string>
+    <string name="auth_login_welcome">Welcome to SKYDOWN</string>
     <string name="auth_login_subtitle">Sign in to access your account and creator tools.</string>
     <string name="auth_entry_subtitle_ai">Live now: reminders with push, saved tasks and notes. Next: longer-lived profile memory and smarter follow-up automations.</string>
     <string name="auth_entry_subtitle_merch">Track orders and delivery in one place when you are ready.</string>
@@ -352,7 +360,7 @@
     <string name="settings_membership_ops_rerun">Re-run similar experiment</string>
     <string name="settings_admin_headers_home_header_uploading">Home header is being applied.</string>
     <string name="settings_admin_headers_home_eyebrow">Home eyebrow</string>
-    <string name="settings_admin_headers_home_eyebrow_placeholder">e.g. Welcome to Skydown</string>
+    <string name="settings_admin_headers_home_eyebrow_placeholder">e.g. Welcome to SKYDOWN</string>
     <string name="settings_admin_headers_home_title">Home title</string>
     <string name="settings_admin_headers_home_title_placeholder">e.g. Your space for music, store, and visuals</string>
     <string name="settings_admin_headers_home_subtitle">Home subtitle</string>
@@ -496,7 +504,7 @@
     <string name="landing_eyebrow_music">Music</string>
     <string name="landing_eyebrow_video">Video</string>
     <string name="landing_eyebrow_store">Store</string>
-    <string name="home_hero_title">Skydown</string>
+    <string name="home_hero_title">SKYDOWN</string>
     <string name="home_hero_business_subtitle">Between the street and the horizon.</string>
     <string name="home_services_title">What we create for your project</string>
     <string name="project_draft_title">Prepare a project</string>
@@ -683,6 +691,8 @@
     <string name="order_message">Message</string>
     <string name="order_sum_title">Order total</string>
     <string name="order_subtotal">Subtotal</string>
+    <string name="shop_detail_price_shipping_checkout">Shipping is shown at checkout.</string>
+    <string name="shop_detail_return_to_piece">Back to your piece</string>
     <string name="order_shipping">Shipping</string>
     <string name="order_tax_included">incl. VAT</string>
     <string name="order_line_tax">EUR %1$s at %2$s%%</string>
@@ -2358,7 +2368,7 @@ Message:
     <string name="spotify_error_api_with_code_payload">Spotify API error %1$d: %2$s</string>
     <string name="home_error_unknown_viewmodel_class">Unknown ViewModel class: %1$s</string>
     <string name="notification_channel_productivity_name" translatable="true">Reminders &amp; productivity</string>
-    <string name="notification_channel_productivity_description" translatable="true">Time-based reminders you create in Skydown Home.</string>
+    <string name="notification_channel_productivity_description" translatable="true">Time-based reminders you create in SKYDOWN Home.</string>
     <string name="notification_productivity_reminder_title" translatable="true">Reminder</string>
     <string name="home_task_due_sublabel" translatable="true">Due (optional)</string>
     <string name="home_task_clear_due" translatable="true">Clear</string>
@@ -2500,6 +2510,10 @@ Message:
     <string name="chat_composer_message">Message</string>
     <string name="chat_composer_send">Send message</string>
     <string name="chat_composer_sending">Sending</string>
+    <string name="chat_composer_unconfirmed">Delivery not confirmed</string>
+    <string name="chat_composer_retry_delivery">Retry delivery</string>
+    <string name="chat_composer_invalid_message">Check the message length and remove unsupported characters.</string>
+    <string name="ai_request_still_waiting">Godai is still waiting for the result. You can stop; the request won\'t be sent again automatically.</string>
     <string name="chat_composer_too_long">Maximum 2,000 characters. Shorten the message before sending.</string>
     <string name="chat_composer_sending_help">Sending… If sending fails, your draft is kept.</string>
     <string name="chat_composer_busy_help">Please wait… You can keep editing.</string>
@@ -3336,10 +3350,10 @@ Message:
     <string name="settings_user_delete_account_not_deployed">Server function not available. Deploy ownerDeleteUserAccount first.</string>
     <string name="studio_video_preview">Music videos and live productions</string>
     <string name="studio_studio_preview">Recording and post-production</string>
-    <string name="studio_development_preview">Skydown x 22</string>
+    <string name="studio_development_preview">SKYDOWN</string>
     <string name="studio_merch_preview">SKYDOWN collections</string>
     <string name="studio_video_detail">We sync performances to the audio master. For live films, we cut between stage and audience cameras in a multicam edit.</string>
     <string name="studio_studio_detail">We plan arrangements and vocal tracks before recording. During mixing, we balance the voice against the instrumental.</string>
-    <string name="studio_development_detail">Skydown x 22 connects films, music and the shop. The app uses SwiftUI on iOS and Jetpack Compose on Android. Godai handles text and image requests.</string>
+    <string name="studio_development_detail">SKYDOWN connects films, music and the shop. The app uses SwiftUI on iOS and Jetpack Compose on Android. Godai handles text and image requests.</string>
     <string name="studio_merch_detail">SKYDOWN designs the artwork for each collection. The shop lists available items, colours and sizes.</string>
 </resources>

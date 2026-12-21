@@ -1,0 +1,40 @@
+#!/usr/bin/env node
+// Static source evidence only, not behavioral, payment, or device acceptance.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+const ios = 'Skydown App/';
+const android = 'androidApp/src/main/java/com/nash/skyos/ui/';
+const catalog = read('functions/src/requests/production-packages.json');
+assert.equal(read(ios + 'Models/ProductionCalculator/production-packages.json'), catalog);
+assert.equal(read('androidApp/src/main/assets/production-packages.json'), catalog);
+const packages = JSON.parse(catalog).bereiche.flatMap(group => group.pakete);
+assert.equal(packages.length, 15);
+assert(packages.every(pack => pack.preis === null ? !pack.ab && !pack.steuer :
+  pack.preis > 0 && ['brutto', 'netto · B2B'].includes(pack.steuer)));
+
+const swiftInquiry = read(ios + 'Views/ProductionCalculator/ProductionPackageView.swift');
+const androidInquiry = read(android + 'screen/ProductionPackageSheet.kt');
+assert(swiftInquiry.includes('if draftPackageID != package.id { resetSelection() }') &&
+  swiftInquiry.includes('replacementPackage = package') &&
+  swiftInquiry.includes('store.submit(package: selected.id, version: catalog.stand, fields: values)'));
+assert(androidInquiry.includes('if (draftPackageId != pack.id) {') &&
+  androidInquiry.includes('replacement = pack') &&
+  androidInquiry.includes('state.send(chosen.id, catalog.version, values)'));
+assert(androidInquiry.includes('returnToOverview() { selectedId = null; review = false }') &&
+  swiftInquiry.includes('role: .muted) { selected = nil }'));
+
+const swiftShop = read(ios + 'Views/Shop/ShopView.swift');
+const swiftDetail = read(ios + 'Views/Cart/SubView/MerchandiseDetailView.swift');
+const androidShop = read(android + 'screen/ShopScreen.kt');
+const androidBar = read(android + 'component/MerchDetailPurchaseBar.kt');
+assert(swiftShop.includes('requestedSession == authManager.currentSessionIdentity') &&
+  swiftShop.includes('shop.detail.return_to_piece') &&
+  swiftDetail.includes('MerchProductOptions.retained(restoredChoice.color, in: availableColors)'));
+assert(androidShop.includes('choice.sessionGeneration == AppSessionStore.sessionGeneration.value') &&
+  androidShop.includes('shop.detail.return_to_piece') &&
+  androidShop.includes('MerchProductOptions.retained(restoredChoice.color, colorOptions)'));
+assert(swiftDetail.includes('orders.meta.subtotal') && swiftDetail.includes('shop.detail.price.shipping_checkout'));
+assert(androidBar.includes('R.string.order_subtotal') && androidBar.includes('R.string.shop_detail_price_shipping_checkout'));
+console.log('SKYDOWN commerce: 15 consistent packages, same-package draft return, session-scoped variant return and subtotal copy.');

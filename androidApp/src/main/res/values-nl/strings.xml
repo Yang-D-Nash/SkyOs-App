@@ -7,10 +7,15 @@
     <string name="attribution_auth">Authenticatie en inloggen</string>
     <string name="attribution_commerce">Winkel en checkout</string>
     <string name="attribution_ai">AI- en automatiseringstools</string>
-    <string name="brand_system_name">Skydown</string>
-    <string name="brand_product_name">Skydown</string>
-    <string name="brand_music_name">ZweiZwei / 22</string>
-    <string name="brand_merch_name">Skydown</string>
+    <string name="brand_system_name">SKYDOWN</string>
+    <string name="brand_product_name">SKYDOWN</string>
+    <string name="brand_music_name">ZweiZwei</string>
+    <string name="home_public_development">Appontwikkeling en Godai</string>
+    <string name="home_public_channels">Officiële kanalen</string>
+    <string name="home_public_backstage">Achter de camera</string>
+    <string name="home_public_grading">Kleurcorrectie</string>
+    <string name="home_public_project_hint">Opent de film en credits op de website.</string>
+    <string name="brand_merch_name">SKYDOWN</string>
 
     <string name="tabs_merch">Merch</string>
     <string name="tabs_music">Muziek</string>
@@ -144,7 +149,7 @@
 
     <string name="auth_close">Sluiten</string>
     <string name="auth_login_title">Inloggen</string>
-    <string name="auth_login_welcome">Welkom bij Skydown</string>
+    <string name="auth_login_welcome">Welkom bij SKYDOWN</string>
     <string name="auth_login_subtitle">Log in om toegang te krijgen tot je account en creatortools.</string>
     <string name="auth_entry_subtitle_ai">Nu live: herinneringen met push, opgeslagen taken en notities. Straks: langer bewaard profielgeheugen en slimmere vervolgautomatiseringen.</string>
     <string name="auth_entry_subtitle_merch">Volg bestellingen en bezorging op één plek wanneer je er klaar voor bent.</string>
@@ -306,7 +311,7 @@
     <string name="settings_membership_ops_rerun">Soortgelijk experiment opnieuw uitvoeren</string>
     <string name="settings_admin_headers_home_header_uploading">De Home-header wordt toegepast.</string>
     <string name="settings_admin_headers_home_eyebrow">Home-eyebrow</string>
-    <string name="settings_admin_headers_home_eyebrow_placeholder">bijv. Welkom bij Skydown</string>
+    <string name="settings_admin_headers_home_eyebrow_placeholder">bijv. Welkom bij SKYDOWN</string>
     <string name="settings_admin_headers_home_title">Home-titel</string>
     <string name="settings_admin_headers_home_title_placeholder">bijv. Jouw plek voor muziek, shop en visuals</string>
     <string name="settings_admin_headers_home_subtitle">Home-ondertitel</string>
@@ -438,7 +443,7 @@
     <string name="landing_eyebrow_music">Muziek</string>
     <string name="landing_eyebrow_video">Video</string>
     <string name="landing_eyebrow_store">Store</string>
-    <string name="home_hero_title">Skydown</string>
+    <string name="home_hero_title">SKYDOWN</string>
     <string name="home_hero_live_count">%1$d/%2$d live</string>
     <string name="home_hero_detail">Open music, videos or merch.</string>
     <string name="home_productivity_today">Vandaag</string>
@@ -2015,7 +2020,7 @@ Bericht:
     <string name="spotify_error_api_with_code_payload">Spotify API-fout %1$d: %2$s</string>
     <string name="home_error_unknown_viewmodel_class">Onbekende ViewModel-klasse: %1$s</string>
     <string name="notification_channel_productivity_name" translatable="true">Herinneringen &amp; productiviteit</string>
-    <string name="notification_channel_productivity_description" translatable="true">Tijdgebonden herinneringen die je in Skydown Home aanmaakt.</string>
+    <string name="notification_channel_productivity_description" translatable="true">Tijdgebonden herinneringen die je in SKYDOWN Home aanmaakt.</string>
     <string name="notification_productivity_reminder_title" translatable="true">Herinnering</string>
     <string name="home_task_due_sublabel" translatable="true">Vervaldatum (optioneel)</string>
     <string name="home_task_clear_due" translatable="true">Wissen</string>
@@ -2300,7 +2305,10 @@ Bericht:
     <string name="shop_error_title">Probleem met winkelverbinding</string>
     <string name="shop_error_action_retry">Vernieuwen</string>
     <string name="shop_error_tag_retry">OPNIEUW</string>
-    <string name="settings_legal_skydown_link_cta">Skydown-link openen</string>
+    <string name="settings_legal_skydown_link_cta">Open de SKYDOWN-website</string>
+    <string name="settings_legal_read_online">Lees op de website</string>
+    <string name="settings_legal_online_support">Ondersteuning op de website</string>
+    <string name="notification_app_update_generic">Er is nieuws in je app.</string>
     <string name="auth_validation_email_required">Voer je e-mailadres in om door te gaan.</string>
     <string name="auth_validation_email_invalid">Gebruik een geldig e-mailadres.</string>
     <string name="auth_validation_password_required">Voer je wachtwoord in.</string>

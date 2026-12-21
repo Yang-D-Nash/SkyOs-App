@@ -1,18 +1,18 @@
 <p align="center">
-  <img src="docs/assets/skyos-logo-original.png" alt="22kydwn Logo" width="280" />
+  <img src="docs/assets/skyos-logo-original.png" alt="SKYDOWN" width="280" />
 </p>
 
-<h1 align="center">Skydown</h1>
+<h1 align="center">SKYDOWN</h1>
 
 <p align="center">
   Eine native Creator-App für KI, Produktivität, kuratierte Medien und Commerce.
 </p>
 
 <p align="center">
-  <a href="https://apps.apple.com/de/app/skydown-x-22/id6761268946">App Store</a> ·
-  <a href="https://skydown-a6add.web.app">Website</a> ·
-  <a href="https://skydown-a6add.web.app/support">Support</a> ·
-  <a href="https://skydown-a6add.web.app/privacy">Datenschutz</a>
+  <a href="https://apps.apple.com/de/app/skydown/id6761268946">App Store</a> ·
+  <a href="https://www.skydown.de/">Website</a> ·
+  <a href="https://www.skydown.de/support">Support</a> ·
+  <a href="https://www.skydown.de/privacy">Datenschutz</a>
 </p>
 
 ## Das Produkt
@@ -46,6 +46,7 @@ nachvollziehbaren Aktionen und direkt erreichbaren Support- und Rechtsinformatio
 ## Aktueller Entwicklungsstand
 
 Der [Projektstand](docs/README.md) verbindet App, Website, Backend und offene Freigaben.
+Die [SKYDOWN-Matrix](docs/skydown-platform-sync.md) dokumentiert den lokalen Abgleich und die Gerätefälle.
 Die KI-Funktionen laufen über ein eigenes Gateway ([`ops/ai-gateway/`](ops/ai-gateway/README.md)).
 
 Die Projektdateien setzen auf beiden Plattformen **1.1.0 (10062)**. Der separate [Apple-Kandidat 1.1.1 (10063)](docs/release/store-build-admission.md) ist kein neuer Standardwert.
@@ -53,12 +54,11 @@ Das ist keine Aussage über den aktuell öffentlich erhältlichen Storebuild: Di
 wurden für diesen Dokumentationsstand nicht erneut geprüft. Git-Sicherung, Installation,
 Serverbereitstellung und Storeveröffentlichung sind getrennte Freigaben.
 
-Die Skydown-Welt verbindet einen kürzeren filmischen Einstieg mit Musik, Künstlern, Video,
-Studio, eigenem Merch-Shop, Chat und KI. Die jüngsten lokalen Verbesserungen betreffen den
-chatfokussierten KI-Bereich, die vereinfachten Einstellungen, den sichtbaren Studioeinstieg
-und die Originalfoto-Ansicht mit 1- bis 4-fachem Zoom. Eine echte 3D-Produktansicht und
-Gruppenchats sind damit nicht implementiert. Der Katalog ist datengetrieben; eine feste
-Artist-Anzahl in dieser Datei wäre keine verlässliche Bestandsliste.
+Die App verbindet ZweiZwei, Künstlerprofile, Filme, Studio, Merch, Chat und Godai.
+Der lokale Filmstreifen führt zu den Projektseiten; Track, Videoauswahl und Filter
+bleiben beim Rückweg erhalten. Leistungen und Merch trennen Orientierungs-, Artikel-
+und Checkoutpreise. Chat und Godai unterscheiden Entwurf, unbestätigten Versuch
+und bestätigten Verlauf. Diese Änderungen sind noch kein veröffentlichter Kandidat.
 
 Die fachlichen Abläufe werden für SwiftUI und Compose gemeinsam spezifiziert und nativ
 umgesetzt. Eine vollständige visuelle oder funktionale 1:1-Abnahme wird nicht behauptet.

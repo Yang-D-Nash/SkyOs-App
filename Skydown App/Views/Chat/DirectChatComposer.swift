@@ -15,18 +15,33 @@ struct DirectChatComposer: View {
     @Binding var draft: String
     let busy: Bool
     let sending: Bool
+    var unconfirmedText: String? = nil
+    var onRetry: () -> Void = {}
     let onSend: () -> Void
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var focused: Bool
     private var remaining: Int { DirectChatComposerTokens.maxUnits - draft.utf16.count }
-    private var canSend: Bool { !busy && !sending && remaining >= 0 && !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    private var canSend: Bool { !busy && !sending && unconfirmedText == nil && remaining >= 0 && !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     var body: some View {
         let material = SkydownBrandActionMaterial(accent: AppColors.accent(for: scheme),
             base: AppColors.secondaryBackground(for: scheme), colorScheme: scheme)
         let fieldShape = RoundedRectangle(cornerRadius: DirectChatComposerTokens.capsuleRadius, style: .continuous)
         VStack(alignment: .leading, spacing: 6) {
+            if let unconfirmedText, !sending {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(AppLocalized.text("chat.composer.unconfirmed", fallback: "Delivery not confirmed"))
+                        .font(.subheadline.weight(.semibold))
+                    Text(unconfirmedText).font(.caption).lineLimit(2)
+                    Button(AppLocalized.text("chat.composer.retry_delivery", fallback: "Retry delivery"),
+                           systemImage: "arrow.clockwise", action: onRetry)
+                        .frame(minHeight: DirectChatComposerTokens.hitSize)
+                        .disabled(busy)
+                        .accessibilityIdentifier("chat.message.retry")
+                }
+                .padding(.horizontal, 12)
+            }
             HStack(alignment: .bottom, spacing: 4) {
                 TextField(AppLocalized.text("chat.composer.message", fallback: "Message"), text: $draft, axis: .vertical)
                     .font(AppTypography.body).foregroundStyle(AppColors.text(for: scheme))

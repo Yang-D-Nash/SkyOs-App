@@ -98,9 +98,15 @@ struct DirectChatConversationView: View {
         .modifier(DirectChatMessageSearch(messages: scopedMessages, enabled: isSelected && chat.status == "active", scroll: scroll, selectedID: $selectedSearchID))
         .safeAreaInset(edge: .bottom) {
             if chat.status == "active" && store.profile?.disabled != true {
-                DirectChatComposer(draft: draftBinding, busy: store.busy || !isSelected, sending: store.sending && isSelected) {
+                let pending = store.unconfirmedText(chatID: chat.id)
+                DirectChatComposer(draft: draftBinding, busy: store.busy || !isSelected,
+                    sending: store.sendingChatID == chat.id,
+                    unconfirmedText: pending, onRetry: {
+                        guard let pending else { return }
+                        Task { await store.send(chat: chat, text: pending) }
+                    }) {
                     let text = draft
-                    Task { if await store.send(chat: chat, text: text) { store.clearDraft(chatID: original.id, ifMatching: text) } }
+                    Task { await store.send(chat: chat, text: text) }
                 }
             }
         }

@@ -1,0 +1,4 @@
+.studio-site .mail-review{border-block:1px solid var(--sd-rule);margin:16px 0}
+.studio-site .mail-review summary{padding:13px 0;color:#d4e5f1;font-size:var(--sd-size-meta);cursor:pointer}
+.studio-site .mail-review p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;color:#e3e7ec;margin:0 0 16px;font-size:var(--sd-size-small)}
+.studio-site .brief .brief-hint,.studio-site #booking-editor .booking-hint{margin:0 0 16px;font-size:.87rem;line-height:1.55;color:#c1cbd4}

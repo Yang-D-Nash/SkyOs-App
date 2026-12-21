@@ -29,6 +29,10 @@
 "chat.composer.message" = "Message";
 "chat.composer.send" = "Send message";
 "chat.composer.sending" = "Sending";
+"chat.composer.unconfirmed" = "Delivery not confirmed";
+"chat.composer.retry_delivery" = "Retry delivery";
+"chat.composer.invalid_message" = "Check the message length and remove unsupported characters.";
+"ai.request.still_waiting" = "Godai is still waiting for the result. You can stop; the request won't be sent again automatically.";
 "chat.composer.too_long" = "Maximum 2,000 characters. Shorten the message before sending.";
 "ai.history.retry" = "Try again";
 "home.horizon.statement" = "When the sky falls,\na different horizon begins.";
@@ -124,9 +128,9 @@
 "agent.queue.toast.queued" = "Saved offline. Sending automatically once you are online.";
 "agent.queue.toast.sent" = "Queued request sent successfully.";
 "agent.automation.triggered" = "n8n workflow started.";
-"brand.system.name" = "Skydown";
-"brand.product.name" = "Skydown";
-"brand.music.name" = "ZweiZwei / 22";
+"brand.system.name" = "SKYDOWN";
+"brand.product.name" = "SKYDOWN";
+"brand.music.name" = "ZweiZwei";
 "brand.merch.name" = "Skydown";
 "auth.login.welcome" = "Welcome to Skydown";
 "auth.login.subtitle" = "Sign in to access your account and creator tools.";
@@ -257,7 +261,7 @@
 "open_source_licenses.hide_text" = "Hide licence text";
 "open_source_licenses.expanded" = "Expanded";
 "open_source_licenses.collapsed" = "Collapsed";
-"settings.legal.skydown_link_cta" = "Open Skydown link";
+"settings.legal.skydown_link_cta" = "SKYDOWN website";
 "policy.title.agb" = "Terms & Conditions (AGB)";
 "policy.title.privacy" = "Privacy policy";
 "policy.title.termsOfService" = "Terms of use";
@@ -636,7 +640,7 @@
 "landing.video.detail" = "Open videos.";
 "landing.merch.detail" = "Open merch.";
 
-"home.hero.title" = "Skydown";
+"home.hero.title" = "SKYDOWN";
 "home.hero.business.subtitle" = "Between the street and the horizon.";
 "project.draft.title" = "Prepare a project";
 "project.draft.field_count" = "%d of %d text units";
@@ -1590,6 +1594,8 @@
 "orders.meta.color_format" = "Color: %@";
 "orders.meta.order_summary" = "Order total";
 "orders.meta.subtotal" = "Subtotal";
+"shop.detail.price.shipping_checkout" = "Shipping is shown at checkout.";
+"shop.detail.return_to_piece" = "Back to your piece";
 "orders.meta.shipping" = "Shipping";
 "orders.meta.tax_included" = "VAT incl.";
 "orders.meta.tax_detail" = "EUR %.2f at %.1f%%";
@@ -1684,13 +1690,18 @@
 "home.story.source" = "Source: WMO · Mirages (English)";
 "home.chapter.video.preview" = "Music videos and live productions";
 "home.chapter.studio.preview" = "Recording and post-production";
-"home.chapter.development.preview" = "Skydown x 22";
+"home.chapter.development.preview" = "SKYDOWN";
 "home.public.profile" = "Profile & qualifications";
 "home.public.standard" = "SKYDOWN production standard";
+"home.public.development" = "App development & Godai";
+"home.public.channels" = "Official channels";
+"home.public.backstage" = "Behind the camera";
+"home.public.grading" = "Color grading";
+"home.public.project_hint" = "Opens the film and credits on the website.";
 "home.chapter.merch.preview" = "SKYDOWN collections";
 "home.chapter.video.detail" = "We sync performances to the audio master. For live films, we cut between stage and audience cameras in a multicam edit.";
 "home.chapter.studio.detail" = "We plan arrangements and vocal tracks before recording. During mixing, we balance the voice against the instrumental.";
-"home.chapter.development.detail" = "Skydown x 22 connects films, music and the shop. The app uses SwiftUI on iOS and Jetpack Compose on Android. Godai handles text and image requests.";
+"home.chapter.development.detail" = "SKYDOWN connects films, music and the shop. The app uses SwiftUI on iOS and Jetpack Compose on Android. Godai handles text and image requests.";
 "home.chapter.merch.detail" = "SKYDOWN designs the artwork for each collection. The shop lists available items, colours and sizes.";
 "home.chapter.expanded" = "Expanded";
 "home.chapter.collapsed" = "Collapsed";

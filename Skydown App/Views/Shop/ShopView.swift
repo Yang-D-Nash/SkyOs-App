@@ -29,6 +29,8 @@ struct ShopView: View {
     @State private var piecePage = 0
     @State private var pieceSearch = ""
     @State private var hasCartAcknowledgement = false
+    @State private var cartReturnChoice: MerchDetailChoice?
+    @State private var pendingDetailCartSession: UUID?
     @Environment(\.colorScheme) private var colorScheme
 
     init(
@@ -58,6 +60,12 @@ struct ShopView: View {
 
     private var isAdmin: Bool {
         authManager.userSession?.isPlatformOwner == true
+    }
+
+    private var cartReturnItem: MerchandiseItem? {
+        guard let choice = cartReturnChoice, choice.session == authManager.currentSessionIdentity else { return nil }
+        let matches = viewModel.merchandiseItems.filter { $0.id == choice.productID }
+        return matches.count == 1 ? matches.first : nil
     }
 
     private var merchCollabLanes: [MerchandiseCollabLane] {
@@ -182,6 +190,14 @@ struct ShopView: View {
                                         secondaryActionTitle: "Ausblenden", secondaryAction: { hasCartAcknowledgement = false },
                                         tone: .success
                                     )
+                                }
+                                if let cartReturnItem {
+                                    SkydownBrandActionButton(
+                                        title: AppLocalized.text("shop.detail.return_to_piece", fallback: "Back to your piece"),
+                                        systemImage: "chevron.backward", accent: AppColors.accent(for: colorScheme),
+                                        colorScheme: colorScheme, role: .muted
+                                    ) { selectedItem = cartReturnItem }
+                                    .accessibilityIdentifier("shop.detail.return_to_piece")
                                 }
                                 if let errorMessage = viewModel.errorMessage {
                                     SkydownStatePanel(
@@ -345,18 +361,27 @@ struct ShopView: View {
                 }
                 .onChange(of: selectedCollabLaneID) { _, _ in piecePage = 0 }
                 .onChange(of: pieceSearch) { _, _ in piecePage = 0 }
-                .onChange(of: viewModel.merchandiseItems.map(\.id)) { _, _ in piecePage = 0 }
-                .onChange(of: authManager.currentSessionIdentity) { _, _ in hasCartAcknowledgement = false }
+                .onChange(of: authManager.currentSessionIdentity) { _, _ in
+                    hasCartAcknowledgement = false
+                    cartReturnChoice = nil
+                    pendingDetailCartSession = nil
+                }
                 .sheet(item: $selectedItem, onDismiss: {
-                    guard productHeroSourceID != nil else { return }
-                    SkydownHeroFeedback.dock()
+                    if productHeroSourceID != nil { SkydownHeroFeedback.dock() }
                     productHeroSourceID = nil
+                    let requestedSession = pendingDetailCartSession
+                    pendingDetailCartSession = nil
+                    if requestedSession == authManager.currentSessionIdentity { onOpenCart() }
                 }) { item in
                     NavigationStack {
                         ShopProductDetailDestination(
                             selectedItem: item,
                             viewModel: viewModel,
-                            onOpenCart: onOpenCart,
+                            restoredChoice: cartReturnChoice,
+                            onOpenCart: { choice in
+                                cartReturnChoice = choice
+                                pendingDetailCartSession = choice.session
+                            },
                             onAddedToCart: { hasCartAcknowledgement = true }
                         )
                             .background(AppColors.primaryBackground(for: colorScheme))

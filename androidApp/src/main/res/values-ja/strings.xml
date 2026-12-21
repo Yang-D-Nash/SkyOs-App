@@ -7,10 +7,15 @@
     <string name="attribution_auth">認証とサインイン</string>
     <string name="attribution_commerce">ストアとチェックアウト</string>
     <string name="attribution_ai">AIと自動化ツール</string>
-    <string name="brand_system_name">Skydown</string>
-    <string name="brand_product_name">Skydown</string>
-    <string name="brand_music_name">ZweiZwei / 22</string>
-    <string name="brand_merch_name">Skydown</string>
+    <string name="brand_system_name">SKYDOWN</string>
+    <string name="brand_product_name">SKYDOWN</string>
+    <string name="brand_music_name">ZweiZwei</string>
+    <string name="home_public_development">アプリ開発とGodai</string>
+    <string name="home_public_channels">公式チャンネル</string>
+    <string name="home_public_backstage">撮影の舞台裏</string>
+    <string name="home_public_grading">カラーグレーディング</string>
+    <string name="home_public_project_hint">ウェブサイトで映像とクレジットを開きます。</string>
+    <string name="brand_merch_name">SKYDOWN</string>
 
     <string name="tabs_merch">マーチ</string>
     <string name="tabs_music">ミュージック</string>
@@ -144,7 +149,7 @@
 
     <string name="auth_close">閉じる</string>
     <string name="auth_login_title">サインイン</string>
-    <string name="auth_login_welcome">Skydownへようこそ</string>
+    <string name="auth_login_welcome">SKYDOWNへようこそ</string>
     <string name="auth_login_subtitle">サインインして、アカウントとクリエイターツールにアクセスしましょう。</string>
     <string name="auth_entry_subtitle_ai">現在利用可能：プッシュ付きリマインダー、保存済みのタスクとメモ。次の予定：より長く保持されるプロフィールメモリーと、より賢いフォローアップの自動化。</string>
     <string name="auth_entry_subtitle_merch">準備ができたら、注文と配送を一か所で確認できます。</string>
@@ -306,7 +311,7 @@
     <string name="settings_membership_ops_rerun">類似の実験を再実行</string>
     <string name="settings_admin_headers_home_header_uploading">ホームのヘッダーを適用中です。</string>
     <string name="settings_admin_headers_home_eyebrow">ホームのアイブロウ</string>
-    <string name="settings_admin_headers_home_eyebrow_placeholder">例：Skydownへようこそ</string>
+    <string name="settings_admin_headers_home_eyebrow_placeholder">例：SKYDOWNへようこそ</string>
     <string name="settings_admin_headers_home_title">ホームのタイトル</string>
     <string name="settings_admin_headers_home_title_placeholder">例：音楽、ストア、ビジュアルのためのあなたのスペース</string>
     <string name="settings_admin_headers_home_subtitle">ホームのサブタイトル</string>
@@ -438,7 +443,7 @@
     <string name="landing_eyebrow_music">ミュージック</string>
     <string name="landing_eyebrow_video">動画</string>
     <string name="landing_eyebrow_store">ストア</string>
-    <string name="home_hero_title">Skydown</string>
+    <string name="home_hero_title">SKYDOWN</string>
     <string name="home_hero_live_count">%1$d/%2$d ライブ</string>
     <string name="home_hero_detail">Open music, videos or merch.</string>
     <string name="home_productivity_today">今日</string>
@@ -2014,7 +2019,7 @@ WhatsApp: %3$s
     <string name="spotify_error_api_with_code_payload">Spotify APIエラー %1$d：%2$s</string>
     <string name="home_error_unknown_viewmodel_class">不明なViewModelクラス：%1$s</string>
     <string name="notification_channel_productivity_name" translatable="true">リマインダーとプロダクティビティ</string>
-    <string name="notification_channel_productivity_description" translatable="true">Skydownホームで作成した、時刻指定のリマインダー。</string>
+    <string name="notification_channel_productivity_description" translatable="true">SKYDOWNホームで作成した、時刻指定のリマインダー。</string>
     <string name="notification_productivity_reminder_title" translatable="true">リマインダー</string>
     <string name="home_task_due_sublabel" translatable="true">期限（任意）</string>
     <string name="home_task_clear_due" translatable="true">クリア</string>
@@ -2299,7 +2304,10 @@ WhatsApp: %3$s
     <string name="shop_error_title">ストア接続の問題</string>
     <string name="shop_error_action_retry">更新</string>
     <string name="shop_error_tag_retry">再試行</string>
-    <string name="settings_legal_skydown_link_cta">Skydownのリンクを開く</string>
+    <string name="settings_legal_skydown_link_cta">SKYDOWNのウェブサイトを開く</string>
+    <string name="settings_legal_read_online">ウェブサイトで読む</string>
+    <string name="settings_legal_online_support">ウェブサイトのサポート</string>
+    <string name="notification_app_update_generic">アプリに新着情報があります。</string>
     <string name="auth_validation_email_required">続けるには、メールアドレスを入力してください。</string>
     <string name="auth_validation_email_invalid">有効なメールアドレスを使用してください。</string>
     <string name="auth_validation_password_required">パスワードを入力してください。</string>

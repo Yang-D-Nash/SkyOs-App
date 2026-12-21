@@ -52,7 +52,7 @@ assert(read(ios + 'Services/Chat/FirebaseDirectChatService.swift').includes('acc
     'iOS chat callable must reject responses from an older A session');
 assert(read(android + 'data/repository/FirebaseDirectChatRepository.kt').includes('epoch.accepts(uid, captured)'),
     'Android chat callable must reject responses from an older A session');
-assert(chatStore.includes('service.setAccountChangeHandler') && chatStore.includes('drafts = [:]'),
+assert(chatStore.includes('service.setAccountChangeHandler') && chatStore.includes('outgoing = .init()'),
     'Retained iOS stores must clear private drafts on auth lifecycle changes');
 const chatModel = read(android + 'ui/viewmodel/DirectChatViewModel.kt');
 assert(chatModel.includes('repository.observeAccountChanges') && chatModel.includes('mutable.value = DirectChatState(sessionRevision') &&

@@ -29,6 +29,10 @@
 "chat.composer.message" = "Nachricht";
 "chat.composer.send" = "Nachricht senden";
 "chat.composer.sending" = "Wird gesendet";
+"chat.composer.unconfirmed" = "Zustellung nicht bestätigt";
+"chat.composer.retry_delivery" = "Zustellung erneut versuchen";
+"chat.composer.invalid_message" = "Prüfe die Nachrichtenlänge und entferne nicht unterstützte Zeichen.";
+"ai.request.still_waiting" = "Godai wartet noch auf das Ergebnis. Du kannst stoppen. Die Anfrage wird nicht automatisch erneut gesendet.";
 "chat.composer.too_long" = "Maximal 2.000 Zeichen. Kürze die Nachricht vor dem Senden.";
 "ai.history.retry" = "Erneut versuchen";
 "home.horizon.statement" = "Wenn der Himmel fällt,\nbeginnt ein anderer Horizont.";
@@ -83,9 +87,9 @@
 "ai.welcome.video.prompt" = "Hilf mir, eine Videoidee mit starkem Einstieg zu entwickeln. Frage zuerst nach Format, Thema und Zielgruppe.";
 "ai.prompt.too_long" = "Bitte kürze deine Anfrage auf höchstens 10.000 Zeichen.";
 "ai.response.stopped" = "Antwort gestoppt";
-"brand.system.name" = "Skydown";
-"brand.product.name" = "Skydown";
-"brand.music.name" = "ZweiZwei / 22";
+"brand.system.name" = "SKYDOWN";
+"brand.product.name" = "SKYDOWN";
+"brand.music.name" = "ZweiZwei";
 "brand.merch.name" = "Skydown";
 "offline.banner.message" = "Keine Verbindung. Du siehst zwischengespeicherte Inhalte und kannst weiternavigieren.";
 "settings.system_language" = "Systemsprache";
@@ -257,7 +261,7 @@
 "open_source_licenses.hide_text" = "Lizenztext ausblenden";
 "open_source_licenses.expanded" = "Ausgeklappt";
 "open_source_licenses.collapsed" = "Eingeklappt";
-"settings.legal.skydown_link_cta" = "Skydown-Link öffnen";
+"settings.legal.skydown_link_cta" = "SKYDOWN-Website";
 "policy.title.agb" = "AGB (Allgemeine Geschäftsbedingungen)";
 "policy.title.privacy" = "Datenschutzerklärung";
 "policy.title.termsOfService" = "Nutzungsbedingungen";
@@ -636,7 +640,7 @@
 "landing.video.detail" = "Videos öffnen.";
 "landing.merch.detail" = "Merch öffnen.";
 
-"home.hero.title" = "Skydown";
+"home.hero.title" = "SKYDOWN";
 "home.hero.business.subtitle" = "Zwischen Straße und Horizont.";
 "project.draft.title" = "Projekt vorbereiten";
 "project.draft.field_count" = "%d von %d Texteinheiten";
@@ -1603,6 +1607,8 @@
 "orders.meta.color_format" = "Farbe: %@";
 "orders.meta.order_summary" = "Bestellsumme";
 "orders.meta.subtotal" = "Zwischensumme";
+"shop.detail.price.shipping_checkout" = "Versandkosten siehst du im Checkout.";
+"shop.detail.return_to_piece" = "Zurück zu deinem Piece";
 "orders.meta.shipping" = "Versand";
 "orders.meta.tax_included" = "MwSt. inkl.";
 "orders.meta.tax_detail" = "EUR %.2f bei %.1f%%";
@@ -1697,13 +1703,18 @@
 "home.story.source" = "Quelle: WMO · Luftspiegelungen (Englisch)";
 "home.chapter.video.preview" = "Musikvideo und Liveproduktion";
 "home.chapter.studio.preview" = "Aufnahme und Postproduktion";
-"home.chapter.development.preview" = "Skydown x 22";
+"home.chapter.development.preview" = "SKYDOWN";
 "home.public.profile" = "Profil & Qualifikationen";
 "home.public.standard" = "SKYDOWN-Produktionsstandard";
+"home.public.development" = "App-Entwicklung & Godai";
+"home.public.channels" = "Offizielle Kanäle";
+"home.public.backstage" = "Hinter der Kamera";
+"home.public.grading" = "Color Grading";
+"home.public.project_hint" = "Öffnet den Film und seine Credits auf der Website.";
 "home.chapter.merch.preview" = "SKYDOWN Kollektionen";
 "home.chapter.video.detail" = "Bei Musikvideos synchronisieren wir die Performance mit dem Audiomaster. Für Livefilme verbinden wir die Kameraperspektiven von Bühne und Publikum im Multicam-Schnitt.";
 "home.chapter.studio.detail" = "Vor der Aufnahme stimmen wir Arrangement und Vocalspuren ab. Im Mix bearbeiten wir die Einzelspuren und legen die Balance zwischen Stimme und Instrumental fest.";
-"home.chapter.development.detail" = "Skydown x 22 verbindet den Film- und Musikkatalog mit dem Shop. Die App nutzt SwiftUI auf iOS und Jetpack Compose auf Android. Godai unterstützt Text- und Bildanfragen.";
+"home.chapter.development.detail" = "SKYDOWN verbindet den Film- und Musikkatalog mit dem Shop. Die App nutzt SwiftUI auf iOS und Jetpack Compose auf Android. Godai unterstützt Text- und Bildanfragen.";
 "home.chapter.merch.detail" = "SKYDOWN entwickelt die Motive der Kollektionen. Im Shop findest du die verfügbaren Artikel, Farben und Größen.";
 "home.chapter.expanded" = "Aufgeklappt";
 "home.chapter.collapsed" = "Zugeklappt";

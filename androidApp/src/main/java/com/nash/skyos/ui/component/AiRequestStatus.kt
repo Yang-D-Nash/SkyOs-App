@@ -1,9 +1,19 @@
 package com.nash.skyos.ui.component
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.key
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import com.nash.skyos.R
 import com.nash.skyos.ui.model.AgentInteractionPhase
 import com.nash.skyos.ui.model.BotInteractionPhase
+import kotlinx.coroutines.delay
 
 /** Existing phases to UI only: no retry, execution or saved-action confirmation. */
 private data class AiRequestFeedback(
@@ -26,7 +36,7 @@ private fun botFeedback(phase: BotInteractionPhase): AiRequestFeedback? = when (
     BotInteractionPhase.FaqAnswer -> AiRequestFeedback("Antwort aus der App-Hilfe", "Das ist eine Hilfeantwort, keine Prüfung deines Kontos oder deiner Bestellung.")
     BotInteractionPhase.Degraded -> AiRequestFeedback("Eingeschränkte Antwort", "Nicht alle Funktionen waren verfügbar. Prüfe die Hinweise in der Antwort.", SkydownFeedbackTone.Warning)
     BotInteractionPhase.Blocked -> AiRequestFeedback("Anfrage nicht freigegeben", "Prüfe den eingeblendeten Hinweis zu Zugang oder Nutzungsgrenzen. Erneutes Senden hebt eine Sperre nicht auf.", SkydownFeedbackTone.Warning)
-    BotInteractionPhase.Retryable -> AiRequestFeedback("Antwort nicht abgeschlossen", "Prüfe zuerst den Verlauf und die Fehlermeldung. Ein bewusst erneut gesendeter Auftrag kann erneut Kontingent verbrauchen.", SkydownFeedbackTone.Error)
+    BotInteractionPhase.Retryable -> AiRequestFeedback("Antwort nicht abgeschlossen", "Dein Text bleibt im Entwurf. Du kannst ihn prüfen oder erneut senden. Ein neuer Versuch kann Kontingent verbrauchen.", SkydownFeedbackTone.Error)
     BotInteractionPhase.OwnerDiagnostic -> AiRequestFeedback("Diagnosehinweis", "Prüfe den angezeigten Systemstatus. Ein Diagnosehinweis bestätigt keine geänderte Einstellung.")
 }
 
@@ -51,7 +61,26 @@ private fun agentFeedback(phase: AgentInteractionPhase): AiRequestFeedback? = wh
 }
 
 @Composable
-fun AiRequestStatusCard(phase: BotInteractionPhase) { key(phase) { AiRequestStatusCard(botFeedback(phase)) } }
+fun AiRequestStatusCard(phase: BotInteractionPhase) = key(phase) {
+    val slowAfterMillis = when (phase) {
+        BotInteractionPhase.Sending -> 8_000L
+        BotInteractionPhase.ToolPending -> 15_000L
+        else -> null
+    }
+    var showsSlowHint by remember { mutableStateOf(false) }
+    LaunchedEffect(slowAfterMillis) {
+        if (slowAfterMillis != null) {
+            delay(slowAfterMillis)
+            showsSlowHint = true
+        }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
+        AiRequestStatusCard(botFeedback(phase))
+        if (showsSlowHint) Text(stringResource(R.string.ai_request_still_waiting),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+    }
+}
 
 @Composable
 fun AiRequestStatusCard(phase: AgentInteractionPhase) { key(phase) { AiRequestStatusCard(agentFeedback(phase)) } }

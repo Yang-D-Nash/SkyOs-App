@@ -1,0 +1,77 @@
+/* Print detail, collection and single garment share the same source photography. */
+.merch .lead {
+  display:flex; align-items:end; flex-wrap:wrap; justify-content:space-between;
+  gap:var(--sd-space-20); padding:clamp(38px,5.4vw,108px) 0 clamp(26px,3vw,54px);
+}
+.merch .lead .kicker { color:#bcd8ef }
+.studio-site.inner.merch .lead h1.brush-title { margin:16px 0 0; font-size:clamp(1.8rem,5.1vw,6rem) }
+.merch .lead p { font-size:clamp(.94rem,1.3vw,1.24rem); color:#d5d9de; margin:0; line-height:1.55 }
+.merch .ranges {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(6px,1vw,20px);
+}
+.merch .ranges a {
+  --scale:2.06; --lift:-2.5%;
+  display:flex; align-items:flex-end; justify-content:space-between;
+  position:relative; isolation:isolate; color:#fff9ef; background:#141518;
+  aspect-ratio:1.15; padding:8%; overflow:hidden; border-radius:0; border:none;
+}
+.merch .ranges a:first-child { --scale:2.59; --lift:0% }
+.merch .ranges a:last-child { --scale:2.14; --lift:-12% }
+.ranges img, .ranges a::before { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2 }
+.ranges img { transform:scale(var(--scale)) translateY(var(--lift)) }
+.ranges a::before { content:""; z-index:-1; background:linear-gradient(transparent 25%,#06060924 54%,#04050a 99%) }
+.ranges span { font:400 clamp(1.3rem,3.8vw,4.4rem)/1.2 var(--sd-font-brush),sans-serif; rotate:-5deg }
+.ranges a::after { content:"↓"; font-size:clamp(1.2rem,2.4vw,2.55rem); line-height:1.4 }
+.merch .range { padding-top:clamp(48px,6.6vw,104px) }
+.merch .range header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:clamp(16px,2vw,32px) }
+.merch .range h2 { font-size:clamp(1.3rem,2.5vw,2.8rem); letter-spacing:-.03em; margin:0 }
+.merch .range [role=group]:not([hidden]) { display:flex; gap:0; border:1px solid #fff4; border-radius:56px; padding:3px }
+.merch .range header button {
+  font:500 .84rem var(--sd-font-body),sans-serif; min-height:var(--sd-target); padding:0 clamp(14px,1.6vw,30px);
+  border-radius:44px; color:#e7e7e7; background:none; border:none; cursor:pointer;
+}
+.merch .range header [aria-pressed=true] { background:#eeeae2; color:#121212 }
+.merch #horizon header [aria-pressed=true] { background:#cbe5fb }
+.merch #hentai header [aria-pressed=true] { background:#f6d7dc }
+.merch .catalog { display:flex; justify-content:center; flex-wrap:wrap; gap:1.6vw 1.4% }
+.merch .catalog figure { flex:1 1 23.8%; min-width:0 }
+.merch .piece { position:relative; overflow:hidden; background:radial-gradient(ellipse at 50% 25%,#fff,#e3e3e0) }
+.merch .catalog figcaption { display:flex; justify-content:space-between; line-height:1.5; gap:var(--sd-space-8); padding:12px 0 16px; font-size:clamp(.85rem,1.3vw,1.2rem) }
+.merch .piece::after {
+  content:"+"; position:absolute; top:5%; right:5%; border-radius:50%;
+  display:grid; place-items:center; width:clamp(24px,2.4vw,36px); aspect-ratio:1;
+  background:#fff9; color:#18232c; font:400 1.15rem/1 var(--sd-font-body),sans-serif;
+}
+.merch .ranges a:focus-visible { outline:3px solid #cbe5fb; outline-offset:3px }
+@media (max-width:850px) {
+  .merch .catalog figure { flex-basis:47%; max-width:49% }
+  .merch .catalog { column-gap:2% }
+  .merch .range header button { font-size:var(--sd-size-caption); padding:0 12px }
+}
+@media (max-width:600px) {
+  .merch .lead { gap:var(--sd-space-12); padding:34px 0 22px }
+  .studio-site.inner.merch .lead h1.brush-title { font-size:7.6vw; margin-top:10px }
+  .merch .ranges a { aspect-ratio:.6; justify-content:center; padding-bottom:16%; --scale:1.55; --lift:-7% }
+  .merch .ranges a:first-child { --scale:1.48; --lift:-6% }
+  .merch .ranges a:last-child { --scale:1.74; --lift:-14% }
+  .merch .ranges span { font-size:4.2vw }
+  .merch .ranges a::after { display:none }
+  .merch .range h2 { font-size:1.18rem }
+  .merch .range header { gap:6px; margin-bottom:var(--sd-space-12) }
+  .merch .range { padding-top:34px }
+  .merch .catalog figcaption { padding:8px 0 14px }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .ranges img, .ranges a::after, .merch .piece img { transition:transform .65s cubic-bezier(.15,.7,.25,1), opacity .24s }
+  .merch .range header button { transition:color .22s, background-color .22s }
+  @media (hover:hover) {
+    .merch .ranges a:hover img { transform:scale(calc(var(--scale) * 1.085)) translateY(var(--lift)) }
+    .merch .ranges a:hover::after { transform:translateY(12%) }
+    .merch .piece:hover::after { color:white; background:#14191e }
+    .merch .piece:hover img { transform:scale(1.055) }
+  }
+}
+@media (forced-colors:active) {
+  .merch .ranges span { background:Canvas; color:CanvasText }
+  .merch .range header [aria-pressed=true] { outline:2px solid Highlight }
+}

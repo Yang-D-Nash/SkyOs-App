@@ -35,6 +35,12 @@ assert(androidRoot.includes('catalogStateHolder.SaveableStateProvider("music.cat
 
 const music = read(ios + 'Views/Music/MusicView.swift');
 const androidMusic = read(android + 'ui/screen/MusicScreen.kt');
+const androidArtistVisit = androidRoot.split('onOpenArtistPage = { artistName ->').at(-1)?.split('},')[0];
+assert(music.includes('case .artistPage(let name, let brand, let pageID):') &&
+    music.includes(String.raw`openArtistPage(page, source: SkydownHeroSourceID.artistPortrait("card.\(artist)"))`) &&
+    androidArtistVisit?.includes('catalogInitialArtist = highlightedSocialArtist') &&
+    !androidArtistVisit.includes('catalogInitialArtist = artistName'),
+    'Visiting an artist must not replace the source catalog selection');
 assert(music.includes('MusicEntryRequestID(artist: initialArtist, revision: entryRequestRevision)') &&
     androidMusic.includes('LaunchedEffect(initialArtist, initialArtistRequestRevision)'),
     'A reused music screen must accept a new explicit artist request');
@@ -51,9 +57,10 @@ assert(music.includes('trackReloadRevision') && music.includes('artist.catalog.r
     androidMusic.includes('onRetryTracks'), 'Song-load failure needs explicit recovery, not forced artist changes');
 const androidCatalog = read(android + 'ui/component/ArtistMusicVideoCatalog.kt');
 assert(androidCatalog.includes('onRetryTracks') &&
-    androidCatalog.includes('LaunchedEffect(credited.map { it.id to it.openUrl }, loading, failed, source.snapshot.revision)') &&
-    androidCatalog.includes('it.id == opened.id && it.openUrl == opened.openUrl'),
-    'Keep song retry and disappearance of the selected loaded video distinct');
+    androidCatalog.includes('LaunchedEffect(tracks, currentTracksReady.value, credited, loading, failed, source.snapshot.revision)') &&
+    androidCatalog.includes('SongVideoHandoff.currentVideo(opened, credited) == null') &&
+    androidCatalog.includes('currentTracksReady.value && SongVideoHandoff.resolve(opened, track, tracks, credited) == null'),
+    'Keep recovery separate and revalidate both the loaded clip and its originating song');
 assert(!androidCatalog.includes('createSkydownMediaPlayer(') &&
     androidCatalog.includes('rememberMusicPreviewSession()') &&
     read(android + 'data/music/AndroidMusicPreviewPlayer.kt').includes('createSkydownMediaPlayer('),
@@ -125,6 +132,10 @@ assert(read(android + 'ui/screen/NicmaProducerScreen.kt').includes('initialProfi
     'The Studio service must open the Studio offer, not silently substitute the artist profile');
 const swiftPlayer = read(ios + 'Views/Music/SubView/YouTubeEmbedPlayerView.swift');
 const androidPlayer = read(android + 'ui/component/YouTubePlayerDialog.kt');
+assert(swiftPlayer.includes('.interactiveDismissDisabled()') &&
+    swiftPlayer.includes('.accessibilityAction(.escape) { captureThen { dismiss() } }') &&
+    androidPlayer.includes('onDismissRequest = closeWithHero'),
+    'User close controls must confirm or time out the final position sample before teardown');
 for (const source of [swiftPlayer, androidPlayer]) {
     assert(source.includes('video.player.close') && source.includes('video.player.external'),
         'Player close and external destination need independently addressable actions');

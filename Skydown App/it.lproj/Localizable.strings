@@ -8,9 +8,14 @@
 "artist.catalog.result_summary" = "Video: %1$d · Opere: %2$d";
 "artist.catalog.live" = "Streaming";
 "offline.banner.title" = "Non in linea";
-"brand.system.name" = "Skydown";
-"brand.product.name" = "Skydown";
-"brand.music.name" = "ZweiZwei / 22";
+"brand.system.name" = "SKYDOWN";
+"brand.product.name" = "SKYDOWN";
+"brand.music.name" = "ZweiZwei";
+"home.public.development" = "Sviluppo di app e Godai";
+"home.public.channels" = "Canali ufficiali";
+"home.public.backstage" = "Dietro la camera";
+"home.public.grading" = "Color grading";
+"home.public.project_hint" = "Apre il film e i crediti sul sito.";
 "brand.merch.name" = "Skydown";
 "offline.banner.message" = "Nessuna connessione. Vedi contenuti in cache e puoi continuare.";
 "settings.system_language" = "Lingua di sistema";
@@ -163,7 +168,7 @@
 "landing.video.detail" = "Video aperti.";
 "landing.merch.detail" = "Merce aperta.";
 
-"home.hero.title" = "Skydown";
+"home.hero.title" = "SKYDOWN";
 "home.hero.live_count" = "%d/%d dal vivo";
 "home.hero.detail" = "Aprire musica, video o merchandising.";
 
@@ -1672,7 +1677,7 @@
 "auth.register.ai_disclosure.title" = "Condivisione dei dati con l'IA";
 "auth.register.ai_disclosure.body" = "Se attivi questa opzione, Skydown invia i tuoi prompt IA, gli allegati opzionali, il contesto recente della conversazione, l'identificativo dell'account, i metadati di utilizzo e le risposte dell'IA a diversi provider IA tramite il gateway IA di Skydown (tra cui Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu) affinché Bot, Visuals e Agent possano rispondere. L'IA resta disattivata finché non dai il consenso e puoi disattivarla in seguito in Profilo o Impostazioni.";
 "auth.entry.subtitle.music.account" = "Accedi per usare il tuo account. Puoi anche esplorare la musica come ospite.";
-"settings.legal.skydown_link_cta" = "Apri il link Skydown";
+"settings.legal.skydown_link_cta" = "Sito web di SKYDOWN";
 "ai.consent.hub_disclosure" = "Per usare Bot, Visuals o Agent, consenti a Skydown di inviare i tuoi prompt IA, gli allegati opzionali, il contesto recente, l'ID account, i metadati di utilizzo e le risposte dell'IA a diversi provider IA tramite il gateway IA di Skydown (tra cui Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu). Non viene inviato nulla finché non lo consenti.";
 "ai.consent.allow_button" = "Consenti la condivisione dei dati con l'IA";
 "ai.consent.enabled.toast" = "Condivisione dei dati con l'IA attivata.";

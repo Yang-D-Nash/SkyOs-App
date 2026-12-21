@@ -1,6 +1,14 @@
-# Skydown · Projektstand
+# SKYDOWN · Projektstand
 
-Maßgeblich für den Quellcode ist der geprüfte Commit auf `main`. Storeversionen, bereitgestellte Serverfunktionen und aktive Sperren separat prüfen.
+GitHub `main` ist die Source of Truth für App, Website-Quellcode, Backend und Dokumentation.
+Der lokale Arbeitsbaum auf Yotta dient der Entwicklung. Nicht eingecheckte Entwürfe,
+Build-Ausgaben, private Ablagen und ältere Release-Kopien sind keine zweite Quellbasis.
+Die öffentliche Website, bereitgestellte Serverfunktionen, Storeversionen und aktive
+Sperren werden getrennt geprüft und freigegeben.
+
+Der [Matrix-Abgleich](skydown-platform-sync.md) ist der aktuelle Einstieg für
+Branding, Medien, Videoangebote, Merch, Godai und Chat. Er trennt umgesetzte Änderungen
+von offenen Geräte- und Freigabeprüfungen. Ältere Übergaben dienen als Historie.
 
 ## Vom Angebot zur Anfrage
 
@@ -14,6 +22,7 @@ Der [Serverkatalog](../functions/src/requests/production-packages.json) bestimmt
 2. **Zugang:** [Mindestversion](release/app-minimum-build.md) und [serverseitige Nachweise](release/store-build-admission.md) getrennt prüfen. Keine Sperre vor bestätigter Verfügbarkeit für die jeweilige Zielgruppe.
 3. **KI:** [Godai-Abnahme](release/godai-parity-acceptance.md) auf beiden Plattformen dokumentieren. Die [lokale Zeitmessung](../scripts/godai-timing-probe/README.md) ersetzt keine Prüfung des produktiven Gateways.
 4. **Stores:** [Metadaten und Screenshots](release/skydown-next-store-refresh.md) je Kandidat belegen. Geschlossene Alpha ist keine öffentliche Android-Freigabe.
+5. **Anbieterangaben:** Die angekündigte USt-Angabe liegt noch nicht vor. Erst den exakten amtlichen Wert und seinen Verwendungszweck bestätigen. Keine Platzhalter, keine Änderungen an Impressum, Rechnungen oder Checkout auf Verdacht.
 
 Ältere Berichte und Handbücher können noch die Namen 22kydwn und Skydown x 22 tragen. Sie beziehen sich auf ihren jeweiligen Versionsstand.
 
@@ -30,7 +39,7 @@ Die wichtigsten Prinzipien:
 - Owner und Betrieb sollen wissen, wo Live-Konfiguration, Release-Checks und Notfallsteuerung liegen.
 - Recht, Datenschutz, Billing und AI-Nutzung sollen nicht in stillen Annahmen versteckt sein.
 
-## Aktueller Einstieg - 05.12.2026
+## Historische Übergaben vom 05.12.2026
 
 - [Übergabe 07](handoffs/2026-12-05-uebergabe-07.md): neuer Einstieg (an Codex), Mehrsprachigkeit, offene Punkte.
 - [Übergabe 06](handoffs/2026-12-05-uebergabe-06.md): Gesamtstand, Regeln, Builds, KI-Betrieb auf dem

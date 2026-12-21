@@ -15,7 +15,8 @@ struct MerchandiseDetailView: View {
     let item: MerchandiseItem
     let storeIsOpen: Bool
     let isContextCurrent: () -> Bool
-    let onOpenCart: () -> Void
+    let restoredChoice: MerchDetailChoice?
+    let onOpenCart: (MerchDetailChoice) -> Void
     let onAddedToCart: () -> Void
 
     @Environment(\.colorScheme) private var colorScheme
@@ -37,20 +38,19 @@ struct MerchandiseDetailView: View {
     @State private var selectedHeroImageIndex = 0
     @State private var showingFullscreenGallery = false
     @Namespace private var galleryHeroNamespace
-    @State private var pendingRouteToCart = false
-    @State private var pendingRouteAccountID: String?
-    @State private var pendingRouteSessionIdentity: UUID?
 
     init(
         item: MerchandiseItem,
         storeIsOpen: Bool,
         isContextCurrent: @escaping () -> Bool = { true },
-        onOpenCart: @escaping () -> Void = {},
+        restoredChoice: MerchDetailChoice? = nil,
+        onOpenCart: @escaping (MerchDetailChoice) -> Void = { _ in },
         onAddedToCart: @escaping () -> Void = {}
     ) {
         self.item = item
         self.storeIsOpen = storeIsOpen
         self.isContextCurrent = isContextCurrent
+        self.restoredChoice = restoredChoice
         self.onOpenCart = onOpenCart
         self.onAddedToCart = onAddedToCart
     }
@@ -207,10 +207,11 @@ struct MerchandiseDetailView: View {
     }
 
     private func openCartFromDetail() {
-        guard cartAddState != .adding, selectionSessionIdentity == authManager.currentSessionIdentity else { return }
-        pendingRouteAccountID = authManager.userSession?.id
-        pendingRouteSessionIdentity = authManager.currentSessionIdentity
-        pendingRouteToCart = true
+        guard cartAddState == .added,
+              let id = item.id, let session = selectionSessionIdentity,
+              session == authManager.currentSessionIdentity else { return }
+        onOpenCart(MerchDetailChoice(productID: id, session: session, size: selectedSize,
+                                     color: selectedColor, quantity: selectedQuantity))
         dismiss()
     }
 
@@ -323,10 +324,10 @@ struct MerchandiseDetailView: View {
                         }
                     }
                     if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
-                    // Ohne Preis steht der Hinweis schon unter dem Titel – keine zweite Gesamt-Spalte.
+                    // This is the selected item amount. The checkout owns shipping and the order total.
                     if hasResolvedPrice {
                         VStack(alignment: .trailing, spacing: SkydownLayout.stackSpacingHairline) {
-                            Text(AppLocalized.text("orders.meta.total", fallback: "Total"))
+                            Text(AppLocalized.text("orders.meta.subtotal", fallback: "Subtotal"))
                                 .font(AppTypography.bodyCaption)
                                 .foregroundColor(AppColors.secondaryText(for: colorScheme))
                             Text(totalPriceLabel)
@@ -338,6 +339,13 @@ struct MerchandiseDetailView: View {
                     }
                 }
                 .padding(.horizontal, 20)
+                if hasResolvedPrice {
+                    Text(AppLocalized.text("shop.detail.price.shipping_checkout", fallback: "Shipping is shown at checkout."))
+                        .font(AppTypography.bodyCaption)
+                        .foregroundStyle(AppColors.secondaryText(for: colorScheme))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 20)
+                }
 
                 MerchCartAddFeedback(state: cartAddState, colorScheme: colorScheme,
                     onContinueShopping: { dismiss() }, onGoToCart: openCartFromDetail)
@@ -386,6 +394,13 @@ struct MerchandiseDetailView: View {
             selectedColor = availableColors.first ?? ""
             selectedSize = ""
             selectedQuantity = 1
+            if let restoredChoice, restoredChoice.productID == item.id,
+               restoredChoice.session == authManager.currentSessionIdentity {
+                selectedColor = MerchProductOptions.retained(restoredChoice.color, in: availableColors)
+                selectedSize = restoredChoice.color.isEmpty || !selectedColor.isEmpty
+                    ? MerchProductOptions.retained(restoredChoice.size, in: availableSizes) : ""
+                selectedQuantity = (1...10).contains(restoredChoice.quantity) ? restoredChoice.quantity : 1
+            }
         }
         .onChange(of: selectedColor) {
             cartAddState = .idle
@@ -409,26 +424,10 @@ struct MerchandiseDetailView: View {
         .onChange(of: canOrder) { if !canOrder { cartAddState = .idle } }
         .onChange(of: authManager.currentSessionIdentity) {
             cartAddState = .idle
-            pendingRouteToCart = false
-            pendingRouteAccountID = nil
-            pendingRouteSessionIdentity = nil
         }
         .onChange(of: heroImageURLs) { previous, current in
             let selectedURL = previous.indices.contains(selectedHeroImageIndex) ? previous[selectedHeroImageIndex] : nil
             selectedHeroImageIndex = selectedURL.flatMap { current.firstIndex(of: $0) } ?? 0
-        }
-        .onDisappear {
-            guard pendingRouteToCart else { return }
-            pendingRouteToCart = false
-            let routeAccountID = pendingRouteAccountID
-            let routeSessionIdentity = pendingRouteSessionIdentity
-            pendingRouteAccountID = nil
-            pendingRouteSessionIdentity = nil
-            DispatchQueue.main.async {
-                guard authManager.userSession?.id == routeAccountID,
-                      authManager.currentSessionIdentity == routeSessionIdentity else { return }
-                onOpenCart()
-            }
         }
         .fullScreenCover(isPresented: $showingFullscreenGallery) {
             NavigationStack {

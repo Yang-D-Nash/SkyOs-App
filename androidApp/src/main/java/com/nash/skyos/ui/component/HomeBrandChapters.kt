@@ -64,6 +64,7 @@ import com.nash.skyos.ui.theme.skydownText
 fun HomeBrandChapters(onOpenMerch: () -> Unit, onOpenStudio: (() -> Unit)?, onPrepareProject: () -> Unit) {
     var expanded by rememberSaveable { mutableStateOf<String?>(null) }
     var showsBrandStory by rememberSaveable { mutableStateOf(false) }
+    var selectedFilmSlug by rememberSaveable { mutableStateOf("") }
     val uriHandler = LocalUriHandler.current
     val storyState = stringResource(if (showsBrandStory) R.string.home_story_expanded else R.string.home_story_collapsed)
     val scheme = MaterialTheme.colorScheme
@@ -136,15 +137,8 @@ fun HomeBrandChapters(onOpenMerch: () -> Unit, onOpenStudio: (() -> Unit)?, onPr
                         }
                     }
                     if (id == "video" || id == "development") {
-                        val development = id == "development"
-                        val path = if (development) "profil" else "standard"
-                        TextButton(onClick = { uriHandler.openUri("https://skydown-a6add.web.app/$path") },
-                            modifier = Modifier.heightIn(min = 48.dp)
-                                .testTag(if (development) "home.services.public_profile" else "home.services.public_standard")) {
-                            Text(stringResource(if (development) R.string.home_public_profile else R.string.home_public_standard),
-                                modifier = Modifier.weight(1f, fill = false))
-                            Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null)
-                        }
+                        HomePublicStudioLinks(development = id == "development", reduceMotion = reduceMotion,
+                            selectedFilmSlug = selectedFilmSlug, onSelectFilm = { selectedFilmSlug = it })
                     }
                     FilledTonalButton(onClick = when (id) {
                         "merch" -> onOpenMerch

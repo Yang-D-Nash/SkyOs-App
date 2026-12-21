@@ -8,6 +8,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.listSaver
@@ -17,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
@@ -33,6 +33,7 @@ import com.nash.skyos.ui.component.SkydownPremiumSheetDragHandle
 import com.nash.skyos.ui.component.SkydownPremiumStatePanel
 import com.nash.skyos.ui.component.SkydownPremiumTextField
 import com.nash.skyos.ui.component.SkydownUiTokens
+import com.nash.skyos.ui.component.rememberSkydownSheetState
 import com.nash.skyos.ui.component.skydownPremiumSheetContainerColor
 import com.nash.skyos.ui.component.skydownPremiumSheetContentColor
 import com.nash.skyos.ui.component.skydownPremiumSheetScrimColor
@@ -75,8 +76,20 @@ internal fun ProductionPackageSheet(initialPackageId: String? = null, onDismiss:
     var pendingId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingFields by rememberSaveable(stateSaver = fieldsSaver) { mutableStateOf(mapOf<String, String>()) }
     var pendingUid by rememberSaveable { mutableStateOf<String?>(null) }
+    var draftPackageId by rememberSaveable { mutableStateOf(selectedId) }
+    var draftUid by rememberSaveable { mutableStateOf<String?>(null) }
+    var replacement by remember { mutableStateOf<ProductionPackage?>(null) }
+    var confirmExit by remember { mutableStateOf(false) }
+    val overviewScroll = rememberLazyListState()
+    val formScroll = rememberLazyListState()
+    val reviewScroll = rememberLazyListState()
+    val receiptScroll = rememberLazyListState()
+    val hasDraft = fields.values.any { it.isNotBlank() }
+    val hasAttempt = (state.pendingRequest != null || pendingId != null) && state.receipt == null
     fun reset() {
         selectedId = null
+        draftPackageId = null
+        draftUid = null
         fields = emptyMap()
         review = false
         savedReceipt = null
@@ -84,16 +97,19 @@ internal fun ProductionPackageSheet(initialPackageId: String? = null, onDismiss:
         pendingId = null
         pendingFields = emptyMap()
         pendingUid = null
+        replacement = null
+        confirmExit = false
         state.reset()
     }
     DisposableEffect(state) {
         val stop = state.observeAccounts { reset() }
+        if (fields.isNotEmpty() && draftUid != state.accountUid) reset()
         savedReceipt?.let { state.restoreReceipt(it, savedReceiptUid) }
         pendingId?.let { state.restorePending(it, pendingFields, pendingUid) }
         onDispose { stop() }
     }
-    LaunchedEffect(state.sending) {
-        if (state.sending) state.pendingRequest?.let { (id, sent) ->
+    LaunchedEffect(state.sending, state.error) {
+        state.pendingRequest?.let { (id, sent) ->
             pendingId = id; pendingFields = sent; pendingUid = state.accountUid
         }
     }
@@ -105,8 +121,33 @@ internal fun ProductionPackageSheet(initialPackageId: String? = null, onDismiss:
     val labels = catalog?.labels(remote == true).orEmpty()
     val chosen = selected
     val values = fields.mapValues { it.value.trim() }
+    fun returnToOverview() { selectedId = null; review = false }
+    fun choosePackage(pack: ProductionPackage, discard: Boolean = false) {
+        if (draftPackageId != null && draftPackageId != pack.id && !discard && (hasDraft || hasAttempt)) {
+            replacement = pack
+            return
+        }
+        if (draftPackageId != pack.id) {
+            reset()
+            formScroll.requestScrollToItem(0)
+            reviewScroll.requestScrollToItem(0)
+        }
+        draftPackageId = pack.id
+        selectedId = pack.id
+    }
+    fun requestClose() {
+        if (state.sending) return
+        if (state.receipt == null && (hasDraft || hasAttempt)) confirmExit = true else onDismiss()
+    }
+    val protectsDismissal by rememberUpdatedState(state.sending ||
+        (state.receipt == null && (chosen != null || hasDraft || hasAttempt)))
+    val sheetState = rememberSkydownSheetState(skipPartiallyExpanded = true, confirmValueChange = { target ->
+        target != SheetValue.Hidden || !protectsDismissal
+    })
     ModalBottomSheet(
-        onDismissRequest = onDismiss,
+        onDismissRequest = ::requestClose,
+        sheetState = sheetState,
+        sheetGesturesEnabled = !protectsDismissal,
         shape = skydownPremiumSheetShape(),
         containerColor = skydownPremiumSheetContainerColor(),
         contentColor = skydownPremiumSheetContentColor(),
@@ -114,10 +155,21 @@ internal fun ProductionPackageSheet(initialPackageId: String? = null, onDismiss:
         dragHandle = { SkydownPremiumSheetDragHandle() },
     ) {
             // Registered inside the sheet window: system back goes one step back instead of discarding the draft.
-            BackHandler(enabled = state.receipt == null && !state.sending && (review || selectedId != null)) {
-                if (review) review = false else { selectedId = null; state.reset() }
+            BackHandler {
+                if (!state.sending) when {
+                    state.receipt != null -> requestClose()
+                    review -> review = false
+                    selectedId != null -> returnToOverview()
+                    else -> requestClose()
+                }
             }
             LazyColumn(
+                state = when {
+                    state.receipt != null -> receiptScroll
+                    review -> reviewScroll
+                    chosen != null -> formScroll
+                    else -> overviewScroll
+                },
                 modifier = Modifier.fillMaxWidth().imePadding(),
                 contentPadding = PaddingValues(SkydownUiTokens.screenHorizontalPadding),
                 verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingComfortable),
@@ -143,10 +195,16 @@ internal fun ProductionPackageSheet(initialPackageId: String? = null, onDismiss:
                             icon = Icons.AutoMirrored.Filled.ArrowBack, modifier = Modifier.fillMaxWidth())
                     }
                 } else if (chosen != null) {
+                    item {
+                        TextButton(onClick = { if (review) review = false else returnToOverview() }, enabled = !state.sending) {
+                            Text(if (review) "Angaben ändern" else "Pakete")
+                        }
+                    }
                     item { ProductionPackageCard(chosen) }
                     item {
                         Text(if (review) "Angaben prüfen" else "Unverbindliche Anfrage",
                             style = MaterialTheme.typography.titleLarge)
+                        if (!review) Text(catalog.notice, style = MaterialTheme.typography.bodySmall)
                     }
                     keys.zip(labels).forEach { (key, label) ->
                         item(key) {
@@ -159,7 +217,7 @@ internal fun ProductionPackageSheet(initialPackageId: String? = null, onDismiss:
                                 val number = key in listOf("rawMinutes", "cameraCount")
                                 SkydownPremiumTextField(
                                     value = fields[key].orEmpty(),
-                                    onValueChange = { fields = fields + (key to it) },
+                                    onValueChange = { draftUid = state.accountUid; fields = fields + (key to it) },
                                     label = label,
                                     isError = fieldError != null,
                                     supportingText = fieldError,
@@ -199,16 +257,21 @@ internal fun ProductionPackageSheet(initialPackageId: String? = null, onDismiss:
                             BrandActionButton("Angaben ändern", onClick = { review = false }, accent = MaterialTheme.colorScheme.primary,
                                 enabled = !state.sending, filled = false, modifier = Modifier.fillMaxWidth())
                         } else {
-                            BrandActionButton("Angaben prüfen", onClick = { review = true }, accent = MaterialTheme.colorScheme.primary,
+                            BrandActionButton("Angaben prüfen", onClick = {
+                                reviewScroll.requestScrollToItem(0); review = true
+                            }, accent = MaterialTheme.colorScheme.primary,
                                 enabled = keys.size == labels.size && keys.all {
                                     packageInquiryFieldError(it, values[it].orEmpty()) == null
                                 }, modifier = Modifier.fillMaxWidth())
-                            BrandActionButton("Zur Paketübersicht", onClick = { reset() }, accent = MaterialTheme.colorScheme.primary, filled = false,
+                            BrandActionButton("Zur Paketübersicht", onClick = ::returnToOverview, accent = MaterialTheme.colorScheme.primary, filled = false,
                                 icon = Icons.AutoMirrored.Filled.ArrowBack, modifier = Modifier.fillMaxWidth())
                         }
                     }
                 } else {
                     item { ProductionPackageHero() }
+                    if (hasDraft || hasAttempt) item {
+                        TextButton(onClick = ::requestClose) { Text(stringResource(R.string.common_close)) }
+                    }
                     if (initialPackageId != null && initialGroup == null) {
                         item { Text("Dieses Paket ist nicht im aktuellen Katalog. Wähle eine verfügbare Leistung.") }
                     }
@@ -235,7 +298,7 @@ internal fun ProductionPackageSheet(initialPackageId: String? = null, onDismiss:
                             }
                             group.packages.forEachIndexed { index, pack ->
                                 item(pack.id) {
-                                    ProductionPackageCard(pack, shot = index + 1, onSelect = { state.reset(); selectedId = pack.id })
+                                    ProductionPackageCard(pack, shot = index + 1, onSelect = { choosePackage(pack) })
                                 }
                             }
                         }
@@ -257,6 +320,25 @@ internal fun ProductionPackageSheet(initialPackageId: String? = null, onDismiss:
                 }
             }
     }
+    if (confirmExit || replacement != null) {
+        val switching = replacement != null
+        val keep = { confirmExit = false; replacement = null }
+        AlertDialog(
+            onDismissRequest = keep,
+            title = { Text(if (switching) "Paket wechseln?" else "Anfrage verlassen?") },
+            text = { Text(if (hasAttempt)
+                "Der Versand ist noch nicht bestätigt. Verwirfst du den Entwurf, kannst du diesen Versuch hier nicht erneut prüfen."
+                else "Deine bisherigen Angaben werden verworfen.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    val next = replacement
+                    keep()
+                    if (next != null) choosePackage(next, discard = true) else { reset(); onDismiss() }
+                }) { Text(if (switching) "Verwerfen und wechseln" else "Verwerfen und schließen") }
+            },
+            dismissButton = { TextButton(onClick = keep) { Text("Behalten") } },
+        )
+    }
 }
 
 @Composable
@@ -266,11 +348,11 @@ private fun ProductionPackageCard(pack: ProductionPackage, shot: Int? = null, on
             if (shot != null) Text("SH %02d".format(shot), style = com.nash.skyos.ui.theme.SkydownSectionEyebrowTextStyle,
                 color = MaterialTheme.colorScheme.primary, modifier = Modifier.clearAndSetSemantics {})
             Text(pack.name, style = com.nash.skyos.ui.theme.SkydownCardTitleTextStyle, modifier = Modifier.semantics { heading() })
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                if (pack.ab) Text(stringResource(R.string.production_package_sheet_from), fontStyle = FontStyle.Italic)
-                Text(pack.amount, style = com.nash.skyos.ui.theme.SkydownFigureTextStyle)
+            val prefix = if (pack.ab && pack.preis != null) stringResource(R.string.production_package_sheet_from) + " " else ""
+            Text(prefix + pack.amount, style = com.nash.skyos.ui.theme.SkydownFigureTextStyle)
+            if (pack.preis != null && pack.steuer.isNotEmpty()) {
+                Text(pack.steuer, color = MaterialTheme.colorScheme.skydownSecondaryText())
             }
-            if (pack.steuer.isNotEmpty()) Text(pack.steuer, color = MaterialTheme.colorScheme.skydownSecondaryText())
             Text(stringResource(R.string.production_package_sheet_you_get), style = MaterialTheme.typography.labelLarge)
             Text(pack.lieferung)
             val corrections = if (pack.korrekturen == "–") "wird im konkreten Angebot festgelegt" else pack.korrekturen

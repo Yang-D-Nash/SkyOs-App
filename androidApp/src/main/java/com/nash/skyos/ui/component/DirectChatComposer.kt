@@ -58,9 +58,9 @@ internal object DirectChatComposerTokens {
 /** Presentation only: account-bound drafts and idempotent sends stay in the feature state. */
 @Composable
 fun DirectChatComposer(draft: String, busy: Boolean, sending: Boolean,
-    onDraft: (String) -> Unit, onSend: () -> Unit) {
+    onDraft: (String) -> Unit, onSend: () -> Unit, unconfirmedText: String? = null, onRetry: () -> Unit = {}) {
     val remaining = DirectChatComposerTokens.maxUnits - draft.length
-    val canSend = !busy && !sending && draft.isNotBlank() && remaining >= 0
+    val canSend = !busy && !sending && unconfirmedText == null && draft.isNotBlank() && remaining >= 0
     val scheme = MaterialTheme.colorScheme
     val surface = scheme.primary.compositeOver(scheme.skydownSecondaryBackground().copy(alpha = 1f)).convert(ColorSpaces.Srgb)
     val ink = if (SkydownActionTokens.labelUsesWhite(surface.red, surface.green, surface.blue)) Color.White else Color.Black
@@ -83,6 +83,15 @@ fun DirectChatComposer(draft: String, busy: Boolean, sending: Boolean,
     val dark = scheme.background.luminance() < 0.5f
     Column(Modifier.fillMaxWidth().imePadding().padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (unconfirmedText != null && !sending) Column(Modifier.padding(horizontal = 12.dp)) {
+            Text(stringResource(R.string.chat_composer_unconfirmed), style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            Text(unconfirmedText, style = MaterialTheme.typography.bodySmall, maxLines = 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            androidx.compose.material3.TextButton(onClick = onRetry, enabled = !busy) {
+                Text(stringResource(R.string.chat_composer_retry_delivery))
+            }
+        }
         // Floating capsule over the timeline instead of a full-width bar.
         Row(Modifier.fillMaxWidth()
             .shadow(16.dp, capsule, clip = false, spotColor = Color.Black.copy(alpha = if (dark) 0.45f else 0.14f))

@@ -175,11 +175,10 @@ fun DirectChatScreen(viewModel: DirectChatViewModel, onOpenSupport: (String) -> 
         },
         bottomBar = {
             if (chat?.status == "active" && state.profile?.disabled != true) {
-                DirectChatComposer(draft, state.busy, state.sending,
-                    onDraft = { viewModel.updateDraft(chat.id, it) }, onSend = {
-                        val submitted = draft
-                        viewModel.send(submitted) { viewModel.clearDraft(chat.id, submitted) }
-                    })
+                val pending = state.unconfirmedTexts[chat.id]
+                DirectChatComposer(draft, state.busy, state.sendingChatId == chat.id,
+                    onDraft = { viewModel.updateDraft(chat.id, it) }, onSend = { viewModel.send(draft, expectedChatId = chat.id) },
+                    unconfirmedText = pending, onRetry = { pending?.let { viewModel.send(it, expectedChatId = chat.id) } })
             }
         },
     ) { padding ->

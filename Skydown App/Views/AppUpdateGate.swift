@@ -13,7 +13,7 @@ struct AppUpdateGate<Content: View>: View {
                         Text("Update erforderlich").font(AppTypography.workspaceTitle)
                             .accessibilityAddTraits(.isHeader)
                         Text("Installiere die aktuelle Version von Skydown, um weiterzumachen.")
-                        if let url = URL(string: "https://apps.apple.com/app/id6761268946") {
+                        if let url = URL(string: "https://apps.apple.com/de/app/skydown/id6761268946") {
                             Link("App Store öffnen", destination: url).buttonStyle(.borderedProminent)
                         }
                         Button("Erneut prüfen") { Task { await flags.refresh() } }

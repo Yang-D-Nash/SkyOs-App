@@ -122,7 +122,9 @@ fun LaunchArrivalScreen(onOpenHome: () -> Unit, onOpenMusic: () -> Unit,
 private fun ArrivalHeader() {
     // Intro-Video entfernt (Owner 04.12., iOS gleich): nur noch die Marke, gleiche Höhe wie vorher mit dem Intro-Link.
     Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).alpha(0.7f), contentAlignment = Alignment.CenterStart) {
-        Text("SKYDOWN", style = SkydownSectionEyebrowTextStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("SKYDOWN", style = MaterialTheme.typography.titleLarge.copy(
+            fontFamily = com.nash.skyos.ui.theme.SkydownFonts.editorial, fontSize = 28.sp, lineHeight = 34.sp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

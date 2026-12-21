@@ -1,0 +1,55 @@
+/* One app link stays in place while the film and its companion still change. */
+.home .film-phone {
+  --width:min(17vw,26svh,310px);
+  position:absolute; z-index:3; top:49%; right:max(7vw,calc(50vw - 735px));
+  width:var(--width); aspect-ratio: .49; padding:calc(var(--width)*.025);
+  border-radius:calc(var(--width)*.16);
+  background:linear-gradient(135deg,#e1e6eb,#525760 14%,#101013 38%,#9b9fa4 68%,#242529 90%);
+  box-shadow:inset 0 0 0 1px #ffffff63,3px 1px 0 #34363c,5px 2px 0 #14151a,0 22px 58px #000a;
+  transform:translateY(-50%) perspective(1000px) rotateY(-16deg) rotateZ(5deg);
+  color:white; text-decoration:none;
+}
+.phone-glass {
+  position:relative;display:block;width:100%;height:100%;overflow:hidden;
+  border-radius:calc(var(--width)*.14);background:#07080c;border:2px solid #060607;
+}
+.phone-glass img,.phone-glass::before {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.phone-glass img {opacity:0}
+.phone-glass img:first-child {object-position:70% center}
+.studio-hero:is([data-active-film="zweifel"],:not([data-active-film])) .phone-glass img:first-child,
+.studio-hero[data-active-film="in-litore"] .phone-glass img:nth-child(2),
+.studio-hero[data-active-film="crumble"] .phone-glass img:nth-child(3) {opacity:1}
+.phone-glass::before {
+  content:"";z-index:1;background:linear-gradient(120deg,#fff3,transparent 40%),linear-gradient(transparent 62%,#02040a 100%);
+}
+.phone-glass::after {z-index:2;
+  content:"";position:absolute;inset:3% 35% auto;height:4%;
+  border-radius:99px;background:radial-gradient(circle at 85% 50%,#202941 0 5%,transparent 7%),#030405;
+}
+.phone-glass span {
+  position:absolute;z-index:2;bottom:8%;left:0;width:100%;text-align:center;
+  font:500 clamp(.68rem,calc(var(--width)*.068),1.1rem)/1.4 var(--sd-font-body),sans-serif;
+}
+@media(max-width:559px),(max-aspect-ratio:1/1){
+  .home .film-phone {--width:min(22vw,11svh,150px);top:max(85px,14svh);right:6%;transform:perspective(700px) rotateY(-12deg) rotateZ(5deg)}
+}
+@media(max-width:760px),(max-height:520px){
+  .phone-glass span {font-size:0}
+  .phone-glass span::after {content:"App ↘";font-size:.67rem}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .film-phone {transition:scale var(--sd-time-shift) ease,rotate var(--sd-time-shift) ease}
+  .studio-hero:not(.scrubbing) .phone-glass img {transition:opacity var(--sd-time-fade) ease}
+  @media(hover:hover) { .film-phone:is(:hover,:focus-visible) {scale:1.04;rotate:-4deg} }
+}
+@media(min-width:560px) and (aspect-ratio > 1/1) and (max-height:520px) {
+  .home .film-phone {--width:20svh;top:54%}
+}
+.film-phone {touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-drag:none}
+.film-phone .phone-glass {pointer-events:none}
+.phone-glass canvas {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#050609;opacity:0}
+.framing-live canvas {opacity:1}
+.framing-live .phone-glass::before {background:linear-gradient(transparent 78%,#000b)}
+.framing-live .phone-glass span {font-size:0}
+.framing-live .phone-glass span::after {content:"↔  9:16";font:500 clamp(.64rem,1vw,.86rem) var(--sd-font-body),sans-serif;letter-spacing:.06em}
+@media(prefers-reduced-motion:no-preference){.phone-glass canvas{transition:opacity .2s ease}}

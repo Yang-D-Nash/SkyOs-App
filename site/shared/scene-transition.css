@@ -1,0 +1,25 @@
+@view-transition { navigation:auto }
+@media (prefers-reduced-motion:no-preference) {
+  ::view-transition {background:var(--sd-canvas)}
+  .scene-bridge {view-transition-name:skydown-shot}
+  ::view-transition-group(skydown-shot) {
+    animation-duration:.56s;
+    animation-timing-function:var(--sd-ease-scene);
+    z-index:1;
+  }
+  ::view-transition-image-pair(skydown-shot) {isolation:isolate;overflow:clip}
+  ::view-transition-old(skydown-shot),::view-transition-new(skydown-shot) {
+    width:100%;height:100%;object-fit:cover;object-position:50% 40%;
+  }
+  .sd-head { view-transition-name:studio-masthead }
+  ::view-transition-group(studio-masthead) {z-index:2;animation-duration:0s}
+  ::view-transition-old(studio-masthead) {display:none}
+  ::view-transition-new(studio-masthead) {animation:none}
+  ::view-transition-old(root) {animation:scene-out .13s ease-out both}
+  ::view-transition-new(root) {animation:scene-in .3s .13s ease-out both}
+  @keyframes scene-out {to {opacity:0}}
+  @keyframes scene-in {from {opacity:0}}
+}
+@media (prefers-reduced-motion:reduce) {
+  ::view-transition-group(*) {animation-duration:0s}
+}

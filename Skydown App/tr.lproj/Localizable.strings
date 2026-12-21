@@ -8,9 +8,14 @@
 "artist.catalog.result_summary" = "Videolar: %1$d · Eserler: %2$d";
 "artist.catalog.live" = "Yayınlar";
 "offline.banner.title" = "Cevrim disi";
-"brand.system.name" = "Skydown";
-"brand.product.name" = "Skydown";
-"brand.music.name" = "ZweiZwei / 22";
+"brand.system.name" = "SKYDOWN";
+"brand.product.name" = "SKYDOWN";
+"brand.music.name" = "ZweiZwei";
+"home.public.development" = "Uygulama geliştirme ve Godai";
+"home.public.channels" = "Resmî kanallar";
+"home.public.backstage" = "Kamera arkası";
+"home.public.grading" = "Renk düzenleme";
+"home.public.project_hint" = "Filmi ve yapım bilgilerini web sitesinde açar.";
 "brand.merch.name" = "Skydown";
 "offline.banner.message" = "Baglanti yok. Onbellekteki icerigi goruyorsun ve devam edebilirsin.";
 "settings.system_language" = "Sistem dili";
@@ -163,7 +168,7 @@
 "landing.video.detail" = "Videoları açın.";
 "landing.merch.detail" = "Ürünleri aç.";
 
-"home.hero.title" = "Skydown";
+"home.hero.title" = "SKYDOWN";
 "home.hero.live_count" = "%d/%d canlı";
 "home.hero.detail" = "Müzik, video veya ürünleri açın.";
 
@@ -1672,7 +1677,7 @@
 "auth.register.ai_disclosure.title" = "Yapay zekâ veri paylaşımı";
 "auth.register.ai_disclosure.body" = "Bunu açarsan Skydown; Bot, Visuals ve Agent'ın yanıt verebilmesi için yapay zekâ istemlerini, isteğe bağlı dosya eklerini, yakın sohbet bağlamını, hesap tanımlayıcısını, kullanım meta verilerini ve yapay zekâ çıktılarını Skydown yapay zekâ ağ geçidi üzerinden değişen yapay zekâ sağlayıcılarına (Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu dahil) gönderir. Sen açana kadar yapay zekâ kapalı kalır ve daha sonra Profil veya Ayarlar'dan kapatabilirsin.";
 "auth.entry.subtitle.music.account" = "Hesabına erişmek için giriş yap. Müziği misafir olarak da keşfedebilirsin.";
-"settings.legal.skydown_link_cta" = "Skydown bağlantısını aç";
+"settings.legal.skydown_link_cta" = "SKYDOWN web sitesi";
 "ai.consent.hub_disclosure" = "Bot, Visuals veya Agent'ı kullanmak için Skydown'ın yapay zekâ istemlerini, isteğe bağlı eklerini, yakın bağlamı, hesap kimliğini, kullanım meta verilerini ve yapay zekâ çıktılarını Skydown yapay zekâ ağ geçidi üzerinden değişen yapay zekâ sağlayıcılarına (Google Gemini, NVIDIA, Mistral, Groq, Cloudflare, OpenRouter, Zhipu dahil) göndermesine izin ver. Sen izin verene kadar hiçbir şey gönderilmez.";
 "ai.consent.allow_button" = "Yapay zekâ veri paylaşımına izin ver";
 "ai.consent.enabled.toast" = "Yapay zekâ veri paylaşımı etkinleştirildi.";

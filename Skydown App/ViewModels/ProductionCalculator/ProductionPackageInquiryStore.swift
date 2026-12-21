@@ -10,6 +10,7 @@ final class ProductionPackageInquiryStore: ObservableObject {
     private let session = ProductionPackageSession()
     private var requestID = UUID()
     private var lastFields: [String: String]?
+    var hasAttempt: Bool { lastFields != nil && receipt == nil }
     private var accountUID: String?
     private var generation = UUID()
     private var observation = UUID()

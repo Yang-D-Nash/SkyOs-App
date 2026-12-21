@@ -242,6 +242,8 @@ final class AIChatViewModel: ObservableObject {
     }
 
     @Published var messages: [AIChatMessage] = []
+    private var transientTurn: GodaiTransientTurn?
+    private var conversationDrafts: [UUID: GodaiConversationDraft] = [:]
     @Published var draft = "" {
         didSet {
             guard !phase.isBusy else { return }
@@ -377,6 +379,8 @@ final class AIChatViewModel: ObservableObject {
         }
         invalidateConversation(cancelActiveRequest: true)
         remoteHydrationTask?.cancel()
+        conversationDrafts.removeAll()
+        transientTurn = nil
         draft = ""; messages = []; revenueUsage = nil; lastDecision = nil
         showToast = false; toastMessage = ""
         currentUserID = normalizedUserID
@@ -430,12 +434,16 @@ final class AIChatViewModel: ObservableObject {
     func stopResponse() {
         guard phase.isBusy else { return }
         invalidateConversation(cancelActiveRequest: true)
+        if draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, let transientTurn {
+            draft = transientTurn.prompt
+            composerMode = transientTurn.mode
+        }
         let notice = AppLocalized.text("ai.response.stopped", fallback: "Antwort gestoppt")
         for index in messages.indices where messages[index].isStreaming {
             messages[index].text += messages[index].text.isEmpty ? notice : "\n\n[\(notice)]"
             messages[index].isStreaming = false
         }
-        phase = .idle
+        phase = draft.isEmpty ? .idle : .typing
     }
 
     var isCurrentTextFollowUpSendable: Bool {
@@ -458,23 +466,16 @@ final class AIChatViewModel: ObservableObject {
         #if DEBUG
         let timing = GodaiTextDebugTiming(streaming: service.textDelivery == .streaming)
         #endif
-        let session = historyStore.ensureSession(
-            userKey: currentUserKey,
-            source: .bot,
-            preferredSessionID: currentSessionID
-        )
-        currentSessionID = session.id
-        refreshConversationMetadata(preferredSessionID: session.id)
+        let sessionID = refreshConversationMetadata()
         phase = .sending
         lastDecision = nil
 
-        let assistantID = UUID()
         let history = buildHistoryContext()
+        let assistantID = stageTurn(prompt: trimmedPrompt, mode: .text)
         let levelAtSend = selectedLevel
-        let workspaceAtSend = workspaceSelectionProvider?(session.id)
+        let modeAtSend = textMode.rawValue
+        let workspaceAtSend = workspaceSelectionProvider?(sessionID)
         let requestContext = makeRequestContext()
-        messages.append(AIChatMessage(role: .user, text: trimmedPrompt))
-        messages.append(AIChatMessage(id: assistantID, role: .assistant, text: "", isStreaming: true))
         draft = ""
         phase = .sending
         #if DEBUG
@@ -489,7 +490,7 @@ final class AIChatViewModel: ObservableObject {
             do {
                 let result = try await service.generateText(
                     prompt: try buildPrompt(for: trimmedPrompt, history: history),
-                    mode: textMode.rawValue,
+                    mode: modeAtSend,
                     aiLevel: levelAtSend.rawValue,
                     workspace: workspaceAtSend,
                     onPartial: { [weak self] partial in
@@ -520,7 +521,8 @@ final class AIChatViewModel: ObservableObject {
                     activeTextTiming?.markFirstText(source: .final)
                 }
                 #endif
-                if let savedResult = historyStore.saveEntry(
+                let terminalPhase = resolvedTerminalPhase(for: result.decision)
+                if terminalPhase != .blocked, terminalPhase != .retryable, let savedResult = historyStore.saveEntry(
                     userKey: requestContext.userKeyAtSend,
                     source: .bot,
                     sessionID: requestContext.sessionIDAtSend,
@@ -528,9 +530,9 @@ final class AIChatViewModel: ObservableObject {
                     response: result.text
                 ) {
                     syncSavedEntryToRemote(savedResult)
+                    transientTurn = nil
                 }
                 refreshConversationMetadata(preferredSessionID: requestContext.sessionIDAtSend)
-                let terminalPhase = resolvedTerminalPhase(for: result.decision)
                 draft = terminalPhase.draftAfterResponse(current: draft, submitted: trimmedPrompt)
                 phase = terminalPhase
                 #if DEBUG
@@ -551,15 +553,6 @@ final class AIChatViewModel: ObservableObject {
                 if draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { draft = trimmedPrompt }
                 phase = resolvedTerminalPhase(for: lastDecision)
                 updateAssistantMessage(id: assistantID, text: assistantText, isStreaming: false)
-                if let savedResult = historyStore.saveEntry(
-                    userKey: requestContext.userKeyAtSend,
-                    source: .bot,
-                    sessionID: requestContext.sessionIDAtSend,
-                    prompt: trimmedPrompt,
-                    response: assistantText
-                ) {
-                    syncSavedEntryToRemote(savedResult)
-                }
                 refreshConversationMetadata(preferredSessionID: requestContext.sessionIDAtSend)
                 if partial.isEmpty { showUserToast(userFacingErrorMessage(for: error), style: .error) }
                 #if DEBUG
@@ -572,27 +565,20 @@ final class AIChatViewModel: ObservableObject {
 
     func generateVisual(_ prompt: String) {
         let trimmedPrompt = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedPrompt.isEmpty, !isHistoryActionBusy else { return }
+        guard !trimmedPrompt.isEmpty, !phase.isBusy, !isHistoryActionBusy else { return }
         guard selectedLevel.isAvailable(for: currentQuotaPlan) else {
             showUserToast(AIExperienceLevel.unavailableMessage, style: .info)
             return
         }
-        let session = historyStore.ensureSession(
-            userKey: currentUserKey,
-            source: .bot,
-            preferredSessionID: currentSessionID
-        )
-        currentSessionID = session.id
-        refreshConversationMetadata(preferredSessionID: session.id)
+        refreshConversationMetadata()
         phase = .sending
         lastDecision = nil
 
-        let assistantID = UUID()
+        let assistantID = stageTurn(prompt: trimmedPrompt, mode: .visual)
         let levelAtSend = selectedLevel
         let personaAtSend = personaStore.selected
+        let visualPromptAtSend = personaAtSend == nil ? buildVisualPrompt(for: trimmedPrompt) : trimmedPrompt
         let requestContext = makeRequestContext()
-        messages.append(AIChatMessage(role: .user, text: trimmedPrompt))
-        messages.append(AIChatMessage(id: assistantID, role: .assistant, text: "", isStreaming: true))
         draft = ""
         phase = .toolPending
 
@@ -603,11 +589,11 @@ final class AIChatViewModel: ObservableObject {
             do {
                 // Mit Person geht nur die Szene mit; das Gesicht kommt serverseitig aus der freigegebenen Referenz.
                 let result = try await service.generateVisual(
-                    prompt: personaAtSend == nil ? buildVisualPrompt(for: trimmedPrompt) : trimmedPrompt,
+                    prompt: visualPromptAtSend,
                     aiLevel: levelAtSend.rawValue,
                     personaID: personaAtSend?.id
                 )
-                guard isRequestContextValid(requestContext) else { return }
+                guard isRequestContextValid(requestContext) else { releaseStaleRequest(requestContext, assistantID: assistantID); return }
                 historyStore.updateRetentionDays(result.historyRetentionDays)
                 applyUsage(result.usage)
                 lastDecision = result.decision
@@ -617,7 +603,8 @@ final class AIChatViewModel: ObservableObject {
                     isStreaming: false,
                     imageData: result.imageData
                 )
-                if let savedResult = historyStore.saveEntry(
+                let terminalPhase = resolvedTerminalPhase(for: result.decision)
+                if terminalPhase != .blocked, terminalPhase != .retryable, let savedResult = historyStore.saveEntry(
                     userKey: requestContext.userKeyAtSend,
                     source: .bot,
                     sessionID: requestContext.sessionIDAtSend,
@@ -626,9 +613,9 @@ final class AIChatViewModel: ObservableObject {
                     imageData: result.imageData
                 ) {
                     syncSavedEntryToRemote(savedResult)
+                    transientTurn = nil
                 }
                 refreshConversationMetadata(preferredSessionID: requestContext.sessionIDAtSend)
-                let terminalPhase = resolvedTerminalPhase(for: result.decision)
                 draft = terminalPhase.draftAfterResponse(current: draft, submitted: trimmedPrompt)
                 phase = terminalPhase
                 clearActiveRequestIfNeeded(requestContext)
@@ -637,21 +624,12 @@ final class AIChatViewModel: ObservableObject {
                     clearActiveRequestIfNeeded(requestContext)
                     return
                 }
-                guard isRequestContextValid(requestContext) else { return }
+                guard isRequestContextValid(requestContext) else { releaseStaleRequest(requestContext, assistantID: assistantID); return }
                 let assistantText = userFacingErrorMessage(for: error)
                 lastDecision = decision(for: error)
                 if draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { draft = trimmedPrompt }
                 phase = resolvedTerminalPhase(for: lastDecision)
                 updateAssistantMessage(id: assistantID, text: assistantText, isStreaming: false)
-                if let savedResult = historyStore.saveEntry(
-                    userKey: requestContext.userKeyAtSend,
-                    source: .bot,
-                    sessionID: requestContext.sessionIDAtSend,
-                    prompt: trimmedPrompt,
-                    response: assistantText
-                ) {
-                    syncSavedEntryToRemote(savedResult)
-                }
                 refreshConversationMetadata(preferredSessionID: requestContext.sessionIDAtSend)
                 showUserToast(userFacingErrorMessage(for: error), style: .error)
                 clearActiveRequestIfNeeded(requestContext)
@@ -664,7 +642,8 @@ final class AIChatViewModel: ObservableObject {
     }
 
     func startNewConversation() {
-        guard !titleStore.state.isPending else { return }
+        guard !phase.isBusy, !titleStore.state.isPending else { return }
+        keepDraftBeforeLeaving()
         invalidateConversation(cancelActiveRequest: true)
         messages = []
         lastDecision = nil
@@ -674,6 +653,7 @@ final class AIChatViewModel: ObservableObject {
         // erste Nachricht gespeichert ist (das Speichern synchronisiert die Sitzung mit).
         let newSession = historyStore.sessionRecords(for: currentUserKey, source: .bot).first {
             $0.title == AIScriptHistoryStore.defaultSessionTitle &&
+                conversationDrafts[$0.id] == nil &&
                 historyStore.entries(for: currentUserKey, source: .bot, sessionID: $0.id).isEmpty
         } ?? historyStore.createSession(
             userKey: currentUserKey,
@@ -681,6 +661,7 @@ final class AIChatViewModel: ObservableObject {
             title: AIScriptHistoryStore.defaultSessionTitle
         )
         currentSessionID = newSession.id
+        loadConversationDraft(newSession.id)
         historyWindow.selectSession(newSession.id)
         refreshConversationMetadata(preferredSessionID: newSession.id)
         phase = draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? .idle : .typing
@@ -688,17 +669,19 @@ final class AIChatViewModel: ObservableObject {
 
     @discardableResult
     func openConversation(_ sessionID: UUID) -> Bool {
-        guard !isHistoryActionBusy, sessions.contains(where: { $0.id == sessionID }),
+        guard !phase.isBusy, !isHistoryActionBusy, sessions.contains(where: { $0.id == sessionID }),
               historyStore.sessionSummaries(for: currentUserKey, source: .bot).contains(where: { $0.id == sessionID }) else { return false }
         if currentSessionID == sessionID { return true }
+        keepDraftBeforeLeaving()
         invalidateConversation(cancelActiveRequest: true)
         lastDecision = nil
         restoreConversationState(preferredSessionID: sessionID)
+        loadConversationDraft(sessionID)
         return currentSessionID == sessionID
     }
 
     func refreshActiveConversation() {
-        guard !isHistoryActionBusy else { return }
+        guard !phase.isBusy, !isHistoryActionBusy else { return }
         invalidateConversation(cancelActiveRequest: true)
         lastDecision = nil
         restoreConversationState(preferredSessionID: currentSessionID)
@@ -736,13 +719,17 @@ final class AIChatViewModel: ObservableObject {
     func deleteConversation(_ sessionID: UUID) -> Bool {
         guard !isHistoryActionBusy, sessions.contains(where: { $0.id == sessionID }) else { return false }
         let isActive = sessionID == currentSessionID
+        conversationDrafts.removeValue(forKey: sessionID)
         if isActive { invalidateConversation(cancelActiveRequest: true) }
         historyWindow.excludeSession(sessionID)
         historyStore.deleteSession(userKey: currentUserKey, source: .bot, sessionID: sessionID)
         if isActive {
+            transientTurn = nil
+            draft = ""
             messages = []
             lastDecision = nil
             restoreConversationState()
+            if let currentSessionID { loadConversationDraft(currentSessionID) }
         } else {
             refreshConversationMetadata(preferredSessionID: currentSessionID)
         }
@@ -755,6 +742,9 @@ final class AIChatViewModel: ObservableObject {
     func deleteAllConversations() -> Bool {
         guard !isHistoryActionBusy else { return false }
         invalidateConversation(cancelActiveRequest: true)
+        conversationDrafts.removeAll()
+        transientTurn = nil
+        draft = ""
         for session in historyStore.sessionRecords(for: currentUserKey, source: .bot) {
             historyWindow.excludeSession(session.id)
             historyStore.deleteSession(userKey: currentUserKey, source: .bot, sessionID: session.id)
@@ -784,6 +774,33 @@ final class AIChatViewModel: ObservableObject {
         messages[index].imageData = imageData ?? messages[index].imageData
     }
 
+    private func stageTurn(prompt: String, mode: AIComposerMode) -> UUID {
+        let previous = transientTurn
+        if let previous { messages.removeAll { previous.contains($0.id) } }
+        let same = previous?.prompt == prompt && previous?.mode == mode
+        let turn = GodaiTransientTurn(prompt: prompt, mode: mode,
+            userID: (same ? previous?.userID : nil) ?? UUID(),
+            assistantID: (same ? previous?.assistantID : nil) ?? UUID())
+        transientTurn = turn
+        messages.append(AIChatMessage(id: turn.userID, role: .user, text: prompt))
+        messages.append(AIChatMessage(id: turn.assistantID, role: .assistant, text: "", isStreaming: true))
+        return turn.assistantID
+    }
+
+    private func keepDraftBeforeLeaving() {
+        if let currentSessionID {
+            conversationDrafts[currentSessionID] = draft.isEmpty ? nil : .init(text: draft, mode: composerMode)
+        }
+        transientTurn = nil
+    }
+
+    private func loadConversationDraft(_ sessionID: UUID) {
+        let saved = conversationDrafts.removeValue(forKey: sessionID)
+        draft = saved?.text ?? ""
+        if let saved { composerMode = saved.mode }
+        phase = draft.isEmpty ? .idle : .typing
+    }
+
     private func makeRequestContext() -> InFlightRequestContext {
         InFlightRequestContext(
             requestID: UUID(),
@@ -809,7 +826,10 @@ final class AIChatViewModel: ObservableObject {
             updateAssistantMessage(id: assistantID, text: text, isStreaming: false)
         }
         clearActiveRequestIfNeeded(context)
-        if phase == .sending || phase == .streaming { phase = .idle }
+        if phase.isBusy {
+            if draft.isEmpty, let transientTurn { draft = transientTurn.prompt }
+            phase = .retryable
+        }
     }
 
     private func clearActiveRequestIfNeeded(_ context: InFlightRequestContext) {
@@ -860,6 +880,7 @@ final class AIChatViewModel: ObservableObject {
             source: .bot,
             sessionID: session.id
         ).reversed()
+        let provisional = messages.filter { transientTurn?.contains($0.id) == true }
         messages = restoredEntries.flatMap { entry in
             [
                 AIChatMessage(id: entry.id, role: .user, text: entry.prompt),
@@ -870,11 +891,14 @@ final class AIChatViewModel: ObservableObject {
                     imageData: historyStore.imageData(for: entry)
                 )
             ]
+        } + provisional
+        if provisional.isEmpty {
+            phase = draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? .idle : .typing
         }
-        phase = draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? .idle : .typing
     }
 
-    private func refreshConversationMetadata(preferredSessionID: UUID? = nil) {
+    @discardableResult
+    private func refreshConversationMetadata(preferredSessionID: UUID? = nil) -> UUID {
         let session = historyStore.ensureSession(
             userKey: currentUserKey,
             source: .bot,
@@ -885,6 +909,7 @@ final class AIChatViewModel: ObservableObject {
         activeSessionTitle = session.title
         sessions = historyStore.sessionSummaries(for: currentUserKey, source: .bot)
         titleStore.activate(titleTarget)
+        return session.id
     }
 
     func bindTitleEpoch(_ epoch: String) {
@@ -899,7 +924,7 @@ final class AIChatViewModel: ObservableObject {
     }
 
     private func buildHistoryContext() -> [String] {
-        let relevantMessages = messages.suffix(12)
+        let relevantMessages = messages.filter { transientTurn?.contains($0.id) != true }.suffix(12)
 
         return relevantMessages
             .map { message in

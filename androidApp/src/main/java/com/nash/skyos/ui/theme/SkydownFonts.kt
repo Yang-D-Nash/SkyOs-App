@@ -8,7 +8,8 @@ import com.nash.skyos.R
 /**
  * Single place to swap the Skydown typefaces (iOS twin: `SkydownFonts.swift`).
  *
- * All files come from github.com/google/fonts (main); licence texts live in `res/raw/license_*.txt`
+ * The editorial face comes from the SKYDOWN website; other faces come from google/fonts.
+ * Open-source licence texts live in `res/raw/license_*.txt`
  * and are listed in [SkydownFontLicenses]. To exchange a face, replace the `.ttf` in `res/font` (and the
  * same file in `Skydown App/Resources/Fonts`), keep or update the licence entry and adjust the floors below.
  */
@@ -21,6 +22,7 @@ object SkydownFonts {
 
     /** Caveat Brush: accents and short titles. */
     val brush = FontFamily(Font(R.font.caveat_brush_regular, FontWeight.Normal))
+    val editorial = FontFamily(Font(R.font.skydown_brush_regular, FontWeight.Normal))
 
     /** Permanent Marker: badges and calls to action. */
     val marker = FontFamily(Font(R.font.permanent_marker_regular, FontWeight.Normal))

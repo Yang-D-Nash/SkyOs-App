@@ -3299,7 +3299,7 @@ function decodeWorkflowAutomationSettings(data = {}, {scope = "owner"} = {}) {
     isEnabled: data.isEnabled === true,
     sendsUserContext: data.sendsUserContext !== false,
     workflowName: nonEmptyString(data.workflowName) || (
-      isPersonalScope ? "Persoenlicher Workflow" : "22kydwn Owner Activepieces Flow"
+      isPersonalScope ? "Persoenlicher Workflow" : "SKYDOWN Owner Activepieces Flow"
     ),
     baseURL: normalizeUrlString(data.baseURL) || "",
     webhookPath: normalizeAutomationWebhookPath(data.webhookPath) || "",
@@ -4445,7 +4445,7 @@ async function buildFounderBriefingAutomationFallback({
 
   return {
     message: "Briefing bereit.",
-    workflowName: nonEmptyString(settings.workflowName) || "22kydwn Owner Activepieces Flow",
+    workflowName: nonEmptyString(settings.workflowName) || "SKYDOWN Owner Activepieces Flow",
     status: Number(externalStatus) || 0,
     provider: nonEmptyString(settings.provider) || "activepieces",
     requestId,

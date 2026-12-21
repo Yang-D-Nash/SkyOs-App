@@ -17,22 +17,22 @@ final class DirectChatStore: ObservableObject {
     @Published private(set) var selectedID: String?
     @Published private(set) var liveConnected = false
     @Published private(set) var liveError: String?
-    @Published private(set) var drafts: [String: String] = [:]
+    @Published private var outgoing = DirectChatOutgoingState()
+    var drafts: [String: String] { outgoing.drafts }
     @Published private(set) var accountRevision = 0
 
     func updateDraft(chatID: String, text: String) {
         guard !retired else { return } // In-memory only; composer enforces send length without truncating a paste.
-        drafts[chatID] = text
-        if text.isEmpty { drafts.removeValue(forKey: chatID) }
+        outgoing.updateDraft(chatID: chatID, text: text)
     }
 
-    func clearDraft(chatID: String, ifMatching text: String) { if drafts[chatID] == text { drafts.removeValue(forKey: chatID) } }
     private let service: any DirectChatServing
     private let liveService: (any DirectChatLiveServing)?
     private let connection = DirectChatLiveConnection()
     private var liveMessagesRevision = 0
     private var liveInboxRevision = 0
-    private var pendingSend: (chatID: String, text: String, id: String)?
+    @Published private(set) var sendingChatID: String?
+    func unconfirmedText(chatID: String) -> String? { outgoing[chatID]?.text }
     private var operationGeneration = UUID()
     private var retired = false
     init(service: any DirectChatServing, liveService: (any DirectChatLiveServing)? = nil) {
@@ -43,18 +43,16 @@ final class DirectChatStore: ObservableObject {
 
     func retire() { retired = true; clearPrivateState() }
     private func clearMessages() { messages = []; messageCursor = nil }
-
     func clearPrivateState() {
         operationGeneration = UUID()
         stopLive()
-        profile = nil; chats = []; messages = []; drafts = [:]
-        pendingSend = nil; selectedID = nil; inboxCursor = nil; messageCursor = nil
+        profile = nil; chats = []; messages = []; outgoing = .init()
+        sendingChatID = nil; selectedID = nil; inboxCursor = nil; messageCursor = nil
         ready = false; inboxLoaded = false; busy = false; sending = false; error = nil; liveError = nil
         accountRevision += 1
     }
 
     func stopLive() { inboxLoading = false; connection.stop(); liveConnected = false }
-
     /// A disappearing inbox must not cancel a conversation which has already connected.
     func stopLive(ifChatID chatID: String?) { if connection.owns(chatID: chatID) { stopLive() } }
 
@@ -114,7 +112,10 @@ final class DirectChatStore: ObservableObject {
                 }
                 messages = older + page.items
                 if older.isEmpty { messageCursor = page.cursor }
-                if !page.cached { liveConnected = true; liveError = nil }
+                if !page.cached {
+                    liveConnected = true; liveError = nil
+                    outgoing.reconcile(chatID: chat.id, messages: page.items)
+                }
             case .failure:
                 stopLive()
                 clearMessages()
@@ -251,37 +252,38 @@ final class DirectChatStore: ObservableObject {
                 messages = page.items.filter { !existing.contains($0.id) } + messages
             } else { messages = page.items }
             messageCursor = page.cursor
+            outgoing.reconcile(chatID: chat.id, messages: page.items)
         }
     }
 
     func send(chat: DirectChatSummary, text: String) async -> Bool {
-        let identity = operationGeneration
-        return await perform {
-            sending = true
-            defer { if identity == operationGeneration { sending = false } }
-            // Keep the same id after a timeout; do not duplicate a committed send on retry.
-            if pendingSend?.chatID != chat.id || pendingSend?.text != text {
-                pendingSend = (chat.id, text, UUID().uuidString)
-            }
-            guard let pendingSend else { return }
-            let confirmedID = try await service.send(chatID: chat.id, text: text, messageID: pendingSend.id)
-            guard identity == operationGeneration else { return }
-            // Only show as sent after server acknowledgement. A failing follow-up
-            // read must not turn an already committed message into a send failure.
-            // Keep older loaded history instead of replacing it with the latest page.
-            let acknowledgedAt = Date()
-            if selectedID == chat.id, !messages.contains(where: { $0.id == confirmedID }) {
-                messages.append(DirectChatMessage(id: confirmedID, text: text,
-                                                  own: true, sentAt: acknowledgedAt))
-            }
-            if let index = chats.firstIndex(where: { $0.id == chat.id }) {
-                let current = chats[index]
-                chats[index] = DirectChatSummary(id: current.id, peer: current.peer,
-                    status: current.status, incoming: current.incoming, updatedAt: acknowledgedAt)
-                chats.sort { $0.updatedAt > $1.updatedAt }
-            }
-            self.pendingSend = nil
+        guard selectedID == chat.id, chat.status == "active",
+              outgoing[chat.id]?.text == nil || outgoing[chat.id]?.text == text else { return false }
+        guard DirectChatSendAttempt.canSend(text) else {
+            error = AppLocalized.text("chat.composer.invalid_message", fallback: "Check the message length and remove unsupported characters.")
+            return false
         }
+        let identity = operationGeneration
+        let completed = await perform {
+            sending = true
+            sendingChatID = chat.id
+            defer { if identity == operationGeneration { sending = false; sendingChatID = nil } }
+            // Keep the same id after a timeout; do not duplicate a committed send on retry.
+            let pending = outgoing.begin(chatID: chat.id, text: text)
+            let confirmedID: String
+            do { confirmedID = try await service.send(chatID: chat.id, text: text, messageID: pending.id) }
+            catch {
+                if error is CancellationError { throw error }
+                // The composer owns the retained failure, not a global alert on a different chat.
+                return
+            }
+            guard identity == operationGeneration else { return }
+            let next = pending.projection(chatID: chat.id, confirmedID: confirmedID, selectedID: selectedID,
+                                          messages: messages, chats: chats, at: Date())
+            messages = next.messages; chats = next.chats
+            outgoing.confirm(chatID: chat.id, attempt: pending)
+        }
+        return completed && outgoing[chat.id] == nil
     }
 
     func act(_ action: String, chat: DirectChatSummary, reason: String? = nil) async -> Bool {

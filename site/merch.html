@@ -5,34 +5,37 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Merch von Yang D. Nash · SKYDOWN</title>
   <meta name="description" content="MAIN, HORIZON und HENTAI. Die drei SKYDOWN-Kollektionen mit Vorder- und Rückansichten.">
-  <link rel="canonical" href="https://skydown-a6add.web.app/merch">
+  <link rel="canonical" href="https://www.skydown.de/merch">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="de_DE">
   <meta property="og:site_name" content="SKYDOWN">
   <meta property="og:title" content="Merch von Yang D. Nash · SKYDOWN">
   <meta property="og:description" content="MAIN, HORIZON und HENTAI. Die drei SKYDOWN-Kollektionen mit Vorder- und Rückansichten.">
-  <meta property="og:url" content="https://skydown-a6add.web.app/merch">
-  <meta property="og:image" content="https://skydown-a6add.web.app/assets/social/merch.jpg">
+  <meta property="og:url" content="https://www.skydown.de/merch">
+  <meta property="og:image" content="https://www.skydown.de/assets/social/merch.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Merch von Yang D. Nash · SKYDOWN">
+  <meta property="og:image:alt" content="SKYDOWN Merch · Rückenprint mit Schriftzeichen und Wellen im warmen Licht.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Merch von Yang D. Nash · SKYDOWN">
   <meta name="twitter:description" content="MAIN, HORIZON und HENTAI. Die drei SKYDOWN-Kollektionen mit Vorder- und Rückansichten.">
-  <meta name="twitter:image" content="https://skydown-a6add.web.app/assets/social/merch.jpg">
-  <meta name="twitter:image:alt" content="Merch von Yang D. Nash · SKYDOWN">
-  <link rel="icon" href="assets/22kyos-brand-mark.png" type="image/png">
-  <link rel="stylesheet" href="styles.css">
+  <meta name="twitter:image" content="https://www.skydown.de/assets/social/merch.jpg">
+  <meta name="twitter:image:alt" content="SKYDOWN Merch · Rückenprint mit Schriftzeichen und Wellen im warmen Licht.">
+  <link rel="icon" href="assets/skydown-app.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/skydown-app.png" sizes="180x180">
+  <link rel="stylesheet" href="shared/tokens.css">
+  <link rel="stylesheet" href="shared/styles.css">
   <link rel="preload" href="assets/SKYDOWNBrush-Regular.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="production.css">
+  <link rel="stylesheet" href="shared/production.css">
+  <link rel="stylesheet" href="edition/product.css">
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "Organization",
       "name": "SKYDOWN",
-      "url": "https://skydown-a6add.web.app/",
-      "logo": "https://skydown-a6add.web.app/assets/22kyos-brand-mark.png",
+      "url": "https://www.skydown.de/",
+      "logo": "https://www.skydown.de/assets/skydown-logo.png",
       "email": "skydownent@gmail.com",
       "founder": { "@type": "Person", "name": "Yang D. Nash" },
       "sameAs": [
@@ -41,11 +44,14 @@
       ]
     }
   </script>
-  <script defer src="collections.js"></script>
-  <script src="share.js" defer></script>
-  <link rel="stylesheet" href="access.css">
-  <link rel="stylesheet" href="studio-nav.css">
-  <script defer src="studio-nav.js"></script>
+  <script defer src="edition/collections.js"></script>
+  <script type="module" src="shared/share.js"></script>
+  <link rel="stylesheet" href="shared/access.css">
+  <link rel="stylesheet" href="shared/studio-nav.css">
+  <link rel="stylesheet" href="edition/merch.css">
+  <script defer src="shared/studio-nav.js"></script>
+  <link rel="stylesheet" href="shared/flow.css">
+  <script type="module" src="shared/flow.js"></script>
 </head>
 <body class="studio-site inner merch">
   <a class="skip-link" href="#inhalt">Zum Inhalt</a>
@@ -74,12 +80,26 @@
 
   <main tabindex="-1" class="studio-shell" id="inhalt">
     <section class="lead">
-      <span class="kicker">Design von Yang D. Nash</span>
-      <h1>SKYDOWN Merch</h1>
-      <p>17 Designs aus drei Kollektionen. Wähle ein Piece für die Vorder- und Rückansicht. Der Verkauf pausiert derzeit.</p>
+      <div>
+        <span class="kicker">Design von Yang D. Nash</span>
+        <h1 class="brush-title">SKYDOWN Merch</h1>
+      </div>
+      <p>17 Designs in drei Kollektionen.<br>Der Verkauf pausiert derzeit.</p>
     </section>
-    <nav class="ranges" aria-label="Kollektionen"><a href="#main">Main</a><a href="#horizon">Horizon</a><a href="#hentai">Hentai</a></nav>
-    <section id="main" class="range"><h2>MAIN</h2><div class="catalog">
+    <nav class="ranges" aria-label="Kollektionen">
+      <a href="#main"><img src="assets/merch/main-t-shirt1.webp" width="900" height="900" alt=""><span>Main</span></a>
+      <a href="#horizon"><img src="assets/merch/horizon-hoodie1.webp" width="900" height="900" alt=""><span>Horizon</span></a>
+      <a href="#hentai"><img src="assets/merch/hentai-hoodie1.webp" width="900" height="900" alt=""><span>Hentai</span></a>
+    </nav>
+    <section id="main" class="range" aria-labelledby="main-heading">
+      <header>
+        <h2 id="main-heading">MAIN</h2>
+        <div role="group" aria-label="Ansicht für MAIN" hidden>
+          <button type="button" aria-pressed="true">Vorne</button>
+          <button type="button" aria-pressed="false">Hinten</button>
+        </div>
+      </header>
+      <div class="catalog">
       <figure><button class="piece" data-name="MAIN Crop-Top" aria-label="MAIN Crop-Top vergrößern">
         <img src="assets/merch/main-crop-top0.webp" width="900" height="900" alt="MAIN Crop-Top von vorne" loading="lazy">
         <img src="assets/merch/main-crop-top1.webp" width="900" height="900" alt="MAIN Crop-Top von hinten" loading="lazy">
@@ -113,42 +133,58 @@
         <img src="assets/merch/main-t-shirt1.webp" width="900" height="900" alt="MAIN T-Shirt von hinten" loading="lazy">
       </button><figcaption>T-Shirt</figcaption></figure>
     </div></section>
-    <section id="horizon" class="range"><h2>HORIZON</h2><div class="catalog">
-      <figure><button class="piece" data-name="HORIZON Balloon Zip" aria-label="HORIZON Balloon Zip vergrößern">
+    <section id="horizon" class="range" aria-labelledby="horizon-heading">
+      <header>
+        <h2 id="horizon-heading">HORIZON</h2>
+        <div role="group" aria-label="Ansicht für HORIZON" hidden>
+          <button type="button" aria-pressed="false">Vorne</button>
+          <button type="button" aria-pressed="true">Hinten</button>
+        </div>
+      </header>
+      <div class="catalog">
+      <figure><button class="piece" data-side="1" data-name="HORIZON Balloon Zip" aria-label="HORIZON Balloon Zip vergrößern">
         <img src="assets/merch/horizon-balloon-zip0.webp" width="900" height="900" alt="HORIZON Balloon Zip von vorne" loading="lazy">
         <img src="assets/merch/horizon-balloon-zip1.webp" width="900" height="900" alt="HORIZON Balloon Zip von hinten" loading="lazy">
       </button><figcaption>Balloon Zip</figcaption></figure>
-      <figure><button class="piece" data-name="HORIZON Bomber" aria-label="HORIZON Bomber vergrößern">
+      <figure><button class="piece" data-side="1" data-name="HORIZON Bomber" aria-label="HORIZON Bomber vergrößern">
         <img src="assets/merch/horizon-bomber0.webp" width="900" height="900" alt="HORIZON Bomber von vorne" loading="lazy">
         <img src="assets/merch/horizon-bomber1.webp" width="900" height="900" alt="HORIZON Bomber von hinten" loading="lazy">
       </button><figcaption>Bomber</figcaption></figure>
-      <figure><button class="piece" data-name="HORIZON Hoodie" aria-label="HORIZON Hoodie vergrößern">
+      <figure><button class="piece" data-side="1" data-name="HORIZON Hoodie" aria-label="HORIZON Hoodie vergrößern">
         <img src="assets/merch/horizon-hoodie0.webp" width="900" height="900" alt="HORIZON Hoodie von vorne" loading="lazy">
         <img src="assets/merch/horizon-hoodie1.webp" width="900" height="900" alt="HORIZON Hoodie von hinten" loading="lazy">
       </button><figcaption>Hoodie</figcaption></figure>
-      <figure><button class="piece" data-name="HORIZON Pants" aria-label="HORIZON Pants vergrößern">
+      <figure><button class="piece" data-side="1" data-name="HORIZON Pants" aria-label="HORIZON Pants vergrößern">
         <img src="assets/merch/horizon-pants0.webp" width="900" height="900" alt="HORIZON Pants von vorne" loading="lazy">
         <img src="assets/merch/horizon-pants1.webp" width="900" height="900" alt="HORIZON Pants von hinten" loading="lazy">
       </button><figcaption>Pants</figcaption></figure>
-      <figure><button class="piece" data-name="HORIZON Sweatshirt" aria-label="HORIZON Sweatshirt vergrößern">
+      <figure><button class="piece" data-side="1" data-name="HORIZON Sweatshirt" aria-label="HORIZON Sweatshirt vergrößern">
         <img src="assets/merch/horizon-sweatshirt0.webp" width="900" height="900" alt="HORIZON Sweatshirt von vorne" loading="lazy">
         <img src="assets/merch/horizon-sweatshirt1.webp" width="900" height="900" alt="HORIZON Sweatshirt von hinten" loading="lazy">
       </button><figcaption>Sweatshirt</figcaption></figure>
-      <figure><button class="piece" data-name="HORIZON T-Shirt" aria-label="HORIZON T-Shirt vergrößern">
+      <figure><button class="piece" data-side="1" data-name="HORIZON T-Shirt" aria-label="HORIZON T-Shirt vergrößern">
         <img src="assets/merch/horizon-t-shirt0.webp" width="900" height="900" alt="HORIZON T-Shirt von vorne" loading="lazy">
         <img src="assets/merch/horizon-t-shirt1.webp" width="900" height="900" alt="HORIZON T-Shirt von hinten" loading="lazy">
       </button><figcaption>T-Shirt</figcaption></figure>
-      <figure><button class="piece" data-name="HORIZON Tank" aria-label="HORIZON Tank vergrößern">
+      <figure><button class="piece" data-side="1" data-name="HORIZON Tank" aria-label="HORIZON Tank vergrößern">
         <img src="assets/merch/horizon-tank0.webp" width="900" height="900" alt="HORIZON Tank von vorne" loading="lazy">
         <img src="assets/merch/horizon-tank1.webp" width="900" height="900" alt="HORIZON Tank von hinten" loading="lazy">
       </button><figcaption>Tank</figcaption></figure>
     </div></section>
-    <section id="hentai" class="range"><h2>HENTAI</h2><div class="catalog">
-      <figure><button class="piece" data-name="HENTAI Hoodie" aria-label="HENTAI Hoodie vergrößern">
+    <section id="hentai" class="range" aria-labelledby="hentai-heading">
+      <header>
+        <h2 id="hentai-heading">HENTAI</h2>
+        <div role="group" aria-label="Ansicht für HENTAI" hidden>
+          <button type="button" aria-pressed="false">Vorne</button>
+          <button type="button" aria-pressed="true">Hinten</button>
+        </div>
+      </header>
+      <div class="catalog">
+      <figure><button class="piece" data-side="1" data-name="HENTAI Hoodie" aria-label="HENTAI Hoodie vergrößern">
         <img src="assets/merch/hentai-hoodie0.webp" width="900" height="900" alt="HENTAI Hoodie von vorne" loading="lazy">
         <img src="assets/merch/hentai-hoodie1.webp" width="900" height="900" alt="HENTAI Hoodie von hinten" loading="lazy">
       </button><figcaption>Hoodie</figcaption></figure>
-      <figure><button class="piece" data-name="HENTAI T-Shirt" aria-label="HENTAI T-Shirt vergrößern">
+      <figure><button class="piece" data-side="1" data-name="HENTAI T-Shirt" aria-label="HENTAI T-Shirt vergrößern">
         <img src="assets/merch/hentai-t-shirt0.webp" width="900" height="900" alt="HENTAI T-Shirt von vorne" loading="lazy">
         <img src="assets/merch/hentai-t-shirt1.webp" width="900" height="900" alt="HENTAI T-Shirt von hinten" loading="lazy">
       </button><figcaption>T-Shirt</figcaption></figure>
@@ -159,7 +195,7 @@
       <div class="angles"><button aria-pressed="true">Vorne</button><button aria-pressed="false">Hinten</button></div>
       <p class="zoom-tip" id="zoom-help">Bild auswählen, um Details zu vergrößern</p>
     </dialog>
-    <a class="end-link" href="index.html#app">Skydown x 22 entdecken ↗</a>
+    <a class="end-link" href="index.html#app">Die SKYDOWN-App entdecken ↗</a>
     <div class="share-bar" hidden>
       <button type="button" class="native-share" hidden><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M5 11H3v10h18V11h-2"/></svg>Teilen</button>
       <button type="button" class="copy-link">Link kopieren</button>
@@ -167,14 +203,13 @@
     </div>
   </main>
   <nav class="sd-directory" aria-label="SKYDOWN im Überblick">
-    <div><strong>SKYDOWN</strong><span>Filmproduktion &amp; Entwicklung<br>Hamburg · Yang D. Nash</span>
-      <a href="index.html#kontakt">Projekt anfragen ↗</a></div>
-    <div><strong>Produktion</strong><a href="arbeiten.html">Arbeiten &amp; Artists</a><a href="produktion.html">Leistungen</a><a href="produktion.html#preise">Pakete &amp; Preise</a><a href="produktion.html#freigaben">Drehgenehmigungen</a></div>
-    <div><strong>Studio</strong><a href="profil.html">Yang D. Nash</a><a href="standard.html">Produktionsstandard</a><a href="index.html#profil">Qualifikationen</a><a href="links.html#kanaele">Kanäle</a></div>
-    <div><strong>Entdecken</strong><a href="index.html#musik">Musik</a><a href="merch.html" aria-current="page">Merch</a><a href="index.html#app">Skydown x 22</a><a href="support.html">Support</a></div>
+    <div><strong>SKYDOWN</strong><a href="index.html#kontakt">Projekt anfragen ↗</a></div>
+    <div><strong>Produktion</strong><a href="arbeiten.html">Arbeiten &amp; Artists</a><a href="produktion.html#preise">Pakete &amp; Preise</a></div>
+    <div><strong>Studio</strong><a href="profil.html">Yang D. Nash</a><a href="standard.html">Produktionsstandard</a></div>
+    <div><strong>Entdecken</strong><a href="index.html#app">SKYDOWN-App</a><a href="support.html">Support</a></div>
   </nav>
   <footer class="studio-footer studio-shell">
-    <span>SKYDOWN · Hamburg</span>
+    <a href="#inhalt">Nach oben ↑</a>
     <nav aria-label="Weitere Links">
       <a href="links.html" class="all-links">Alle Kanäle ↗</a>
       <a rel="noopener noreferrer" href="https://www.instagram.com/skydown_entertainment/" aria-label="SKYDOWN auf Instagram"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.5" cy="6.6" r=".65"/></svg></a>

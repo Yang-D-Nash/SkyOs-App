@@ -1,0 +1,105 @@
+/* Opening shot and cut typography. Keep navigation outside moving layers. */
+.studio-hero {
+  --camera-duration:1.64s;
+  --camera-curve:cubic-bezier(.31,.1,.36,1);
+  --brush-curve:cubic-bezier(.22,.7,.25,1);
+}
+@media(prefers-reduced-motion:no-preference) {
+  .home .studio-hero:not(.scrubbing) .feature:not([hidden]) h2::after {
+    animation:ink-in .48s .22s var(--brush-curve) backwards;
+  }
+  @keyframes ink-in {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  /* Carry the light of each cut through the type. The controls stay stationary. */
+  .home .studio-hero .hero-slides .feature .studio-hero-copy h2,
+  .home .studio-hero .hero-slides .feature .project-artist {
+    opacity:var(--credit-light,1);
+    translate:0 var(--credit-offset,0);
+  }
+  .home .hero-controls :is(.preview-track,.use-look svg) {transition:color .36s ease}
+  .home .hero-controls .motion-control::before {transition:background-color .36s ease}
+}
+/* One continuous shot. Match the poster and player around the artist's eyeline. */
+@media (prefers-reduced-motion:no-preference) {
+  .home .studio-hero.opening .reel-screen,
+  .home .studio-hero.opening [data-project="zweifel"] .studio-hero-image {
+    transform-origin:45% 30%;
+    animation:opening-pull var(--camera-duration) var(--camera-curve) both;
+  }
+  /* Soft foreground shadow clears the frame before the first cut. */
+  .home .opening [data-project="zweifel"]::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:-1;
+    pointer-events:none;
+    background:radial-gradient(ellipse 42% 85% at 45% 34%,transparent 34%,#02040635 64%,#020406b0),
+      linear-gradient(106deg,#000a,transparent 35%);
+    transform-origin:45% 34%;
+    animation:opening-depth var(--camera-duration) var(--camera-curve) both;
+  }
+  .home .studio-hero.first-shot:not(.scrubbing) .hero-slides [data-project="zweifel"] .studio-hero-copy h2 {
+    animation:opening-title 1s cubic-bezier(.25,.55,.3,1) backwards;
+  }
+  .home .studio-hero.first-shot:not(.scrubbing) [data-project="zweifel"] .studio-hero-copy h2::after {
+    animation:ink-in .72s .38s var(--brush-curve) backwards;
+  }
+  @keyframes opening-title {
+    from {opacity:.42;translate:0 .09em}
+    to {opacity:1;translate:0 0}
+  }
+  @keyframes opening-pull {
+    from {transform:scale(1.16)}
+    to {transform:scale(1)}
+  }
+  @keyframes opening-depth {
+    from {opacity:.88;transform:scale(1)}
+    to {opacity:0;transform:scale(1.32)}
+  }
+}
+@media (prefers-reduced-motion:no-preference) and (orientation:portrait) {
+  .home .studio-hero.opening [data-project="zweifel"] .studio-hero-image {transform-origin:50% 25%}
+  .home .studio-hero.opening .reel-screen {transform-origin:50% calc(25% + 57px)}
+  .home .opening [data-project="zweifel"]::after {
+    background:radial-gradient(ellipse 72% 54% at 50% 38%,transparent 26%,#02040638 55%,#02040699);
+  }
+}
+.use-look .request-label {font:inherit}
+.has-crop .hero-controls .use-look {color:var(--project-ink)}
+.has-crop .phone-glass {outline:1px solid var(--project-ink)}
+@media(prefers-reduced-motion:no-preference) {
+  ::view-transition-group(selected-cut) {
+    z-index:1;animation-duration:.58s;animation-timing-function:var(--sd-ease-scene);
+  }
+  ::view-transition-image-pair(selected-cut) {isolation:isolate}
+}
+
+/* Carry the current film's colour across the lower edge as it leaves. */
+@media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  @supports (animation-timeline:view()) {
+    .home .studio-hero {view-timeline-name:--hero-exit}
+    .home .studio-hero::after {
+      content:"";position:absolute;inset:auto 0 0;height:min(24svh,240px);
+      z-index:2;pointer-events:none;color:var(--project-ink);
+      background:radial-gradient(ellipse 52% 80% at 50% 108%,currentColor,transparent 90%);
+      opacity:0;
+      animation:film-light linear both;
+      animation-timeline:--hero-exit;
+      animation-range:exit 0% exit 98%;
+    }
+    @keyframes film-light {
+      from {opacity:0;translate:-22% 0}
+      58% {opacity:.115}
+      to {opacity:0;translate:22% 0}
+    }
+  }
+}
+/* Reserve the mark even at rest so the label never jumps. */
+.home .index-heading .kicker::before {
+  content:"";display:inline-block;width:2.6em;height:1px;margin-right:1em;
+  background:currentColor;vertical-align:middle;transform-origin:left;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .home .index-heading > div[data-entrance] .kicker::before {
+    animation:ink-in var(--sd-time-enter) var(--sd-ease-scene) backwards;
+  }
+}

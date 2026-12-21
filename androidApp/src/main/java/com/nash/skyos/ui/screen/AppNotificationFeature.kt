@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import android.Manifest
 import android.os.Build
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 
@@ -36,7 +37,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -44,14 +44,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material3.Button
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -86,15 +83,13 @@ import com.nash.skyos.model.chat.SupportTicket
 import com.nash.skyos.data.repository.FirebaseSupportChatRepository
 import com.nash.skyos.ui.viewmodel.SupportChatViewModel
 import com.nash.skyos.ui.component.SkydownPremiumStatePanel
+import com.nash.skyos.ui.component.NotificationInboxRow
 import com.nash.skyos.ui.component.SkydownFeedbackTone
 import com.nash.skyos.ui.component.skydownSelectionFeedback
 import com.nash.skyos.ui.component.rememberSkydownReduceMotion
-import com.nash.skyos.ui.component.skydownTween
 import com.nash.skyos.ui.component.SkydownMotionTokens
 import com.nash.skyos.ui.viewmodel.AppNotificationViewModel
 import com.nash.skyos.ui.viewmodel.DirectChatViewModel
-import java.text.DateFormat
-import java.util.Date
 
 private class NotificationFactory<T : ViewModel>(val build: () -> T) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST") override fun <R : ViewModel> create(modelClass: Class<R>): R = build() as R
@@ -111,7 +106,7 @@ fun AppNotificationSettingsEntry() {
 
 @Composable
 fun AppNotificationFeature(uid: String?, directChatModel: (String) -> DirectChatViewModel?,
-    onOpenOrders: (String) -> Unit, onOpenSupport: () -> Unit) {
+    onOpenSupport: () -> Unit) {
     val request by AppNotificationCoordinator.state.collectAsStateWithLifecycle()
     val sessionEpoch by AppSessionStore.sessionGeneration.collectAsStateWithLifecycle()
     val canonicalUser by AppSessionStore.currentUser.collectAsStateWithLifecycle()
@@ -141,9 +136,14 @@ fun AppNotificationFeature(uid: String?, directChatModel: (String) -> DirectChat
                 }
                 var chat by remember { mutableStateOf<ChatSummary?>(null) }
                 var ticket by remember { mutableStateOf<SupportTicket?>(null) }
+                var order by remember { mutableStateOf<String?>(null) }
                 val selected = chat
                 val selectedTicket = ticket
-                if (selectedTicket != null) {
+                val selectedOrder = order
+                if (selectedOrder != null) {
+                    BackHandler { order = null }
+                    OrderScreen(onClose = { order = null }, initialOrderID = selectedOrder)
+                } else if (selectedTicket != null) {
                     val supportFactory = remember(uid) { NotificationFactory { SupportChatViewModel(FirebaseSupportChatRepository(uid), "listMine") } }
                     val supportModel: SupportChatViewModel = androidx.lifecycle.viewmodel.compose.viewModel(key = "notification-support:$uid:$sessionEpoch", factory = supportFactory)
                     DisposableEffect(supportModel) { onDispose { supportModel.clearPrivateState() } }
@@ -156,7 +156,7 @@ fun AppNotificationFeature(uid: String?, directChatModel: (String) -> DirectChat
                     }
                 } else inboxState.SaveableStateProvider("inbox") { AppNotificationScreen(model, request.eventId, onOpenChat = { chat = it },
                     onOpenTicket = { ticket = it },
-                    onOpenOrders = { id -> AppNotificationCoordinator.close(); onOpenOrders(id) },
+                    onOpenOrders = { order = it },
                     onOpenSupport = { AppNotificationCoordinator.close(); onOpenSupport() }) }
             }
         }
@@ -275,22 +275,12 @@ private fun AppNotificationScreen(model: AppNotificationViewModel, initialEvent:
                     body = "Wähle einen anderen Filter oder lade weitere Einträge, sofern eine nächste Seite verfügbar ist.", icon = Icons.Default.Notifications)
             }
             items(visibleItems, key = { it.id }) { item ->
-                OutlinedCard(onClick = { open(item.id) }, enabled = !state.busy, modifier = Modifier.fillMaxWidth().animateItem(
+                NotificationInboxRow(item, enabled = !state.busy, onOpen = { open(item.id) },
+                    onMarkRead = { model.markRead(item.id) }, modifier = Modifier.animateItem(
                     fadeInSpec = if (reduceMotion) null else skydownTween(SkydownMotionTokens.statusEnterDurationMillis),
                     placementSpec = if (reduceMotion) null else skydownTween(SkydownMotionTokens.microInteractionMillis),
                     fadeOutSpec = if (reduceMotion) null else skydownTween(SkydownMotionTokens.statusExitDurationMillis),
-                )) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Row(Modifier.fillMaxWidth()) {
-                            Text(item.title + if (item.read) "" else " · Neu", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                            if (!item.read) IconButton(onClick = { model.markRead(item.id) }, enabled = !state.busy) {
-                                Icon(Icons.Default.CheckCircle, "Als gelesen markieren")
-                            }
-                        }
-                        Text(item.body, style = MaterialTheme.typography.bodyMedium)
-                        Text(DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(item.createdAt)), style = MaterialTheme.typography.labelSmall)
-                    }
-                }
+                ))
             }
             if (state.before != null) item { TextButton(onClick = { model.load(true) }, enabled = !state.busy) { Text(stringResource(R.string.app_notification_feature_load_more)) } }
         }

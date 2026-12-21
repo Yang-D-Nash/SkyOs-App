@@ -67,3 +67,10 @@ Für die weiteren Runden gilt derselbe Maßstab: **Einstieg, eindeutige Aktion, 
 - Der Einstieg verwendet den vorhandenen filmischen Schriftstil. Paketkarten übernehmen die ruhige iOS-Lesefläche, ein umbrechbares Preislabel und einen eindeutigen Paketnamen für TalkBack bei „Anfragen“. Preise, Paket-IDs, Servervalidierung und Anfrageversand wurden nicht geändert.
 - **Geprüft:** Android `:androidApp:compileDebugKotlin --offline` mit dem separaten Gradle-Cache auf Yotta erfolgreich. Statische Design-, Medien-, Chat-, Paket-, Shop- und Website-Guards grün. Compilerhinweise betreffen unveränderte Dateien. Kein neuer iOS-Build nötig, da kein iOS-Code geändert wurde; keine Funktionstests.
 - **Noch offen:** Visuelle und funktionale Abnahme der neuen Darstellung auf echten Geräten, einschließlich großer Schrift, TalkBack, System-Zurück und Direktlink mit installiertem Release. Das ist keine 1:1-Freigabe der gesamten App. Im Store sichtbare Builds sind nicht mit dem Quellcode auf `main` gleichzusetzen.
+
+## Android an iOS angleichen: Bestellungen aus dem Benachrichtigungsverlauf
+
+- Ein Bestellhinweis öffnet dieselbe native Bestellansicht mit der aufgelösten Bestell-ID, jetzt innerhalb des kontogebundenen Benachrichtigungsfensters. Schließen und System-Zurück führen in den erhaltenen Verlauf mit Filter und Kategorien; Warenkorb und Hauptnavigation rufen die Bestellübersicht weiterhin separat auf.
+- Öffnen und „Als gelesen markieren“ sind auf Android wie auf iOS getrennte Aktionen. TalkBack erhält einen eigenen Ungelesen-Zustand. Auswahl, Lesebestätigung und Rollen bleiben an den vorhandenen Store gebunden. Keine Änderung an Push, Backend oder Berechtigungen.
+- **Lokal geprüft:** Android-Debug-Kompilierung offline sowie statische Benachrichtigungs-, Checkout-, Design- und Shop-Guards erfolgreich. Keine Funktionstests.
+- **Geräteabnahme offen:** Bestellhinweis mit aktivem Filter öffnen, zur selben Position zurückkehren, nur als gelesen markieren und Kontowechsel bei geöffnetem Ziel prüfen. Keine echten Benachrichtigungen oder Bestellungen angelegt.

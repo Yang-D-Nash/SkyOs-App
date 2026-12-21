@@ -9,6 +9,7 @@ const nativeStore = read('Skydown App/ViewModels/Settings/AppNotificationStore.s
 const nativeInbox = read('Skydown App/Views/Settings/AppNotificationCenterView.swift');
 const androidModel = read(android + 'ui/viewmodel/AppNotificationViewModel.kt');
 const androidInbox = read(android + 'ui/screen/AppNotificationFeature.kt');
+const androidInboxRow = read(android + 'ui/component/NotificationInboxRow.kt');
 if (!nativeStore.includes('defer { if isCurrent(token) { busy = false } }') ||
     !androidModel.includes('finally { if (isCurrent(token))') || !androidModel.includes('accountIsCurrent()')) {
   violations.push('notification state: stale finally and replies must remain account/generation scoped');
@@ -25,7 +26,20 @@ if (!nativeInbox.includes('store.bindSession(id: identity') || !nativeInbox.incl
     !androidInbox.includes('consumedInitialEvent != initialEvent')) {
   violations.push('notification UI: session-bound route recovery, one-shot event consumption and scoped return state required');
 }
-for (const file of ['model/chat/AppNotification.kt', 'ui/viewmodel/AppNotificationViewModel.kt', 'ui/screen/AppNotificationFeature.kt']) {
+if (!nativeInbox.includes('OrderView(initialOrderID: target.reference)') ||
+    !androidInbox.includes('onOpenOrders = { order = it }') ||
+    !androidInbox.includes('OrderScreen(onClose = { order = null }, initialOrderID = selectedOrder)') ||
+    !androidInbox.includes('BackHandler { order = null }') ||
+    !androidInbox.includes('inboxState.SaveableStateProvider("inbox")')) {
+  violations.push('notification order routes must return to the same account-bound inbox');
+}
+if (!androidInboxRow.includes('.clickable(enabled = enabled, role = Role.Button, onClick = onOpen)') ||
+    !androidInboxRow.includes('IconButton(onClick = onMarkRead, enabled = enabled') ||
+    !androidInboxRow.includes('if (!item.read) stateDescription = unreadLabel')) {
+  violations.push('notification row requires separate read and navigation actions and a spoken unread state');
+}
+for (const file of ['model/chat/AppNotification.kt', 'ui/viewmodel/AppNotificationViewModel.kt', 'ui/screen/AppNotificationFeature.kt',
+  'ui/component/NotificationInboxRow.kt']) {
   const source = read(android + file);
   if (/^import com\.google\.firebase/m.test(source) || source.split('\n').length > 300) violations.push(file);
 }

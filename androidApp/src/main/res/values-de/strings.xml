@@ -3039,6 +3039,8 @@ Nachricht:
     <string name="app_notification_feature_your_notifications">Deine Benachrichtigungen</string>
     <string name="app_notification_feature_unread_in_loaded_entries">%1$s ungelesen in %2$s geladenen Einträgen.</string>
     <string name="app_notification_feature_load_more">Weitere laden</string>
+    <string name="app_notification_feature_unread">Ungelesen</string>
+    <string name="app_notification_feature_mark_read">Als gelesen markieren</string>
     <string name="cart_discard_saved_cart_selection">Gesicherte Warenkorbauswahl verwerfen?</string>
     <string name="cart_only_the_cart_selection">Nur die Warenkorbauswahl wird geleert. Offene Checkouts und bestehende Bestellungen bleiben erhalten.</string>
     <string name="cart_cart_backup">Warenkorbsicherung</string>

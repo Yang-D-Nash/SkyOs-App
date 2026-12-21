@@ -194,7 +194,7 @@ const cartRoute = between(read(android + 'ui/SkydownApp.kt'), 'composable("cart"
 assert(swiftCard.includes('guard store.actionContext == context else { return }; onOpenOrders()') &&
   androidCard.includes('text = stringResource(R.string.cart_resume_orders), onClick = onOpenOrders') &&
   androidScreen.includes('onOpenOrders = { if (isCurrentRecoveryContext()) onOpenOrders() }') &&
-  cartRoute.includes('CartScreen(') && cartRoute.includes('onOpenOrders = { notificationOrderID = null; showOrders = true }'),
+  cartRoute.includes('CartScreen(') && cartRoute.includes('onOpenOrders = { showOrders = true }'),
   'Both recovery cards expose the actual orders destination, with a current-context callback and real root wiring');
 const reviewPolicy = read(android + 'ui/model/CartCheckoutReviewPolicy.kt');
 for (const field of ['items', 'name', 'email', 'whatsApp', 'shippingStreet', 'shippingAddressExtra',

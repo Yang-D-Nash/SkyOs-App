@@ -3073,6 +3073,8 @@ Message:
     <string name="app_notification_feature_your_notifications">Your notifications</string>
     <string name="app_notification_feature_unread_in_loaded_entries">%1$s unread in %2$s loaded entries.</string>
     <string name="app_notification_feature_load_more">Load more</string>
+    <string name="app_notification_feature_unread">Unread</string>
+    <string name="app_notification_feature_mark_read">Mark as read</string>
     <string name="cart_discard_saved_cart_selection">Discard saved cart selection?</string>
     <string name="cart_only_the_cart_selection">Only the cart selection is cleared. Open checkouts and existing orders are kept.</string>
     <string name="cart_cart_backup">Cart backup</string>

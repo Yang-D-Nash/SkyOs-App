@@ -256,7 +256,6 @@ fun SkydownApp(
     var authSheet by rememberSaveable { mutableStateOf<AuthSheet?>(null) }
     var authSheetLocked by rememberSaveable { mutableStateOf(false) }
     var showOrders by rememberSaveable { mutableStateOf(false) }
-    var notificationOrderID by remember { mutableStateOf<String?>(null) }
     var authEntryContext by remember { mutableStateOf(AuthEntryContext.DEFAULT) }
     var hasTrackedFirstValueMoment by rememberSaveable { mutableStateOf(false) }
     var observedAuthUid by rememberSaveable { mutableStateOf<String?>(null) }
@@ -680,7 +679,7 @@ fun SkydownApp(
                                     onGuestSignIn = { openAuthLogin(AuthEntryContext.DEFAULT) },
                                     onOpenProfile = openProfile,
                                     onOpenSettings = openSettings,
-                                    onOpenOrders = { notificationOrderID = null; showOrders = true },
+                                    onOpenOrders = { showOrders = true },
                                 )
                             }
                         }
@@ -722,7 +721,7 @@ fun SkydownApp(
                                     onOpenLogin = { openAuthLogin(AuthEntryContext.SETTINGS) },
                                     onOpenRegistration = { authSheet = AuthSheet.Registration },
                                     onOpenProfile = openProfile,
-                                    onOpenOrders = { notificationOrderID = null; showOrders = true },
+                                    onOpenOrders = { showOrders = true },
                                     onOpenChats = { navController.navigate("chats") { launchSingleTop = true } },
                                     onOpenOwnerHub = {
                                         navController.navigate("ownerHub") {
@@ -900,10 +899,10 @@ fun SkydownApp(
         }
 
         com.nash.skyos.ui.screen.AppNotificationFeature(currentUser?.id, directChatModel = directChatWorkspace::model,
-            onOpenOrders = { id -> notificationOrderID = id; showOrders = true }, onOpenSupport = { navController.navigate("support/listMine") })
+            onOpenSupport = { navController.navigate("support/listMine") })
         if (showOrders) {
             ModalBottomSheet(
-                onDismissRequest = { showOrders = false; notificationOrderID = null },
+                onDismissRequest = { showOrders = false },
                 sheetState = ordersSheetState,
                 shape = skydownPremiumSheetShape(),
                 containerColor = skydownPremiumSheetContainerColor(),
@@ -913,8 +912,7 @@ fun SkydownApp(
                 dragHandle = { SkydownPremiumSheetDragHandle() },
             ) {
                 OrderScreen(
-                    onClose = { showOrders = false; notificationOrderID = null },
-                    initialOrderID = notificationOrderID,
+                    onClose = { showOrders = false },
                 )
             }
         }

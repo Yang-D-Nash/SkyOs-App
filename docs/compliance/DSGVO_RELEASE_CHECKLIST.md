@@ -7,7 +7,7 @@ Release:
 - System/Produktkern: `SkyOS`
 - Version: `1.0.0`
 - Datum: `2026-05-05`
-- Verantwortlicher/Rechteinhaber: `Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown), Erich-Plate-Weg 44, 22419 Hamburg`
+- Verantwortlicher/Rechteinhaber: `Ngoc Anh Nguyen (Yang D. Nash - Skydown), Erich-Plate-Weg 44, 22419 Hamburg`
 - Freigegeben von: `Nguyen Phuong Ngoc Anh`
 
 ---

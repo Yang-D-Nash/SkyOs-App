@@ -3,7 +3,7 @@
 Status: Briefing fuer juristische Begleitpruefung
 Datum: `2026-05-05`
 Produkt: `SkyOS / Skydown`
-Rechteinhaber und Entwickler: `Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)`
+Rechteinhaber und Entwickler: `Ngoc Anh Nguyen (Yang D. Nash - Skydown)`
 Anschrift: `Erich-Plate-Weg 44, 22419 Hamburg, Deutschland`
 
 ---
@@ -124,7 +124,7 @@ Unterlagen:
 - aktuelle App-Rechtstexte (AGB/Datenschutz/Impressum)
 
 Vielen Dank und viele Gruesse
-Nguyen Phuong Ngoc Anh (Yang D. Nash)
+Ngoc Anh Nguyen (Yang D. Nash)
 SkyOS / Skydown
 ```
 

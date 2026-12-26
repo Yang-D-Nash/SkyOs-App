@@ -11,7 +11,7 @@ Hinweis:
 
 ## 1) Stammdaten
 
-- Verantwortlicher: `Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)`
+- Verantwortlicher: `Ngoc Anh Nguyen (Yang D. Nash - Skydown)`
 - Anschrift: `Erich-Plate-Weg 44, 22419 Hamburg, Deutschland`
 - Produkt: `SkyOS / Skydown`
 - Kontakt Datenschutzanfragen: `skydownent@gmail.com`

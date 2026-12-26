@@ -101,6 +101,16 @@
         "source": "/legal/privacy",
         "destination": "/privacy",
         "type": 301
+      },
+      {
+        "source": "/datenschutz",
+        "destination": "/privacy",
+        "type": 301
+      },
+      {
+        "source": "/agb",
+        "destination": "/terms",
+        "type": 301
       }
     ]
   }

@@ -20,7 +20,7 @@ Zuletzt aktualisiert: `5. Mai 2026`
 
 Aktueller Betreiber / Owner im Launch-Paket:
 
-- `Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)`
+- `Ngoc Anh Nguyen (Yang D. Nash - Skydown)`
 - `Erich-Plate-Weg 44, 22419 Hamburg, Deutschland`
 - `skydownent@gmail.com`
 

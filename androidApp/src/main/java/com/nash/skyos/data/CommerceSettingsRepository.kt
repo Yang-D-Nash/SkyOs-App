@@ -7,12 +7,12 @@ import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.tasks.await
 
-private const val defaultInvoiceCompanyName = "Nguyen Ngoc Anh (Yang D. Nash - Skydown)"
+private const val defaultInvoiceCompanyName = "Ngoc Anh Nguyen (Yang D. Nash - Skydown)"
 private const val defaultInvoiceCompanyAddress = "Erich-Plate-Weg 44, 22419 Hamburg, Deutschland"
 private val previousInvoiceCompanyNames = setOf(
     "Skydown",
     "Skydown x 22",
-    "Ngoc Anh Nguyen (Yang D. Nash - Skydown)",
+    "Nguyen Ngoc Anh (Yang D. Nash - Skydown)",
     "Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)",
 )
 

@@ -6,7 +6,7 @@ Status: operator baseline updated 19 July 2026 for product and implementation al
 
 The repository currently identifies the operator contact for Skydown as:
 
-- `Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)`
+- `Ngoc Anh Nguyen (Yang D. Nash - Skydown)`
 - `Erich-Plate-Weg 44, 22419 Hamburg, Germany`
 - `skydownent@gmail.com`
 - `+49 173 1545312`

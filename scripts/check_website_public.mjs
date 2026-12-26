@@ -11,7 +11,8 @@ assert.equal(host.public,'site');
 assert.equal(host.cleanUrls,true);
 for (const [source,destination] of Object.entries({
   '/index.html':'/', '/index':'/', '/impressum':'/imprint',
-  '/legal/imprint':'/imprint', '/legal/privacy':'/privacy', '/legal/terms':'/terms'
+  '/legal/imprint':'/imprint', '/legal/privacy':'/privacy', '/legal/terms':'/terms',
+  '/datenschutz':'/privacy', '/agb':'/terms'
 })) {
   const rules = host.redirects.filter(rule=>rule.source===source);
   assert.deepEqual(rules,[{source,destination,type:301}],source+' – direkte Weiterleitung');

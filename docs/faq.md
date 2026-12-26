@@ -78,7 +78,7 @@ Support and legal contact: `skydownent@gmail.com`
 
 Business phone: `+49 173 1545312`
 
-Operator: `Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)`, Erich-Plate-Weg 44, 22419 Hamburg,
+Operator: `Ngoc Anh Nguyen (Yang D. Nash - Skydown)`, Erich-Plate-Weg 44, 22419 Hamburg,
 Germany.
 
 ## How do I request account deletion or privacy help?

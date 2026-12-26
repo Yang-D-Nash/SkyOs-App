@@ -88,7 +88,7 @@ Version 1.0.5 modernizes navigation, branded presentation and reusable interface
 
 App Store Connect must use the exact data supported by the current business documents:
 
-- Trader / gewerblicher Anbieter: `Nguyen Phuong Ngoc Anh`
+- Trader / gewerblicher Anbieter: `Ngoc Anh Nguyen`
 - Public business context: `Yang D. Nash - Skydown`
 - Address: `Erich-Plate-Weg 44, 22419 Hamburg, Deutschland`
 - Email: `skydownent@gmail.com`

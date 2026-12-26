@@ -150,7 +150,7 @@ Status as of 2026-08-11 CEST:
 - The text Bot uses Firebase AI Logic with the no-cost Gemini Developer API path; the release owner confirmed the Firebase connection.
 - The public privacy page was updated, deployed to Firebase Hosting, and live-verified for the Firebase AI Logic disclosure.
 - Apple 2026 age-rating questionnaire was saved at `4+` for the 1.0.4 release; re-confirm it for 1.0.5.
-- Gewerblicher Anbieter: `Nguyen Phuong Ngoc Anh (Yang D. Nash - Skydown)`.
+- Gewerblicher Anbieter: `Ngoc Anh Nguyen (Yang D. Nash - Skydown)`.
 - DSA business phone: `+49 173 1545312`.
 - Store copy: `docs/store-listing.md` · Console paste sheet: `docs/release/store-console-submission-worksheet.md`.
 - Repository and release documentation are private; no public GitHub mirror is part of the release flow.

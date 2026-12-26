@@ -9,7 +9,7 @@ before release. No live configuration is changed by this document.
 
 Current repository baseline:
 
-- `Nguyen Ngoc Anh`
+- `Ngoc Anh Nguyen`
 - Außenauftritt: `Yang D. Nash - Skydown`
 - `Erich-Plate-Weg 44`
 - `22419 Hamburg`

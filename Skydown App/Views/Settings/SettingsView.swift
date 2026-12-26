@@ -850,14 +850,14 @@ struct SettingsView: View {
                                         title: AppLocalized.text("settings.legal.field.operator_name", fallback: "Operator / contracting party"),
                                         text: $legalOperatorNameDraft,
                                         colorScheme: effectiveColorScheme,
-                                        placeholder: AppLocalized.text("settings.legal.field.operator_name_placeholder", fallback: "e.g. Nguyen Ngoc Anh (Yang D. Nash - Skydown)")
+                                        placeholder: AppLocalized.text("settings.legal.field.operator_name_placeholder", fallback: "e.g. Ngoc Anh Nguyen (Yang D. Nash - Skydown)")
                                     )
 
                                     SettingsFormInputField(
                                         title: AppLocalized.text("settings.legal.field.rights_holder", fallback: "Rights holder"),
                                         text: $legalRightsHolderNameDraft,
                                         colorScheme: effectiveColorScheme,
-                                        placeholder: AppLocalized.text("settings.legal.field.rights_holder_placeholder", fallback: "e.g. Nguyen Ngoc Anh / Yang D. Nash - Skydown")
+                                        placeholder: AppLocalized.text("settings.legal.field.rights_holder_placeholder", fallback: "e.g. Ngoc Anh Nguyen / Yang D. Nash - Skydown")
                                     )
 
                                     SettingsFormInputField(

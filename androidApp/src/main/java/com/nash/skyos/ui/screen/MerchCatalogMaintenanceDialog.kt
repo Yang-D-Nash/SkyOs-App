@@ -155,7 +155,7 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                         Text(stringResource(R.string.merch_catalog_maintenance_dialog_the_first_image_leads))
                         if (state.coverImage.isNotBlank()) {
                             Text(stringResource(R.string.merch_catalog_maintenance_dialog_separate_cover_image_active))
-                            coil3.compose.AsyncImage(model = state.coverImage, contentDescription = "Aktuelles Titelbild",
+                            coil3.compose.AsyncImage(model = state.coverImage, contentDescription = stringResource(R.string.shop_admin_cover_image),
                                 modifier = Modifier.fillMaxWidth().height(160.dp))
                             TextButton(onClick = { model.cover("") }, enabled = !state.busy) { Text(stringResource(R.string.merch_catalog_maintenance_dialog_use_first_gallery_image)) }
                         }
@@ -166,7 +166,7 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                         }, enabled = !state.busy && state.productImages.size < 8) { Text(stringResource(R.string.merch_catalog_maintenance_dialog_add_product_image)) }
                     }
                     items(state.productImages.indices.toList(), key = { "product-image-$it" }) { index ->
-                        coil3.compose.AsyncImage(model = state.productImages[index], contentDescription = "Produktbild ${index + 1}",
+                            coil3.compose.AsyncImage(model = state.productImages[index], contentDescription = stringResource(R.string.shop_admin_product_image, index + 1),
                             modifier = Modifier.fillMaxWidth().height(160.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
                         Column {
                             TextButton(onClick = { model.cover(state.productImages[index]) }, enabled = !state.busy) {
@@ -230,7 +230,7 @@ fun MerchCatalogMaintenanceDialog(onClose: () -> Unit) {
                                         Text(stringResource(R.string.merch_catalog_maintenance_dialog_add_image_from_library))
                                     }
                                     option.images.filter(String::isNotBlank).forEachIndexed { index, image ->
-                                        coil3.compose.AsyncImage(model = image, contentDescription = "Variantenbild ${index + 1}",
+                                        coil3.compose.AsyncImage(model = image, contentDescription = stringResource(R.string.shop_admin_variant_image, index + 1),
                                             modifier = Modifier.fillMaxWidth().height(160.dp),
                                             contentScale = androidx.compose.ui.layout.ContentScale.Fit)
                                         Row {

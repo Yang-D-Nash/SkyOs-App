@@ -1316,9 +1316,9 @@
 "settings.legal.field.master_number_meaning" = "Usta sayı 22 - anlamı";
 "settings.legal.field.master_number_meaning_placeholder" = "Usta inşacı olarak usta sayı 22...";
 "settings.legal.field.operator_name" = "İşletmeci / sözleşme tarafı";
-"settings.legal.field.operator_name_placeholder" = "ör. Nguyen Ngoc Anh (Yang D. Nash - Skydown)";
+"settings.legal.field.operator_name_placeholder" = "ör. Ngoc Anh Nguyen (Yang D. Nash - Skydown)";
 "settings.legal.field.rights_holder" = "Hak sahibi";
-"settings.legal.field.rights_holder_placeholder" = "ör. Nguyen Ngoc Anh / Yang D. Nash - Skydown";
+"settings.legal.field.rights_holder_placeholder" = "ör. Ngoc Anh Nguyen / Yang D. Nash - Skydown";
 "settings.legal.field.support_email" = "Destek e-postası";
 "settings.legal.field.symbolic_code_explanation" = "Kod açıklaması";
 "settings.legal.field.symbolic_code_explanation_placeholder" = "Anlam, çözümleme ve alternatifler";
@@ -3243,3 +3243,11 @@
 "chat.search.a11y.count" = "Sonuçlar: %1$d · yüklenen mesajlar";
 "chat.search.a11y.position" = "%1$d / %2$d · yüklenen mesajlar";
 "profile.a11y.preview_loading" = "Önizleme yükleniyor";
+"a11y.copy_done" = "Kopyalandı";
+"a11y.copy_all" = "Tümünü kopyala";
+"a11y.copy_code" = "Kodu kopyala";
+"ai.cowriter.library_add" = "Kitaplığıma ekle";
+"ai.cowriter.library_added" = "Kitaplığında";
+"shop.admin.cover_image" = "Mevcut kapak görseli";
+"shop.admin.product_image" = "Ürün görseli %1$d";
+"shop.admin.variant_image" = "Varyant görseli %1$d";

@@ -846,7 +846,7 @@
     <string name="settings_legal_brand_name">ブランド名</string>
     <string name="settings_legal_brand_name_placeholder">例：Skydown</string>
     <string name="settings_legal_operator">運営者／契約当事者</string>
-    <string name="settings_legal_operator_placeholder">例：Nguyen Ngoc Anh (Yang D. Nash - Skydown)</string>
+    <string name="settings_legal_operator_placeholder">例：Ngoc Anh Nguyen (Yang D. Nash - Skydown)</string>
     <string name="settings_legal_rights_holder">権利者</string>
     <string name="settings_legal_support_email_field">サポートメール</string>
     <string name="settings_legal_last_updated">最終更新</string>
@@ -1331,7 +1331,7 @@ WhatsApp: %3$s
 %12$s</string>
     <string name="cart_checkout_link_open_failed">決済リンクを開けませんでした。</string>
     <string name="cart_invoice_contact_line">請求とフィードバックは %1$s を経由します。</string>
-    <string name="cart_invoice_contact_fallback_company">Nguyen Ngoc Anh (Yang D. Nash - Skydown)</string>
+    <string name="cart_invoice_contact_fallback_company">Ngoc Anh Nguyen (Yang D. Nash - Skydown)</string>
     <string name="cart_select_payment_title">お支払い方法を選択</string>
     <string name="cart_select_payment_subtitle">この注文のお支払い方法を選んでください。</string>
     <string name="cart_selected">選択中</string>
@@ -3627,4 +3627,16 @@ WhatsApp: %3$s
     <string name="chat_search_a11y_position">%2$d 件中 %1$d 件目・読み込み済みメッセージ</string>
     <string name="profile_a11y_preview_loading">プレビューを読み込み中</string>
     <string name="direct_chat_conversation_chat_actions">チャットのアクション</string>
+    <string name="a11y_copy_done">コピーしました</string>
+    <string name="a11y_copy_all">すべてコピー</string>
+    <string name="a11y_copy_code">コードをコピー</string>
+    <string name="ai_cowriter_library_add">ライブラリに追加</string>
+    <string name="ai_cowriter_library_added">ライブラリに追加済み</string>
+    <string name="shop_admin_cover_image">現在のカバー画像</string>
+    <string name="shop_admin_product_image">商品画像 %1$d</string>
+    <string name="shop_admin_variant_image">バリエーション画像 %1$d</string>
+    <string name="ai_songwriting_memory_add_entry">エントリーを追加</string>
+    <string name="ai_songwriting_co_writer_manage_style">スタイルを管理</string>
+    <string name="ai_songwriting_co_writer_result_copy_line">行をコピー</string>
+    <string name="agent_bubble_share">共有</string>
 </resources>

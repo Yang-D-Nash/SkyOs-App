@@ -74,12 +74,13 @@ fun CoWriterResultBlock(
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             IconButton(onClick = { copy(allText, -1) }) {
-                SkydownAnimatedIcon(if (copied == -1) Icons.Default.Check else Icons.Default.ContentCopy, "Alles kopieren")
+                SkydownAnimatedIcon(if (copied == -1) Icons.Default.Check else Icons.Default.ContentCopy,
+                    stringResource(if (copied == -1) R.string.a11y_copy_done else R.string.a11y_copy_all))
             }
             IconButton(onClick = {
                 context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain")
                     .putExtra(Intent.EXTRA_TEXT, allText), null))
-            }) { Icon(Icons.Default.Share, "Teilen") }
+            }) { Icon(Icons.Default.Share, stringResource(R.string.agent_bubble_share)) }
         }
         result.lines.forEachIndexed { index, line ->
             if (line.trim() == "—") {
@@ -88,11 +89,12 @@ fun CoWriterResultBlock(
                 val interaction = remember(index) { MutableInteractionSource() }
                 Row(Modifier.fillMaxWidth().heightIn(min = 32.dp)
                     .skydownPressable(interactionSource = interaction, pressedScale = 0.99f)
-                    .clickable(interactionSource = interaction, indication = null) {
+                    .clickable(interactionSource = interaction, indication = null,
+                        onClickLabel = stringResource(R.string.ai_songwriting_co_writer_result_copy_line)) {
                         copy(line.replace("[", "").replace("]", ""), index)
                     }, verticalAlignment = Alignment.CenterVertically) {
                     Text(highlighted(line, accent), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                    if (copied == index) Icon(Icons.Default.Check, "Kopiert", tint = accent, modifier = Modifier.size(16.dp))
+                    if (copied == index) Icon(Icons.Default.Check, stringResource(R.string.a11y_copy_done), tint = accent, modifier = Modifier.size(16.dp))
                 }
             }
         }
@@ -106,7 +108,7 @@ fun CoWriterResultBlock(
             val saved = librarySave == com.nash.skyos.ui.viewmodel.CoWriterLibrarySave.Saved
             androidx.compose.material3.TextButton(onClick = onSaveToLibrary,
                 enabled = !saved && librarySave != com.nash.skyos.ui.viewmodel.CoWriterLibrarySave.Saving) {
-                Text(if (saved) "In deiner Bibliothek" else "In meine Bibliothek", maxLines = 1)
+                Text(stringResource(if (saved) R.string.ai_cowriter_library_added else R.string.ai_cowriter_library_add), maxLines = 1)
             }
             librarySaveError?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }

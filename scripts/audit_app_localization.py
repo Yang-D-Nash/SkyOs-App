@@ -28,6 +28,14 @@ ANDROID_CORE = (
 
 
 PARITY_SLICE = (
+    "a11y.copy_done",
+    "a11y.copy_all",
+    "a11y.copy_code",
+    "ai.cowriter.library_add",
+    "ai.cowriter.library_added",
+    "shop.admin.cover_image",
+    "shop.admin.product_image",
+    "shop.admin.variant_image",
     "chat.search.a11y.own",
     "chat.search.a11y.close",
     "chat.search.a11y.newer",
@@ -167,6 +175,11 @@ PARITY_SLICE = (
     "orders.status.unknown",
 )
 PAIRED_CHECKOUT_AND_ACCOUNT = {
+    "ai.songwriting_co_writer.your_memory": "songwriting_memory_sheet_your_memory",
+    "ai.songwriting_memory.add_entry": "ai_songwriting_memory_add_entry",
+    "ai.songwriting_co_writer.manage_style": "ai_songwriting_co_writer_manage_style",
+    "ai.songwriting_co_writer_result.copy_line": "ai_songwriting_co_writer_result_copy_line",
+    "agent.bubble.share": "agent_bubble_share",
     "chat.direct_chat_conversation.chat_actions": "direct_chat_conversation_chat_actions",
     "chat.composer.invalid_message": "chat_composer_invalid_message",
     "chat.composer.retry_delivery": "chat_composer_retry_delivery",

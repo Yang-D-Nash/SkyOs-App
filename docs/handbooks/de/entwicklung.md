@@ -62,6 +62,10 @@ Private asynchrone Arbeit an Konto und Sitzungsgeneration binden. Vor IO, vor Co
 
 Eigener Firebasekatalog plus manuelle PODpartner-Bestellung ist das gewählte Modell. Keine Shopify-Rückkehr und keine automatische Produktion ohne Produktentscheidung. Produkt-/Variantenwahl im Client ist keine Preisautorität. Der Server normalisiert und prüft; eigene und private Daten bleiben getrennt.
 
+Filmproduktion ist davon getrennt: Die Paketanfrage ist kein Warenkorb und kein Checkout.
+Der [SKYDOWN-Angebotsbetrieb](../../skydown-angebotsbetrieb.md) dokumentiert den Datenvertrag,
+die Abweichung zwischen Web-Mailentwurf und nativer Anfrage sowie den Abgleich aller Katalogkopien.
+
 Der V2-Checkout bindet Konto, stabile UUID, Auswahlfingerprint, Providerparameter und ursprünglichen Auftrag. Atomare Persistenz umfasst Auftrag, privaten Finanzsnapshot, Bestandsreservierung und Anfragezuordnung. Provider-IO liegt außerhalb der Transaktion; Wiederholung verwendet denselben Providerkey und gespeicherte Parameter. Eine leere Recoveryantwort erlaubt keinen zweiten Auftrag. Terminaler Abschluss prüft denselben Request und die Abwesenheit von Auftrag/Finanzdaten atomar.
 
 Direktbestellungen haben einen eigenen dauerhaften Vorgangsvertrag. Dessen Keychain-/Androidspeicher, Quittungsbindung und kontrollierte Freigabe nicht mit einem beliebigen neuen Request ersetzen. Customer-sichtbare Daten enthalten keine Einkaufskosten oder internen Lieferantenreferenzen.

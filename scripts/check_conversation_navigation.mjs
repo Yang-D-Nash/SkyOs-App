@@ -41,7 +41,9 @@ const swiftSupport = read(ios + 'Views/Chat/SupportOperationFeedback.swift');
 const kotlinSupport = read(android + 'ui/component/SupportOperationFeedback.kt');
 assert(swiftSupport.includes('else if let error') && kotlinSupport.includes('else if (error != null)') &&
   kotlinSupport.includes('if (!busy && error == null) return'), 'Support feedback has one current state and no idle layout node');
-assert(swiftSupport.includes('Vorgang prüfen') && kotlinSupport.includes('Vorgang prüfen'), 'Read/write uncertainty is not universally labelled a failed write');
+assert(swiftSupport.includes('failureTitle = AppLocalized.text("support.experience.check_operation"') &&
+  kotlinSupport.includes('failureTitle: String = stringResource(R.string.support_experience_check_operation)'),
+  'Read/write uncertainty uses the localized neutral operation status, not a failed-write label');
 const supportModel = read(android + 'ui/viewmodel/SupportChatViewModel.kt');
 assert(supportModel.includes('invalidateTranscript(identity, id)') && supportModel.includes('identity == generation && mutable.value.selected?.id == id') &&
   supportModel.includes('messages = emptyList(), cursor = null, canSend = false'), 'Support access failures clear only the current transcript window and sending grant');

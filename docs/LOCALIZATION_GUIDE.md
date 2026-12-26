@@ -1,6 +1,7 @@
-# SkyOS Localization Guide
+# SKYDOWN · Lokalisierungsleitfaden
 
-Localization is product trust. Users should not feel that SkyOS is half-translated, randomly translated, or layout-unsafe in critical paths.
+Maßgeblich sind der [aktuelle Audit](localization-audit.md) und die
+[Freigabematrix](localization-roadmap.md). Vorhandene Ressourcen sind keine Sprachabnahme.
 
 ## Language System
 
@@ -17,17 +18,14 @@ Android:
 Audit:
 
 ```bash
-./scripts/localization_audit.sh
+python3 scripts/audit_app_localization.py
+python3 scripts/audit_app_localization.py --json
 ```
 
-## Current Tiers
+## Arbeitsreihenfolge statt Sprachversprechen
 
-| Tier | Locales | Standard |
-| --- | --- | --- |
-| Tier 1 | EN, DE, ES, FR, PT | Premium quality for release-critical UI |
-| Tier 2 | IT, NL, TR, PL, JA | Stable fallback, then staged expansion |
-
-Tier 1 should cover the visible core journeys before public launch:
+DE und EN zuerst fachlich abschließen, dann ES, FR, IT, JA, NL, PL, PT und TR
+anhand derselben Kriterien prüfen. Kritische Nutzerwege:
 
 - login/session
 - Home
@@ -63,7 +61,7 @@ Use the glossary in `docs/localization-terminology-glossary.md`.
 
 Core terms should remain consistent:
 
-- SkyOS
+- SKYDOWN
 - Home
 - AI
 - Agent
@@ -118,20 +116,22 @@ If a string does not fit, adjust layout or copy intentionally. Do not shrink tex
 
 ## Audit Interpretation
 
-The audit counts hardcoded literals and locale key coverage. It does not prove translation quality.
+The inventory counts locale keys. It does not prove translation quality, which translations
+are reached at runtime, or whether the bundled content and remote surfaces are localized.
 
 Use audit results to:
 
-- find top files by hardcoded UI text
+- identify missing base and locale keys, then inspect concrete screens for hardcoded UI text
 - prioritize Settings, AI, Cart, Orders, Home, Profile, and Legal
 - detect missing locale expansion
 - keep release notes honest
 
-As of the 2026-04-22 audit, full UI localization is not complete. This is a release risk for a broad multilingual launch and a P2 quality gap for a limited internal release.
+The [current audit](localization-audit.md) confirms incomplete coverage. Compare the
+specific candidate before approving any fully localized language claim.
 
 ## Release Localization Checklist
 
-- Tier 1 critical flows translated and reviewed.
+- Critical flows translated and reviewed for each advertised language and platform.
 - Legal titles and support routes translated.
 - Billing and membership language reviewed by product/legal.
 - AI limit and retry messages reviewed.

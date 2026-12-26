@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -52,6 +53,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import com.nash.skyos.R
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -132,6 +134,7 @@ private fun AiMarkdownCodeBlock(language: String, code: String) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     var copied by remember { mutableStateOf(false) }
+    val copyDescription = stringResource(if (copied) R.string.a11y_copy_done else R.string.a11y_copy_code)
     val shape = RoundedCornerShape(12.dp)
     Column(
         modifier = Modifier
@@ -156,7 +159,7 @@ private fun AiMarkdownCodeBlock(language: String, code: String) {
                         copied = false
                     }
                 },
-                modifier = Modifier.size(40.dp).semantics { contentDescription = if (copied) "Kopiert" else "Code kopieren" },
+                modifier = Modifier.size(40.dp).semantics { contentDescription = copyDescription },
             ) {
                 Icon(
                     imageVector = if (copied) Icons.Outlined.Check else Icons.Outlined.ContentCopy,

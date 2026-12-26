@@ -54,6 +54,18 @@ Wenn ein Video fehlt: notiere Titel, Künstler und Link und sende sie an den Sup
 
 Studio ist ein eigener Zugang vor beziehungsweise oberhalb des Künstlerkatalogs. Dort findest du die präsentierten Angebote und Kontaktwege. Aufnahme und die Angebote von Nicma Music für Mix und Master sind auseinanderzuhalten. Ein geöffneter Kontaktlink, ein Projektentwurf oder eine versendete Anfrage ist noch keine bestätigte Studiobuchung und keine Zahlung.
 
+### Filmproduktion oder Schnitt anfragen
+
+Wähle **Dreh vor Ort**, wenn SKYDOWN filmen soll, oder **Schnitt & Grading**, wenn du bereits
+Material hast. Prüfe beim Paket Preisangabe, fertige Fassungen, Umfang und Korrekturen.
+Für die Anfrage brauchst du Projektidee, gewünschte Fassungen und Termin. Beim Dreh kommen
+Ort und Beteiligte dazu; beim Schnitt Rohmaterialdauer und Kamerazahl. Es gibt keinen Datei-Upload.
+
+Auf der [Website](https://www.skydown.de/produktion) bereitest du den Text vor und sendest ihn selbst
+aus deiner Mail-App. Wenn deine App-Version die native Anfrage anbietet, meldest du dich mit
+bestätigter E-Mail an und prüfst deine Angaben vor dem Absenden. Eine Anfragereferenz bestätigt
+den Eingang in der App, noch keine Beauftragung. Umfang, Termin und Endpreis klärt SKYDOWN im Angebot.
+
 ### Wenn Wiedergabe stockt
 
 Prüfe Verbindung und sichtbaren Playerzustand. Bei einem Fehler kannst du bewusst erneut versuchen, zurückgehen oder den angebotenen externen Link öffnen. Ein anderer Player, ein Anruf oder ein Wechsel in den Hintergrund kann die Wiedergabe pausieren. Setze sie bewusst fort. Stelle die Lautstärke zunächst niedrig ein; automatische Wiedergabe ist keine Voraussetzung zum Entdecken.

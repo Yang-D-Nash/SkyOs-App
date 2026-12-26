@@ -36,6 +36,16 @@ struct MerchAdminProductRow: View {
 struct MerchAdminImage: View {
     let urlString: String
     var imageLabel = "Produktbild"
+
+    static var coverLabel: String {
+        AppLocalized.text("shop.admin.cover_image", fallback: "Current cover image")
+    }
+
+    static func label(at index: Int) -> String {
+        if index == 0 { return coverLabel }
+        return String(format: AppLocalized.text("shop.admin.product_image", fallback: "Product image %1$d"), index + 1)
+    }
+
     var body: some View {
         AsyncImage(url: URL(string: urlString)) { phase in
             if let image = phase.image {

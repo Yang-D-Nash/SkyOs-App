@@ -237,6 +237,12 @@ Use `--help` to inspect the supported modes without starting checks. Local succe
 establish a successful GitHub run, paid-runner availability, branch protection or a release-ready
 application. A commit/push, installation, store upload and server deployment are separate operations.
 
+### Local source hygiene — 26 December 2026
+
+- The AI funding guard now follows the text callable into `functions/src/ai/text-callable.js`: the server-selected free gateway skips monetary reservation, while Vertex text must be admitted and reserved before generation. The guard checks injection of the reservation amount, the operator vs. revenue-funded split and the shared transaction for reservation and usage. No production budget, pricing or provider settings changed.
+- Direct Chat delivery feedback is a separate component on iOS and Android. Retry remains tied to an unconfirmed delivery and stays disabled while busy. The iOS AI overview now delegates its quota notice and usage card. The existing composer and overview line limits are unchanged; the extracted files have their own limits.
+- Verification scope: local `--static-only` gate and Swift syntax parsing. This is not a signed build, UI/device acceptance or evidence of live billing behavior. No install, push or deployment.
+
 ## Yotta repair checkpoint — 2026-10-30
 
 Starting source: main `3eee73b4`. The evidence below records local pre-push checks;

@@ -1,5 +1,8 @@
 # SKYDOWN Filmproduktion · Nachtrag zu den Handbüchern
 
+> Historischer Nachtrag vom 02.12.2026. Für den aktuellen Angebots-, Produktions- und
+> Plattformvertrag siehe [SKYDOWN-Angebotsbetrieb](../skydown-angebotsbetrieb.md).
+
 Stand: lokal vorbereiteter Quellcode. Keine Store-Veröffentlichung oder
 Serverfreigabe. Das abgenommene Portfolio-PDF bleibt unverändert.
 

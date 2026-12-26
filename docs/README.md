@@ -1,5 +1,11 @@
 # SKYDOWN · Projektstand
 
+## Schnellzugriff
+
+- [Entwicklungseinstieg und sichere lokale Prüfungen](../CONTRIBUTING.md)
+- [Sprachstatus und Abnahme in zehn Sprachen](localization-roadmap.md)
+- [Release-Checkliste](release-checklist.md) und [private Sicherheitsmeldungen](../SECURITY.md)
+
 GitHub `main` ist die Source of Truth für App, Website-Quellcode, Backend und Dokumentation.
 Der lokale Arbeitsbaum auf Yotta dient der Entwicklung. Nicht eingecheckte Entwürfe,
 Build-Ausgaben, private Ablagen und ältere Release-Kopien sind keine zweite Quellbasis.
@@ -12,9 +18,14 @@ von offenen Geräte- und Freigabeprüfungen. Ältere Übergaben dienen als Histo
 
 ## Vom Angebot zur Anfrage
 
-Auf der Website oder in der App Dreh vor Ort oder Schnitt & Grading wählen, Paket öffnen und unverbindlich anfragen. Der angezeigte Preis dient zur Orientierung. SKYDOWN bestätigt den Endpreis vor der Beauftragung. Bei einem Paketlink muss die gleiche Paket-ID in der Anfrage ankommen.
+Der [SKYDOWN-Angebotsbetrieb und Produktionsstandard](skydown-angebotsbetrieb.md) ist der fachliche
+Einstieg: Firmenfundament, Preisbasis, Angebotsprüfung, Produktionsqualität und Übergabe.
+Öffentliche Pakete, interne Kalkulation und bereits versendete Kundenangebote bleiben getrennt.
 
-Der [Serverkatalog](../functions/src/requests/production-packages.json) bestimmt die gespeicherten Angebotsdaten. Bei Änderungen die [iOS-Kopie](../Skydown%20App/Models/ProductionCalculator/production-packages.json) und [Android-Kopie](../androidApp/src/main/assets/production-packages.json) vergleichen, dann die [Website-Verweise](skydown-website-referenzen.md) prüfen. Alte Anfragen behalten ihren Preisstand.
+Website und App zeigen 15 Videopakete für Dreh oder Postproduktion. Die Website bereitet eine
+E-Mail vor, die App nutzt im aktuellen Quellstand die serverseitige Paketanfrage. Beides ist
+unverbindlich. Der [Serverkatalog](../functions/src/requests/production-packages.json) bestimmt
+den gespeicherten Preis- und Leistungsstand. Ein späterer Katalogwechsel verändert bestehende Anfragen nicht.
 
 ## Vor der nächsten Freigabe
 
@@ -28,9 +39,9 @@ Der [Serverkatalog](../functions/src/requests/production-packages.json) bestimmt
 
 ## Orientierung
 
-22kydwn ist die technische und operative Grundlage der Skydown-App: native mobile Clients,
-Firebase-Backend, AI-Assistenten, Agent-Automation, Creator-Medien, Commerce, Membership,
-Rechtstexte und Release-Betrieb.
+SKYDOWN verbindet Filmproduktion und Postproduktion mit Website, nativer App und dem Musikbereich
+ZweiZwei. Zur App gehören Creator-Medien, Merch, Godai, Konto und Support; das Firebase-Backend
+steuert die geschützten Abläufe. Historische technische Namen und Kennungen bleiben bestehen.
 
 Die wichtigsten Prinzipien:
 
@@ -143,6 +154,8 @@ Livekonten; sie ersetzen weder Kostenquelle noch Rechts-/Releasefreigabe.
 
 | Ziel | Einstieg |
 | --- | --- |
+| Angebot kalkulieren, abnehmen oder ausliefern | [SKYDOWN-Angebotsbetrieb und Produktionsstandard](skydown-angebotsbetrieb.md) |
+| Kanäle und Freigaben unterscheiden | [Plattformmatrix](skydown-platform-sync.md), [Auslieferung und Rollback](deployment.md), [Testerzugang](beta-distribution.md) |
 | Alle Screens und den Skydown-Designausbau nachvollziehen | [Screen-Regie und vollständiger Folgeplan](design/skydown-screen-direction-2026-11-04.md), [aktuelle Ausführungsnachweise](modernization-execution-checklist.md) |
 | Produkt und System verstehen | [architecture.md](architecture.md), [backend.md](backend.md), [ai-guide.md](ai-guide.md) |
 | AI aus Nutzer- und Entwicklersicht verstehen | [ai-guide.md](ai-guide.md), [ai-system.md](ai-system.md), [legal/AI_USAGE_NOTICE.md](legal/AI_USAGE_NOTICE.md) |
@@ -185,11 +198,10 @@ Livekonten; sie ersetzen weder Kostenquelle noch Rechts-/Releasefreigabe.
 
 ## Release und Store
 
-Die Quellenmetadaten stehen auf `1.0.8 / 10060`; die Originalartefakte bleiben unverändert.
-Der neue lokale Gesamtstand benötigt einen eigenen signierten Kandidaten. Diese Dokumentationsarbeit
-lädt nichts hoch und veröffentlicht nichts. Die aktuelle öffentliche Version muss für den nächsten
-Release gesondert in den Store-Konsolen bestätigt werden; historische Angaben sind keine aktuelle Prüfung.
-Für Android wird keine öffentliche Google-Play-Verfügbarkeit behauptet.
+Die Quellenmetadaten stehen auf `1.1.0 / 10062`. Das Apple-Artefakt `1.1.1 / 10063` und der
+geschlossene Android-Alpha-Track sind getrennte Release-Nachweise. `1.0.8 / 10060` gehört zur
+älteren Releaseakte. Vor einem Update den tatsächlichen Store- und Serverstand erneut prüfen;
+ein neuer signierter Kandidat und seine Freigabe sind eigene Schritte.
 
 Der finale öffentliche Rollout wird weiterhin in den Store-Konsolen gesteuert. Dieses Repository
 trennt den dokumentierten Quellstand, die Build-Identität, historische Review-Fixes und die offenen
@@ -223,8 +235,8 @@ werden.
 - [design/SKYOS_EXPERIENCE_PRINCIPLES.md](design/SKYOS_EXPERIENCE_PRINCIPLES.md) - Experience-Prinzipien
 - [faq.md](faq.md) - operative Antworten für Support und Nutzerfragen
 - [localization-terminology-glossary.md](localization-terminology-glossary.md) - Terminologie und Übersetzungslogik
-- [localization-audit.md](localization-audit.md) - Lokalisierungsprüfung
-- [localization-roadmap.md](localization-roadmap.md) - Lokalisierungsplanung
+- [Sprachenprüfung](localization-audit.md) – Store-Anzeige, Ressourcen, tatsächliche Lücken und Nachweisgrenzen
+- [Sprachfreigabe](localization-roadmap.md) – Prüfmatrix nach Plattform, Build und Nutzerweg
 - [ai-membership-funnel-metrics.md](ai-membership-funnel-metrics.md) - AI-Membership-Metriken
 - [ai-subscriptions-rollout-brief.md](ai-subscriptions-rollout-brief.md) - AI-Subscription-Rollout
 - [store/review-prep.md](store/review-prep.md) - Store-Review-Vorbereitung

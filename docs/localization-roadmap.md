@@ -2,7 +2,16 @@
 
 Ziel: DE, EN, ES, FR, IT, JA, NL, PL, PT, TR auf iOS und Android. Der
 [Sprachenaudit](localization-audit.md) belegt vorhandene Ressourcen und konkrete Lücken.
-Es ist noch keine vollständige Sprache für sämtliche Nutzerwege abgenommen.
+Das DE-/EN-Referenzinventar ist in allen zehn Sprachpaketen auf beiden Plattformen
+vollständig. Das ist der Stand der Ressourcen, nicht der Freigabestatus:
+Keine der zehn Sprachen ist damit bereits für sämtliche Nutzerwege abgenommen.
+
+**Ziel für den nächsten signierten Kandidaten:** jede Sprache auf iOS und Android
+abnehmen (20 Kombinationen). Erwartet werden übersetzte Texte und zugängliche
+Bedienung in allen angebotenen nativen Abläufen, einschließlich Fehlern, leeren
+Listen, Offline-Zuständen und Wiederaufnahme. Eine über Provider, System oder
+Backend kommende Meldung separat prüfen; ein Markenname oder bewusst
+unübersetzbarer Nutzerinhalt ist kein Fallback.
 
 Der native Paketablauf ist als erster vollständiger Übersetzungsumfang im Quellcode
 umgesetzt: 15 Pakete, Preiszusätze, Konditionen, Formular, Prüfung, Fehlermeldungen
@@ -31,6 +40,12 @@ des übrigen App-UI, der Website, ausgehender Betreiber-Mails oder bereits ausge
 Für jede veröffentlichte Kombination aus Plattform, Build und Sprache die tatsächlich
 erreichbaren Bereiche ablaufen. Beleg: `Commit · Build · Gerät/OS · Sprache/Region ·
 Nutzerweg · Zustand · Ergebnis · offener Fehler · Prüfer/Datum`.
+
+Auf iOS mit VoiceOver, auf Android mit TalkBack prüfen: Name und Rolle von
+Icon-Aktionen, ausgewählter oder deaktivierter Zustand, Fokus nach dem Schließen
+eines Dialogs, Vorlesereihenfolge und Ansagen bei aufgetretenen Fehlern. Zusätzlich
+eine kurze, eine lange und eine japanische Fassung auf kleinen Bildschirmen mit
+größerer Schrift prüfen; bei Auffälligkeiten die betroffene Sprache einzeln abnehmen.
 
 | Prüfbereich | Erwartung |
 | --- | --- |

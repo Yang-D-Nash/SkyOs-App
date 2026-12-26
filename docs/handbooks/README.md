@@ -4,6 +4,11 @@ Edition **2026.11-D01**, Quellenstand **06.11.2026**. Neu aufgebaute, aufeinande
 Anleitungen mit getrennten Zielgruppen. Die PDF-Ausgaben haben Inhaltsverzeichnis, Lesezeichen,
 eingebettete Unicode-Schriften und Seitenzahlen. Sie lassen sich ohne GitHub lesen.
 
+Die Markdown-Quellen für Nutzung (DE/EN) und Entwicklung enthalten inzwischen den
+aktuellen Ablauf für Filmanfragen. Die verlinkten November-PDFs wurden für diesen
+Nachtrag nicht neu exportiert. Fachlicher Einstieg:
+[SKYDOWN-Angebotsbetrieb und Produktionsstandard](../skydown-angebotsbetrieb.md).
+
 ## Bücher und Sprachen
 
 | Zielgruppe | Deutsch | English |

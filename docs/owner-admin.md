@@ -1,9 +1,13 @@
-# SkyOS Owner and Admin
+# SKYDOWN · Owner and Admin
 
-Current entry, **6 November 2026**: [operating handbook](handbooks/de/betrieb.md),
-[cost handbook](handbooks/de/kosten.md), [PDF/language index](handbooks/README.md) and
-[company release dossier](release/company-release-dossier-2026-11-06.md).
-The detailed 1 November overview below remains a reference, not current deployment evidence.
+Current entry: [operating handbook](handbooks/de/betrieb.md), [cost handbook](handbooks/de/kosten.md),
+[platform matrix](skydown-platform-sync.md) and [release operations](deployment.md).
+The [November release dossier](release/company-release-dossier-2026-11-06.md) and dated PDF
+outputs are historical records, not evidence of live configuration.
+
+Für Filmproduktion und Postproduktion: [SKYDOWN-Angebotsbetrieb und Produktionsstandard](skydown-angebotsbetrieb.md).
+Anfragereferenzen, individuelle Angebote und die Abnahme von Lieferfassungen gehören in den geschützten
+Projektvorgang. Sie werden nicht in den öffentlichen Paketkatalog oder die Merch-Verwaltung übernommen.
 
 SkyOS includes powerful owner and admin surfaces. They exist to operate a live product, not to
 act as a hidden debug panel. This document defines what those surfaces are for and how to use them safely.

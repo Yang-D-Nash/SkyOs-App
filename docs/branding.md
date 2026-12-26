@@ -1,62 +1,49 @@
-# 22kydwn Branding Standard
+# SKYDOWN · Markenstandard
 
-22kydwn is the umbrella brand for this repository.  
-All public communication should reinforce one rule: **22kydwn is the roof; Skydown and ZweiZwei are fused sub-brands underneath.**
+Stand: 21.12.2026. Grundlage sind Firmenmanifest und Angebotsfundament auf Yotta.
+Der [Plattformabgleich](skydown-platform-sync.md) dokumentiert die Umsetzung in Website und App.
 
-## 1) Brand hierarchy
+## Namen und Zuständigkeiten
 
-| Brand | Role | Scope |
-| --- | --- | --- |
-| `22kydwn` | umbrella / platform / app product name | README, app display name, legal product name, AI/system copy |
-| `Skydown` | operator + video / execution identity | Skydown Entertainment (video), support context, merch line |
-| `ZweiZwei` | music sub-brand | music hub, music merch, creative music moments |
-| `Skydown x 22` | merch combination mark | shop/merch communication only (existing combo artwork) |
+| Name | Verwendung |
+| --- | --- |
+| **SKYDOWN** | Dachmarke und Produktname für App, Website, Filmproduktion und Merch. In neuer öffentlicher Copy ohne Namenszusatz. |
+| **ZweiZwei** | Musikbereich und bestehende Werk-/Artist-Zuordnungen. Kein alternativer App-Name. |
+| **Yang Movies** | Werkbezogener Filmcredit, wenn die konkrete Mitwirkung belegt ist. |
+| **Godai** | Name des KI-Assistenten, nicht die Herkunft oder Bezeichnung eines zugrunde liegenden Modells. |
+| **22kydwn**, **Skydown x 22**, **SkyOS** | Historische Store- oder Projektnamen, vorhandene Kennungen und Originalwerke. Nicht als neue Dachmarke verwenden. |
 
-## 2) Surface rules
+Bundle- und Paket-IDs, technische Pfade, historische Rechnungsnamen und Originalcredits
+bleiben erhalten. Anbieter- und Händlerdaten sind getrennt von der Marke zu prüfen und
+gehören in die vorgesehenen öffentlichen Angaben, nicht in Designtexte.
 
-| Surface | Primary mark | Secondary mark | Rule |
-| --- | --- | --- | --- |
-| Home / system entry | `22kydwn` | `Skydown` | platform first, never music-first |
-| AI / Agent | `22kydwn` | `Skydown` context | product language, not music marks |
-| Video | `Skydown Entertainment` | `22kydwn` | video keeps the existing entertainment line |
-| Music | `ZweiZwei` | `22kydwn` | music keeps its own identity under the umbrella |
-| Shop / Merch | existing merch marks | `22kydwn` optional | do not replace registered merch artwork; label lines clearly |
-| App icon / launcher | `22kydwn` mark | none | launcher follows umbrella identity |
+## Gestaltung und Copy
 
-## 3) Naming rules (public copy)
+- Originales SKYDOWN-Logo und Brush-Schrift für kurze Markenmomente nutzen. Keine
+  Neuzeichnung oder überlagernde Grafik, die Logo, Titel oder wichtige Inhalte schlechter lesbar macht.
+- Echte Arbeiten mit eindeutigen Credits zeigen. Freigegebenes Symbolmaterial so kennzeichnen;
+  Referenzen anderer Produktionen sind kein Nachweis eigener Arbeit.
+- Filmische Licht- und Übergangseffekte geben Orientierung. Formular, Preis, Navigation,
+  Fehler und Erfolg bleiben verständlich, auch bei großer Schrift und reduzierter Bewegung.
+- Nutzertexte benennen tatsächliche Ergebnisse: **Anfrage** statt Buchung, **Entwurf**
+  statt Versand, **Preis auf Anfrage** statt leerem oder rechnerischem Nullpreis.
+  Siehe [Angebotsbetrieb](skydown-angebotsbetrieb.md).
+- Website, iOS und Android vergleichen: Namensschreibweise, Bild-/Werkzuordnung,
+  Ziele der primären Aktionen und Fallback bei nicht verfügbarer Funktion.
 
-Preferred labels:
+## Quellen und Freigabe
 
-- `22kydwn`
-- `Skydown Entertainment` (video)
-- `ZweiZwei` (music)
-- `Home`, `AI`, `Agent`, `Music`, `Video`, `Shop`, `Settings`
+- [Redaktioneller Vertrag](../shared/contracts/skydown-editorial.json) für Reihenfolge, Routen und Asset-IDs.
+- [Website-Architektur](website-architecture.md) und [App-Abgleich](skydown-platform-sync.md) für
+  Auslieferung, native Assets und zulässige Plattformunterschiede.
+- [Store-Entwurf](release/skydown-next-store-refresh.md) für Metadaten und Bildmotive.
+  Ein Quelltextabgleich ändert keinen Store-Eintrag.
 
-Avoid unless strictly necessary:
+```sh
+node scripts/check_skydown_platform_sync.mjs
+node scripts/check_platform_design_parity.mjs
+node scripts/check_website_public.mjs
+```
 
-- `SkyOS` as a user-facing product name (legacy internal naming only)
-- legacy mixed labels that imply three unrelated apps
-- provider-first copy where user value can be explained without vendor names
-
-## 4) Legal note (non-advice)
-
-- Umbrella trademark target: `22kydwn` (DPMA/EUIPO planned)
-- `Skydown` / `ZweiZwei` merch wordmarks may exist without registration; designs remain protected by copyright
-- Merch combination artwork is a separate asset; keep shop labeling aligned with the operator imprint
-
-## 5) Official icon and asset sources
-
-- `docs/assets/22kyos-brand-logo-1024.png` / `docs/assets/skyos-logo-original.png` — umbrella round mark (README)
-- `Skydown App/Assets.xcassets/SkydownBrandLogo.imageset/skydown-logo.png`
-- `Skydown App/Assets.xcassets/ZweiZweiBrandLogo.imageset/zweizwei-logo.png`
-- `Skydown App/Assets.xcassets/Sky22BrandLogo.imageset/22-logo.png` — umbrella mark in-app
-- Merch combo assets: `docs/assets/skydown-x-22-mark-freisteller.png`
-
-## 6) Trust rule
-
-Branding quality includes legal and operational quality:
-
-- legal naming is consistent
-- support and ownership context is credible
-- copy reflects actual product behavior
-- visual polish is backed by technical reliability
+Diese Guards belegen Konsistenz im Quellcode, nicht visuelle Geräteabnahme,
+Nutzungsrechte oder den Stand bereits veröffentlichter Inhalte.

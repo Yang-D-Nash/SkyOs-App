@@ -1061,7 +1061,7 @@
     <string name="settings_legal_brand_name">Markenname</string>
     <string name="settings_legal_brand_name_placeholder">z. B. Skydown</string>
     <string name="settings_legal_operator">Betreiber / Vertragspartner</string>
-    <string name="settings_legal_operator_placeholder">z. B. Nguyen Ngoc Anh (Yang D. Nash - Skydown)</string>
+    <string name="settings_legal_operator_placeholder">z. B. Ngoc Anh Nguyen (Yang D. Nash - Skydown)</string>
     <string name="settings_legal_rights_holder">Rechteinhaber</string>
     <string name="settings_legal_support_email_field">Support-E-Mail</string>
     <string name="settings_legal_last_updated">Zuletzt aktualisiert</string>
@@ -1530,7 +1530,7 @@ Nachricht:
 %12$s</string>
     <string name="cart_checkout_link_open_failed">Der Checkout-Link konnte nicht geöffnet werden.</string>
     <string name="cart_invoice_contact_line">Rechnung und Rückmeldung laufen über %1$s.</string>
-    <string name="cart_invoice_contact_fallback_company">Nguyen Ngoc Anh (Yang D. Nash - Skydown)</string>
+    <string name="cart_invoice_contact_fallback_company">Ngoc Anh Nguyen (Yang D. Nash - Skydown)</string>
     <string name="cart_select_payment_title">Zahlungsmethode wählen</string>
     <string name="cart_select_payment_subtitle">Wählen Sie die Zahlungsmethode für diese Bestellung.</string>
     <string name="cart_selected">Ausgewählt</string>
@@ -3478,4 +3478,16 @@ Nachricht:
     <string name="chat_search_a11y_position">%1$d von %2$d · geladene Nachrichten</string>
     <string name="profile_a11y_preview_loading">Vorschau wird geladen</string>
     <string name="direct_chat_conversation_chat_actions">Chataktionen</string>
+    <string name="a11y_copy_done">Kopiert</string>
+    <string name="a11y_copy_all">Alles kopieren</string>
+    <string name="a11y_copy_code">Code kopieren</string>
+    <string name="ai_cowriter_library_add">In meine Bibliothek</string>
+    <string name="ai_cowriter_library_added">In deiner Bibliothek</string>
+    <string name="shop_admin_cover_image">Aktuelles Titelbild</string>
+    <string name="shop_admin_product_image">Produktbild %1$d</string>
+    <string name="shop_admin_variant_image">Variantenbild %1$d</string>
+    <string name="ai_songwriting_memory_add_entry">Eintrag hinzufügen</string>
+    <string name="ai_songwriting_co_writer_manage_style">Stil verwalten</string>
+    <string name="ai_songwriting_co_writer_result_copy_line">Zeile kopieren</string>
+    <string name="agent_bubble_share">Teilen</string>
 </resources>

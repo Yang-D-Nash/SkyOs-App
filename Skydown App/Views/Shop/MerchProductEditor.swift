@@ -93,9 +93,9 @@ struct MerchProductEditor: View {
                     .disabled(isUploadingImage || isSaving || draft.isLegacyShopifyImport)
                     ForEach(Array(editorImageURLs.enumerated()), id: \.offset) { index, url in
                         HStack {
-                            MerchAdminImage(urlString: url).frame(width: 56, height: 64)
+                            MerchAdminImage(urlString: url).frame(width: 56, height: 64).accessibilityHidden(true)
                             VStack(alignment: .leading) {
-                                Text(index == 0 ? "Titelbild" : "Bild \(index + 1)").font(.inter(.caption))
+                                Text(MerchAdminImage.label(at: index)).font(.inter(.caption))
                                 if index > 0 || !draft.customImageOverride.trimmedAdmin.isEmpty {
                                     Button(AppLocalized.text("shop.merch_product_editor.set_as_cover_image", fallback: "Als Titelbild")) {
                                         var images = editorImageURLs
@@ -122,7 +122,7 @@ struct MerchProductEditor: View {
                     Text(AppLocalized.text("shop.merch_product_editor.images_are_uploaded_when", fallback: "Bilder werden beim Hinzufügen hochgeladen. Sichtbar im Shop wird die Änderung erst nach dem Speichern. Nicht gespeicherte Uploads können im Speicher verbleiben."))
                         .font(.inter(.caption)).foregroundStyle(.secondary)
                     if let firstImage = imageURLsText.components(separatedBy: .newlines).map(\.trimmedAdmin).first(where: { !$0.isEmpty }) {
-                        MerchAdminImage(urlString: firstImage).frame(height: 220)
+                        MerchAdminImage(urlString: firstImage, imageLabel: MerchAdminImage.coverLabel).frame(height: 220)
                     }
                     SkydownTextInput(title: "Bild-URLs", text: $imageURLsText, colorScheme: colorScheme, placeholder: "Eine URL pro Zeile", keyboardType: .URL, axis: .vertical, visibleLines: 3...10, showsKeyboardDone: false)
                     Text(AppLocalized.text("shop.merch_product_editor.the_first_url_is", fallback: "Die erste URL ist das Titelbild. Weitere URLs erscheinen als zusätzliche Produktbilder."))

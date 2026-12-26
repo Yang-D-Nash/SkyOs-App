@@ -83,14 +83,8 @@ fun DirectChatComposer(draft: String, busy: Boolean, sending: Boolean,
     val dark = scheme.background.luminance() < 0.5f
     Column(Modifier.fillMaxWidth().imePadding().padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (unconfirmedText != null && !sending) Column(Modifier.padding(horizontal = 12.dp)) {
-            Text(stringResource(R.string.chat_composer_unconfirmed), style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-            Text(unconfirmedText, style = MaterialTheme.typography.bodySmall, maxLines = 2,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            androidx.compose.material3.TextButton(onClick = onRetry, enabled = !busy) {
-                Text(stringResource(R.string.chat_composer_retry_delivery))
-            }
+        if (unconfirmedText != null && !sending) {
+            DirectChatDeliveryNotice(text = unconfirmedText, busy = busy, onRetry = onRetry)
         }
         // Floating capsule over the timeline instead of a full-width bar.
         Row(Modifier.fillMaxWidth()

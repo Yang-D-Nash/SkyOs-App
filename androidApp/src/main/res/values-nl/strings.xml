@@ -847,7 +847,7 @@
     <string name="settings_legal_brand_name">Merknaam</string>
     <string name="settings_legal_brand_name_placeholder">bijv. Skydown</string>
     <string name="settings_legal_operator">Exploitant / contractpartij</string>
-    <string name="settings_legal_operator_placeholder">bijv. Nguyen Ngoc Anh (Yang D. Nash - Skydown)</string>
+    <string name="settings_legal_operator_placeholder">bijv. Ngoc Anh Nguyen (Yang D. Nash - Skydown)</string>
     <string name="settings_legal_rights_holder">Rechthebbende</string>
     <string name="settings_legal_support_email_field">Support-e-mail</string>
     <string name="settings_legal_last_updated">Laatst bijgewerkt</string>
@@ -1332,7 +1332,7 @@ Bericht:
 %12$s</string>
     <string name="cart_checkout_link_open_failed">Kon betaallink niet openen.</string>
     <string name="cart_invoice_contact_line">Facturatie en feedback lopen via %1$s.</string>
-    <string name="cart_invoice_contact_fallback_company">Nguyen Ngoc Anh (Yang D. Nash - Skydown)</string>
+    <string name="cart_invoice_contact_fallback_company">Ngoc Anh Nguyen (Yang D. Nash - Skydown)</string>
     <string name="cart_select_payment_title">Kies betaalmethode</string>
     <string name="cart_select_payment_subtitle">Selecteer de betaalmethode voor deze bestelling.</string>
     <string name="cart_selected">Geselecteerd</string>
@@ -3630,4 +3630,16 @@ Bericht:
     <string name="chat_search_a11y_position">%1$d van %2$d · geladen berichten</string>
     <string name="profile_a11y_preview_loading">Voorbeeld laden</string>
     <string name="direct_chat_conversation_chat_actions">Chatacties</string>
+    <string name="a11y_copy_done">Gekopieerd</string>
+    <string name="a11y_copy_all">Alles kopiëren</string>
+    <string name="a11y_copy_code">Code kopiëren</string>
+    <string name="ai_cowriter_library_add">Toevoegen aan mijn bibliotheek</string>
+    <string name="ai_cowriter_library_added">In je bibliotheek</string>
+    <string name="shop_admin_cover_image">Huidige omslagafbeelding</string>
+    <string name="shop_admin_product_image">Productafbeelding %1$d</string>
+    <string name="shop_admin_variant_image">Variantafbeelding %1$d</string>
+    <string name="ai_songwriting_memory_add_entry">Item toevoegen</string>
+    <string name="ai_songwriting_co_writer_manage_style">Stijl beheren</string>
+    <string name="ai_songwriting_co_writer_result_copy_line">Regel kopiëren</string>
+    <string name="agent_bubble_share">Delen</string>
 </resources>

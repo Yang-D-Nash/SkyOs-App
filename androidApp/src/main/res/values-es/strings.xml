@@ -848,7 +848,7 @@
     <string name="settings_legal_brand_name">Nombre de marca</string>
     <string name="settings_legal_brand_name_placeholder">p. ej. Skydown</string>
     <string name="settings_legal_operator">Operador / parte contratante</string>
-    <string name="settings_legal_operator_placeholder">p. ej. Nguyen Ngoc Anh (Yang D. Nash - Skydown)</string>
+    <string name="settings_legal_operator_placeholder">p. ej. Ngoc Anh Nguyen (Yang D. Nash - Skydown)</string>
     <string name="settings_legal_rights_holder">Titular de los derechos</string>
     <string name="settings_legal_support_email_field">Email de soporte</string>
     <string name="settings_legal_last_updated">Última actualización</string>
@@ -1333,7 +1333,7 @@ Mensaje:
 %12$s</string>
     <string name="cart_checkout_link_open_failed">No se pudo abrir el enlace de pago.</string>
     <string name="cart_invoice_contact_line">Facturación y feedback pasan por %1$s.</string>
-    <string name="cart_invoice_contact_fallback_company">Nguyen Ngoc Anh (Yang D. Nash - Skydown)</string>
+    <string name="cart_invoice_contact_fallback_company">Ngoc Anh Nguyen (Yang D. Nash - Skydown)</string>
     <string name="cart_select_payment_title">Elige método de pago</string>
     <string name="cart_select_payment_subtitle">Selecciona el método de pago para este pedido.</string>
     <string name="cart_selected">Seleccionado</string>
@@ -3631,4 +3631,16 @@ Mensaje:
     <string name="chat_search_a11y_position">%1$d de %2$d · mensajes cargados</string>
     <string name="profile_a11y_preview_loading">Cargando vista previa</string>
     <string name="direct_chat_conversation_chat_actions">Acciones del chat</string>
+    <string name="a11y_copy_done">Copiado</string>
+    <string name="a11y_copy_all">Copiar todo</string>
+    <string name="a11y_copy_code">Copiar código</string>
+    <string name="ai_cowriter_library_add">Añadir a mi biblioteca</string>
+    <string name="ai_cowriter_library_added">En tu biblioteca</string>
+    <string name="shop_admin_cover_image">Imagen de portada actual</string>
+    <string name="shop_admin_product_image">Imagen del producto %1$d</string>
+    <string name="shop_admin_variant_image">Imagen de la variante %1$d</string>
+    <string name="ai_songwriting_memory_add_entry">Añadir entrada</string>
+    <string name="ai_songwriting_co_writer_manage_style">Gestionar estilo</string>
+    <string name="ai_songwriting_co_writer_result_copy_line">Copiar línea</string>
+    <string name="agent_bubble_share">Compartir</string>
 </resources>

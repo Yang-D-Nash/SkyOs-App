@@ -26,8 +26,8 @@ sichtbaren Fehler (Fallback, historische Schlüssel und tatsächlich erreichbare
 
 | Plattform | DE/EN-Referenz | Fehlend DE | Fehlend EN | Fehlend je ES, FR, IT, JA, NL, PL, PT, TR |
 | --- | ---: | ---: | ---: | ---: |
-| iOS | 3.182 | 0 | 0 | 0 |
-| Android | 3.552 | 0 | 0 | 0 |
+| iOS | 3.190 | 0 | 0 | 0 |
+| Android | 3.564 | 0 | 0 | 0 |
 
 Die Zählung umfasst auf iOS `.strings` und `.stringsdict`, auf Android Strings,
 Plurale und String-Arrays aus den Sprachressourcen; explizit unübersetzbare Android-Einträge
@@ -95,8 +95,10 @@ Wartehinweis geprüft; keine Geräteabnahme.
   verwenden positionsgebundene Platzhalter. Medien- und Profilvorschauen
   benennen das Laden. Der lokalisierte Checkout-Standard „Deutschland“ bleibt
   der bisherigen Versandzone `DE` zugeordnet.
-- **Offene UI-Abnahme:** Der statische Abgleich prüft jetzt 137 identische und
-  88 zugeordnete Ressourcen je Sprache, aber keine Anzeige zur Laufzeit. Auch
+- **Bedienhilfen nachgezogen:** Co-Writer-Kopier-/Teilen-Aktionen, Code-Kopieren,
+  Bibliotheksaktionen und Bildlabels im Merch-Editor verwenden Sprachressourcen.
+- **Offene UI-Abnahme:** Der statische Abgleich prüft jetzt 145 identische und
+  93 zugeordnete Ressourcen je Sprache, aber keine Anzeige zur Laufzeit. Auch
   ein vollständiger DE-/EN-Bestand erfasst weder fest verdrahtete Texte ohne
   Ressourcenschlüssel noch Servertexte. Vor Freigabe zehn Sprachen im Kandidaten
   umschalten und lange Texte, Vorlesereihenfolge und Fokus mit VoiceOver und TalkBack prüfen.

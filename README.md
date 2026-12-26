@@ -5,7 +5,7 @@
 <h1 align="center">SKYDOWN</h1>
 
 <p align="center">
-  Eine native Creator-App für KI, Produktivität, kuratierte Medien und Commerce.
+  Filmproduktion, Musik, Merch und kreative Werkzeuge – als Website und native App.
 </p>
 
 <p align="center">
@@ -17,28 +17,29 @@
 
 ## Das Produkt
 
-Skydown führt Werkzeuge zusammen, die in kreativen Workflows oft getrennt sind: KI-Assistenz,
-Reminder, Aufgaben, Notizen, Musik, Video, Merch, Mitgliedschaften und Account-Verwaltung. Die App
-ist nativ für mobile Geräte entwickelt und setzt auf eine ruhige Oberfläche mit klaren Zuständen,
-nachvollziehbaren Aktionen und direkt erreichbaren Support- und Rechtsinformationen.
+SKYDOWN verbindet eigene Filme, ZweiZwei-Musik, Merch und kreative Werkzeuge. Die Website führt
+zu Portfolio, Leistungen und Projektanfrage. Die native App verbindet diese Inhalte mit Godai,
+Chat, Aufgaben, Notizen und dem eigenen Shop. Die Plattformen teilen Datenverträge und
+Gestaltungsregeln; sie werden nativ für iOS und Android umgesetzt.
 
-**Skydown** ist der Produktname. Bestehende Store-IDs und technische Verweise bleiben erhalten.
+**SKYDOWN** ist der Produktname. Bestehende Store-IDs und technische Verweise bleiben erhalten.
 
 ## Markenarchitektur
 
 | Name | Rolle |
 | --- | --- |
-| **Skydown x 22 / 22kydwn** | Bisherige Bezeichnungen in Storeeinträgen, Links und Archivunterlagen |
+| **SKYDOWN** | Dachmarke für Website, App, Produktion und Merch |
 | **ZweiZwei** | Musikbereich mit kuratierten Releases und Artist-Seiten |
-| **Skydown Entertainment** | Videobereich und visuelle Produktionen |
-| **Skydown** | Betreiber-, Support- und kreativer Gesamtkontext |
+| **Yang Movies** | Film- und Produktionscredits, wo dem konkreten Werk zugeordnet |
+| **Skydown x 22 / 22kydwn / SkyOS** | Historische Namen oder bestehende technische Kennungen; keine alternativen aktuellen Produktnamen |
 
 ## Kernfunktionen
 
-- KI- und Agent-Workspaces mit transparenter Datenfreigabe
+- Godai und Agent-Workflows mit ausdrücklicher Datenfreigabe
 - Reminder mit Push-Benachrichtigungen, Tasks und Notes
 - kuratierte Musik mit direkten Artist-Seiten und externen Profilen
-- kuratierte Video-Inhalte unter Skydown Entertainment
+- kuratierte Filme und unverbindliche Anfragen für Produktion und Postproduktion
+- Nutzerchat, Support und Benachrichtigungsverlauf
 - Merch, Warenkorb, Bestellungen und gehostete Checkout-Pfade
 - Mitgliedschafts-, Restore- und Account-Funktionen
 - sichtbare Datenschutz-, Support- und Löschpfade
@@ -47,7 +48,9 @@ nachvollziehbaren Aktionen und direkt erreichbaren Support- und Rechtsinformatio
 
 Der [Projektstand](docs/README.md) verbindet App, Website, Backend und offene Freigaben.
 Die [SKYDOWN-Matrix](docs/skydown-platform-sync.md) dokumentiert den lokalen Abgleich und die Gerätefälle.
-Die KI-Funktionen laufen über ein eigenes Gateway ([`ops/ai-gateway/`](ops/ai-gateway/README.md)).
+Der [Angebotsbetrieb](docs/skydown-angebotsbetrieb.md) dokumentiert die 15 öffentlichen Videopakete
+und den Produktionsstandard. Die [Gateway-Doku](ops/ai-gateway/README.md) beschreibt den vorgesehenen
+KI-Betrieb; sie ist kein Nachweis eines aktiven Modells oder Providers.
 
 Die Projektdateien setzen auf beiden Plattformen **1.1.0 (10062)**. Der separate [Apple-Kandidat 1.1.1 (10063)](docs/release/store-build-admission.md) ist kein neuer Standardwert.
 Das ist keine Aussage über den aktuell öffentlich erhältlichen Storebuild: Die Store-Konsolen
@@ -70,8 +73,8 @@ anlegen, prüfen, bearbeiten, veröffentlichen oder verbergen, hervorheben und l
 werden dafür nicht in Firebase Storage hochgeladen. Das Introvideo bleibt als gebündeltes App-Asset
 verfügbar und kann geschlossen oder erneut geöffnet werden.
 
-Android wird aus derselben Codebasis gepflegt. Ein öffentlicher Google-Play-Rollout wird erst als
-verfügbar bezeichnet, wenn er tatsächlich im öffentlichen Track veröffentlicht ist.
+Android wird aus demselben Repository gepflegt. Der [Website-Einstieg zur geschlossenen Android-Beta](https://www.skydown.de/#app)
+führt erst zur Testergruppe und dann zum Play-Test. Das ist keine öffentliche Google-Play-Produktion.
 
 ## Technik
 
@@ -90,11 +93,14 @@ Compliance- und Release-Unterlagen.
 
 ## Dokumentation und lokale Prüfung
 
-- [Aktuelle Übergabe mit Stand und offenen Punkten](docs/handoffs/2026-12-05-uebergabe-07.md)
+- [Entwicklungseinstieg und Übergabe](CONTRIBUTING.md)
+- [Zehn App-Sprachen: Abnahmekriterien](docs/localization-roadmap.md) und [aktuelles Ressourcenaudit](docs/localization-audit.md)
+- [Sicherheitsmeldungen](SECURITY.md)
+- [Aktueller Plattformabgleich und offene Prüfungen](docs/skydown-platform-sync.md)
 - [Gesamtstand vom 01.11.2026 (historisch)](docs/project-status-2026-11-01.md)
 - [Dokumentationsindex nach Zielgruppe](docs/README.md)
 - [Nutzeranleitung](docs/USER_GUIDE.md) und [Owner-Betrieb](docs/owner-admin.md)
-- [Vier lesbare PDF-Handbücher](output/pdf/) für Nutzung, Betrieb, Technik und Kosten
+- [Handbuchindex](docs/handbooks/README.md) für gepflegte Markdown-Quellen und datierte PDF-Ausgaben
 - [Architektur](docs/architecture.md), [Modulgrenzen](docs/module-boundaries.md) und [CI](docs/ci.md)
 
 ```bash
@@ -120,7 +126,7 @@ Owner-/Admin-Rechte bilden die technische Vertrauensgrenze.
 
 KI-Funktionen bleiben für ein Konto deaktiviert, bis die entsprechende Datenfreigabe aktiv gewählt
 wurde. Welche externen Dienste Daten für eine ausgewählte Funktion verarbeiten können, wird in der
-[Datenschutzerklärung](https://skydown-a6add.web.app/privacy) erläutert.
+[Datenschutzerklärung](https://www.skydown.de/privacy) erläutert.
 
 ## Support
 
@@ -129,23 +135,15 @@ enthalten. Screenshots sind hilfreich, dürfen aber keine Passwörter, Tokens od
 anderer Personen zeigen.
 
 - E-Mail: [skydownent@gmail.com](mailto:skydownent@gmail.com)
-- Support: [skydown-a6add.web.app/support](https://skydown-a6add.web.app/support)
+- Support: [skydown.de/support](https://www.skydown.de/support)
 
 ## Gewerblicher Anbieter
 
-**Nguyen Phuong Ngoc Anh**<br>
-Außenauftritt: Yang D. Nash - Skydown<br>
-Erich-Plate-Weg 44<br>
-22419 Hamburg<br>
-Deutschland<br>
-[skydownent@gmail.com](mailto:skydownent@gmail.com)<br>
-Telefon: [+49 173 1545312](tel:+491731545312)
-
-Das vollständige Impressum ist unter
-[skydown-a6add.web.app/imprint](https://skydown-a6add.web.app/imprint) erreichbar.
+Die aktuellen öffentlichen Anbieter- und Kontaktangaben stehen im
+[Impressum auf skydown.de](https://www.skydown.de/imprint); diese Projektübersicht führt keine zweite Fassung.
 
 ## Lizenz
 
-Skydown x 22 / 22kydwn ist Closed Source. Quellcode, Assets, Dokumentation, Marken und
+SKYDOWN ist Closed Source. Quellcode, Assets, Dokumentation, Marken und
 Betriebsartefakte dürfen ohne ausdrückliche schriftliche Zustimmung nicht vervielfältigt,
 verändert, weitergegeben oder kommerziell verwendet werden.

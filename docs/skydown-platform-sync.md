@@ -1,5 +1,8 @@
 # SKYDOWN · Website und native App
 
+Für Angebot, Kalkulationsgrenzen und Qualitätsabnahme gilt der
+[SKYDOWN-Angebotsbetrieb und Produktionsstandard](skydown-angebotsbetrieb.md).
+
 Ausgangspunkt: [Website-Übergabe](website-app-abgleich.md). App-Store, App-Quellcode und Live-Konfiguration sind getrennte Nachweise. Der [deutsche App Store](https://apps.apple.com/de/app/skydown/id6761268946) zeigte beim Direktabruf „Skydown“, Version 1.1.1; die ältere Lookup-API meldete abweichend 1.1.0. `VERSION`, Xcode und Gradle bleiben bei der lokalen Basis 1.1.0 bzw. Build 10062. Der dokumentierte iOS-Build 10063 ist ein separates Artefakt. Vor der nächsten Einreichung die größte Buildnummer je Store prüfen und bewusst hochsetzen.
 
 | Bereich | Redaktionelle Quelle | Einstieg in der App |
@@ -61,6 +64,13 @@ Für die weiteren Runden gilt derselbe Maßstab: **Einstieg, eindeutige Aktion, 
 - **Lokal geprüft:** Unsignierter iOS-Simulator-Debug-Build, Android-Debug-Kompilierung offline, statische Chat-/KI-Grenzen, Retry-Vertrag, Lottie, Zustandsquellen und Diff-Whitespace. Keine Geräte-, Provider- oder Ladezeitabnahme.
 
 ## Android an iOS angleichen: Leistungspakete
+
+Die native Paketanfrage nutzt denselben [Sprachvertrag](../shared/contracts/production-package-copy.json)
+in DE, EN, ES, FR, IT, JA, NL, PL, PT und TR. Er umfasst Einstieg, Katalog, Bedingungen,
+Felder, Prüfung, Abbruch, Versandzustände und Speicherbestätigung. Preise und Steuerbasis
+werden weiterhin aus den unveränderten Paketdaten gelesen, nicht aus der Übersetzung.
+Die jeweils eingestellte Appsprache bestimmt die Anzeige; es wurde kein globaler Sprachwahldialog eingeführt.
+Die [Sprachenprüfung](localization-audit.md) unterscheidet diesen Ablauf von der übrigen App und der Website.
 
 - Der Android-Paketdialog hat wie iOS eine feste Navigation: Schließen in der Übersicht und nach der Bestätigung, „Pakete“ im Formular und „Angaben ändern“ in der Prüfung. System-Zurück und Schließen behalten den bestehenden Schutz vor versehentlich verworfenen Entwürfen und unbestätigten Sendeversuchen.
 - Beim Zurückgehen positioniert Android die Übersicht wieder beim konkreten Paket. Das gilt auch, wenn der Einstieg über einen Paketlink erfolgte und die Übersicht vorher nicht angezeigt wurde. Der Entwurf bleibt an dieselbe Paket-ID gebunden. Der Schritt „Angaben prüfen“ beginnt direkt an der Zusammenfassung.

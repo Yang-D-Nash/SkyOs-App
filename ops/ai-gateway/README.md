@@ -1,9 +1,14 @@
-# Skydown KI-Gateway (LiteLLM)
+# SKYDOWN · KI-Gateway (LiteLLM)
 
-Der LiteLLM-Proxy ist der Türsteher vor der lokalen FreeLLMAPI. Budget: **0 €**, nur Gratis-Anbieter.
+Dieses Runbook dokumentiert die vorbereitete Gateway-Konfiguration. Der hier beschriebene
+Gratisbetrieb ist ein Konfigurationsziel für Modellanbieter, **kein Nachweis von 0 € Gesamtkosten**
+und kein Firebase-Kostendeckel. Aktive Provider, Limits, Fallbacks und Abrechnung vor einer
+Produktivänderung separat prüfen. Diese Anleitung belegt weder die öffentliche Verfügbarkeit
+noch freigegebene Persona-Funktionen; für den App-Kandidaten gilt die
+[Godai-Abnahme](../../docs/release/godai-parity-acceptance.md).
 
 ```
-App ─► Cloud Functions ─► LiteLLM (Login-Pflicht, Limits pro Nutzer, Cache, 0-$-Sperre, Fallback)
+App ─► Cloud Functions ─► LiteLLM (Login-Pflicht, Limits pro Nutzer, Cache, optionaler Fallback)
                               ├─ 1. FreeLLMAPI (Mac, Port 31415)  [Personenbilder: zuerst lokales FLUX, Port 8765]
                               └─ 2. Notfall: Groq (Free) → Cloudflare Workers AI (Free)   [Chat]
                                             Cloudflare FLUX (Free) → Pollinations (anonym) [Bild]

@@ -48,8 +48,8 @@ assert((shipping.match(/SkydownEditorChoiceField\(/g) ?? []).length === 2 &&
 assert(read(swift + 'Shop/FulfillmentPresentationCards.swift').includes('appearance: .quiet') &&
   read(android + 'component/FulfillmentPresentationCards.kt').includes('appearance = SkydownPanelAppearance.Quiet'),
   'Customer preview uses a reading plane, not a new execution state');
-assert(iosNotification.includes('SkydownEditorChoiceField(label: "Verlauf filtern"') &&
-  androidNotification.includes('SkydownEditorChoiceField(label = "Verlauf filtern"'),
+assert(iosNotification.includes('SkydownEditorChoiceField(label: AppLocalized.text("notifications.ui.filter"') &&
+  androidNotification.includes('SkydownEditorChoiceField(label = stringResource(R.string.notifications_ui_filter)'),
   'Notification history uses the shared named selection');
 assert(iosNotification.includes('message: error, colorScheme: scheme, tone: .error') &&
   androidNotification.includes('body = message,') && androidNotification.includes('tone = SkydownFeedbackTone.Error'),

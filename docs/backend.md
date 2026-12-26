@@ -1,17 +1,18 @@
-# 22kydwn / SkyOS Backend
+# SKYDOWN · Backend
 
-SkyOS uses Firebase as the backend authority layer. The mobile clients are rich and native, but
+SKYDOWN uses Firebase as the backend authority layer. The mobile clients are rich and native, but
 the system does not trust clients with the final say on billing, role changes, AI execution,
 legal content, or owner-grade operations.
 
 ## 1. Backend Stack
 
-| Layer | Role in SkyOS |
+| Layer | Role in SKYDOWN |
 | --- | --- |
 | Firebase Auth | Identity, session, and custom claims |
 | Firestore | Product state, user data, admin config, legal settings, commerce data, operations data |
 | Cloud Storage | Profile images, gallery media, and asset uploads with upload-slot validation |
 | Cloud Functions | Privileged writes, AI execution, payment handling, runtime controls, background jobs |
+| Firebase Hosting | Static website from `site/`; a Hosting release does not install an app or change Functions or Rules |
 | App Check | Abuse reduction and client integrity hardening |
 | Pub/Sub-triggered Functions | Budget and runtime response automation |
 | Firebase Secret Manager | Sensitive provider credentials and payment secrets |
@@ -36,8 +37,7 @@ collections than listed here.
 | `adminConfig/aiPromptSettings` | owner-governed AI prompt and runtime settings |
 | `adminConfig/ownerActivepiecesFlow` | owner-managed global Activepieces workflow gateway |
 | `adminConfig/automationN8n_<uid>` | optional user-owned Activepieces/n8n workflow configuration |
-| `adminConfig/shopifyMerchPrivate` | private commerce configuration |
-| `appConfig/shopifyMerch` | public Shopify storefront configuration |
+| `merchandise/*` and `merchCategories/*` | first-party merchandise catalog, product variants and categories |
 | `adminConfig/stripeCheckoutSecrets` | Stripe secret status metadata |
 | `uploadSlots/*` | upload approvals for Storage writes |
 | `uploadUsage/*` | upload rate and hygiene tracking |
@@ -45,7 +45,7 @@ collections than listed here.
 
 ## 3. High-Value Cloud Functions
 
-The backend exposes many callables and triggers. These are the functions that shape product trust.
+The table describes source contracts, not an inventory of deployed endpoints or enabled routes.
 
 | Function | Why it exists |
 | --- | --- |
@@ -60,7 +60,7 @@ The backend exposes many callables and triggers. These are the functions that sh
 | `submitMerchOrder` / `startMerchCheckout` | server-owned order creation and hosted checkout preparation |
 | `stripeMerchWebhook` | hosted checkout payment confirmation path |
 | `confirmMerchOrderPayment` | owner/admin payment confirmation path |
-| `syncShopifyMerch` / `listShopifyCollections` | owner-managed commerce sync |
+| `submitAppRequest` / conditional store-verified production path | native inquiries; validates package and version server-side, persists the package snapshot and returns a storage receipt |
 | `setUserRole` / `syncCurrentUserClaims` | role and claim lifecycle |
 | `requestUploadSlot` | secure upload slot issuance for Storage writes |
 | `setRuntimeLockdown` | manual incident response and platform control |
@@ -97,9 +97,9 @@ This enables controlled rollback and incident response without shipping a new bi
 
 ## 6. Commerce and Payment Backends
 
-SkyOS separates storefront display from payment authority.
+SKYDOWN separates storefront display from payment authority.
 
-- catalog and collection setup can be sourced from Shopify config
+- the current model uses the first-party Firebase catalog and manual PODpartner fulfillment; Shopify is not an active catalog or deploy path
 - order creation runs through Functions, not raw client writes
 - hosted checkout can use Stripe and Klarna when configured
 - iOS and Android AI memberships have dedicated subscription sync paths
@@ -107,6 +107,10 @@ SkyOS separates storefront display from payment authority.
 
 Do not enable live payment methods until provider credentials, store products, webhook validation,
 support flows, and legal copy are all aligned.
+
+Production inquiries are not merchandise orders or subscription checkout. The
+[package contract](skydown-angebotsbetrieb.md#5-anfrage-und-freigabe-pro-kanal) distinguishes
+the public website mail draft, the native server receipt, and asynchronous notification delivery.
 
 ## 7. Storage and Upload Security
 
@@ -137,23 +141,11 @@ If new collections are introduced, rules should be updated before those surfaces
 
 ## 9. Testing and Deployment
 
-Use these commands from the repo root:
-
-```bash
-npm ci --prefix functions
-npm test --prefix functions
-firebase deploy --only functions
-firebase deploy --only firestore:rules,storage
-```
-
-Selective deploys are appropriate for lower-risk backend changes:
-
-```bash
-firebase deploy --only functions:syncShopifyMerch,functions:startAiSubscriptionCheckout
-```
-
-Deployment discipline, rollback basics, and smoke validation live in [deployment.md](deployment.md)
-and [release-checklist.md](release-checklist.md).
+Begin with scoped static checks, such as `node scripts/check_shop_boundaries.mjs`,
+`node scripts/check_notification_boundaries.mjs` and `node scripts/check_skydown_commerce_return.mjs`.
+These do not verify deployed Rules or payment delivery. Test suites require separate scope.
+For explicitly approved releases, use [deployment.md](deployment.md) and
+[release-checklist.md](release-checklist.md) to select exact targets and record evidence.
 
 For an acquisition or operator change, also use the
 [technical due diligence](buyer/technical-due-diligence.md) and

@@ -847,7 +847,7 @@
     <string name="settings_legal_brand_name">Marka adı</string>
     <string name="settings_legal_brand_name_placeholder">ör. Skydown</string>
     <string name="settings_legal_operator">İşletmeci / sözleşme tarafı</string>
-    <string name="settings_legal_operator_placeholder">ör. Nguyen Ngoc Anh (Yang D. Nash - Skydown)</string>
+    <string name="settings_legal_operator_placeholder">ör. Ngoc Anh Nguyen (Yang D. Nash - Skydown)</string>
     <string name="settings_legal_rights_holder">Hak sahibi</string>
     <string name="settings_legal_support_email_field">Destek e-postası</string>
     <string name="settings_legal_last_updated">Son güncelleme</string>
@@ -1332,7 +1332,7 @@ Mesaj:
 %12$s</string>
     <string name="cart_checkout_link_open_failed">Ödeme bağlantısı açılamadı.</string>
     <string name="cart_invoice_contact_line">Fatura ve geri bildirim %1$s üzerinden.</string>
-    <string name="cart_invoice_contact_fallback_company">Nguyen Ngoc Anh (Yang D. Nash - Skydown)</string>
+    <string name="cart_invoice_contact_fallback_company">Ngoc Anh Nguyen (Yang D. Nash - Skydown)</string>
     <string name="cart_select_payment_title">Ödeme yöntemi seç</string>
     <string name="cart_select_payment_subtitle">Bu sipariş için ödeme yöntemini seç.</string>
     <string name="cart_selected">Seçildi</string>
@@ -3628,4 +3628,16 @@ Mesaj:
     <string name="chat_search_a11y_position">%1$d / %2$d · yüklenen mesajlar</string>
     <string name="profile_a11y_preview_loading">Önizleme yükleniyor</string>
     <string name="direct_chat_conversation_chat_actions">Sohbet eylemleri</string>
+    <string name="a11y_copy_done">Kopyalandı</string>
+    <string name="a11y_copy_all">Tümünü kopyala</string>
+    <string name="a11y_copy_code">Kodu kopyala</string>
+    <string name="ai_cowriter_library_add">Kitaplığıma ekle</string>
+    <string name="ai_cowriter_library_added">Kitaplığında</string>
+    <string name="shop_admin_cover_image">Mevcut kapak görseli</string>
+    <string name="shop_admin_product_image">Ürün görseli %1$d</string>
+    <string name="shop_admin_variant_image">Varyant görseli %1$d</string>
+    <string name="ai_songwriting_memory_add_entry">Girdi ekle</string>
+    <string name="ai_songwriting_co_writer_manage_style">Stili yönet</string>
+    <string name="ai_songwriting_co_writer_result_copy_line">Satırı kopyala</string>
+    <string name="agent_bubble_share">Paylaş</string>
 </resources>

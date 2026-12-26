@@ -1316,9 +1316,9 @@
 "settings.legal.field.master_number_meaning" = "Meestergetal 22 - betekenis";
 "settings.legal.field.master_number_meaning_placeholder" = "Meestergetal 22 als meesterbouwer...";
 "settings.legal.field.operator_name" = "Exploitant / contractpartij";
-"settings.legal.field.operator_name_placeholder" = "bijv. Nguyen Ngoc Anh (Yang D. Nash - Skydown)";
+"settings.legal.field.operator_name_placeholder" = "bijv. Ngoc Anh Nguyen (Yang D. Nash - Skydown)";
 "settings.legal.field.rights_holder" = "Rechthebbende";
-"settings.legal.field.rights_holder_placeholder" = "bijv. Nguyen Ngoc Anh / Yang D. Nash - Skydown";
+"settings.legal.field.rights_holder_placeholder" = "bijv. Ngoc Anh Nguyen / Yang D. Nash - Skydown";
 "settings.legal.field.support_email" = "Support-e-mail";
 "settings.legal.field.symbolic_code_explanation" = "Uitleg van de code";
 "settings.legal.field.symbolic_code_explanation_placeholder" = "Betekenis, uitsplitsing en alternatieven";
@@ -3243,3 +3243,11 @@
 "chat.search.a11y.count" = "Resultaten: %1$d · geladen berichten";
 "chat.search.a11y.position" = "%1$d van %2$d · geladen berichten";
 "profile.a11y.preview_loading" = "Voorbeeld laden";
+"a11y.copy_done" = "Gekopieerd";
+"a11y.copy_all" = "Alles kopiëren";
+"a11y.copy_code" = "Code kopiëren";
+"ai.cowriter.library_add" = "Toevoegen aan mijn bibliotheek";
+"ai.cowriter.library_added" = "In je bibliotheek";
+"shop.admin.cover_image" = "Huidige omslagafbeelding";
+"shop.admin.product_image" = "Productafbeelding %1$d";
+"shop.admin.variant_image" = "Variantafbeelding %1$d";

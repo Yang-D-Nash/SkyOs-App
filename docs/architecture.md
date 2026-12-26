@@ -1,18 +1,17 @@
-# 22kydwn / SkyOS Architecture
+# SKYDOWN · Architektur
 
 For day-to-day dependency direction, feature ownership, static enforcement and the main-only branch
 policy, see [module-boundaries.md](module-boundaries.md). Repository execution rules live in `AGENTS.md`.
 
-22kydwn is a native mobile product system with Firebase as the operational backbone. It is built to
+SKYDOWN is a native mobile product system with Firebase as the operational backbone. It is built to
 keep user experience fast and expressive while moving authority for sensitive behavior into backend
 services, rules, and owner-governed runtime controls.
 
-Architecture checkpoint updated 2026-11-05. The native clients remain SwiftUI and Compose with
-focused feature state, SDK adapters and selected shared contracts; no framework replacement is
-implied by the presentation modernization. The latest local hygiene snapshot compiles on iOS
-and Android, but is not a production deployment, remote CI result or functional acceptance.
-Store versions and deployed server configuration are not verified here. Current evidence and
-limits: [preupdate-hygiene-2026-11-05.md](preupdate-hygiene-2026-11-05.md).
+The native clients remain SwiftUI and Compose with focused feature state, SDK adapters and
+selected shared contracts. The current [platform matrix](skydown-platform-sync.md) tracks
+source alignment and available evidence. Store versions and deployed server configuration
+must be verified separately. The [5 November hygiene report](preupdate-hygiene-2026-11-05.md)
+is a historical checkpoint.
 The November 1 report remains historical. The latest order-flow evidence is documented in
 [order-flow-final-local-2026-11-05.md](design/order-flow-final-local-2026-11-05.md).
 The [2026-10-15 consolidation](consolidation-2026-10-15.md) remains historical evidence, not the
@@ -20,11 +19,12 @@ latest release status.
 
 ## 1. System Overview
 
-SkyOS consists of:
+SKYDOWN consists of:
 
 - an iOS app built with SwiftUI
 - an Android app built with Jetpack Compose
 - a Kotlin Multiplatform shared module for shared models and domain helpers
+- a static website in `site/` for public portfolio, production packages, app distribution and support
 - Firebase Auth for account identity
 - Firestore for app state, user state, content, legal content, commerce data, and operational config
 - Firebase Storage for media and uploads
@@ -55,7 +55,7 @@ flowchart TB
         Stripe["Stripe / Klarna"]
         Automation["Optional automation providers"]
         Manus["Optional Manus BYOS"]
-        AI["Genkit / Gemini runtime"]
+        AI["Configured AI gateway and providers"]
     end
 
     Shared --> iOS
@@ -160,6 +160,15 @@ replaces, backend authorization and concurrent-write/revision checks.
    It does not contact or pay PODpartner. A separate private notification record tracks owner mail/push.
 7. Native Shopify settings/clients are removed; remaining legacy backend helpers and historical schema
    fields are migration work, not a supported live supplier integration.
+
+### Film Production and Post-production
+
+The website offers the repository's public package catalog and prepares email drafts.
+Native package inquiries are account-bound and store-validated when that additional policy
+is enabled. The backend validates package identity and catalog version; client prices are
+not written as authoritative prices. A stored inquiry does not confirm delivery, accept an
+offer, or collect payment. See [production operations](skydown-angebotsbetrieb.md) for the
+publication boundary, pricing sources and quality gates.
 
 ### Membership
 

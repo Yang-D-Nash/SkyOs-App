@@ -129,8 +129,8 @@ private fun MemoryList(
     val secondary = MaterialTheme.colorScheme.onSurfaceVariant
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.songwriting_memory_sheet_your_memory), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-        IconButton(onClick = onAdd, enabled = !state.isFull && !state.isSaving) { Icon(Icons.Default.Add, "Eintrag hinzufügen") }
-        IconButton(onClick = onClose) { Icon(Icons.Default.Close, "Schließen") }
+        IconButton(onClick = onAdd, enabled = !state.isFull && !state.isSaving) { Icon(Icons.Default.Add, stringResource(R.string.ai_songwriting_memory_add_entry)) }
+        IconButton(onClick = onClose) { Icon(Icons.Default.Close, stringResource(R.string.common_close)) }
     }
     Text("Der Co-Writer nutzt dein Stil-Profil und sucht pro Anfrage bis zu 6 passende Einträge aus deiner Bibliothek heraus. " +
         "Nur Text wird gespeichert, keine Fotos oder Aufnahmen.", style = MaterialTheme.typography.bodySmall, color = secondary)
@@ -165,7 +165,7 @@ private fun MemoryList(
                 Text("${entry.kind.title} · ${entry.text}", style = MaterialTheme.typography.bodySmall, color = secondary,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-            IconButton(onClick = { onDelete(entry) }, enabled = !state.isSaving) { Icon(Icons.Outlined.Delete, "Löschen") }
+            IconButton(onClick = { onDelete(entry) }, enabled = !state.isSaving) { Icon(Icons.Outlined.Delete, stringResource(R.string.common_delete)) }
         }
     }
     if (state.isFull) Text(stringResource(R.string.songwriting_memory_sheet_your_library_is_full),
@@ -220,7 +220,7 @@ private fun ProfileEditor(initial: String, isSaving: Boolean, error: String?, on
 @Composable
 private fun EditorHeader(title: String, isSaving: Boolean, canSave: Boolean, onBack: () -> Unit, onSave: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") }
+        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) }
         Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f))
         if (isSaving) CircularProgressIndicator() else Button(onClick = onSave, enabled = canSave) { Text(stringResource(R.string.ai_workspace_save), maxLines = 1) }

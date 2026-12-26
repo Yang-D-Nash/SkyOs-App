@@ -1,15 +1,17 @@
-# SkyOS Android Guide
+# SKYDOWN · Android Guide
 
-SkyOS on Android is a native Jetpack Compose app backed by Firebase, hosted checkout support,
+SKYDOWN on Android is a native Jetpack Compose app backed by Firebase, hosted checkout support,
 membership logic, owner/admin controls, and adaptive layout work for phones and foldables.
+The [platform matrix](skydown-platform-sync.md) tracks the iOS reference and Android differences.
+The [tester guide](beta-distribution.md) describes the closed Play track, not public production.
 
 ## 1. Project Layout
 
 Important paths:
 
-- `androidApp/src/main/java/com.nash.skyos/ui/screen/` - Compose feature screens
-- `androidApp/src/main/java/com.nash.skyos/ui/viewmodel/` - screen state logic
-- `androidApp/src/main/java/com.nash.skyos/data/` - repositories, billing, legal, commerce, AI
+- `androidApp/src/main/java/com/nash/skyos/ui/screen/` - Compose feature screens
+- `androidApp/src/main/java/com/nash/skyos/ui/viewmodel/` - screen state logic
+- `androidApp/src/main/java/com/nash/skyos/data/` - repositories, billing, legal, commerce, AI
 - `androidApp/src/main/res/` - resources, strings, app assets
 - `androidApp/src/androidTest/` - instrumentation tests
 - `androidApp/build.gradle.kts` - Android app build and signing config
@@ -25,6 +27,17 @@ Important paths:
   can re-check the binary APK via `aapt2`
 
 ## 3. Build Commands
+
+For an offline compile without installing or running the app, set `JAVA_HOME` to the project JDK,
+`ANDROID_HOME` to the installed SDK, and `GRADLE_USER_HOME` to the existing SkyOS cache on Yotta
+that contains the project dependencies. Then run:
+
+```bash
+./gradlew :androidApp:compileDebugKotlin --offline
+```
+
+Compilation is not emulator/device acceptance and creates no signed store artifact.
+Do not delete or rebuild other project caches if an offline dependency is missing.
 
 Debug build:
 

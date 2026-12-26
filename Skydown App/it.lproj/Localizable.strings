@@ -1316,9 +1316,9 @@
 "settings.legal.field.master_number_meaning" = "Numero maestro 22 - significato";
 "settings.legal.field.master_number_meaning_placeholder" = "Numero maestro 22 come costruttore maestro...";
 "settings.legal.field.operator_name" = "Gestore / parte contraente";
-"settings.legal.field.operator_name_placeholder" = "es. Nguyen Ngoc Anh (Yang D. Nash - Skydown)";
+"settings.legal.field.operator_name_placeholder" = "es. Ngoc Anh Nguyen (Yang D. Nash - Skydown)";
 "settings.legal.field.rights_holder" = "Titolare dei diritti";
-"settings.legal.field.rights_holder_placeholder" = "es. Nguyen Ngoc Anh / Yang D. Nash - Skydown";
+"settings.legal.field.rights_holder_placeholder" = "es. Ngoc Anh Nguyen / Yang D. Nash - Skydown";
 "settings.legal.field.support_email" = "Email di assistenza";
 "settings.legal.field.symbolic_code_explanation" = "Spiegazione del codice";
 "settings.legal.field.symbolic_code_explanation_placeholder" = "Significato, scomposizione e alternative";
@@ -3243,3 +3243,11 @@
 "chat.search.a11y.count" = "Risultati: %1$d · messaggi caricati";
 "chat.search.a11y.position" = "%1$d di %2$d · messaggi caricati";
 "profile.a11y.preview_loading" = "Caricamento anteprima";
+"a11y.copy_done" = "Copiato";
+"a11y.copy_all" = "Copia tutto";
+"a11y.copy_code" = "Copia codice";
+"ai.cowriter.library_add" = "Aggiungi alla mia raccolta";
+"ai.cowriter.library_added" = "Nella tua raccolta";
+"shop.admin.cover_image" = "Immagine di copertina attuale";
+"shop.admin.product_image" = "Immagine del prodotto %1$d";
+"shop.admin.variant_image" = "Immagine della variante %1$d";

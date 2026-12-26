@@ -29,7 +29,8 @@ struct CoWriterResultView: View {
                     UIPasteboard.general.string = shareText
                     copiedAll.toggle()
                 } label: {
-                    Label(copiedAll ? "Kopiert" : "Alles kopieren", systemImage: copiedAll ? "checkmark" : "doc.on.doc")
+                    Label(AppLocalized.text(copiedAll ? "a11y.copy_done" : "a11y.copy_all",
+                        fallback: copiedAll ? "Copied" : "Copy all"), systemImage: copiedAll ? "checkmark" : "doc.on.doc")
                         .font(.inter(.subheadline).weight(.semibold)).lineLimit(1)
                         .frame(minHeight: SkydownLayout.minimumTouchTarget)
                 }
@@ -60,6 +61,7 @@ struct CoWriterResultView: View {
                                     Image(systemName: "checkmark").font(.caption.weight(.bold))
                                         .foregroundStyle(AppColors.accent(for: colorScheme))
                                         .transition(.scale.combined(with: .opacity))
+                                        .accessibilityHidden(true)
                                 }
                             }
                             .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
@@ -67,7 +69,8 @@ struct CoWriterResultView: View {
                         }
                         .buttonStyle(SkydownTactileButtonStyle())
                         .foregroundStyle(AppColors.text(for: colorScheme))
-                        .accessibilityHint(AppLocalized.text("ai.songwriting_co_writer_result.copy_line", fallback: "Zeile kopieren"))
+                        .accessibilityHint(AppLocalized.text(copiedLine == index ? "a11y.copy_done" : "ai.songwriting_co_writer_result.copy_line",
+                            fallback: copiedLine == index ? "Copied" : "Copy line"))
                     }
                 }
             }
@@ -90,7 +93,8 @@ struct CoWriterResultView: View {
             }
             if let onSaveToLibrary, result.mode != .style {
                 Button(action: onSaveToLibrary) {
-                    Label(librarySave == .saved ? "In deiner Bibliothek" : "In meine Bibliothek",
+                    Label(AppLocalized.text(librarySave == .saved ? "ai.cowriter.library_added" : "ai.cowriter.library_add",
+                          fallback: librarySave == .saved ? "In your library" : "Add to my library"),
                           systemImage: librarySave == .saved ? "checkmark" : "tray.and.arrow.down")
                         .font(.inter(.subheadline).weight(.semibold)).lineLimit(1)
                         .frame(minHeight: SkydownLayout.minimumTouchTarget)

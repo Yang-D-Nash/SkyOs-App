@@ -22,6 +22,11 @@ und kein Bildsatz für den nächsten Build aufgenommen.
   der Nummern den neuesten vorhandenen Build pro Konsole abgleichen.
 - Archivstände bleiben Historie. Kein alter Screenshot und keine alte
   Versionsnotiz werden automatisch als aktuell veröffentlicht.
+- **Sprachabdeckung:** Der App Store listet zehn Binärsprachen. Das ist keine
+  Freigabe für „vollständig in zehn Sprachen“. Listing-Texte und Bilder dieses
+  Entwurfs sind DE/EN; die native Paketanfrage hat eine eigene Übersetzung, die am
+  signierten Kandidaten geprüft werden muss. Maßgeblich sind [Audit](../localization-audit.md)
+  und [Sprachfreigabe pro Kandidat](../localization-roadmap.md).
 
 ## Gewerbe, Marke und öffentliche Informationen
 
@@ -76,9 +81,9 @@ Auflösung · Version/Build · Commit · Pfad · visuell geprüft`. Den Original
 unverändert sichern; DE/EN-Exportdateien mit gleicher Motiv-ID benennen.
 Die bestehende ältere Capture-Suite ist für diesen Satz nicht freigegeben:
 Sie setzt teilweise veraltete UI-Selektoren und andere Motive voraus, und ihre
-Demos isolieren nicht alle Netzwerkzugriffe. Der gebündelte Produktionskatalog
-enthält deutsche Pakettexte; das englische Produktionsmotiv auslassen, bis die
-angezeigten Paketdetails tatsächlich englisch vorliegen. Für bereits laufende, isolierte
+Demos isolieren nicht alle Netzwerkzugriffe. Die gebündelten nativen Pakettexte
+im englischen Kandidaten prüfen, bevor das englische Produktionsmotiv exportiert wird.
+Für bereits laufende, isolierte
 Simulatoren/Emulatoren lässt sich die vorbereitete Szene separat aufnehmen
 (`scripts/capture_simulator_visual.sh` bzw. `adb -s <Emulator-ID> exec-out screencap -p`).
 Das startet weder eine Test-Suite noch installiert es den Kandidaten.

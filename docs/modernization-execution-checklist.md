@@ -21,6 +21,8 @@
 - [x] Fünfter Sprachdurchgang: Home-Sync und Chatansage, Musikfehler und Katalogfilter samt Pluralen, Benachrichtigungseinstellungen, Settings-Übersicht und Referenzfoto-Hinweise in zehn Sprachen.
 - [x] Sechster Sprachdurchgang: sämtliche fehlenden DE-/EN-Referenzschlüssel in den zehn nativen Ressourcen geschlossen; Chat-Suche, Absender und Medien-/Profil-Labels nachgezogen, lokalisierter Checkout-Standard bleibt Versandzone DE.
 - [ ] Sprach- und Screenreader-Abnahme am Kandidaten: tatsächliche Ansagen, Fokus, Textlängen, noch fest verdrahtete Texte und externe Anbieteroberflächen.
+- [x] GitHub-Einstieg und private Sicherheitsmeldungen dokumentiert; feste Screenreader-Texte für Co-Writer, Code und Merch-Bilder nachgezogen. Zehn-Sprachen-Audit erfolgreich; kein neuer Build.
+- [x] Statisches Gate: KI-Kostenreservierung folgt dem ausgelagerten Text-Callable bis zur atomaren Buchung; Chat-Composer (iOS und Android) und KI-Hauptansicht (iOS) liegen wieder unter ihren unveränderten Zeilenlimits. [Prüfumfang und Grenzen](ci.md#local-source-hygiene--26-december-2026).
 
 ## Synchronisierung nach 1.1.0
 
@@ -4007,3 +4009,4 @@ Ziel für die gesamte App: identische sichtbare Funktionen, Rollenrechte, Bedien
 - [ ] Auf Geräten Paketlink, Rückkehr, Entwurf, große Schrift und Navigation abnehmen. Keine Installation oder Store-Freigabe aus diesem Arbeitsschritt; vollständige App-Parität nicht bestätigt.
 - [x] Android-Bestellhinweise öffnen die Bestellansicht innerhalb des Benachrichtigungsverlaufs. Rückweg ohne Verlust von Verlauf und Filter; Öffnen und als gelesen markieren bleiben getrennt. Bestehende Kontoprüfungen und normaler Bestelleinstieg unverändert.
 - [ ] Auf Geräten Filter, Position, System-Zurück, TalkBack und Kontowechsel im Benachrichtigungsablauf abnehmen.
+- [x] SKYDOWN als Einzelunternehmen mit bestätigtem Inhabernamen und Geschäftskontakten in der lokalen Website vereinheitlicht. Verweise auf iOS und geschlossenen Android-Test, Impressum, Profil und strukturierte Daten geprüft. 15 Seiten lokal in Chrome bei 390 und 1280 px auf Überbreite, interne Sprünge, Hauptüberschriften und doppelte Fußlinks geprüft. Katalog und Redaktion auf Yotta aktualisiert. Keine Live-Veröffentlichung, keine Änderung an App oder WhatsApp.

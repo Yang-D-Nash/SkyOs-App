@@ -1,8 +1,15 @@
-# SkyOS User Guide
+# SKYDOWN User Guide
 
-Current edition: **6 November 2026**. The newly maintained guides are [Deutsch](handbooks/de/nutzung.md) and [English](handbooks/en/user.md), with separate [AI/Agent/workflow guidance](handbooks/README.md) and downloadable PDFs. The detailed older overview below remains for existing links, not as the current release certificate. [Release gates and actual evidence](release/company-release-dossier-2026-11-06.md) remain open; no installation or public rollout is implied.
+Start with the maintained [German](handbooks/de/nutzung.md) or [English](handbooks/en/user.md)
+guide, or the [Godai, Agent and workflow guides](handbooks/README.md). For production and
+post-production, see [SKYDOWN production operations](skydown-angebotsbetrieb.md).
+The detailed overview below is retained for existing links. Dated PDFs are snapshots.
+Check the installed version and [platform matrix](skydown-platform-sync.md) before assuming a
+described flow is available.
 
-SkyOS is designed to feel like a calm operating surface for creator work. Most users should be able to move through Home, AI, Music, Profile, Membership, Settings, Shop, Orders, and Support without needing internal product knowledge.
+SKYDOWN brings creative tools, music, film and merchandise together. Home, Godai, Music,
+Profile, Membership, Settings, Shop, Orders and Support are user-facing areas,
+not names of internal modules.
 
 ## First Start
 

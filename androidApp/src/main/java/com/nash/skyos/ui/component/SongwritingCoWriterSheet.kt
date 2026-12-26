@@ -102,12 +102,12 @@ fun SongwritingCoWriterSheet(onClose: () -> Unit, model: SongwritingCoWriterView
             verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 IconButton(onClick = { showsMemory = true }, modifier = Modifier.testTag("ai.cowriter.memory.open")) {
-                    Icon(Icons.Default.Psychology, "Dein Gedächtnis")
+                    Icon(Icons.Default.Psychology, stringResource(R.string.songwriting_memory_sheet_your_memory))
                 }
                 IconButton(onClick = { markGuideSeen(!guideSeen) }, modifier = Modifier.testTag("ai.cowriter.guide.toggle")) {
                     Icon(Icons.AutoMirrored.Filled.HelpOutline, stringResource(SongwritingCoWriterGuideContent.titleRes))
                 }
-                IconButton(onClick = { model.cancel(); onClose() }) { Icon(Icons.Default.Close, "Schließen") }
+                IconButton(onClick = { model.cancel(); onClose() }) { Icon(Icons.Default.Close, stringResource(R.string.common_close)) }
             }
             SkydownWorldSectionHeader(section = "RAP · SONGWRITING", title = "Co-Writer",
                 message = "Du schreibst. Ich liefere Reime, Zeilen und ehrliches Feedback.",
@@ -177,7 +177,7 @@ fun SongwritingCoWriterSheet(onClose: () -> Unit, model: SongwritingCoWriterView
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove); model.setUseProfile(it)
                 })
                 Spacer(Modifier.width(4.dp))
-                IconButton(onClick = { showsProfileMenu = true }) { Icon(Icons.Default.MoreVert, "Stil verwalten") }
+                IconButton(onClick = { showsProfileMenu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.ai_songwriting_co_writer_manage_style)) }
                 DropdownMenu(expanded = showsProfileMenu, onDismissRequest = { showsProfileMenu = false }) {
                     DropdownMenuItem(text = { Text(stringResource(R.string.songwriting_co_writer_sheet_view_and_edit)) }, onClick = { showsProfileMenu = false; showsMemory = true })
                     DropdownMenuItem(text = { Text(stringResource(R.string.songwriting_co_writer_sheet_add_to_style)) }, onClick = { showsProfileMenu = false; model.setMode(CoWriterMode.Style) })

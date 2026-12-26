@@ -94,4 +94,13 @@ for (const file of [ios + 'Chat/DirectChatComposer.swift', android + 'component/
   assert(source.includes('DirectChatComposerTokens.capsuleRadius') && /maxUnits\s*=\s*2000/.test(source) && /!busy && !sending/.test(source),
     `Keep composer geometry, length limit and actual-send signal: ${file}`);
 }
+const swiftComposer = read(ios + 'Chat/DirectChatComposer.swift');
+const composeComposer = read(android + 'component/DirectChatComposer.kt');
+const swiftDelivery = read(ios + 'Chat/DirectChatDeliveryNotice.swift');
+const composeDelivery = read(android + 'component/DirectChatDeliveryNotice.kt');
+assert.match(swiftComposer, /if let unconfirmedText, !sending \{\s*DirectChatDeliveryNotice\(text: unconfirmedText, busy: busy, onRetry: onRetry\)/);
+assert.match(composeComposer, /if \(unconfirmedText != null && !sending\) \{\s*DirectChatDeliveryNotice\(text = unconfirmedText, busy = busy, onRetry = onRetry\)/);
+assert(swiftDelivery.includes('action: onRetry') && swiftDelivery.includes('.disabled(busy)') &&
+  composeDelivery.includes('onClick = onRetry, enabled = !busy') && composeDelivery.includes('LiveRegionMode.Polite'),
+  'Extracted delivery feedback preserves the guarded retry and accessibility announcement');
 console.log('Account source contracts: profile action placement/availability, photo text plates, shared settings stages and compact inbox/support preserved. Not runtime, security or visual parity acceptance.');

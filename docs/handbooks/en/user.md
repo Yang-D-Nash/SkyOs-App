@@ -48,6 +48,18 @@ Use search and available categories. Similar artist names are not proof of ident
 
 Studio has its own entry before or above the artist catalog. Explore the presented services and real contact options. Recording and Nicma Music's offered mixing/mastering services are separate. Opening a contact link, preparing a project draft or sending an inquiry is not a confirmed booking or payment.
 
+### Request filming or post-production
+
+Choose **On-location filming** if you need SKYDOWN to shoot, or **Editing & grading** if you
+already have footage. Check the displayed price, deliverables, scope and revision rounds.
+Describe your project, the versions you need and your preferred date. For a shoot, add the
+location and participants. For editing, add total footage length and camera count. No file upload is required.
+
+The [website](https://www.skydown.de/produktion) prepares a draft that you send from your own email
+app. If your app version supports native inquiries, sign in with a verified email and review your
+details before sending. An inquiry reference confirms that the request was recorded, not that
+the project is booked. SKYDOWN confirms scope, timing and the final price in the project offer.
+
 ### Playback interrupted
 
 Check the connection and player state. Retry deliberately, go back or use an offered external link. Another player, a call or a background change may pause playback; resume consciously. Start with a comfortable volume. Automatic playback is not required to browse.

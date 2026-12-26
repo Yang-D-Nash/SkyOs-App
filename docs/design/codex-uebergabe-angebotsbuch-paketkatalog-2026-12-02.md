@@ -1,5 +1,10 @@
 # Übergabe an Codex – Angebotsbuch & Paketkatalog für die App
 
+> Historische Übergabe. Die 19 Einträge und offenen Implementierungsvorschläge hier sind
+> nicht der aktuelle App-/Web-Stand. Maßgeblich für den Betrieb sind der
+> [SKYDOWN-Angebotsbetrieb](../skydown-angebotsbetrieb.md) und der
+> [Serverkatalog mit 15 Videopaketen](../../functions/src/requests/production-packages.json).
+
 Stand: 02.12.2026 · Repository: `SkyOs-App` · Branch `main` (`78b2a292`), **nichts committet**
 Die Arbeitskopie enthält vorher bereits fremde, nicht committete Änderungen in iOS-Dateien.
 Diese wurden nicht angefasst. Vor jedem Commit `git status` prüfen und nur eigene Dateien stagen.

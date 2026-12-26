@@ -1,104 +1,66 @@
-# SkyOS Deployment
+# SKYDOWN · Auslieferung und Rollback
 
-SkyOS deployment is more than `firebase deploy`. A production-worthy release combines build
-validation, security rules, live config discipline, payment readiness, and rollback planning.
+GitHub `main` ist der gemeinsame Quellstand. Ein Push verteilt weder Apps noch
+Website oder Firebase-Funktionen. Auslieferungswege separat freigeben, durchführen und prüfen.
 
-## 1. Pre-Deploy Requirements
+| Ziel | Einheit der Freigabe | Nachweis danach |
+| --- | --- | --- |
+| Website | Nur `site/` und die zugehörige Hosting-Konfiguration | Öffentliche Domain, betroffene Routen und statische Dateien abrufen; Beta und App Store bleiben getrennte Ziele |
+| Firebase-Backend | Benannte Funktionen, gegebenenfalls Rules oder Indizes separat | Projekt, Region, selektive Ziele, rückwärtskompatible Clients, Runtimeflags und zulässiger Smoke |
+| iOS | Signiertes Archiv und konkrete Buildnummer | Upload, Review und öffentliche Bereitstellung getrennt festhalten |
+| Android | Signiertes AAB im beabsichtigten Track | Buildnummer, Test-/Produktionstrack und Zielgruppe nachlesen; Alpha ist keine Produktion |
 
-Before any deploy:
+## Vor der Freigabe
 
-- review the diff and affected product surfaces
-- confirm no secrets or exports are staged
-- run the relevant platform builds
-- run backend and rules tests when backend scope changed
-- confirm whether legal or support text changed
+1. Commit, Projekt, Zielumgebung, Distributionskanal und geplante Änderungen festhalten.
+   Parallel laufende lokale Änderungen nicht versehentlich mit veröffentlichen.
+2. Betroffene Quelltextprüfungen und Builds ausführen. Testsuites, Installationen,
+   Provider-Tests und Produktions-Smokes nur im ausdrücklich beauftragten Umfang.
+   Statische Guards sind kein Nachweis wirksamer Rules oder echter Zahlungen.
+3. Vor Zahlungs-, Push-, KI- oder Rollenänderungen den tatsächlichen Betriebszustand,
+   Freigaben, Kostenkontrollen und alten Clientvertrag prüfen.
+4. Rückweg je Oberfläche festlegen. Kein globaler Deploy aus Gewohnheit und keine
+   Änderungen an IAM, Secrets, DNS, Billing oder Store-Verträgen als Nebenprodukt.
 
-## 2. Local Validation Commands
+## Website separat bereitstellen
 
-```bash
-npm ci --prefix functions
-npm test --prefix functions
-./gradlew :androidApp:assembleDebug
-xcodebuild -project "Skydown App.xcodeproj" -scheme "Skydown App" -configuration Debug -destination "generic/platform=iOS Simulator" build
-./scripts/localization_audit.sh
+Firebase Hosting liest den Ordner `site/`, wie in [firebase.json](../firebase.json)
+konfiguriert. Vor dem Hosting-Release den tatsächlich freigegebenen Diff und nicht
+nur die Live-Domain vergleichen. Beispiele einer rein lokalen Vorprüfung:
+
+```sh
+git diff --check
+node scripts/check_website_public.mjs
+node scripts/sync_website_packages.mjs
+node scripts/check_skydown_package_link_contract.mjs
 ```
 
-## 3. Firebase Deploys
+Nur nach Freigabe für diese Zielumgebung: `firebase deploy --only hosting --project skydown-a6add`.
+Das ist kein Deploy von Functions, Storage- oder Firestore-Regeln. Danach Startseite und
+betroffene Pfade auf [skydown.de](https://www.skydown.de/) prüfen; bei Cache-Abweichung die
+frisch abgerufene Fassung und anschließend die normale öffentliche URL verifizieren.
+Anfrage- und Play-Testlinks prüfen, ohne ungeplant E-Mails zu versenden oder Testern beizutreten.
 
-Functions:
+## Backend und Apps getrennt vorbereiten
 
-```bash
-firebase deploy --only functions
-```
+- **Backend:** Den [kompatiblen Server-Rollout](release/compatible-server-rollout-runbook-2026-11-06.md)
+  als Ablaufreferenz benutzen, nicht als Nachweis aktueller Freigaben. Aktuelle Exporte und
+  Settings gegen Code und Zielumgebung prüfen. Mit explizitem Projekt und `--only` auf die
+  freigegebenen Ressourcen eingrenzen; keine historischen Exportnamen aus alten Anleitungen kopieren.
+  Aktives Handelsmodell: eigener Firebase-Katalog, manuelle PODpartner-Abwicklung, kein Shopify-Sync.
+- **Apps:** [Store-Workflow](release/app-release-workflow.md), [Kandidat und Listing](release/skydown-next-store-refresh.md),
+  [Mindestbuild](release/app-minimum-build.md) und [Store-Freigabecheck](release/store-build-admission.md)
+  getrennt abnehmen. Die nächste Buildnummer ergibt sich aus dem Abgleich beider Konsolen,
+  nicht aus einem historischen Artefakt. Eine Sperre gilt erst nach bestätigter Verfügbarkeit
+  eines kompatiblen Updates im passenden Kanal.
+- **Nachprüfung:** Wenn im Freigabeumfang, Session und Auth, zentrale betroffene Aktionen,
+  kontrollierte Fehlersituationen und Rückkehr in den korrekten Zustand prüfen.
+  Echte Sendungen, Zahlungen und Modellaufrufe gehören nicht in einen ungeplanten Smoke.
 
-Rules:
+## Rückweg
 
-```bash
-firebase deploy --only firestore:rules,storage
-```
-
-Selective function deploy:
-
-```bash
-firebase deploy --only functions:syncShopifyMerch,functions:startAiSubscriptionCheckout
-```
-
-Use selective deploys when the scope is intentionally narrow and validated.
-
-## 4. Client Release Builds
-
-### iOS
-
-- validate signing in Xcode
-- run device smoke on the intended release candidate
-- archive and export with the correct team/profile setup
-
-### Android
-
-- provide `keystore.properties` or `SKYOS_UPLOAD_*` env vars
-- build `assembleRelease` or `bundleRelease`
-- validate on at least one real Android device, plus foldables if they are in target scope
-
-## 5. Production Config Discipline
-
-Do not treat live config casually. Confirm:
-
-- Shopify config is aligned with actual store and collection intent
-- Stripe and webhook secrets are present only when payment rails are meant to be live
-- runtime config is not accidentally left in lock or debug-oriented state
-- legal content settings match the current operator and support truth
-
-## 6. Rollback Basics
-
-Operator quick reference: [incident-runbook.md](incident-runbook.md) (scenarios, roles, severity, comms).
-
-SkyOS rollback is not only about git. In an incident:
-
-1. use runtime lockdown or targeted write locks if user protection is urgent
-2. disable payment or automation routes if the issue is provider-specific
-3. redeploy the last known good backend commit if needed
-4. rebuild and redistribute client hotfixes only when runtime controls cannot contain the issue
-5. document what changed and what remains degraded
-
-## 7. Post-Deploy Checks
-
-After deploy, verify:
-
-- auth and session restore
-- AI callable health
-- legal content reads
-- role-sensitive owner/admin surfaces
-- checkout preparation and webhook health if live
-- upload slot flow if media changes shipped
-
-## 8. What Not To Deploy Blindly
-
-Do not blindly deploy:
-
-- billing changes without live store validation
-- rule changes without emulator tests
-- legal text changes without owner review
-- commerce config changes without support awareness
-- provider changes without rollback notes
-
-Deployment should make SkyOS more trustworthy, not merely more current.
+Website auf den dokumentierten letzten guten Hosting-Release zurücksetzen. Backend
+gezielt mit kompatiblem Stand und freigegebenen Runtimekontrollen absichern; keine alten
+Datenbestände pauschal wiederherstellen. Für Store-Builds den jeweiligen Track und einen
+Hotfix-Kandidaten nach [Incident-Runbook](incident-runbook.md) behandeln. Art und
+Zeitpunkt der Änderung, Wirkung und offene Nachkontrolle dokumentieren.

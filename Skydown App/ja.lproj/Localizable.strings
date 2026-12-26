@@ -1316,9 +1316,9 @@
 "settings.legal.field.master_number_meaning" = "マスターナンバー22の意味";
 "settings.legal.field.master_number_meaning_placeholder" = "マスタービルダーとしてのマスターナンバー22...";
 "settings.legal.field.operator_name" = "運営者／契約当事者";
-"settings.legal.field.operator_name_placeholder" = "例：Nguyen Ngoc Anh (Yang D. Nash - Skydown)";
+"settings.legal.field.operator_name_placeholder" = "例：Ngoc Anh Nguyen (Yang D. Nash - Skydown)";
 "settings.legal.field.rights_holder" = "権利者";
-"settings.legal.field.rights_holder_placeholder" = "例：Nguyen Ngoc Anh / Yang D. Nash - Skydown";
+"settings.legal.field.rights_holder_placeholder" = "例：Ngoc Anh Nguyen / Yang D. Nash - Skydown";
 "settings.legal.field.support_email" = "サポートメール";
 "settings.legal.field.symbolic_code_explanation" = "コードの説明";
 "settings.legal.field.symbolic_code_explanation_placeholder" = "意味、内訳、代替案";
@@ -3243,3 +3243,11 @@
 "chat.search.a11y.count" = "一致：%1$d 件・読み込み済みメッセージ";
 "chat.search.a11y.position" = "%2$d 件中 %1$d 件目・読み込み済みメッセージ";
 "profile.a11y.preview_loading" = "プレビューを読み込み中";
+"a11y.copy_done" = "コピーしました";
+"a11y.copy_all" = "すべてコピー";
+"a11y.copy_code" = "コードをコピー";
+"ai.cowriter.library_add" = "ライブラリに追加";
+"ai.cowriter.library_added" = "ライブラリに追加済み";
+"shop.admin.cover_image" = "現在のカバー画像";
+"shop.admin.product_image" = "商品画像 %1$d";
+"shop.admin.variant_image" = "バリエーション画像 %1$d";

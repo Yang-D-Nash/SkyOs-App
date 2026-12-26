@@ -1,8 +1,10 @@
-# SkyOS iOS Guide
+# SKYDOWN · iOS Guide
 
-SkyOS on iOS is a native SwiftUI app with Firebase-backed auth, data, legal content, AI flows,
+SKYDOWN on iOS is a native SwiftUI app with Firebase-backed auth, data, legal content, AI flows,
 commerce, and owner controls. This guide is the practical entry point for building, signing,
 running, and validating the iOS client.
+Use the [platform matrix](skydown-platform-sync.md) for cross-platform behavior and the
+[store checklist](release/skydown-next-store-refresh.md) for candidate metadata and approval gates.
 
 ## 1. Project Layout
 
@@ -24,10 +26,12 @@ Important paths:
 
 ## 3. Build From Command Line
 
-Debug simulator build:
+Unsigned debug build for the generic simulator destination. This does not start a simulator
+or install the app. In the Yotta workspace use the existing SSD-backed Xcode wrapper if present;
+keep release archives outside the derived-data directory.
 
 ```bash
-xcodebuild -project "Skydown App.xcodeproj" -scheme "Skydown App" -configuration Debug -destination "generic/platform=iOS Simulator" build
+xcodebuild -project "Skydown App.xcodeproj" -scheme "Skydown App" -configuration Debug -destination "generic/platform=iOS Simulator" CODE_SIGNING_ALLOWED=NO build
 ```
 
 For real-device smoke and archive validation, use Xcode or a device-specific `xcodebuild`

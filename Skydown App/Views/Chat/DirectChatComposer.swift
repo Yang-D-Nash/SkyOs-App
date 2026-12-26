@@ -30,17 +30,7 @@ struct DirectChatComposer: View {
         let fieldShape = RoundedRectangle(cornerRadius: DirectChatComposerTokens.capsuleRadius, style: .continuous)
         VStack(alignment: .leading, spacing: 6) {
             if let unconfirmedText, !sending {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(AppLocalized.text("chat.composer.unconfirmed", fallback: "Delivery not confirmed"))
-                        .font(.subheadline.weight(.semibold))
-                    Text(unconfirmedText).font(.caption).lineLimit(2)
-                    Button(AppLocalized.text("chat.composer.retry_delivery", fallback: "Retry delivery"),
-                           systemImage: "arrow.clockwise", action: onRetry)
-                        .frame(minHeight: DirectChatComposerTokens.hitSize)
-                        .disabled(busy)
-                        .accessibilityIdentifier("chat.message.retry")
-                }
-                .padding(.horizontal, 12)
+                DirectChatDeliveryNotice(text: unconfirmedText, busy: busy, onRetry: onRetry)
             }
             HStack(alignment: .bottom, spacing: 4) {
                 TextField(AppLocalized.text("chat.composer.message", fallback: "Message"), text: $draft, axis: .vertical)

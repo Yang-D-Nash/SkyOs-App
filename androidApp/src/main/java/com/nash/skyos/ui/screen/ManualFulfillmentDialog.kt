@@ -100,7 +100,7 @@ fun ManualFulfillmentDialog(orderID: String, onClose: () -> Unit) {
             Column(Modifier.fillMaxSize().skydownAtmosphereBackground(world = SkydownAtmosphereWorld.Shop).imePadding()) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.fulfillment_context_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                    IconButton(onClick = { close() }, enabled = !state.busy) { Icon(Icons.Default.Close, "Schließen") }
+                    IconButton(onClick = { close() }, enabled = !state.busy) { Icon(Icons.Default.Close, stringResource(R.string.common_close)) }
                 }
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     FulfillmentContextCard(orderID)

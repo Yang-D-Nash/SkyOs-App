@@ -1535,9 +1535,9 @@
 "settings.legal.field.brand_name" = "Brand name";
 "settings.legal.field.brand_name_placeholder" = "e.g. Skydown";
 "settings.legal.field.operator_name" = "Operator / contracting party";
-"settings.legal.field.operator_name_placeholder" = "e.g. Nguyen Ngoc Anh (Yang D. Nash - Skydown)";
+"settings.legal.field.operator_name_placeholder" = "e.g. Ngoc Anh Nguyen (Yang D. Nash - Skydown)";
 "settings.legal.field.rights_holder" = "Rights holder";
-"settings.legal.field.rights_holder_placeholder" = "e.g. Nguyen Ngoc Anh / Yang D. Nash - Skydown";
+"settings.legal.field.rights_holder_placeholder" = "e.g. Ngoc Anh Nguyen / Yang D. Nash - Skydown";
 "settings.legal.field.support_email" = "Support email";
 "settings.legal.field.last_updated" = "Last updated";
 "settings.legal.field.last_updated_placeholder" = "e.g. 29 April 2026";
@@ -3230,3 +3230,11 @@
 "chat.search.a11y.count" = "Matches: %1$d · loaded messages";
 "chat.search.a11y.position" = "%1$d of %2$d · loaded messages";
 "profile.a11y.preview_loading" = "Loading preview";
+"a11y.copy_done" = "Copied";
+"a11y.copy_all" = "Copy all";
+"a11y.copy_code" = "Copy code";
+"ai.cowriter.library_add" = "Add to my library";
+"ai.cowriter.library_added" = "In your library";
+"shop.admin.cover_image" = "Current cover image";
+"shop.admin.product_image" = "Product image %1$d";
+"shop.admin.variant_image" = "Variant image %1$d";

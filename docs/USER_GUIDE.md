@@ -2,7 +2,7 @@
 
 Start with the maintained [German](handbooks/de/nutzung.md) or [English](handbooks/en/user.md)
 guide, or the [Godai, Agent and workflow guides](handbooks/README.md). For production and
-post-production, see [SKYDOWN production operations](skydown-angebotsbetrieb.md).
+post-production, see the [service and price catalog in German](skydown-leistungen-und-preise.md).
 The detailed overview below is retained for existing links. Dated PDFs are snapshots.
 Check the installed version and [platform matrix](skydown-platform-sync.md) before assuming a
 described flow is available.

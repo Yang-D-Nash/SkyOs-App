@@ -2,7 +2,9 @@
 
 ## Schnellzugriff
 
-- [Entwicklungseinstieg und sichere lokale Prüfungen](../CONTRIBUTING.md)
+- **Für Nutzer:** [Anleitung auf Deutsch](handbooks/de/nutzung.md), [English guide](handbooks/en/user.md) und [Leistungen und Preise](skydown-leistungen-und-preise.md).
+- **Für Entwickler:** [Entwicklerhandbuch](handbooks/de/entwicklung.md), [Architektur](architecture.md) und [Beitragsleitfaden](../CONTRIBUTING.md).
+- **Für Product Owner:** [Entscheidungen und Freigabe](product-owner.md), [Owner-Runbook](owner-admin.md) und [Angebotsbetrieb](skydown-angebotsbetrieb.md).
 - [Sprachstatus und Abnahme in zehn Sprachen](localization-roadmap.md)
 - [Release-Checkliste](release-checklist.md) und [private Sicherheitsmeldungen](../SECURITY.md)
 
@@ -22,7 +24,8 @@ Der [SKYDOWN-Angebotsbetrieb und Produktionsstandard](skydown-angebotsbetrieb.md
 Einstieg: Firmenfundament, Preisbasis, Angebotsprüfung, Produktionsqualität und Übergabe.
 Öffentliche Pakete, interne Kalkulation und bereits versendete Kundenangebote bleiben getrennt.
 
-Website und App zeigen 15 Videopakete für Dreh oder Postproduktion. Die Website bereitet eine
+Die [Leistungsübersicht](skydown-leistungen-und-preise.md) zeigt 15 Videopakete für Dreh oder
+Postproduktion mit Preisbasis, Lieferumfang, Grenzen und Korrekturen. Die Website bereitet eine
 E-Mail vor, die App nutzt im aktuellen Quellstand die serverseitige Paketanfrage. Beides ist
 unverbindlich. Der [Serverkatalog](../functions/src/requests/production-packages.json) bestimmt
 den gespeicherten Preis- und Leistungsstand. Ein späterer Katalogwechsel verändert bestehende Anfragen nicht.
@@ -248,6 +251,10 @@ werden.
 kanonischen Inhalte liegen in den thematisch sortierten Dokumenten oben.
 
 ## Qualitätsstandard
+
+Die Doku trennt Anleitung, Referenz und Entscheidungsgrundlagen nach dem
+[Diátaxis-Modell](https://diataxis.fr/). Ein Nutzerweg erklärt die nächsten Schritte,
+der Katalog beschreibt überprüfbare Fakten, das Owner-Handbuch hält Entscheidung und Nachweis getrennt.
 
 Jede Änderung, die Nutzervertrauen, Produktverhalten, Berechtigungen, Billing, AI, Rechtstexte,
 Release-Prozess oder Backend-Autorität betrifft, sollte mit einer passenden Dokumentationsänderung

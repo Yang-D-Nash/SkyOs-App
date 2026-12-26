@@ -14,12 +14,14 @@ function row(p, group) {
   if (!/^[a-z0-9-]+$/.test(p.id) || ids.has(p.id)) throw Error('Ungültige Paket-ID');
   ids.add(p.id);
   const price = priceLabel(p);
-  const rounds = {'1':'Eine Korrekturrunde','2':'Zwei Korrekturrunden','–':''}[p.korrekturen] ?? p.korrekturen;
+  const roundsPending = p.korrekturen === '–';
+  const rounds = roundsPending ? 'Die Anzahl der Korrekturrunden vereinbaren wir im Angebot.' :
+    ({'1':'Eine Korrekturrunde','2':'Zwei Korrekturrunden'}[p.korrekturen] ?? p.korrekturen);
   const fields = [...data.anfrage.immer, ...(group.bereich === 'Vor Ort' ? data.anfrage.vorOrt : data.anfrage.aufDistanz), 'Nutzung und Freigaben (optional)'];
   const subject = encodeURIComponent('Projektanfrage · ' + group.gruppe + ' · ' + p.name);
   const message = encodeURIComponent(['Hallo SKYDOWN,','','ich interessiere mich für das Paket „'+p.name+'“.','',...fields.map(f=>f+' – '),'','Viele Grüße'].join('\r\n'));
   return `<details id="paket-${p.id}" data-mode="${group.bereich === 'Vor Ort' ? 'set' : 'edit'}"><summary><strong>${escape(p.name)}</strong><span>${price} <small>${escape(p.steuer)}</small></span></summary>
-        <div><ul role="list" class="deliverables">${[['Umfang',p.umfang],['Lieferung',p.lieferung],['Feedback',rounds],['Hinweis',p.hinweis]].filter(([,line])=>line).map(([label,line])=>'<li><b>'+label+'</b> '+escape(line)+'</li>').join('')}</ul>
+        <div><ul role="list" class="deliverables">${[['Umfang',p.umfang],['Lieferung',p.lieferung],[roundsPending ? 'Korrekturen' : 'Feedback',rounds],['Hinweis',p.hinweis]].filter(([,line])=>line).map(([label,line])=>'<li><b>'+label+'</b> '+escape(line)+'</li>').join('')}</ul>
         <a aria-label="Paket anfragen – ${escape(p.name)}" aria-haspopup="dialog" class="studio-button request" href="mailto:${escape(data.anfrage.kontakt)}?subject=${subject}&amp;body=${message}">Paket anfragen ↗</a>
         <a class="studio-button" href="/paket/${p.id}">Paket in der App öffnen ↗</a>
         <span class="package-share" hidden><button type="button" class="copy-link">Paketlink kopieren</button><span role="status"></span></span></div></details>`;

@@ -1,6 +1,9 @@
 # Skydown verantwortungsvoll betreiben
 
-Internes Owner-/Betriebshandbuch, Stand 06.11.2026. Es beschreibt Bedien- und Entscheidungsabläufe für ein Einzelunternehmen mit eigener App, nicht eine automatische Unternehmens-, Steuer- oder Rechtsfreigabe. Zugangsdaten, private Nutzerlisten und persönliche Anschrift sind bewusst nicht enthalten.
+Internes Owner-/Betriebshandbuch. Für aktuelle Entscheidungen, Angebotsfreigaben und Release-Nachweise
+starte beim [Product-Owner-Handbuch](../../product-owner.md). Dieses Betriebshandbuch erläutert
+Aufgaben und Abläufe, nicht den aktuellen Livezustand oder eine Steuer- oder Rechtsfreigabe.
+Zugangsdaten und private Nutzerlisten gehören nicht in die Doku.
 
 ## 1. Verantwortlichkeiten und Tagesstart
 

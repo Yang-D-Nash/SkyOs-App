@@ -1,12 +1,12 @@
 # Dein Weg durch Skydown
 
-22kydwn verbindet Musik, Film, eigene Pieces und Werkzeuge für deine Ideen. Du musst die Technik dahinter nicht kennen. Diese Anleitung zeigt dir, wo du anfängst, woran du einen erfolgreichen Schritt erkennst und wie du bei einer Unterbrechung sicher weitermachst.
+SKYDOWN verbindet Musik, Film, eigene Pieces und Werkzeuge für deine Ideen. Diese Anleitung zeigt dir, wo du anfängst, woran du einen erfolgreichen Schritt erkennst und wie du bei einer Unterbrechung sicher weitermachst.
 
 ## 1. Ankommen und orientieren
 
 ### Was diese Anleitung beschreibt
 
-Stand: 06.11.2026. Beschrieben ist der dokumentierte lokale Appstand für Android und iOS. Einzelne Funktionen benötigen eine passende Appversion, Anmeldung und Serverfreigabe. Dieses Buch bestätigt keine aktuelle Storeverfügbarkeit. Die tatsächlich sichtbaren Preise, Berechtigungen und Bestellbedingungen prüfst du immer in deinem Konto und im Checkout.
+Stand: 26.12.2026. Beschrieben sind die dokumentierten Abläufe für Android und iOS. Einzelne Funktionen benötigen eine passende App-Version, Anmeldung oder eine aktive Freigabe. Maßgeblich sind die verfügbaren Funktionen in deiner installierten Version und die Angaben im konkreten Angebot bzw. Checkout.
 
 ### Dein erster Weg
 
@@ -57,7 +57,9 @@ Studio ist ein eigener Zugang vor beziehungsweise oberhalb des Künstlerkatalogs
 ### Filmproduktion oder Schnitt anfragen
 
 Wähle **Dreh vor Ort**, wenn SKYDOWN filmen soll, oder **Schnitt & Grading**, wenn du bereits
-Material hast. Prüfe beim Paket Preisangabe, fertige Fassungen, Umfang und Korrekturen.
+Material hast. Die [Leistungsübersicht](../../skydown-leistungen-und-preise.md) zeigt je Paket
+Preisangabe, fertige Fassungen, Umfang und Korrekturen. „Ab“ ist der Einstieg für den beschriebenen
+Umfang; Netto-/B2B-Angaben richten sich an Geschäftskunden. „Preis auf Anfrage“ bedeutet nicht kostenlos.
 Für die Anfrage brauchst du Projektidee, gewünschte Fassungen und Termin. Beim Dreh kommen
 Ort und Beteiligte dazu; beim Schnitt Rohmaterialdauer und Kamerazahl. Es gibt keinen Datei-Upload.
 

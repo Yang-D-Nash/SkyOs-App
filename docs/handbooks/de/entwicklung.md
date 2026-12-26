@@ -1,6 +1,7 @@
 # Skydown entwickeln und sicher ausliefern
 
-Internes Entwicklerhandbuch. Edition 06.11.2026. Ziel ist nachvollziehbare Entwicklung an einem integrierten Produkt, nicht eine Sammlung voneinander unabhängiger Screens. Die aufgeführten lokalen Nachweise sind begrenzt; Quellcode, Test, Clouddeployment und öffentliche Storeversion bleiben unterschiedliche Zustände.
+Internes Entwicklerhandbuch · aktualisiert am 26.12.2026. Quellcode, statische Prüfung,
+Build, Laufzeitabnahme und öffentliche Storeversion sind unterschiedliche Zustände.
 
 ## 1. Übernahme und Arbeitsumgebung
 
@@ -12,7 +13,9 @@ Internes Entwicklerhandbuch. Edition 06.11.2026. Ziel ist nachvollziehbare Entwi
 4. Bestimme zugelassene Prüfungen und ausdrücklich ausgeschlossene Aktionen.
 5. Lies den aktuellen Releasebefund statt alte Build-/Statusangaben zu übernehmen.
 
-Aktuelles Arbeitsverzeichnis: /Volumes/SkyOS-Workspace/SkyOs-App. Der vom Chatkontext früher genannte Mount /Volumes/SkyOS/SkyOs-App ist kein verlässlicher aktueller Pfad. Hauptbranch: main; Basischeckpoint: 78b2a292. Umfangreiches vorhandenes WIP ist nicht automatisch Teil eines neuen Commits. Niemals fremde Änderungen zurücksetzen oder ungetrackte Dateien als entbehrlich behandeln.
+Arbeite aus dem tatsächlichen Git-Checkout des App-Projekts, normalerweise auf Yotta.
+`git rev-parse --show-toplevel` ermittelt den Arbeitsort; kein Mountname ist ein Projektvertrag.
+Hauptbranch ist `main`. Lokale Änderungen aus anderen Aufträgen nicht stillschweigend mitnehmen oder zurücksetzen.
 
 ### Lokale Voraussetzungen
 
@@ -110,7 +113,12 @@ JAVA_HOME='/Applications/Android Studio.app/Contents/jbr/Contents/Home' \
 
 Der Emulatorbefehl verwendet ausschließlich demo-skydown-catalog, localhost:8187 und serielle Dateien. Provider werden simuliert. Keine echten Nachrichten, Zahlungen, Modellanfragen oder Livekonten in Testfixtures verwenden. Andere Prüfungen nur im passenden Auftrag; keine pauschale Vollsuite gegen beliebige Zugangsdaten.
 
-### Letzter begrenzter Nachweis
+### Aktuelle und historische Nachweise
+
+Für den am 26.12.2026 gesicherten Stand sind statische Checks der KI-Kostenreservierung,
+Komponentenstruktur und aller zehn Sprachressourcen belegt. Details in der [CI-Doku](../../ci.md)
+und im [Sprachaudit](../../localization-audit.md). Build und Laufzeitprüfung des nächsten Kandidaten
+sind davon getrennt. Das Sprachaudit prüft Ressourcen, nicht sichtbare Texte und Screenreader am Gerät.
 
 Am 06.11.2026: kombinierter Androidlauf mit Detekt, Lint, Testquellen und Sharedkompilierung erfolgreich; 475 JVM-Tests in 92 Suiten ohne Fehler/Skips. 87 gezielte Nodefälle und 20 Firestore-Emulatorfälle für Commerce-Einstiege/gekoppelte Verträge erfolgreich. 99 Quellguards sowie Syntax von 126 Backendmodulen erfolgreich.
 
@@ -118,11 +126,19 @@ Das ersetzt keinen neuen iOS-Archivlauf, keine echte App-Check-Attestierung, kei
 
 ## 5. Der kontrollierte Releaseweg
 
-### Aktuelles NO-GO
+### Offene Abnahme und historischer Kontext
 
-Die letzte gelesene Liveinventur enthielt nicht aiSubscriptionPurchaseGate, startMerchCheckoutV2 und recoverMerchCheckoutRequest. Sie sind lokal vorbereitet, nicht bereitgestellt. Auch vorhandene Apple-/Google-Abgleiche, Webhook und Kontolöschung benötigen den kompatiblen Vertrag. Drei neue Namen allein sind kein vollständiger Kaufrollout.
+Die Liveinventur im November-Bericht führte `aiSubscriptionPurchaseGate`, `startMerchCheckoutV2`
+und `recoverMerchCheckoutRequest` noch nicht auf. Das ist keine neue Inventur. Vor einer Freigabe den
+tatsächlichen Serverstand, kompatible Client-/Serververträge und die Apple-/Google-Zahlungswege
+mit der [Release-Checkliste](../../release-checklist.md) abgleichen.
 
-Android-/Jahresproduktkennungen waren in der gelesenen Quelle unvollständig; keine Angebote anhand erfundener Testkennungen freigeben. Paid-AI-/Nettoimport-/RTDN-Vorbereitung ist nicht aktiviert. Storeverfügbarkeit nicht aus Dateiversionen ableiten.
+Produktkennungen, Paid-AI-, Nettoimport- oder RTDN-Freigaben anhand der jeweiligen Zielumgebung prüfen.
+Keine Angebote anhand von Testkennungen freigeben. Storeverfügbarkeit nicht aus Dateiversionen ableiten.
+
+Für Preisänderungen gilt der [Angebotsbetrieb](../../skydown-angebotsbetrieb.md): fachlicher
+Katalog und Sprachvertrag bleiben getrennt. Server, native Kopien, Website und generierte
+[Leistungsübersicht](../../skydown-leistungen-und-preise.md) gemeinsam abgleichen. Bereits gespeicherte Anfragen nicht umpreisen.
 
 ### Freigabereihenfolge
 

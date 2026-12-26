@@ -1,11 +1,13 @@
 # SKYDOWN · Angebotsbetrieb und Produktionsstandard
 
-Dokumentationsstand: 21.12.2026 · Produktionskatalog im Repository: 19.12.2026
+Dokumentationsstand: 26.12.2026 · Produktionskatalog im Repository: 19.12.2026
 
 SKYDOWN produziert Filme und übernimmt Schnitt und Grading für angeliefertes Material.
 Eine gute Anfrage macht klar, **was entstehen soll, was der Kunde bekommt und was vor der
 Beauftragung noch geklärt werden muss**. Website und App machen das Angebot zugänglich;
 das konkrete Angebot legt Auftrag, Umfang und Endpreis fest.
+Zur kundenseitigen [Leistungsübersicht](skydown-leistungen-und-preise.md) oder zur
+[Freigabe aus Owner-Sicht](product-owner.md).
 
 ## 1. Welche Quelle wofür gilt
 
@@ -20,7 +22,8 @@ das konkrete Angebot legt Auftrag, Umfang und Endpreis fest.
 Der aktuelle App-/Web-Katalog umfasst **15 Videopakete: 9 vor Ort, 6 auf Distanz; 14 mit
 Preisangabe und 1 auf Anfrage**. Die ältere Angebotsbuch-Übergabe zählt 19 Einträge;
 Standesamt-Foto, Artist-Porträt, Brand/Team-Foto und Creator-Serie sind nicht Teil dieses
-App-/Web-Katalogs. Fotoangebote und Serienpakete nicht aus dem internen Katalog übernehmen,
+App-/Web-Katalogs. Der intern separat beschriebene Longform-Schnitt ist ebenfalls kein
+öffentliches Paket. Fotoangebote und Serienpakete nicht aus dem internen Katalog übernehmen,
 bevor die Veröffentlichung separat freigegeben wurde. Der Hochzeits-Highlightfilm bleibt
 Teil des bestehenden Eventbereichs, ohne eigenen Buchungsweg.
 
@@ -65,6 +68,32 @@ vor Versand eines individuellen Angebots bestätigen; keine Steuerwerte aus Prei
    „angenommen“ noch „bezahlt“. Bestehende Kundenkontakte und bereits kommunizierte Preise
    bleiben projektbezogene Historie, keine neue öffentliche Preisliste.
 
+### Korrekturrunden im Angebot festlegen
+
+Bei Hochzeiten und Events im konkreten Angebot vor der Beauftragung die **Anzahl enthaltener
+Runden**, die betroffenen Fassungen und die Ansprechpartner festhalten. Keine pauschale Anzahl
+auf der Paketkarte versprechen. Eine Runde umfasst eine gebündelte Rückmeldung zu **einer klar
+bezeichneten Prüffassung** und die anschließende Überarbeitung im vereinbarten Umfang.
+
+- Vor der ersten Runde vereinbaren, wer Rückmeldungen zusammenführt und bis wann sie eingehen
+  sollen. Kommentare möglichst mit Timecodes, z. B. „bei 00:42 den Übergang kürzen“.
+- Wünsche im vereinbarten Umfang (z. B. eine Auswahl oder einen Übergang anpassen) von
+  neuen Fassungen, einem Konzeptwechsel oder einem Nachdreh trennen. Zusätzlichen Aufwand
+  und Preis vorher schriftlich abstimmen und erst nach Freigabe umsetzen.
+- Wenn ein Export vom vereinbarten Format abweicht oder ein vereinbarter Inhalt fehlt, als
+  Abweichung vom Lieferumfang behandeln, nicht als zusätzlichen kreativen Änderungswunsch.
+
+**Textbaustein fürs individuelle Angebot** (Platzhalter vor Versand ausfüllen):
+
+> Enthalten sind [Anzahl] Korrekturrunden für [Fassungen]. Pro Runde bündelt [Ansprechperson]
+> die Rückmeldungen zur jeweiligen Prüffassung bis [vereinbarter Termin]. SKYDOWN setzt die
+> Rückmeldungen im vereinbarten Lieferumfang um. Weitere Runden, zusätzliche Fassungen oder
+> Änderungen außerhalb des Umfangs werden vor der Umsetzung separat angeboten.
+
+Als Prozessreferenz: [Frame.io zur Rückmeldung mit Timecodes](https://workflow.frame.io/guide/receiving-feedback)
+und [AIGA zur Anzahl enthaltener Revisionen und zum Angebotsumfang](https://www.aiga.org/sites/default/files/2021-04/standard-form-of-agreement-for-design-services.pdf#page=8).
+Diese Quellen dienen als Ablaufbeispiele, nicht als Vertragsvorlage für deutsches Recht.
+
 ## 4. Produktionsqualität messbar machen
 
 | Phase | Mindestprüfung vor dem nächsten Schritt |
@@ -105,7 +134,17 @@ node scripts/sync_website_packages.mjs
 node scripts/check_skydown_commerce_return.mjs
 node scripts/check_skydown_package_link_contract.mjs
 node scripts/check_production_package_localization.mjs
+node scripts/check_production_catalog_docs.mjs
 ```
 
 Diese Checks prüfen Daten- und Quellcode-Konsistenz. Sie ersetzen keine Prüfung eines
 konkreten Angebots, keinen Versandnachweis und keine Store- oder Backendfreigabe.
+Die Leistungsübersicht wird aus dem öffentlichen Serverkatalog erzeugt; bei Änderungen
+`node scripts/check_production_catalog_docs.mjs --print` ausführen, die Markdown-Fassung
+aktualisieren und den Diff prüfen. Keine Preise im generierten Dokument separat pflegen.
+
+Abgleich am 26.12.2026: Die 14 für die Veröffentlichung vorgesehenen Beträge und der Fall „Preis auf Anfrage“
+entsprechen der internen Produktionsübersicht; iOS, Android, Server und generierter Website-Katalog
+sind statisch konsistent. Hochzeit und Event weisen auch im lokalen Website-Stand ausdrücklich darauf
+hin, dass die Anzahl der Korrekturrunden im Angebot vereinbart wird. Keine zusätzlichen Runden oder
+Leistungen zugesagt; Preise und Paketdaten sind unverändert.

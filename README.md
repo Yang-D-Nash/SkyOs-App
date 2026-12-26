@@ -99,7 +99,7 @@ Compliance- und Release-Unterlagen.
 - [Aktueller Plattformabgleich und offene Prüfungen](docs/skydown-platform-sync.md)
 - [Gesamtstand vom 01.11.2026 (historisch)](docs/project-status-2026-11-01.md)
 - [Dokumentationsindex nach Zielgruppe](docs/README.md)
-- [Nutzeranleitung](docs/USER_GUIDE.md) und [Owner-Betrieb](docs/owner-admin.md)
+- [Nutzeranleitung](docs/USER_GUIDE.md), [Leistungen und Preise](docs/skydown-leistungen-und-preise.md) und [Product Owner](docs/product-owner.md)
 - [Handbuchindex](docs/handbooks/README.md) für gepflegte Markdown-Quellen und datierte PDF-Ausgaben
 - [Architektur](docs/architecture.md), [Modulgrenzen](docs/module-boundaries.md) und [CI](docs/ci.md)
 

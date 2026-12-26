@@ -2,6 +2,7 @@
 
 Current entry: [operating handbook](handbooks/de/betrieb.md), [cost handbook](handbooks/de/kosten.md),
 [platform matrix](skydown-platform-sync.md) and [release operations](deployment.md).
+For product scope, pricing decisions and release evidence, see [Product Owner](product-owner.md).
 The [November release dossier](release/company-release-dossier-2026-11-06.md) and dated PDF
 outputs are historical records, not evidence of live configuration.
 

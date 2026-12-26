@@ -102,6 +102,7 @@ const checks = [
   'check_support_editor_experience.mjs',
   'check_android_catalog_prices.mjs',
   'check_bot_prompt_contract.mjs',
+  'check_production_catalog_docs.mjs',
 ];
 if (new Set(checks).size !== checks.length) throw new Error('Duplicate static check registration');
 let failed = false;

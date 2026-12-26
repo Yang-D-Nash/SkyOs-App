@@ -1,12 +1,12 @@
 # Your way through Skydown
 
-22kydwn brings together music, film, original pieces and tools for your ideas. This guide helps you find your way, understand what an action actually confirms and continue safely after an interruption. You do not need to know the technology behind the app.
+SKYDOWN brings together music, film, original pieces and tools for your ideas. This guide helps you find your way, understand what an action actually confirms and continue safely after an interruption.
 
 ## 1. Arrive and find your way
 
 ### Scope of this guide
 
-Edition: 6 November 2026. This guide describes the documented local Android/iOS source, not a verified public Store release. Features may require a compatible app version, sign-in and server approval. Check the actual prices, permissions and purchase terms shown in your account and checkout. Device language can change the labels.
+Updated 26 December 2026. This guide describes the documented Android and iOS flows, not a verified public store release. Features may require a compatible app version, sign-in or server approval. Check your installed version and the actual terms shown in your quote or checkout.
 
 ### First steps
 
@@ -51,7 +51,9 @@ Studio has its own entry before or above the artist catalog. Explore the present
 ### Request filming or post-production
 
 Choose **On-location filming** if you need SKYDOWN to shoot, or **Editing & grading** if you
-already have footage. Check the displayed price, deliverables, scope and revision rounds.
+already have footage. The [catalog in German](../../skydown-leistungen-und-preise.md) lists the price basis,
+deliverables, scope and revision rounds. “From” is the starting price for the stated scope;
+net B2B prices are for businesses, and “price on request” is not a zero price.
 Describe your project, the versions you need and your preferred date. For a shoot, add the
 location and participants. For editing, add total footage length and camera count. No file upload is required.
 

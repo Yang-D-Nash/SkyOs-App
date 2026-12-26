@@ -95,7 +95,7 @@ private struct ProfileGalleryImagePage: View {
                     imageLoadError
                 } else {
                     SkydownStatePanel(
-                        title: AppLocalized.text("common.loading", fallback: "Loading"),
+                        title: AppLocalized.text("profile.a11y.preview_loading", fallback: "Loading preview"),
                         message: AppLocalized.text("profile.gallery.loading", fallback: "Loading the image preview."),
                         colorScheme: .dark, isLoading: true
                     ).padding()

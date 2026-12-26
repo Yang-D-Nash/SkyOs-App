@@ -142,27 +142,28 @@ fun DirectChatScreen(viewModel: DirectChatViewModel, onOpenSupport: (String) -> 
         topBar = {
             TopAppBar(title = {
                 Column {
-                    Text(chat?.peer?.name ?: "Chats", style = MaterialTheme.typography.titleMedium,
+                    Text(chat?.peer?.name ?: stringResource(R.string.notifications_ui_chats), style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.semantics { heading() }, maxLines = 1)
                     chat?.let { Text("@${it.peer.handle}", style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) }
                 }
             }, colors = skydownTopBarColors(), navigationIcon = {
                 IconButton(onClick = { if (chat == null) onClose() else viewModel.closeConversation() }) {
-                    SkydownAnimatedIcon(if (chat == null) Icons.Default.Close else Icons.AutoMirrored.Filled.ArrowBack, "Zurück")
+                    SkydownAnimatedIcon(if (chat == null) Icons.Default.Close else Icons.AutoMirrored.Filled.ArrowBack,
+                        stringResource(if (chat == null) R.string.common_close else R.string.common_back))
                 }
             }, actions = {
-                IconButton(onClick = { info = true }) { Icon(Icons.Default.Info, "Hilfe & Chat-Infos") }
+                IconButton(onClick = { info = true }) { Icon(Icons.Default.Info, stringResource(R.string.direct_chat_info_sheet_help_chat_info)) }
                 if (chat?.status == "active") IconButton(onClick = { searching = !searching; selectedSearchId = null }) {
-                    Icon(Icons.Default.Search, "Nachrichten durchsuchen")
+                    Icon(Icons.Default.Search, stringResource(R.string.direct_chat_message_search_search_messages))
                 }
                 if (chat == null) IconButton(onClick = { if (state.ready && state.profile != null) viewModel.refreshInbox() else viewModel.load() }, enabled = !state.busy) {
-                    Icon(Icons.Default.Refresh, "Aktualisieren")
+                    Icon(Icons.Default.Refresh, stringResource(R.string.common_refresh))
                 }
                 if (chat == null) IconButton(onClick = { viewModel.prepareRequest(); composing = true }, enabled = !state.busy && state.profile != null && state.profile?.disabled != true) {
-                    Icon(Icons.Default.AddComment, "Neuer Chat")
+                    Icon(Icons.Default.AddComment, stringResource(R.string.ai_sessions_new))
                 } else Box {
-                    IconButton(onClick = { menu = true }, enabled = !state.busy) { Icon(Icons.Default.MoreVert, "Chataktionen") }
+                    IconButton(onClick = { menu = true }, enabled = !state.busy) { Icon(Icons.Default.MoreVert, stringResource(R.string.direct_chat_conversation_chat_actions)) }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(text = { Text(stringResource(R.string.common_refresh)) }, enabled = !state.busy,
                             onClick = { menu = false; viewModel.refreshMessages() })

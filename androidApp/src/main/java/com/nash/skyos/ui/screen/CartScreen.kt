@@ -1307,14 +1307,15 @@ private fun CartItemCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { onQuantityChange(-1) }, enabled = editable && quantity > 1,
                     modifier = Modifier.size(SkydownActionTokens.minimumTarget)) {
-                    Icon(Icons.Default.Remove, stringResource(R.string.cart_quantity_decrease))
+                    Icon(Icons.Default.Remove, stringResource(R.string.cart_a11y_decrease))
                 }
                 val reduceMotion = rememberSkydownReduceMotion()
+                val quantityLabel = stringResource(R.string.cart_a11y_quantity, quantity)
                 if (reduceMotion) {
-                    Text("$quantity", Modifier.widthIn(min = 24.dp), style = SkydownPrimaryActionTextStyle,
+                    Text("$quantity", Modifier.widthIn(min = 24.dp).clearAndSetSemantics { contentDescription = quantityLabel },
+                        style = SkydownPrimaryActionTextStyle,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 } else {
-                    val quantityLabel = stringResource(R.string.cart_quantity_value, quantity)
                     AnimatedContent(
                         targetState = quantity,
                         modifier = Modifier.widthIn(min = 24.dp).clearAndSetSemantics { contentDescription = quantityLabel },
@@ -1329,11 +1330,13 @@ private fun CartItemCard(
                 }
                 IconButton(onClick = { onQuantityChange(1) }, enabled = editable && quantity < 10,
                     modifier = Modifier.size(SkydownActionTokens.minimumTarget)) {
-                    Icon(Icons.Default.Add, stringResource(R.string.cart_quantity_increase))
+                    Icon(Icons.Default.Add, stringResource(R.string.cart_a11y_increase))
                 }
             }
+            val removeLabel = stringResource(R.string.cart_a11y_remove)
             BrandActionButton(
                 text = stringResource(R.string.common_remove),
+                modifier = Modifier.semantics { contentDescription = removeLabel },
                 onClick = onRemove,
                 enabled = editable,
                 accent = MaterialTheme.colorScheme.error,

@@ -14,6 +14,13 @@
 - [ ] Paket- und Merch-Rückwege auf beiden Plattformen mit Tastatur, großer Schrift und geänderten Katalogoptionen am Gerät abnehmen.
 - [x] Godai-Entwürfe nach Gespräch getrennt und provisorische Fehlversuche vom Verlauf getrennt; Nutzerchat wiederholt mit derselben Sende-ID je Gespräch.
 - [ ] Chat-Zustellrennen und Godai-Stoppen/Wiederholen auf beiden Geräten abnehmen. Vor Änderungen an Modell oder Gateway die Zeit bis zum ersten Text und die Serverphasen separat messen.
+- [x] [Sprachabgleich](localization-audit.md) für Profil-Rückmeldungen, Versand-/Warenkorbzustände und Supportformular in zehn Sprachen; statischer Abgleich inklusive Screenreader-Labels und Platzhalter.
+- [x] Zweiter Sprachdurchgang: Kontolöschhinweise, Zahlungs-/Bestellprüfstatus und Lade-/Leer-/Wiederholzustände im Supportpostfach und im Verlauf in allen zehn Sprachressourcen.
+- [x] Dritter Sprachdurchgang: externe Fehler in Chat, Support, Chatbetrieb, Godai-/Agent-Antworten und Mitteilungspostfach auf App-Texte abgebildet; Supportdetails, Mitteilungsfilter und Screenreader-Zustände sprachlich angeglichen.
+- [x] Vierter Sprachdurchgang: externe Checkout- und Medienfehler in zehn Sprachen; unbestätigter Start, Rückkehr und lokale Sicherung ohne neue Zahlungslogik, Browserfehler und YouTube-/Katalogzustände.
+- [x] Fünfter Sprachdurchgang: Home-Sync und Chatansage, Musikfehler und Katalogfilter samt Pluralen, Benachrichtigungseinstellungen, Settings-Übersicht und Referenzfoto-Hinweise in zehn Sprachen.
+- [x] Sechster Sprachdurchgang: sämtliche fehlenden DE-/EN-Referenzschlüssel in den zehn nativen Ressourcen geschlossen; Chat-Suche, Absender und Medien-/Profil-Labels nachgezogen, lokalisierter Checkout-Standard bleibt Versandzone DE.
+- [ ] Sprach- und Screenreader-Abnahme am Kandidaten: tatsächliche Ansagen, Fokus, Textlängen, noch fest verdrahtete Texte und externe Anbieteroberflächen.
 
 ## Synchronisierung nach 1.1.0
 

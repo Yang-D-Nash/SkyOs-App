@@ -20,13 +20,14 @@ struct HomeSectionEyebrow: View {
 
 struct HomeRecoveryInlineBanner: View {
     let colorScheme: ColorScheme
-    let message: String
+    let syncPaused: Bool
     let onRetry: () -> Void
 
     var body: some View {
         SkydownStatePanel(
-            title: "Überblick nicht aktuell",
-            message: message + "\n\nDie Übersicht kann unvollständig sein. Prüfe die Verbindung und lade bewusst erneut.",
+            title: AppLocalized.text("home.ui.sync_title", fallback: "Overview may be out of date"),
+            message: syncPaused ? AppLocalized.text("home.recovery.sync_paused", fallback: "Sync is paused. Tap Refresh to continue.")
+                : AppLocalized.text("home.ui.sync_body", fallback: "Check your connection and reload to see the latest information."),
             colorScheme: colorScheme, systemImage: "arrow.clockwise.circle",
             actionTitle: AppLocalized.text("common.retry", fallback: "Retry"), action: onRetry,
             tone: .warning

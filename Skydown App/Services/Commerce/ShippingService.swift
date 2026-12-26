@@ -23,6 +23,15 @@ enum ShippingService {
         "de": "DE",
         "deutschland": "DE",
         "germany": "DE",
+        // Display names used by the ten localized checkout defaults.
+        "alemania": "DE",
+        "allemagne": "DE",
+        "germania": "DE",
+        "ドイツ": "DE",
+        "duitsland": "DE",
+        "niemcy": "DE",
+        "alemanha": "DE",
+        "almanya": "DE",
         "at": "AT",
         "oesterreich": "AT",
         "österreich": "AT",
@@ -129,7 +138,7 @@ enum ShippingService {
         let normalized = trimmed.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
             .lowercased()
 
-        if let alias = countryAliases[normalized] {
+        if let alias = countryAliases[trimmed.lowercased()] ?? countryAliases[normalized] {
             return alias
         }
 

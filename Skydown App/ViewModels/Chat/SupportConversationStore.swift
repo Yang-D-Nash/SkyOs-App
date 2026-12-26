@@ -44,7 +44,7 @@ final class SupportConversationStore: ObservableObject {
         catch {
             guard identity == generation else { return }
             // A reassignment can revoke access. Never leave an old transcript visible after failure.
-            canSend = false; messages = []; cursor = nil; self.error = error.localizedDescription
+            canSend = false; messages = []; cursor = nil; self.error = ChatFailurePresentation.message(for: error)
         }
     }
     func send(text: String) async -> Bool {
@@ -66,13 +66,13 @@ final class SupportConversationStore: ObservableObject {
                 guard identity == generation else { return false }
                 // Reading can fail after reassignment, so do not retain a revoked transcript.
                 canSend = false; messages = []; cursor = nil
-                self.error = "Nachricht gesendet. Der Verlauf konnte noch nicht aktualisiert werden. Bitte lade ihn erneut."
+                self.error = AppLocalized.text("support.summary.sent_refresh", fallback: "Message sent. The conversation could not be refreshed. Reload it.")
             }
             return true
         } catch is CancellationError { if identity == generation { canSend = false; messages = []; cursor = nil }; return false }
         catch {
             guard identity == generation else { return false }
-            canSend = false; messages = []; cursor = nil; self.error = error.localizedDescription; return false
+            canSend = false; messages = []; cursor = nil; self.error = ChatFailurePresentation.message(for: error); return false
         }
     }
 }

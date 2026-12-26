@@ -35,6 +35,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.colorspace.ColorSpaces
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 import com.nash.skyos.ui.theme.skydownSecondaryBackground
 import com.nash.skyos.model.chat.ChatMessage
 import com.nash.skyos.ui.theme.skydownCardBackground
@@ -65,6 +67,7 @@ fun DirectChatMessageBubble(message: ChatMessage, peerName: String, highlighted:
     val rim by animateColorAsState(if (highlighted) scheme.primary else Color.Transparent,
         animationSpec = if (reduceMotion) snap() else tween(SkydownMotionTokens.microInteractionMillis), label = "chatSearchRim")
     val time = android.text.format.DateFormat.getTimeFormat(LocalContext.current).format(Date(message.sentAt))
+    val sender = if (message.own) stringResource(R.string.chat_search_a11y_own) else peerName
     val big = 22.dp
     val tight = 7.dp
     val top = if (joinsPrevious) tight else big
@@ -95,7 +98,7 @@ fun DirectChatMessageBubble(message: ChatMessage, peerName: String, highlighted:
                 Text(message.text, style = MaterialTheme.typography.bodyLarge,
                     color = if (message.own) ownInk else scheme.skydownText(),
                     modifier = bubble.semantics {
-                        contentDescription = "${if (message.own) "Du" else peerName}: ${message.text}. " + DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(message.sentAt))
+                        contentDescription = "$sender: ${message.text}. " + DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(message.sentAt))
                         selected = highlighted
                     })
                 if (!joinsNext || copied) Row(Modifier.padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically,

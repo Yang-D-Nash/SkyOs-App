@@ -2,7 +2,9 @@ package com.nash.skyos.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nash.skyos.R
 import com.nash.skyos.data.AppMusicCatalogSource
+import com.nash.skyos.data.AppTextResolver
 import com.nash.skyos.model.music.MusicCatalogSource
 import com.nash.skyos.ui.model.MusicUiState
 import com.nash.skyos.ui.model.mergeZweizweiMusicArtists
@@ -71,11 +73,11 @@ class MusicViewModel(private val source: MusicCatalogSource = AppMusicCatalogSou
                     if (requestRevision != tracksRequestRevision || !isActive) return@onSuccess
                     applyTrackLoadSuccess(requestedArtist, tracks)
                 }
-                .onFailure { error ->
+                .onFailure {
                     if (requestRevision != tracksRequestRevision || !isActive) return@onFailure
                     applyTrackLoadFailure(
                         artist = requestedArtist,
-                        message = error.message ?: "Tracks konnten gerade nicht geladen werden.",
+                        message = AppTextResolver.string(R.string.music_ui_catalog_error),
                     )
                 }
         }

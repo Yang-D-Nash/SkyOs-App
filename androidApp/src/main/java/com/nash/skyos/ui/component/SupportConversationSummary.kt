@@ -21,6 +21,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -36,12 +38,12 @@ fun SupportConversationSummary(title: String, details: String, status: String) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
             Text(when (status) {
-                "in_progress" -> "Support hat übernommen. Nachrichten werden beim Aktualisieren geladen."
-                "closed" -> "Anfrage geschlossen. Der Verlauf bleibt lesbar."
-                "requested", "assigned" -> "Wartet auf Übernahme. Noch keine Live-Verbindung."
-                else -> "Status noch nicht bestätigt. Bitte aktualisieren."
+                "in_progress" -> stringResource(R.string.support_summary_active)
+                "closed" -> stringResource(R.string.support_summary_closed)
+                "requested", "assigned" -> stringResource(R.string.support_summary_waiting)
+                else -> stringResource(R.string.support_summary_unknown)
             }, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
-            TextButton(onClick = { expanded = !expanded }) { Text(if (expanded) "Anliegen zuklappen" else "Anliegen anzeigen") }
+            TextButton(onClick = { expanded = !expanded }) { Text(if (expanded) stringResource(R.string.support_summary_hide) else stringResource(R.string.support_summary_show)) }
             AnimatedVisibility(expanded, enter = expandVertically(animationSpec = skydownTween(if (reduceMotion) 0 else SkydownMotionTokens.statusEnterDurationMillis)),
                 exit = shrinkVertically(animationSpec = skydownTween(if (reduceMotion) 0 else SkydownMotionTokens.statusEnterDurationMillis))) {
                 SelectionContainer { Text(details, style = MaterialTheme.typography.bodyLarge,

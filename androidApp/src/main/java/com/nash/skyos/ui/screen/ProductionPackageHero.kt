@@ -15,12 +15,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.sp
 import com.nash.skyos.R
 import com.nash.skyos.ui.component.SkydownUiTokens
+import com.nash.skyos.ui.model.ProductionPackageCopy
 import com.nash.skyos.ui.theme.SkydownCinemaEditorialTextStyle
 import com.nash.skyos.ui.theme.skydownSecondaryText
-import androidx.compose.ui.res.stringResource
 
 @Composable
-internal fun ProductionPackageHero() {
+internal fun ProductionPackageHero(copy: ProductionPackageCopy) {
     val secondary = MaterialTheme.colorScheme.skydownSecondaryText()
     Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
         Image(
@@ -30,10 +30,10 @@ internal fun ProductionPackageHero() {
             modifier = Modifier.fillMaxWidth().aspectRatio(2.4f)
                 .clip(RoundedCornerShape(SkydownUiTokens.heroCornerRadius)),
         )
-        Text(stringResource(R.string.production_package_hero_skydown_production),
+        Text(copy["heroKicker"],
             style = MaterialTheme.typography.labelMedium, letterSpacing = 1.2.sp, color = secondary)
-        Text(stringResource(R.string.production_package_hero_film_production), style = SkydownCinemaEditorialTextStyle,
+        Text(copy["heroTitle"], style = SkydownCinemaEditorialTextStyle,
             modifier = Modifier.semantics { heading() })
-        Text(stringResource(R.string.production_package_hero_we_film_on_location), color = secondary)
+        Text(copy["heroBody"], color = secondary)
     }
 }

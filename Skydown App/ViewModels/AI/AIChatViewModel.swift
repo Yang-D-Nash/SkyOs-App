@@ -156,30 +156,11 @@ enum AIExperienceLevel: String, CaseIterable, Identifiable {
         }
     }
 
-    static var limitReachedMessage: String {
-        AppLocalized.text(
-            "ai.level.limit_reached",
-            fallback: "Dein heutiges AI-Limit ist erreicht. Morgen kannst du weiterarbeiten oder einen höheren Modus nutzen, sobald er freigeschaltet ist."
-        )
-    }
-
     static var unavailableMessage: String {
         AppLocalized.text(
             "ai.level.unavailable",
             fallback: "Dieser Modus ist für deinen aktuellen Zugang noch nicht verfügbar."
         )
-    }
-
-    /// Praeferiert die Meldung aus Cloud Functions (Tageslimit, Stufenlimit, Budget, Rate), sonst Standard-Text.
-    static func resourceExhaustedUserMessage(from error: Error) -> String {
-        let raw = (error as NSError).localizedDescription.trimmingCharacters(in: .whitespacesAndNewlines)
-        let lower = raw.lowercased()
-        if raw.count >= 8,
-           !lower.contains("internal error"),
-           !lower.hasPrefix("the operation couldn") {
-            return raw
-        }
-        return limitReachedMessage
     }
 
     func isAvailable(for quotaPlan: UserQuotaPlan) -> Bool {
@@ -1210,52 +1191,22 @@ final class AIChatViewModel: ObservableObject {
     }
 
     private func userFacingErrorMessage(for error: Error) -> String {
-        if let personaError = error as? AIPersonaError { return personaError.localizedDescription }
+        if let personaError = error as? AIPersonaError { return AIPersonaError.message(for: personaError.reason) }
         if let key = AICallableErrorMessage.localizationKey(for: error) {
-            return AppLocalized.text(key, fallback: "Die KI-Anfrage konnte nicht abgeschlossen werden.")
+            return AppLocalized.text(key, fallback: "The AI service could not complete this request.")
         }
         if let serviceError = error as? AIChatServiceError {
-            return serviceError.errorDescription ?? "Der Skydown Bot ist gerade kurz pausiert."
-        }
-
-        let nsError = error as NSError
-
-        if nsError.domain == FunctionsErrorDomain,
-           let code = FunctionsErrorCode(rawValue: nsError.code) {
-            switch code {
-            case .notFound, .unimplemented:
-                return "Dieser Bot-Bereich wird gerade vorbereitet."
-            case .unavailable:
-                return "Der Skydown Bot ist gerade kurz nicht erreichbar."
-            case .deadlineExceeded:
-                return "Die Antwort dauert gerade länger als gewohnt."
-            case .resourceExhausted:
-                return AIExperienceLevel.resourceExhaustedUserMessage(from: error)
-            case .failedPrecondition:
-                if nsError.localizedDescription.localizedCaseInsensitiveContains("App Check") {
-                    return "Der Sicherheitscheck läuft noch. Bitte kurz erneut versuchen."
-                }
-                return "Die KI ist gerade noch nicht voll bereit. Bitte in einem Moment erneut versuchen."
-            case .permissionDenied:
-                return AIExperienceLevel.unavailableMessage
-            case .unauthenticated:
-                return "Bitte melde dich erneut an und versuch es noch einmal."
-            case .invalidArgument:
-                return "Die Anfrage braucht noch etwas mehr Kontext."
-            case .internal:
-                if nsError.localizedDescription.localizedCaseInsensitiveContains("server responded with an error") {
-                    return "Der Visual-Server antwortet gerade unruhig. Bitte kurz erneut versuchen."
-                }
-                return "Der Visual-Server antwortet gerade unruhig. Bitte kurz erneut versuchen."
-            default:
+            switch serviceError {
+            case .textServiceUnavailable, .visualRequiresServerPlan:
+                return AppLocalized.text("ai.server.unavailable", fallback: "The AI service is currently unavailable.")
+            case .invalidRequest:
+                return AppLocalized.text("ai.server.invalid", fallback: "Check your input and try again.")
+            case .promptTooLong:
+                return serviceError.errorDescription ?? AppLocalized.text("ai.server.invalid", fallback: "Check your input and try again.")
+            case .invalidResponse, .invalidImageData:
                 break
             }
         }
-
-        if nsError.localizedDescription.localizedCaseInsensitiveContains("server responded with an error") {
-            return "Der Visual-Server antwortet gerade unruhig. Bitte kurz erneut versuchen."
-        }
-
-        return "Der Skydown Bot ist gerade kurz pausiert. Bitte in einem Moment erneut versuchen."
+        return AppLocalized.text("ai.server.internal", fallback: "The AI service could not complete this request.")
     }
 }

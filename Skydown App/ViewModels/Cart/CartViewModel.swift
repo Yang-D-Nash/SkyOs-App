@@ -274,7 +274,7 @@ class CartViewModel: ObservableObject {
         } catch {
             skydownDebugLog("Shipping country resolve:", error.localizedDescription)
             showUserToast(
-                "Das Lieferland ist noch unklar. Bitte prüfe kurz die Adresse.",
+                AppLocalized.text("checkout.notice.address", fallback: "Check the shipping country and try again."),
                 style: .error
             )
             return false
@@ -295,7 +295,7 @@ class CartViewModel: ObservableObject {
         } catch {
             skydownDebugLog("Shipping quote:", error.localizedDescription)
             showUserToast(
-                "Versand ist gerade noch nicht eindeutig. Bitte prüfe Adresse oder Auswahl.",
+                AppLocalized.text("checkout.notice.pricing", fallback: "Shipping could not be calculated. Check your address and selection."),
                 style: .error
             )
             return false
@@ -353,7 +353,7 @@ class CartViewModel: ObservableObject {
             skydownDebugLog("Dev Fehler submitCartAsOrder:", error.localizedDescription)
             guard authManager.userSession?.id == uid, sessionIdentity == accountIdentity,
                   authManager.currentSessionIdentity == authEpoch else { return false }
-            showUserToast("Bestellung oder lokale Sicherung noch nicht abschließend geprüft. Bitte Bestellungen öffnen und keine zweite Bestellung starten.", style: .error)
+            showUserToast(AppLocalized.text("checkout.notice.order_unknown", fallback: "The order could not be confirmed. Check your orders before placing another one."), style: .error)
             refreshDirectOrderRecovery()
             return false
         }
@@ -419,7 +419,7 @@ class CartViewModel: ObservableObject {
         } catch {
             skydownDebugLog("Hosted checkout country resolve:", error.localizedDescription)
             showUserToast(
-                "Das Lieferland ist noch unklar. Bitte prüfe kurz die Adresse.",
+                AppLocalized.text("checkout.notice.address", fallback: "Check the shipping country and try again."),
                 style: .error
             )
             return nil
@@ -440,7 +440,7 @@ class CartViewModel: ObservableObject {
         } catch {
             skydownDebugLog("Hosted checkout shipping quote:", error.localizedDescription)
             showUserToast(
-                "Versand ist gerade noch nicht eindeutig. Bitte prüfe Adresse oder Auswahl.",
+                AppLocalized.text("checkout.notice.pricing", fallback: "Shipping could not be calculated. Check your address and selection."),
                 style: .error
             )
             return nil
@@ -489,7 +489,7 @@ class CartViewModel: ObservableObject {
             guard authManager.userSession?.id == uid, sessionIdentity == accountIdentity,
                   authManager.currentSessionIdentity == authEpoch else { return nil }
             guard attached, !checkoutResume.storageBlocked else {
-                showUserToast("Der Checkout wurde vorbereitet, konnte aber nicht dauerhaft zugeordnet werden. Bitte zuerst deine Bestellungen prüfen.", style: .warning)
+                showUserToast(AppLocalized.text("checkout.notice.start_unknown", fallback: "Checkout could not be confirmed. Check your orders before starting another checkout."), style: .warning)
                 return nil
             }
             items.removeAll()
@@ -507,8 +507,8 @@ class CartViewModel: ObservableObject {
             if checkoutResume.pending { items.removeAll() }
             checkoutResume.markStartReturned()
             showUserToast(checkoutResume.pending
-                ? "Der Ausgang der Checkout-Anfrage ist unklar. Bitte zuerst deine Bestellungen prüfen. Deine Auswahl bleibt gespeichert."
-                : "Checkout startet gerade nicht. Bitte in einem Moment erneut versuchen.", style: .error)
+                ? AppLocalized.text("checkout.notice.start_unknown", fallback: "Checkout could not be confirmed. Check your orders before starting another checkout.")
+                : AppLocalized.text("checkout.notice.start_failed", fallback: "Checkout could not start. Check your selection and try again."), style: .error)
             return nil
         }
     }

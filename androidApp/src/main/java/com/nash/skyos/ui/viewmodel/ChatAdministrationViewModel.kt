@@ -1,6 +1,7 @@
 package com.nash.skyos.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
+import com.nash.skyos.data.repository.chatFailureMessage
 import androidx.lifecycle.viewModelScope
 import com.nash.skyos.model.chat.ChatAdministrationRepository
 import com.nash.skyos.model.chat.ChatOperations
@@ -35,7 +36,7 @@ class ChatAdministrationViewModel(repository: ChatAdministrationRepository) : Vi
         val identity = generation
         work = viewModelScope.launch {
             try { body() } catch (cancel: CancellationException) { throw cancel }
-            catch (error: Exception) { if (identity == generation) mutable.update { it.copy(error = error.localizedMessage ?: "Aktion nicht abgeschlossen. Bitte Serverstand neu laden.") } }
+            catch (error: Exception) { if (identity == generation) mutable.update { it.copy(error = chatFailureMessage(error)) } }
             finally { if (identity == generation) mutable.update { it.copy(busy = false) } }
         }
     }

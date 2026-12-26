@@ -63,7 +63,7 @@ struct HomeProductivityOverviewSection: View {
             if hasRecoveryNotice {
                 HomeRecoveryInlineBanner(
                     colorScheme: colorScheme,
-                    message: recoverableError ?? AppLocalized.text("home.recovery.sync_paused", fallback: "Sync is paused. Tap Refresh to continue."),
+                    syncPaused: syncPaused,
                     onRetry: onRetryRecovery
                 )
             }

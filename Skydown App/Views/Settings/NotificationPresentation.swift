@@ -14,7 +14,7 @@ struct AppNotificationSettingsEntry: View {
     @ObservedObject private var coordinator = AppNotificationCoordinator.shared
     var body: some View {
         Button(action: coordinator.open) {
-            Label(coordinator.hasIncoming ? "Neue Benachrichtigungen & Kategorien" : "Benachrichtigungsverlauf & Kategorien",
+            Label(coordinator.hasIncoming ? AppLocalized.text("notifications.status.entry_new", fallback: "New notifications and categories") : AppLocalized.text("notifications.status.entry", fallback: "Notifications and categories"),
                 systemImage: coordinator.hasIncoming ? "bell.badge" : "bell")
         }
     }

@@ -435,7 +435,8 @@ struct MusicView: View {
                     Text(AppLocalized.text("artist.workspace.songs", fallback: "Songs"))
                         .font(.inter(.headline).weight(.semibold))
                         .foregroundStyle(AppColors.text(for: colorScheme))
-                    Text(viewModel.isLoadingTracks ? "Wird geladen …" : "Hörprobe, wenn verfügbar · Spotify für den ganzen Song")
+                    Text(viewModel.isLoadingTracks ? AppLocalized.text("music.ui.songs_loading", fallback: "Loading songs…")
+                        : AppLocalized.text("music.ui.preview_hint", fallback: "Preview when available · Open Spotify for the full song"))
                         .font(AppTypography.bodyCaption)
                         .foregroundStyle(AppColors.secondaryText(for: colorScheme))
                 }
@@ -454,7 +455,7 @@ struct MusicView: View {
                     colorScheme: colorScheme, systemImage: "music.note", isLoading: true)
             } else if trackLoadFailed {
                 SkydownStatePanel(title: AppLocalized.text("artist.workspace.error.title", fallback: "Songs konnten nicht geladen werden"),
-                    message: "Der Katalog ist gerade nicht erreichbar. Artist-Seite und Spotify bleiben verfügbar; es startet keine Wiedergabe.",
+                    message: AppLocalized.text("music.ui.catalog_error", fallback: "The song catalog could not be loaded. Reloading does not start playback."),
                     colorScheme: colorScheme, systemImage: "wifi.exclamationmark",
                     actionTitle: AppLocalized.text("artist.catalog.retry", fallback: "Erneut versuchen"),
                     action: { trackReloadRevision += 1 }, tone: .error)
@@ -509,8 +510,8 @@ struct MusicView: View {
                         .accessibilityIdentifier("music.tracks.less")
                 }
             } else {
-                SkydownStatePanel(title: "Keine Songs sichtbar",
-                    message: "Für diese Auswahl werden gerade keine Songs angezeigt. Wähle einen anderen Artist oder prüfe die Artist-Seite.",
+                SkydownStatePanel(title: AppLocalized.text("music.ui.empty_title", fallback: "No songs to show"),
+                    message: AppLocalized.text("music.ui.empty_body", fallback: "Choose another artist or check this artist’s page."),
                     colorScheme: colorScheme, systemImage: "music.note")
             }
         }

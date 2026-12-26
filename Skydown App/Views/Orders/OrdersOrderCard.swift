@@ -47,7 +47,7 @@ struct OrdersOrderCard: View {
     }
 
     private var paymentStatus: String? {
-        order.paymentStatus?.orderDetailValue()?.orderStatusLabel
+        order.paymentStatus?.orderDetailValue()?.orderStatusLabel(technicalFallback: canManageOrders)
     }
 
     private var paymentReference: String? {
@@ -63,7 +63,7 @@ struct OrdersOrderCard: View {
     }
 
     private var fulfillmentStatus: String? {
-        order.fulfillmentStatus?.orderDetailValue()?.orderStatusLabel
+        order.fulfillmentStatus?.orderDetailValue()?.orderStatusLabel(technicalFallback: canManageOrders)
     }
 
     private var shopifyOrderName: String? {

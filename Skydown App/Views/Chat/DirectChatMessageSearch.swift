@@ -19,6 +19,17 @@ struct DirectChatMessageSearch: ViewModifier {
     }
     private var selectedIndex: Int? { matches.firstIndex { $0.id == selectedID } }
     private var index: Int { selectedIndex ?? 0 }
+    private func searchStatus(matches: Int, selectedIndex: Int?) -> String {
+        if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return AppLocalized.text("chat.search.a11y.loaded", fallback: "Loaded messages only")
+        }
+        if matches == 0 { return AppLocalized.text("chat.search.a11y.no_results", fallback: "No match in loaded messages") }
+        if let selectedIndex {
+            return String(format: AppLocalized.text("chat.search.a11y.position", fallback: "%1$d of %2$d · loaded messages"),
+                selectedIndex + 1, matches)
+        }
+        return String(format: AppLocalized.text("chat.search.a11y.count", fallback: "Matches: %1$d · loaded messages"), matches)
+    }
     private func jump(_ offset: Int) {
         guard !matches.isEmpty else { return }
         let target = min(max(selectedIndex == nil ? 0 : index + offset, 0), matches.count - 1)
@@ -59,28 +70,29 @@ struct DirectChatMessageSearch: ViewModifier {
                                     .submitLabel(.search).onSubmit { jump(0) }
                                 Group {
                                     if !query.isEmpty {
-                                        searchAction("Suchtext löschen", symbol: "xmark.circle.fill") {
+                                        searchAction(AppLocalized.text("common.clear_search", fallback: "Clear search"), symbol: "xmark.circle.fill") {
                                             query = ""; selectedID = nil; focused = true
                                         }
                                     } else { Color.clear }
                                 }.frame(width: 48, height: 48).transition(.identity)
                             }.modifier(SkydownFieldSurface(colorScheme: scheme, isFocused: focused,
                                 horizontalPadding: 12, verticalPadding: 5))
-                            searchAction("Suche schließen", symbol: "xmark") {
+                            searchAction(AppLocalized.text("chat.search.a11y.close", fallback: "Close search"), symbol: "xmark") {
                                 visible = false; query = ""; selectedID = nil; focused = false
                             }
                         }
                         VStack(alignment: .leading, spacing: 0) {
-                            Text(query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Nur geladene Nachrichten" :
-                                matches.isEmpty ? "Kein Treffer in geladenen Nachrichten" : selectedIndex == nil ? "\(matches.count) Treffer · geladen" : "\(index + 1) von \(matches.count) · geladen")
+                            Text(searchStatus(matches: matches.count, selectedIndex: selectedIndex))
                                 .font(.caption).foregroundStyle(matches.isEmpty ? AppColors.secondaryText(for: scheme) : AppColors.accent(for: scheme))
                                 .contentTransition(.opacity)
                                 .animation(reduceMotion ? nil : SkydownMotion.microInteraction, value: selectedID)
                                 .animation(reduceMotion ? nil : SkydownMotion.microInteraction, value: matches.count)
                             HStack {
                             Spacer(minLength: 0)
-                            searchAction("Neuerer Treffer", symbol: "chevron.up", enabled: !matches.isEmpty && index > 0) { jump(-1) }
-                            searchAction("Älterer Treffer", symbol: "chevron.down", enabled: !matches.isEmpty && index < matches.count - 1) { jump(1) }
+                            searchAction(AppLocalized.text("chat.search.a11y.newer", fallback: "Newer match"),
+                                symbol: "chevron.up", enabled: !matches.isEmpty && index > 0) { jump(-1) }
+                            searchAction(AppLocalized.text("chat.search.a11y.older", fallback: "Older match"),
+                                symbol: "chevron.down", enabled: !matches.isEmpty && index < matches.count - 1) { jump(1) }
                             if !matches.isEmpty && selectedIndex == nil {
                                 Button { jump(0) } label: {
                                     Text(AppLocalized.text("chat.direct_chat_message_search.show", fallback: "Zeigen")).frame(minWidth: 48, minHeight: 48).contentShape(Rectangle())

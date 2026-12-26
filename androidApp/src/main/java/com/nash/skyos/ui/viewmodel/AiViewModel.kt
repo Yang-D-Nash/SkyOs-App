@@ -881,37 +881,12 @@ class AiViewModel(
     }
 
     private fun userFacingErrorMessage(error: Throwable): String {
-        if (error is com.nash.skyos.data.AiPersonaException) return error.message.orEmpty()
-        if (error is FirebaseFunctionsException) {
-            AiCallableErrorMessage.resourceFor(error.code.name)?.let { return AppTextResolver.string(it) }
+        if (error is com.nash.skyos.data.AiPersonaException) {
+            return com.nash.skyos.data.AiPersonaMessages.message(error.reason)
         }
-        return when (error) {
-        is FirebaseFunctionsException -> when (error.code) {
-            FirebaseFunctionsException.Code.NOT_FOUND,
-            FirebaseFunctionsException.Code.UNIMPLEMENTED,
-            -> "Dieser Bot-Bereich wird gerade vorbereitet."
-            FirebaseFunctionsException.Code.RESOURCE_EXHAUSTED ->
-                AppTextResolver.string(R.string.ai_level_limit_reached)
-            FirebaseFunctionsException.Code.FAILED_PRECONDITION ->
-                if (error.localizedMessage?.contains("App Check", ignoreCase = true) == true) {
-                    "Der Sicherheitscheck läuft noch. Bitte kurz erneut versuchen."
-                } else {
-                    error.localizedMessage?.takeIf { it.isNotBlank() } ?: "Die KI ist noch nicht voll bereit."
-                }
-            FirebaseFunctionsException.Code.INVALID_ARGUMENT ->
-                "Die Anfrage braucht noch etwas mehr Kontext."
-            else ->
-                "Der Skydown Bot ist gerade kurz pausiert."
-        }
-        else -> {
-            val message = error.message?.takeIf { it.isNotBlank() }
-            if (message?.contains("server responded with an error", ignoreCase = true) == true) {
-                "Der Visual-Server antwortet gerade unruhig. Bitte kurz erneut versuchen."
-            } else {
-                message ?: "Der Skydown Bot ist gerade kurz pausiert."
-            }
-        }
-        }
+        val resource = (error as? FirebaseFunctionsException)?.code?.name
+            ?.let(AiCallableErrorMessage::resourceFor) ?: R.string.ai_server_internal
+        return AppTextResolver.string(resource)
     }
 
     private fun resolveTerminalPhase(decision: com.nash.skyos.data.AiBotDecision?): BotInteractionPhase {

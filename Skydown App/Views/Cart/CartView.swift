@@ -184,10 +184,20 @@ private struct CartSessionContent: View {
             includedTax: includedTax,
             total: total,
             zoneLabel: shippingQuote.zone.rawValue,
-            shippingError: shippingQuote.countryCode == "--"
-                ? AppLocalized.text("cart.shipping.error.country_missing", fallback: "Bitte Lieferland ergänzen, damit Versand und Gesamtpreis korrekt berechnet werden.")
-                : nil
+            shippingError: shippingQuote.countryCode == "--" ? shippingQuoteError : nil
         )
+    }
+
+    private var shippingQuoteError: String {
+        let country = shippingCountry.trimmedForAddress
+        if country.isEmpty {
+            return AppLocalized.text("cart.shipping.error.country_missing", fallback: "Enter a shipping country.")
+        }
+        if (try? ShippingService.resolveCountryCode(from: country)) == nil {
+            return AppLocalized.format("cart.shipping.error.country_unrecognized",
+                fallback: "The shipping country %@ could not be recognized.", country)
+        }
+        return AppLocalized.text("cart.shipping.error.items_missing", fallback: "No items selected for shipping.")
     }
 
     private var checkoutReadinessTitle: String {
@@ -747,7 +757,10 @@ private struct CartSessionContent: View {
                 isCheckoutAvailable: isCheckoutAvailable
             ) {
                 guard isCurrentFormSession else { return false }
-                openURL(session.checkoutURL)
+                openURL(session.checkoutURL) { accepted in
+                    guard !accepted, isCurrentFormSession else { return }
+                    cartVM.showUserToast(AppLocalized.text("cart.browser.open_failed", fallback: "Could not open checkout link."), style: .error)
+                }
                 withAnimation(cartFormLiftAnimation) {
                     isSubmitting = false
                 }
@@ -1480,6 +1493,7 @@ private struct CartItemCard: View {
                     .font(AppTypography.primaryAction)
                     .foregroundColor(AppColors.text(for: colorScheme))
                     .monospacedDigit()
+                    .accessibilityLabel(String(format: AppLocalized.text("cart.a11y.quantity", fallback: "Quantity: %d"), cartItem.quantity))
                     .frame(minWidth: 24)
                     .contentTransition(reduceMotion ? .identity : .numericText(value: Double(cartItem.quantity)))
                     .animation(reduceMotion ? nil : SkydownMotion.microInteraction, value: cartItem.quantity)
@@ -1489,7 +1503,7 @@ private struct CartItemCard: View {
                 }
                 if !stacksContent { Spacer() }
                 SkydownBrandActionButton(
-                    title: AppLocalized.text("cart.line_item.remove", fallback: "Entfernen"),
+                    title: AppLocalized.text("common.remove", fallback: "Remove"),
                     systemImage: "trash",
                     accent: AppColors.accent(for: colorScheme),
                     colorScheme: colorScheme,
@@ -1500,8 +1514,7 @@ private struct CartItemCard: View {
                     expandToFullWidth: false,
                     action: onRemove
                 )
-                .accessibilityLabel(AppLocalized.text("cart.cart.remove_item", fallback: "Artikel entfernen"))
-                .accessibilityHint(AppLocalized.text("cart.cart.removes_the_item_from", fallback: "Entfernt den Artikel aus dem Warenkorb"))
+                .accessibilityLabel(AppLocalized.text("cart.a11y.remove", fallback: "Remove item from cart"))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1543,7 +1556,8 @@ private struct CartItemCard: View {
         )
         .foregroundColor(AppColors.text(for: colorScheme))
         .opacity((systemName == "minus" ? cartItem.quantity > 1 : cartItem.quantity < 10) ? 1 : 0.38)
-        .accessibilityLabel(systemName == "minus" ? "Menge reduzieren" : "Menge erhoehen")
+        .accessibilityLabel(AppLocalized.text(systemName == "minus" ? "cart.a11y.decrease" : "cart.a11y.increase",
+            fallback: systemName == "minus" ? "Decrease quantity" : "Increase quantity"))
     }
 }
 

@@ -109,7 +109,7 @@ final class UserProfileViewModel: ObservableObject {
 
         let trimmedUsername = usernameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedUsername.isEmpty else {
-            showError("Bitte gib einen Benutzernamen ein.")
+            showError(AppLocalized.text("profile.validation.username_required", fallback: "Choose a username for your account."))
             return
         }
 

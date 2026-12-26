@@ -24,7 +24,7 @@
     <string name="media_catalog_tracks_loading">Songs werden vorbereitet</string>
     <string name="media_catalog_tracks">Songs</string>
     <string name="media_catalog_title">Songs &amp; Videos</string>
-    <string name="media_catalog_failed">Der Video-Katalog konnte nicht geladen werden.</string>
+    <string name="media_catalog_failed">Katalog konnte nicht geladen werden.</string>
     <string name="media_catalog_retry">Erneut laden</string>
     <string name="media_catalog_empty">Noch keine verknüpften Videos.</string>
     <string name="media_catalog_search">Song oder Video suchen</string>

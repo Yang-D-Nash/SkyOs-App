@@ -1,14 +1,16 @@
 package com.nash.skyos.ui.component
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.nash.skyos.R
 
 /** Read-only UI bindings; never refreshes data or requests a briefing on its own. */
 @Composable
-fun HomeSyncFeedback(message: String, onRetry: () -> Unit) {
+fun HomeSyncFeedback(syncPaused: Boolean, onRetry: () -> Unit) {
     SkydownPremiumStatePanel(
-        title = "Überblick nicht aktuell",
-        body = message + "\n\nDie Übersicht kann unvollständig sein. Prüfe die Verbindung und lade bewusst erneut.",
-        actionLabel = "Erneut laden", onAction = onRetry,
+        title = stringResource(R.string.home_ui_sync_title),
+        body = stringResource(if (syncPaused) R.string.home_recovery_sync_paused else R.string.home_ui_sync_body),
+        actionLabel = stringResource(R.string.common_retry), onAction = onRetry,
         tone = SkydownFeedbackTone.Warning,
     )
 }

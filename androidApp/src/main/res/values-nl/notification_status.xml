@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_notifications_system_allowed">Toegestaan in Android</string>
+    <string name="settings_notifications_system_disabled">Niet ingeschakeld in Android</string>
+    <string name="settings_notifications_system_detail">Beheer de toestemming, geluiden en voorbeelden in de Android-instellingen. Meldingscategorieën kunnen eigen instellingen hebben.</string>
+    <string name="settings_notifications_system_manage">Beheren in Android</string>
+</resources>

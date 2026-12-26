@@ -50,7 +50,7 @@ struct ArtistVideoCatalogContent: View {
                     colorScheme: scheme, systemImage: "music.note", isLoading: true)
             } else if model.failed {
                 SkydownStatePanel(title: AppLocalized.text("artist.catalog.error", fallback: "Katalog konnte nicht geladen werden."),
-                    message: "Prüfe deine Verbindung. Erneut laden ruft nur den Katalog ab und startet keine Wiedergabe.", colorScheme: scheme,
+                    message: AppLocalized.text("media.notice.catalog_failed", fallback: "Check your connection, then reload the catalog. This won’t start playback."), colorScheme: scheme,
                     actionTitle: AppLocalized.text("artist.catalog.retry", fallback: "Erneut laden"),
                     action: { guard isContextCurrent() else { return }; (onRetry ?? { model.retry(artistPageID: artistPageID) })() }, tone: .error)
             } else if model.songs.isEmpty {

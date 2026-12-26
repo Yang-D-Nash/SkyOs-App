@@ -1,6 +1,8 @@
 package com.nash.skyos.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
+import com.nash.skyos.R
+import com.nash.skyos.data.AppTextResolver
 import androidx.lifecycle.viewModelScope
 import com.nash.skyos.model.chat.AppNotificationItem
 import com.nash.skyos.model.chat.AppNotificationRepository
@@ -40,13 +42,13 @@ class AppNotificationViewModel(private val repository: AppNotificationRepository
         mutable.update { it.copy(busy = true, error = null, feedback = null, readWarning = null) }
         viewModelScope.launch {
             try { if (isCurrent(token)) body(token) } catch (cancel: CancellationException) { throw cancel }
-            catch (error: Exception) { if (isCurrent(token)) mutable.update { it.copy(error = error.message ?: "Momentan nicht verfügbar.") } }
+            catch (error: Exception) { if (isCurrent(token)) mutable.update { it.copy(error = AppTextResolver.string(R.string.notifications_ui_error)) } }
             finally { if (isCurrent(token)) mutable.update { it.copy(busy = false) } }
         }
     }
     fun load(more: Boolean = false) = operation { token ->
         if (!more && mutable.value.hasUnsavedPreferences) {
-            mutable.update { it.copy(error = "Speichere oder verwirf zuerst deine Kategorieänderungen.") }; return@operation
+            mutable.update { it.copy(error = AppTextResolver.string(R.string.notifications_status_unsaved_error)) }; return@operation
         }
         if (more && mutable.value.before == null) return@operation
         val page = repository.load(if (more) mutable.value.before else null)
@@ -62,7 +64,7 @@ class AppNotificationViewModel(private val repository: AppNotificationRepository
         val submitted = mutable.value.preferences.toMap()
         val revision = repository.save(submitted, mutable.value.revision)
         if (!isCurrent(token)) return@operation
-        mutable.update { it.copy(revision = revision, savedPreferences = submitted, feedback = "Einstellungen gespeichert.") }
+        mutable.update { it.copy(revision = revision, savedPreferences = submitted, feedback = AppTextResolver.string(R.string.notifications_status_saved)) }
     }
     fun discardPreferences() { if (!mutable.value.busy) mutable.update { it.copy(preferences = it.savedPreferences, error = null, feedback = null) } }
     private suspend fun acknowledge(id: String, token: Long) {
@@ -80,7 +82,7 @@ class AppNotificationViewModel(private val repository: AppNotificationRepository
         catch (error: Exception) {
             if (!isCurrent(token)) return@operation
             pendingTarget = token to target
-            mutable.update { it.copy(readWarning = "Das Ziel ist verfügbar. Nur das Markieren als gelesen konnte nicht bestätigt werden. Du kannst das Ziel trotzdem öffnen.\n\n" + (error.message ?: "Momentan nicht verfügbar.")) }
+            mutable.update { it.copy(readWarning = AppTextResolver.string(R.string.notifications_ui_read_warning)) }
             return@operation
         }
         if (isCurrent(token)) completed(target)

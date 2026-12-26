@@ -41,11 +41,11 @@ final class AppNotificationStore: ObservableObject {
         busy = true; error = nil; feedback = nil; cancelPendingTarget()
         defer { if isCurrent(token) { busy = false } }
         do { try await body(token) } catch is CancellationError {} catch {
-            if isCurrent(token), !Task.isCancelled { self.error = error.localizedDescription }
+            if isCurrent(token), !Task.isCancelled { self.error = AppLocalized.text("notifications.ui.error", fallback: "The action could not be confirmed. Refresh the inbox before trying again.") }
         }
     }
     func load(more: Bool = false) async {
-        if !more && hasUnsavedPreferences { error = "Speichere oder verwirf zuerst deine Kategorieänderungen."; return }
+        if !more && hasUnsavedPreferences { error = AppLocalized.text("notifications.status.unsaved_error", fallback: "Save or discard your category changes before reloading."); return }
         await perform { token in
             if more && before == nil { return }
             let originalDraft = preferences
@@ -67,7 +67,7 @@ final class AppNotificationStore: ObservableObject {
             let confirmedRevision = try await service.save(preferences: submitted, revision: revision)
             guard isCurrent(token), !Task.isCancelled else { return }
             revision = confirmedRevision; savedPreferences = submitted
-            feedback = "Einstellungen gespeichert."
+            feedback = AppLocalized.text("notifications.status.saved", fallback: "Settings saved")
         }
     }
     func markRead(id: String) async {
@@ -91,7 +91,7 @@ final class AppNotificationStore: ObservableObject {
             catch {
                 guard isCurrent(token), !Task.isCancelled else { return }
                 pendingTarget = (token, resolved)
-                readWarning = "Das Ziel ist verfügbar. Nur das Markieren als gelesen konnte nicht bestätigt werden. Du kannst das Ziel trotzdem öffnen.\n\n" + error.localizedDescription
+                readWarning = AppLocalized.text("notifications.ui.read_warning", fallback: "You can open the destination. Only marking the notification as read could not be confirmed.")
             }
         }
         return target

@@ -163,7 +163,8 @@ struct VideoHubView: View {
                         HStack(spacing: SkydownLayout.stackSpacingMicro) {
                             Image(systemName: "movieclapper").foregroundStyle(AppColors.accent(for: colorScheme))
                                 .accessibilityHidden(true)
-                            Text(AppLocalized.text("video.production.open", fallback: "Filmproduktion entdecken").uppercased())
+                            Text(AppLocalized.text("video.production.open", fallback: "Filmproduktion entdecken")
+                                .uppercased(with: Locale(identifier: AppLocalized.languageCode)))
                                 .font(SkydownDisclosureTokens(colorScheme: colorScheme).titleFont)
                                 .tracking(SkydownDisclosureTokens(colorScheme: colorScheme).titleTracking)
                                 .foregroundStyle(AppColors.text(for: colorScheme))
@@ -3022,13 +3023,8 @@ struct VideoPublicConfigEditorCard: View {
                 }
             } catch {
                 await MainActor.run {
-                    viewModel.toastMessage = String(
-                        format: AppLocalized.text(
-                            "videohub.toast.image_upload_failed_format",
-                            fallback: "Could not upload image: %@"
-                        ),
-                        error.localizedDescription
-                    )
+                    viewModel.toastMessage = AppLocalized.text("media.notice.upload_failed",
+                        fallback: "The upload could not be completed. Check your connection and try again.")
                     viewModel.toastStyle = .error
                     viewModel.showToast = true
                 }
@@ -3068,13 +3064,8 @@ struct VideoPublicConfigEditorCard: View {
                 }
             } catch {
                 await MainActor.run {
-                    viewModel.toastMessage = String(
-                        format: AppLocalized.text(
-                            "videohub.toast.image_removed_delete_failed_format",
-                            fallback: "Image removed. Old upload could not be deleted: %@"
-                        ),
-                        error.localizedDescription
-                    )
+                    viewModel.toastMessage = AppLocalized.text("media.notice.image_cleanup_failed",
+                        fallback: "The image was removed from the selection, but deletion of the previous upload could not be confirmed.")
                     viewModel.toastStyle = .error
                     viewModel.showToast = true
                 }

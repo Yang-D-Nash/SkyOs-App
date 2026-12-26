@@ -164,9 +164,9 @@ class CartViewModel : ViewModel() {
         commerceSettingsListener = commerceSettingsRepository.observeSettings { result ->
             result.onSuccess { settings ->
                 _uiState.update { it.copy(commerceSettings = settings) }
-            }.onFailure { error ->
+            }.onFailure {
                 _uiState.update {
-                    it.copy(errorMessage = error.message ?: AppTextResolver.string(R.string.cart_error_commerce_settings_load_failed))
+                    it.copy(errorMessage = AppTextResolver.string(R.string.cart_error_commerce_settings_load_failed))
                 }
             }
         }
@@ -174,9 +174,9 @@ class CartViewModel : ViewModel() {
         merchStoreStatusListener = merchStoreStatusRepository.observeStatus { result ->
             result.onSuccess { status ->
                 _uiState.update { it.copy(isStoreOpen = status.isOpen) }
-            }.onFailure { error ->
+            }.onFailure {
                 _uiState.update {
-                    it.copy(errorMessage = error.message ?: AppTextResolver.string(R.string.cart_error_store_status_load_failed))
+                    it.copy(errorMessage = AppTextResolver.string(R.string.cart_error_store_status_load_failed))
                 }
             }
         }
@@ -346,14 +346,16 @@ class CartViewModel : ViewModel() {
         }
         _uiState.update { it.copy(isSubmitting = true, errorMessage = null, successMessage = null) }
         val shippingAddress = composeShippingAddress(state)
-        val pricing = pricingSummary(state).getOrElse { error -> return failAndReportSubmission(error) }
+        val pricing = pricingSummary(state).getOrElse { error ->
+            return failAndReportSubmission(error, R.string.checkout_notice_pricing)
+        }
         val isZeroCostOrder = pricing.total <= 0.01
         val paymentLine = state.selectedPaymentMethod
             .takeIf { !isZeroCostOrder && it.isNotBlank() }
             ?.let { AppTextResolver.string(R.string.cart_payment_method_line, it) }
             .orEmpty()
         val countryCode = ShippingService.resolveCountryCode(state.shippingCountry)
-            .getOrElse { error -> return failAndReportSubmission(error) }
+            .getOrElse { error -> return failAndReportSubmission(error, R.string.checkout_notice_address) }
         val submission = buildOrderSubmission(
             state = state,
             shippingAddress = shippingAddress,
@@ -376,12 +378,13 @@ class CartViewModel : ViewModel() {
                 check(AppCartStore.isCurrent(lease) && AppSessionStore.sessionGeneration.value == expectedSessionGeneration)
                 orderService.acknowledgeDirectOrder(expectedAccountID, result.getOrThrow()).getOrThrow()
             } catch (error: Exception) {
-                return failAndReportSubmission(error, "Bestellung ist angelegt, aber die lokale Sicherung ist noch offen. Bitte Bestellungen prüfen; nicht erneut bestellen.")
+                return failAndReportSubmission(error, R.string.checkout_notice_order_saved_local)
             }
         }
         refreshDirectOrderRecovery()
         finalizeCheckoutState(
             result = result,
+            failureMessage = R.string.checkout_notice_order_unknown,
             successMessage = if (isZeroCostOrder) {
                 AppTextResolver.string(R.string.cart_success_order_confirmed)
             } else {
@@ -406,12 +409,14 @@ class CartViewModel : ViewModel() {
         }
         _uiState.update { it.copy(isSubmitting = true, errorMessage = null, successMessage = null) }
         val shippingAddress = composeShippingAddress(state)
-        val pricing = pricingSummary(state).getOrElse { error -> return failAndReportSubmission(error) }
+        val pricing = pricingSummary(state).getOrElse { error ->
+            return failAndReportSubmission(error, R.string.checkout_notice_pricing)
+        }
         val paymentMethod = state.selectedPaymentMethod.takeIf { it.isNotBlank() }.orEmpty()
         if (paymentMethod !in setOf("Stripe", "Klarna", "PayPal")) {
             return failAndReportSubmission(
                 IllegalArgumentException(AppTextResolver.string(R.string.cart_error_checkout_unavailable_short)),
-                uiMessage = AppTextResolver.string(R.string.cart_error_hosted_checkout_unavailable),
+                uiMessage = R.string.cart_error_hosted_checkout_unavailable,
             )
         }
         val isZeroCostOrder = pricing.total <= 0.01
@@ -421,7 +426,7 @@ class CartViewModel : ViewModel() {
             AppTextResolver.string(R.string.cart_payment_method_line, paymentMethod)
         }
         val countryCode = ShippingService.resolveCountryCode(state.shippingCountry)
-            .getOrElse { error -> return failAndReportSubmission(error) }
+            .getOrElse { error -> return failAndReportSubmission(error, R.string.checkout_notice_address) }
         val submission = buildOrderSubmission(
             state = state,
             shippingAddress = shippingAddress,
@@ -431,7 +436,7 @@ class CartViewModel : ViewModel() {
         )
         val requestId = java.util.UUID.randomUUID().toString()
         val selection = try { state.items.map { com.nash.skyos.data.CheckoutSelection.from(it) } }
-        catch (error: Exception) { return failAndReportSubmission(error) }
+        catch (error: Exception) { return failAndReportSubmission(error, R.string.checkout_notice_start_failed) }
         try {
             check(AppCartStore.isCurrent(lease))
             check(com.nash.skyos.data.CheckoutPendingStore.load(ownerUid) == null) { "Offener Checkout muss zuerst geprüft werden." }
@@ -441,7 +446,7 @@ class CartViewModel : ViewModel() {
             AppCartStore.commitReservedCheckout(lease, selection) {
                 isCurrentCheckoutContext(lease, expectedSessionGeneration)
             }
-        } catch (error: Exception) { return failAndReportSubmission(error) }
+        } catch (error: Exception) { return failAndReportSubmission(error, R.string.checkout_notice_local) }
         val result = hostedMerchCheckoutClient.startCheckout(
             submission = submission,
             paymentMethod = paymentMethod,
@@ -458,11 +463,12 @@ class CartViewModel : ViewModel() {
             try {
                 com.nash.skyos.data.CheckoutPendingStore.save(ownerUid,
                     com.nash.skyos.data.CheckoutPendingRecord(requestId, session.orderId, session.sessionId, selection))
-            } catch (error: Exception) { return failAndReportSubmission(error) }
+            } catch (error: Exception) { return failAndReportSubmission(error, R.string.checkout_notice_start_unknown) }
             _uiState.update { it.copy(checkoutResumeUrl = session.checkoutUrl) }
         }
         finalizeCheckoutState(
             result = result,
+            failureMessage = R.string.checkout_notice_start_unknown,
             successMessage = if (isZeroCostOrder) {
                 AppTextResolver.string(R.string.cart_success_order_confirmed)
             } else {
@@ -575,12 +581,12 @@ class CartViewModel : ViewModel() {
                 check(com.nash.skyos.data.CheckoutPendingStore.load(uid)?.requestId == record.requestId) { "Vorgang hat sich geändert." }
                 _uiState.update { it.copy(hasPendingCheckout = true, checkoutRecoveryBusy = false,
                     checkoutCanRestore = closed, checkoutCanCloseUnknown = false, checkoutResumeUrl = null,
-                    checkoutRecoveryMessage = if (closed) "Anfrage ohne Bestellung serverseitig geschlossen. Du kannst die gesicherte Auswahl ausdrücklich zurückholen oder freigeben."
+                    checkoutRecoveryMessage = if (closed) AppTextResolver.string(R.string.checkout_notice_closed)
                     else "Es existiert bereits eine Bestellung. Bitte den Serverstatus prüfen; die Bestellung wurde nicht storniert.") }
             } catch (error: Exception) {
                 if (error is kotlinx.coroutines.CancellationException) throw error
                 currentCoroutineContext().ensureActive()
-                reportRecoveryFailure(lease, appEpoch, error)
+                reportRecoveryFailure(lease, appEpoch, error, unconfirmed = R.string.checkout_notice_close_unknown)
             } finally {
                 if (isCurrent()) _uiState.update { it.copy(checkoutRecoveryBusy = false) }
             }
@@ -613,11 +619,11 @@ class CartViewModel : ViewModel() {
         check(isCurrentCheckoutContext(lease, appEpoch)) { "Anmeldung hat sich geändert." }
     }
 
-    private fun reportRecoveryFailure(lease: AppCartStore.SessionLease, appEpoch: Long, failure: Exception) {
+    private fun reportRecoveryFailure(lease: AppCartStore.SessionLease, appEpoch: Long, failure: Exception,
+        unconfirmed: Int = R.string.checkout_notice_check_unknown) {
         if (isCurrentCheckoutContext(lease, appEpoch)) _uiState.update { it.copy(checkoutCanRestore = false,
-            checkoutResumeUrl = null, checkoutRecoveryMessage = if (failure is ConfirmedCheckoutPersistenceFailure)
-                "Die Zahlung wurde serverseitig bestätigt. Die lokale Sicherung konnte noch nicht vollständig aktualisiert werden. Bitte Bestellungen ansehen und keine zweite Bestellung starten."
-            else "Vorgang oder lokale Sicherung noch nicht vollständig abgeschlossen. Die gesicherte Auswahl bleibt geschützt. Bitte Bestellungen prüfen und keine zweite Bestellung starten.") }
+            checkoutResumeUrl = null, checkoutRecoveryMessage = AppTextResolver.string(
+                if (failure is ConfirmedCheckoutPersistenceFailure) R.string.checkout_notice_paid_local else unconfirmed)) }
     }
 
     private fun isCurrentCheckoutContext(lease: AppCartStore.SessionLease, appEpoch: Long): Boolean =
@@ -795,18 +801,18 @@ class CartViewModel : ViewModel() {
         return Result.failure(IllegalStateException(failure.throwableMessage))
     }
 
-    private fun <T> failAndReportSubmission(error: Throwable, uiMessage: String? = error.message): Result<T> {
+    private fun <T> failAndReportSubmission(error: Throwable, uiMessage: Int): Result<T> {
         _uiState.update {
             it.copy(
                 isSubmitting = false,
-                errorMessage = uiMessage,
+                errorMessage = AppTextResolver.string(uiMessage),
                 successMessage = null,
             )
         }
         return Result.failure(error)
     }
 
-    private fun <T> finalizeCheckoutState(result: Result<T>, successMessage: String) {
+    private fun <T> finalizeCheckoutState(result: Result<T>, failureMessage: Int, successMessage: String) {
         _uiState.update { state ->
             state.copy(
                 isSubmitting = false,
@@ -816,7 +822,7 @@ class CartViewModel : ViewModel() {
                 } else {
                     state.selectedPaymentMethod
                 },
-                errorMessage = result.exceptionOrNull()?.message,
+                errorMessage = if (result.isFailure) AppTextResolver.string(failureMessage) else null,
                 successMessage = if (result.isSuccess) successMessage else null,
             )
         }

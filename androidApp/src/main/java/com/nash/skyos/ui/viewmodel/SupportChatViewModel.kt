@@ -1,7 +1,10 @@
 package com.nash.skyos.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
+import com.nash.skyos.data.repository.chatFailureMessage
 import androidx.lifecycle.viewModelScope
+import com.nash.skyos.R
+import com.nash.skyos.data.AppTextResolver
 import com.nash.skyos.model.chat.ChatMessage
 import com.nash.skyos.model.chat.SupportChatRepository
 import com.nash.skyos.model.chat.SupportTicket
@@ -40,7 +43,7 @@ class SupportChatViewModel(repository: SupportChatRepository, private val mode: 
         val identity = generation
         work = viewModelScope.launch {
             try { body() } catch (cancel: CancellationException) { throw cancel }
-            catch (error: Exception) { if (identity == generation) mutable.update { it.copy(error = error.localizedMessage ?: "Support momentan nicht erreichbar.") } }
+            catch (error: Exception) { if (identity == generation) mutable.update { it.copy(error = chatFailureMessage(error)) } }
             finally { if (identity == generation) mutable.update { it.copy(busy = false, sending = false) } }
         }
     }
@@ -60,7 +63,7 @@ class SupportChatViewModel(repository: SupportChatRepository, private val mode: 
         try { refreshList() }
         catch (cancel: CancellationException) { throw cancel }
         catch (_: Exception) {
-            mutable.update { it.copy(error = "Anfrage gesendet. Die Übersicht konnte noch nicht aktualisiert werden. Bitte lade die Liste erneut.") }
+            mutable.update { it.copy(error = AppTextResolver.string(R.string.support_experience_request_sent)) }
         }
     }
     fun change(action: String, ticket: SupportTicket, target: String? = null) = operation {

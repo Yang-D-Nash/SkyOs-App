@@ -100,7 +100,7 @@ fun AppNotificationSettingsEntry() {
     val request by AppNotificationCoordinator.state.collectAsStateWithLifecycle()
     TextButton(onClick = AppNotificationCoordinator::open) {
         Icon(Icons.Default.Notifications, null)
-        Text(if (request.incoming) "Neue Benachrichtigungen & Kategorien" else "Benachrichtigungsverlauf & Kategorien")
+        Text(if (request.incoming) stringResource(R.string.notifications_status_entry_new) else stringResource(R.string.notifications_status_entry))
     }
 }
 
@@ -171,7 +171,7 @@ private fun AppNotificationScreen(model: AppNotificationViewModel, initialEvent:
     val reduceMotion = rememberSkydownReduceMotion()
     var filter by rememberSaveable { mutableStateOf("all") }
     var showsCategories by rememberSaveable { mutableStateOf(false) }
-    val filters = listOf("all" to "Alle", "unread" to "Ungelesen", "chats" to "Chats", "orders" to "Bestellungen", "support" to "Support")
+    val filters = listOf("all" to stringResource(R.string.notifications_ui_all), "unread" to stringResource(R.string.notifications_ui_unread), "chats" to stringResource(R.string.notifications_ui_chats), "orders" to stringResource(R.string.home_utility_orders), "support" to stringResource(R.string.support_app_support_request_sheet_support))
     val visibleItems = state.items.filter { filter == "all" || if (filter == "unread") !it.read else it.category == filter }
     val context = LocalContext.current
     var permissionRefresh by remember { mutableIntStateOf(0) }
@@ -200,21 +200,21 @@ private fun AppNotificationScreen(model: AppNotificationViewModel, initialEvent:
             }, dismissButton = { TextButton(onClick = model::cancelPendingTarget) { Text(stringResource(R.string.app_notification_feature_stay_in_overview)) } })
     }
     Scaffold(containerColor = androidx.compose.ui.graphics.Color.Transparent, topBar = { TopAppBar(title = { com.nash.skyos.ui.component.SkydownTopBarTitle(title = stringResource(R.string.settings_notifications_title)) }, colors = skydownTopBarColors(), navigationIcon = {
-        IconButton(onClick = AppNotificationCoordinator::close) { Icon(Icons.Default.Close, "Schließen") }
-    }, actions = { IconButton(onClick = { model.load() }, enabled = !state.busy && !state.hasUnsavedPreferences) { Icon(Icons.Default.Refresh, "Aktualisieren") } }) }) { padding ->
+        IconButton(onClick = AppNotificationCoordinator::close) { Icon(Icons.Default.Close, stringResource(R.string.common_close)) }
+    }, actions = { IconButton(onClick = { model.load() }, enabled = !state.busy && !state.hasUnsavedPreferences) { Icon(Icons.Default.Refresh, stringResource(R.string.common_refresh)) } }) }) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding).skydownAtmosphereBackground(world = SkydownAtmosphereWorld.Connection).skydownSelectionFeedback(filter), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item { NotificationInboxHeader(compact = state.items.isNotEmpty()) }
             item {
                 Text(stringResource(R.string.notifications_inbox_delivery_title), style = MaterialTheme.typography.titleSmall)
                 Text(if (!state.loaded) stringResource(R.string.notifications_inbox_delivery_unknown)
-                    else if (state.enabled) "Versand freigegeben. Die Systemerlaubnis und deine Kategorien gelten zusätzlich."
-                    else "Der neue Versand ist noch nicht freigegeben. Hier gespeicherte Einstellungen aktivieren keinen Serverversand.", style = MaterialTheme.typography.bodySmall)
+                    else if (state.enabled) stringResource(R.string.notifications_status_delivery_on)
+                    else stringResource(R.string.notifications_status_delivery_off), style = MaterialTheme.typography.bodySmall)
                 TextButton(onClick = {
                     if (shouldRequest && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         NotificationPermissionCoordinator.markRequested(context)
                         requestPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                     } else NotificationPermissionCoordinator.openNotificationSettings(context)
-                }) { Text(if (shouldRequest) "Mitteilungen erlauben" else "Mitteilungen in Android verwalten") }
+                }) { Text(stringResource(if (shouldRequest && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) R.string.settings_notifications_allow else R.string.settings_notifications_system_manage)) }
             }
             state.error?.let { message -> item {
                 SkydownPremiumStatePanel(title = stringResource(R.string.feedback_state_error), body = message,
@@ -222,8 +222,9 @@ private fun AppNotificationScreen(model: AppNotificationViewModel, initialEvent:
                 TextButton(onClick = { model.load() }, enabled = !state.busy && !state.hasUnsavedPreferences) { Text(stringResource(R.string.order_action_reload)) }
             } }
             item {
+                val expansionLabel = stringResource(if (showsCategories) R.string.notifications_ui_expanded else R.string.notifications_ui_collapsed)
                 TextButton(onClick = { showsCategories = !showsCategories }, modifier = Modifier.fillMaxWidth()
-                    .semantics { stateDescription = if (showsCategories) "Ausgeklappt" else "Eingeklappt" }) {
+                    .semantics { stateDescription = expansionLabel }) {
                     Text(stringResource(R.string.notifications_inbox_categories))
                     SkydownAnimatedIcon(if (showsCategories) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
                 }
@@ -235,7 +236,7 @@ private fun AppNotificationScreen(model: AppNotificationViewModel, initialEvent:
                                 .toggleable(state.preferences[category] == true, enabled = state.loaded && !state.busy,
                                     role = Role.Switch, onValueChange = { model.change(category, it) }),
                                 horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Text(when (category) { "chats" -> "Chats & Kontaktanfragen"; "orders" -> "Bestellungen & Zahlungen"; else -> "Support-Antworten" }, Modifier.weight(1f))
+                                Text(when (category) { "chats" -> stringResource(R.string.notifications_ui_chats_requests); "orders" -> stringResource(R.string.notifications_ui_orders_payments); else -> stringResource(R.string.notifications_ui_support_replies) }, Modifier.weight(1f))
                                 Switch(checked = state.preferences[category] == true, onCheckedChange = null,
                                     enabled = state.loaded && !state.busy, modifier = Modifier.clearAndSetSemantics {})
                             }
@@ -245,34 +246,34 @@ private fun AppNotificationScreen(model: AppNotificationViewModel, initialEvent:
             }
             item {
                 if (state.hasUnsavedPreferences) {
-                    SkydownPremiumStatePanel(title = "Änderungen noch nicht gespeichert",
-                        body = "Die Schalter zeigen deine Auswahl. Erst Speichern übernimmt sie für dein Konto.", tone = SkydownFeedbackTone.Warning)
-                    BrandActionButton("Einstellungen speichern", onClick = model::save, accent = MaterialTheme.colorScheme.primary,
+                    SkydownPremiumStatePanel(title = stringResource(R.string.notifications_status_unsaved),
+                        body = stringResource(R.string.notifications_status_unsaved_detail), tone = SkydownFeedbackTone.Warning)
+                    BrandActionButton(stringResource(R.string.common_save), onClick = model::save, accent = MaterialTheme.colorScheme.primary,
                         enabled = state.loaded && !state.busy && state.hasUnsavedPreferences, modifier = Modifier.fillMaxWidth())
                     TextButton(onClick = model::discardPreferences, enabled = !state.busy) { Text(stringResource(R.string.project_draft_discard_action)) }
                 } else state.feedback?.let {
                     SkydownPremiumStatePanel(title = it,
-                        body = "Deine Kategorien wurden übernommen. Die Systemerlaubnis und Serverfreigabe gelten weiterhin zusätzlich.", tone = SkydownFeedbackTone.Success)
+                        body = stringResource(R.string.notifications_status_saved_detail), tone = SkydownFeedbackTone.Success)
                 }
                 Text(stringResource(R.string.app_notification_feature_reminders_stay_with_your), style = MaterialTheme.typography.bodySmall)
             }
             item { Text(stringResource(R.string.app_notification_feature_your_notifications), style = MaterialTheme.typography.titleMedium) }
             item {
-                com.nash.skyos.ui.component.SkydownEditorChoiceField(label = "Verlauf filtern", value = filter,
+                com.nash.skyos.ui.component.SkydownEditorChoiceField(label = stringResource(R.string.notifications_ui_filter), value = filter,
                     choices = filters, onChange = { filter = it })
                 Text(stringResource(R.string.app_notification_feature_unread_in_loaded_entries, state.items.count { !it.read }, state.items.size), style = MaterialTheme.typography.labelSmall)
             }
             if (state.busy) item {
-                SkydownPremiumStatePanel(title = if (state.loaded) "Bitte kurz warten" else "Mitteilungen werden geladen",
-                    body = if (state.loaded) "Deine Aktion wird verarbeitet. Bitte nicht mehrfach tippen." else "Deine Einstellungen und der Verlauf werden abgerufen.", loading = true)
+                SkydownPremiumStatePanel(title = if (state.loaded) stringResource(R.string.notifications_status_busy) else stringResource(R.string.notifications_status_loading),
+                    body = if (state.loaded) stringResource(R.string.notifications_status_busy_detail) else stringResource(R.string.notifications_status_loading_detail), loading = true)
             }
             if (state.loaded && !state.busy && state.error == null && state.items.isEmpty()) item {
-                SkydownPremiumStatePanel(title = "Noch keine Mitteilungen",
-                    body = "Neue Chat-, Bestell- und Supporthinweise erscheinen hier, sobald sie vorliegen.", icon = Icons.Default.Notifications)
+                SkydownPremiumStatePanel(title = stringResource(R.string.notifications_status_empty),
+                    body = stringResource(R.string.notifications_status_empty_detail), icon = Icons.Default.Notifications)
             }
             if (state.loaded && !state.busy && state.error == null && state.items.isNotEmpty() && visibleItems.isEmpty()) item {
-                SkydownPremiumStatePanel(title = "Keine passenden Einträge geladen",
-                    body = "Wähle einen anderen Filter oder lade weitere Einträge, sofern eine nächste Seite verfügbar ist.", icon = Icons.Default.Notifications)
+                SkydownPremiumStatePanel(title = stringResource(R.string.notifications_status_no_match),
+                    body = stringResource(R.string.notifications_status_no_match_detail), icon = Icons.Default.Notifications)
             }
             items(visibleItems, key = { it.id }) { item ->
                 NotificationInboxRow(item, enabled = !state.busy, onOpen = { open(item.id) },

@@ -1006,7 +1006,7 @@ class SettingsViewModel : ViewModel() {
                     it.copy(
                         isDeletingAccount = false,
                         accountErrorMessage = result.exceptionOrNull()?.message
-                            ?: "Konto konnte nicht gelöscht werden.",
+                            ?: AppTextResolver.string(R.string.auth_delete_failed),
                     )
                 }
             }

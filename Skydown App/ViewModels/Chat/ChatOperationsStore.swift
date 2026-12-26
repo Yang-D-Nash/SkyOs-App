@@ -31,6 +31,6 @@ final class ChatOperationsStore: ObservableObject {
             snapshot = result
             return true
         } catch is CancellationError { return false }
-        catch { if identity == generation { self.error = error.localizedDescription }; return false }
+        catch { if identity == generation { self.error = ChatFailurePresentation.message(for: error) }; return false }
     }
 }

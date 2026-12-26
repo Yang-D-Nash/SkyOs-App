@@ -459,7 +459,7 @@ final class FirebaseAuthService: AuthServicing {
             throw NSError(
                 domain: "FirebaseAuthService",
                 code: 401,
-                userInfo: [NSLocalizedDescriptionKey: "Kein Benutzer angemeldet."]
+                userInfo: [NSLocalizedDescriptionKey: AppLocalized.text("auth.delete.sign_in", fallback: "Sign in before deleting your account.")]
             )
         }
 
@@ -925,14 +925,14 @@ final class FirebaseAuthService: AuthServicing {
                 default:
                     message = functionsCode == .aborted
                         ? AppLocalized.text("auth.delete.status_unclear", fallback: "The account deletion status is unclear. Check with support before trying again.")
-                        : "Bitte melde dich erneut an, bevor du dein Konto löschst."
+                        : AppLocalized.text("auth.delete.reauth", fallback: "Sign in again before deleting your account.")
                 }
             case .unauthenticated:
-                message = "Bitte melde dich an, bevor du dein Konto löschst."
+                message = AppLocalized.text("auth.delete.sign_in", fallback: "Sign in before deleting your account.")
             case .notFound, .unimplemented:
-                message = "Die serverseitige Kontolöschung ist noch nicht verfügbar."
+                message = AppLocalized.text("auth.delete.unavailable", fallback: "Account deletion is currently unavailable.")
             default:
-                message = nsError.localizedDescription
+                message = AppLocalized.text("auth.delete.failed", fallback: "Account deletion could not be confirmed. Check with support before trying again.")
             }
 
             return NSError(
@@ -947,7 +947,7 @@ final class FirebaseAuthService: AuthServicing {
             return NSError(
                 domain: "FirebaseAuthService",
                 code: nsError.code,
-                userInfo: [NSLocalizedDescriptionKey: "Bitte melde dich erneut an, bevor du dein Konto löschst."]
+                userInfo: [NSLocalizedDescriptionKey: AppLocalized.text("auth.delete.reauth", fallback: "Sign in again before deleting your account.")]
             )
         }
 

@@ -1022,9 +1022,9 @@ struct SettingsView: View {
                         Task {
                             do {
                                 try await authManager.deleteAccount()
-                                showToastMessage("Konto erfolgreich gelöscht", style: .success)
+                                showToastMessage(AppLocalized.text("auth.delete.done", fallback: "Account deleted."), style: .success)
                             } catch {
-                                showToastMessage("Fehler beim Löschen: \(error.localizedDescription)", style: .error)
+                                showToastMessage(error.localizedDescription, style: .error)
                             }
                         }
                     },

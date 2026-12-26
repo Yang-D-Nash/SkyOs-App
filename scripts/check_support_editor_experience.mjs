@@ -36,7 +36,8 @@ const draft = read(android + 'component/SupportRequestComposerDialog.kt');
 const swiftDraft = read(swift + 'SupportRequestDraftForm.swift');
 for (const code of [draft, swiftDraft]) {
   assert(code.includes('completionHint') && code.includes('titleIssue') && code.includes('detailsIssue') &&
-    code.includes('Worum geht es? (Pflichtfeld)') && code.includes('Dein Anliegen (Pflichtfeld)') &&
+    /"support\.experience\.subject"|R\.string\.support_experience_subject\b/.test(code) &&
+    /"support\.experience\.details"|R\.string\.support_experience_details\b/.test(code) &&
     /support_request_draft_form\.when_you_close_your|R\.string\.support_request_composer_dialog_when_you_close_your/.test(code),
   'Support explains missing/oversized inputs and scopes draft retention honestly');
 }

@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
 
 /** Caller owns expansion so hero destinations can reveal the corresponding section. */
@@ -63,6 +64,7 @@ fun VideoDisclosureSection(title: String, expanded: Boolean, onToggle: () -> Uni
 @Composable
 fun VideoSlateLinkRow(title: String, onClick: () -> Unit, drawsTopHairline: Boolean = true) {
     val hairline = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f)
+    val locale = LocalConfiguration.current.locales[0]
     val interaction = remember { MutableInteractionSource() }
     Row(Modifier.fillMaxWidth().heightIn(min = 52.dp)
         .drawBehind {
@@ -72,8 +74,8 @@ fun VideoSlateLinkRow(title: String, onClick: () -> Unit, drawsTopHairline: Bool
         .skydownPressable(interactionSource = interaction, pressedScale = 0.99f)
         .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically) {
-        Text(title.uppercase(), modifier = Modifier.weight(1f), style = com.nash.skyos.ui.theme.SkydownHeroEyebrowTextStyle,
-            letterSpacing = 2.4.sp, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+        Text(title.uppercase(locale), modifier = Modifier.weight(1f), style = com.nash.skyos.ui.theme.SkydownHeroEyebrowTextStyle,
+            letterSpacing = 2.4.sp, color = MaterialTheme.colorScheme.onSurface)
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
     }
 }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_notifications_system_allowed">Androidで許可済み</string>
+    <string name="settings_notifications_system_disabled">Androidで無効</string>
+    <string name="settings_notifications_system_detail">通知の許可、通知音、プレビューはAndroidの設定で管理できます。通知カテゴリごとに個別の設定がある場合があります。</string>
+    <string name="settings_notifications_system_manage">Androidで管理</string>
+</resources>

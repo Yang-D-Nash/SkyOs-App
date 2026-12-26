@@ -38,41 +38,11 @@ final class FirebaseDirectChatService: DirectChatServing {
             result = try await functions.httpsCallable("directChat").call(payload)
         } catch {
             guard Auth.auth().currentUser?.uid == uid, accountEpoch.accepts(uid: uid, epoch: epoch), !Task.isCancelled else { throw CancellationError() }
-            throw presentationError(error, action: action)
+            throw error
         }
         guard Auth.auth().currentUser?.uid == uid, accountEpoch.accepts(uid: uid, epoch: epoch), !Task.isCancelled else { throw CancellationError() }
         guard let data = result.data as? [String: Any] else { throw URLError(.cannotParseResponse) }
         return data
-    }
-
-    /// A missing callable is not a missing conversation. Preserve that distinction.
-    private func presentationError(_ error: Error, action: String) -> Error {
-        let value = error as NSError
-        guard value.domain == FunctionsErrorDomain,
-              let code = FunctionsErrorCode(rawValue: value.code) else { return error }
-        let message: String
-        switch code {
-        case .notFound where action == "request":
-            message = "Dieser Chatname wurde nicht gefunden. Bitte prüfe die Schreibweise mit deinem Kontakt."
-        case .notFound, .unimplemented:
-            message = "Der Chatdienst ist noch nicht erreichbar. Bitte versuche es nach der Bereitstellung erneut."
-        case .unavailable:
-            message = "Chats sind momentan nicht verfügbar. Bitte versuche es später erneut."
-        case .unauthenticated where Auth.auth().currentUser != nil:
-            // Angemeldet und trotzdem abgewiesen: Die App-Bestätigung (App Check) fehlt, nicht die Anmeldung.
-            message = "Die App konnte beim Chatdienst nicht bestätigt werden. Bitte versuche es gleich erneut. Hilft das nicht, aktualisiere die App."
-        case .unauthenticated:
-            message = "Bitte melde dich erneut an, um deine Chats zu öffnen."
-        case .permissionDenied:
-            message = "Diese Chataktion ist für dein Konto momentan nicht erlaubt."
-        case .resourceExhausted:
-            message = "Das Chatlimit wurde erreicht. Bitte versuche es später erneut."
-        case .deadlineExceeded:
-            message = "Der Chatdienst antwortet gerade nicht. Bitte versuche es erneut."
-        default:
-            return error
-        }
-        return ChatServicePresentationError(message: message)
     }
 
     private func profile(_ data: [String: Any]) throws -> DirectChatProfile {
@@ -140,9 +110,4 @@ final class FirebaseDirectChatService: DirectChatServing {
         if let reason { payload["reason"] = reason }
         _ = try await call(action, payload)
     }
-}
-
-private struct ChatServicePresentationError: LocalizedError {
-    let message: String
-    var errorDescription: String? { message }
 }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_notifications_system_allowed">Permitidas no Android</string>
+    <string name="settings_notifications_system_disabled">Não ativadas no Android</string>
+    <string name="settings_notifications_system_detail">Gerencie a permissão, os sons e as prévias nas configurações do Android. Cada categoria de notificações pode ter configurações próprias.</string>
+    <string name="settings_notifications_system_manage">Gerenciar no Android</string>
+</resources>

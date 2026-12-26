@@ -5,7 +5,9 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.firestore.ListenerRegistration
+import com.nash.skyos.R
 import com.nash.skyos.data.AppContainer
+import com.nash.skyos.data.AppTextResolver
 import com.nash.skyos.ui.model.ProfileGalleryItem
 import com.nash.skyos.ui.model.ProfileMediaType
 import com.skydown.shared.model.ProfileUpdateInput
@@ -131,7 +133,7 @@ class ProfileViewModel : ViewModel() {
             val current = _uiState.value
             val trimmedUsername = current.username.trim()
             if (trimmedUsername.isEmpty()) {
-                postError("Bitte gib einen Benutzernamen ein.")
+                postError(AppTextResolver.string(R.string.auth_validation_username_required))
                 return@launch
             }
 

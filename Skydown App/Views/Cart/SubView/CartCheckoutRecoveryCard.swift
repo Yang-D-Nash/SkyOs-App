@@ -1,5 +1,4 @@
 import SwiftUI
-
 struct CartCheckoutRecoveryCard: View {
     let colorScheme: ColorScheme
     @ObservedObject var store: CheckoutResumeStore
@@ -11,7 +10,6 @@ struct CartCheckoutRecoveryCard: View {
     @State private var localError: String?
     private var busy: Bool { store.checking || store.starting }
     private func text(_ key: String, _ fallback: String) -> String { AppLocalized.text(key, fallback: fallback) }
-
     var body: some View {
         let context = store.actionContext
         VStack(alignment: .leading, spacing: SkydownLayout.stackSpacingComfortable) {
@@ -37,7 +35,12 @@ struct CartCheckoutRecoveryCard: View {
             if let url = store.resumeURL, !store.storageBlocked {
                 SkydownBrandActionButton(title: text("cart.resume.open", "Bestehenden Checkout öffnen"), systemImage: "arrow.up.forward.square",
                     accent: AppColors.accent(for: colorScheme), colorScheme: colorScheme, role: .muted, isEnabled: !busy) {
-                    guard store.actionContext == context, store.resumeURL == url else { return }; openURL(url)
+                    guard store.actionContext == context, store.resumeURL == url else { return }
+                    localError = nil
+                    openURL(url) { accepted in
+                        guard !accepted, store.actionContext == context, store.resumeURL == url else { return }
+                        localError = text("cart.browser.open_failed", "Could not open checkout link.")
+                    }
                 }.accessibilityIdentifier("cart.checkout.resume")
             }
             SkydownBrandActionButton(title: text("cart.resume.orders", "Bestellungen ansehen"), systemImage: "shippingbox",
@@ -71,8 +74,6 @@ struct CartCheckoutRecoveryCard: View {
                 }
             }.disabled(busy)
             Button(text("common.cancel", "Abbrechen"), role: .cancel) {}
-        } message: {
-            Text(text(closing ? "cart.resume.close.body" : "cart.resume.discard.body", "Bestehende Bestellungen und Zahlungen werden nicht storniert."))
-        }
+        } message: { Text(text(closing ? "cart.resume.close.body" : "cart.resume.discard.body", "Bestehende Bestellungen und Zahlungen werden nicht storniert.")) }
     }
 }

@@ -145,16 +145,17 @@ fun ArtistMusicVideoCatalog(
     val tracksContent: @Composable () -> Unit = {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (tracksLoading) {
-                SkydownPremiumStatePanel(title = if (artistContext) stringResource(R.string.artist_workspace_loading_title) else "Songs werden geladen",
-                    body = if (artistContext) stringResource(R.string.artist_workspace_loading_body) else "Die Songauswahl wird abgerufen. Es startet keine Wiedergabe.", loading = true)
+                SkydownPremiumStatePanel(title = stringResource(R.string.artist_workspace_loading_title),
+                    body = stringResource(R.string.artist_workspace_loading_body), loading = true)
             } else if (tracksError != null) {
-                SkydownPremiumStatePanel(title = if (artistContext) stringResource(R.string.artist_workspace_error_title) else "Songs konnten nicht geladen werden",
-                    body = if (artistContext) stringResource(R.string.artist_workspace_error_body) else tracksError + "\n\nDu kannst weiterhin die verknüpften Videos prüfen.",
+                SkydownPremiumStatePanel(title = stringResource(R.string.artist_workspace_error_title),
+                    body = stringResource(if (artistContext) R.string.artist_workspace_error_body else R.string.music_ui_catalog_error),
                     actionLabel = if (onRetryTracks != null) stringResource(R.string.media_catalog_retry) else null,
                     onAction = onRetryTracks,
                     tone = SkydownFeedbackTone.Error)
             } else if (tracks.isNotEmpty()) {
                 Text(stringResource(R.string.media_catalog_tracks), style = MaterialTheme.typography.titleMedium)
+                if (!artistContext) Text(stringResource(R.string.music_ui_preview_hint), style = MaterialTheme.typography.bodySmall)
                 tracks.take(if (artistContext) workspace.visibleTrackCount(tracks.size) else trackLimit).forEach { track ->
                     key(catalogContextID, track.trackId) {
                     val entry: @Composable () -> Unit = {
@@ -190,9 +191,8 @@ fun ArtistMusicVideoCatalog(
                     Text(stringResource(if (artistContext) R.string.artist_workspace_fewer else R.string.music_tracks_less))
                 }
             } else {
-                SkydownPremiumStatePanel(title = if (artistContext) stringResource(R.string.artist_workspace_empty_title) else "Keine Songs sichtbar",
-                    body = if (artistContext) stringResource(R.string.artist_workspace_empty_body)
-                        else "Für diese Auswahl werden gerade keine Songs angezeigt. Artist-Seite und Spotify bleiben verfügbar.")
+                SkydownPremiumStatePanel(title = stringResource(if (artistContext) R.string.artist_workspace_empty_title else R.string.music_ui_empty_title),
+                    body = stringResource(if (artistContext) R.string.artist_workspace_empty_body else R.string.music_ui_empty_body))
             }
         }
     }

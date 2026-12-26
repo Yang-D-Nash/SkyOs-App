@@ -36,8 +36,8 @@ struct SettingsNotificationCard: View {
             Text(AppLocalized.text("settings.settings_notification_card.system_permission_alone_doesn", fallback: "Die Systemerlaubnis allein bestätigt keinen Pushversand. Deine Kategorien und die Serverfreigabe gelten zusätzlich."))
                 .font(.inter(.caption)).foregroundStyle(AppColors.secondaryText(for: colorScheme))
             if requestFailed {
-                SkydownStatePanel(title: "Anfrage nicht bestätigt",
-                    message: "Prüfe den Berechtigungsstatus und die Systemeinstellungen, bevor du es erneut versuchst.",
+                SkydownStatePanel(title: AppLocalized.text("notifications.status.permission_error", fallback: "Permission request not confirmed"),
+                    message: AppLocalized.text("notifications.status.permission_error_detail", fallback: "Check system notification settings before trying again."),
                     colorScheme: colorScheme, tone: .error)
             }
             if state != .checking && !isBusy {

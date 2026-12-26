@@ -41,9 +41,9 @@ struct ProfileFeedbackCard: View {
     let colorScheme: ColorScheme
     let onDismiss: () -> Void
     var body: some View {
-        SkydownStatePanel(title: failed ? "Änderung nicht bestätigt" : "Änderung bestätigt",
+        SkydownStatePanel(title: failed ? AppLocalized.text("profile.feedback.failed", fallback: "Change not confirmed") : AppLocalized.text("profile.feedback.confirmed", fallback: "Change confirmed"),
             message: message, colorScheme: colorScheme,
-            actionTitle: "Ausblenden", action: onDismiss, tone: failed ? .error : .success)
+            actionTitle: AppLocalized.text("profile.feedback.dismiss", fallback: "Dismiss"), action: onDismiss, tone: failed ? .error : .success)
     }
 }
 

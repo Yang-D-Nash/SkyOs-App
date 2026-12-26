@@ -15,47 +15,47 @@ struct SupportRequestDraftForm: View {
         ChatDraftEligibility.support(title: title, details: details, busy: busy)
     }
     private var titleIssue: String? {
-        title.utf16.count > 120 ? "Kürze den Betreff auf höchstens 120 Zeichen." : nil
+        title.utf16.count > 120 ? AppLocalized.text("support.experience.subject_limit", fallback: "Shorten the subject to 120 characters or fewer.") : nil
     }
     private var detailsIssue: String? {
-        details.utf16.count > 2000 ? "Kürze dein Anliegen auf höchstens 2000 Zeichen." : nil
+        details.utf16.count > 2000 ? AppLocalized.text("support.experience.details_limit", fallback: "Shorten your message to 2,000 characters or fewer.") : nil
     }
     private var completionHint: String {
         if title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            return "Ergänze einen kurzen Betreff, damit wir deine Anfrage zuordnen können."
+            return AppLocalized.text("support.experience.subject_required", fallback: "Enter a short subject.")
         }
         if let titleIssue { return titleIssue }
         if details.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            return "Beschreibe dein Anliegen, damit wir dir helfen können."
+            return AppLocalized.text("support.experience.details_required", fallback: "Describe your issue so we can help.")
         }
-        return detailsIssue ?? "Prüfe deine Angaben. Erst Anfrage senden übermittelt sie."
+        return detailsIssue ?? AppLocalized.text("support.experience.review", fallback: "Review your details. They are only sent when you choose “Send request”.")
     }
     var body: some View {
         NavigationStack {
             Form {
                 SkydownWorldSectionHeader(colorScheme: scheme, section: AppLocalized.text("support.app_support_request_sheet.support", fallback: "Support"), title: AppLocalized.text("chat.support_request_draft_form.request_support", fallback: "Support anfragen"),
-                    message: "Beschreibe kurz, wobei du Hilfe brauchst. Bitte keine Passwörter oder Zahlungsdaten senden.",
+                    message: AppLocalized.text("support.experience.intro", fallback: "Briefly describe what you need help with. Do not send passwords or payment details."),
                     world: .connection, role: .workspace) { EmptyView() }
                     .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
                 Section(AppLocalized.text("chat.support_request_draft_form.your_request", fallback: "Dein Anliegen")) {
-                    SkydownTextInput(title: "Worum geht es? (Pflichtfeld)", text: $title, colorScheme: scheme, placeholder: "Kurzer Betreff", errorMessage: titleIssue, showsKeyboardDone: false)
+                    SkydownTextInput(title: AppLocalized.text("support.experience.subject", fallback: "Subject (required)"), text: $title, colorScheme: scheme, placeholder: AppLocalized.text("support.experience.subject_placeholder", fallback: "Short subject"), errorMessage: titleIssue, showsKeyboardDone: false)
                     Text("\(title.utf16.count) / 120").font(.inter(.caption)).foregroundStyle(title.utf16.count > 120 ? AppColors.error(for: scheme) : AppColors.secondaryText(for: scheme))
-                    SkydownTextInput(title: "Dein Anliegen (Pflichtfeld)", text: $details, colorScheme: scheme, placeholder: "Was ist passiert?", errorMessage: detailsIssue, axis: .vertical, visibleLines: 4...10, showsKeyboardDone: false)
+                    SkydownTextInput(title: AppLocalized.text("support.experience.details", fallback: "Your issue (required)"), text: $details, colorScheme: scheme, placeholder: AppLocalized.text("support.experience.details_placeholder", fallback: "What happened?"), errorMessage: detailsIssue, axis: .vertical, visibleLines: 4...10, showsKeyboardDone: false)
                     Text("\(details.utf16.count) / 2000").font(.inter(.caption)).foregroundStyle(details.utf16.count > 2000 ? AppColors.error(for: scheme) : AppColors.secondaryText(for: scheme))
                     Toggle(AppLocalized.text("chat.support_request_draft_form.request_live_support", fallback: "Live-Unterstützung anfragen"), isOn: $wantsLive)
                     Text(AppLocalized.text("chat.support_request_draft_form.the_request_is_waiting", fallback: "Die Anfrage wartet auf Übernahme. Eine sofortige Antwort ist nicht garantiert.")).font(.inter(.caption)).foregroundStyle(.secondary)
                 }
                 if busy || error != nil {
                     SupportOperationFeedback(busy: busy, error: error, colorScheme: scheme,
-                        busyTitle: "Anfrage wird verarbeitet", busyMessage: "Bitte nicht mehrfach senden. Noch ist kein Eingang bestätigt.",
-                        failureTitle: "Anfrage nicht bestätigt",
-                        recoveryMessage: "Deine Eingaben bleiben erhalten. Prüfe zuerst die Übersicht, bevor du erneut sendest.")
+                        busyTitle: AppLocalized.text("support.experience.processing", fallback: "Processing request"), busyMessage: AppLocalized.text("support.experience.wait", fallback: "Do not resend the request. Receipt has not been confirmed yet."),
+                        failureTitle: AppLocalized.text("support.experience.unconfirmed", fallback: "Request not confirmed"),
+                        recoveryMessage: AppLocalized.text("support.experience.recovery", fallback: "Your draft is kept. Refresh the request list before sending again."))
                 }
                 if !busy {
                     Text(completionHint).font(.inter(.footnote)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                SkydownBrandActionButton(title: "Anfrage senden", systemImage: "arrow.up", accent: AppColors.accent(for: scheme),
+                SkydownBrandActionButton(title: AppLocalized.text("support.experience.send", fallback: "Send request"), systemImage: "arrow.up", accent: AppColors.accent(for: scheme),
                     colorScheme: scheme, isEnabled: valid, isLoading: busy) {
                     UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                     onSend()

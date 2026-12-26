@@ -220,8 +220,8 @@ fun ProfileScreen(
                 verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingRelaxed),
             ) {
                 profileFeedback?.let { message ->
-                    SkydownPremiumStatePanel(title = if (profileFeedbackFailed) "Änderung nicht bestätigt" else "Änderung bestätigt",
-                        body = message, actionLabel = "Ausblenden", onAction = { profileFeedback = null },
+                    SkydownPremiumStatePanel(title = if (profileFeedbackFailed) stringResource(R.string.profile_feedback_failed) else stringResource(R.string.profile_feedback_confirmed),
+                        body = message, actionLabel = stringResource(R.string.profile_feedback_dismiss), onAction = { profileFeedback = null },
                         tone = if (profileFeedbackFailed) SkydownFeedbackTone.Error else SkydownFeedbackTone.Success)
                 }
                 ProfileHeroCard(
@@ -851,7 +851,7 @@ private fun GalleryTile(
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
-                loading = { Icon(Icons.Default.PermMedia, contentDescription = "Vorschau wird geladen", modifier = Modifier.size(32.dp)) },
+                loading = { Icon(Icons.Default.PermMedia, contentDescription = stringResource(R.string.profile_a11y_preview_loading), modifier = Modifier.size(32.dp)) },
                 error = {
                     Column(Modifier.fillMaxSize().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center) {

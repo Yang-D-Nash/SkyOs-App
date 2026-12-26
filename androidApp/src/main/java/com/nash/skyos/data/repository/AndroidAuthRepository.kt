@@ -642,7 +642,7 @@ private fun Throwable.toReadableAuthError(): Throwable {
             "ERROR_ACCOUNT_EXISTS_WITH_DIFFERENT_CREDENTIAL" -> "Diese E-Mail ist bereits mit einer anderen Anmeldemethode verknuepft."
             "ERROR_CREDENTIAL_ALREADY_IN_USE" -> "Das Google-Konto wird bereits von einem anderen Benutzer verwendet."
             "ERROR_WEAK_PASSWORD" -> "Das Passwort ist zu schwach."
-            "ERROR_REQUIRES_RECENT_LOGIN" -> "Bitte melde dich erneut an, bevor du dein Konto loeschst."
+            "ERROR_REQUIRES_RECENT_LOGIN" -> AppTextResolver.string(R.string.auth_delete_reauth)
             else -> null
         }
     }
@@ -659,14 +659,14 @@ private fun Throwable.toReadableAuthError(): Throwable {
                     else -> if (error.code == FirebaseFunctionsException.Code.ABORTED) {
                         AppTextResolver.string(R.string.auth_delete_status_unclear)
                     } else {
-                        "Bitte melde dich erneut an, bevor du dein Konto löschst."
+                        AppTextResolver.string(R.string.auth_delete_reauth)
                     }
                 }
             FirebaseFunctionsException.Code.UNAUTHENTICATED ->
-                "Bitte melde dich an, bevor du dein Konto löschst."
+                AppTextResolver.string(R.string.auth_delete_sign_in)
             FirebaseFunctionsException.Code.NOT_FOUND,
             FirebaseFunctionsException.Code.UNIMPLEMENTED ->
-                "Die serverseitige Kontolöschung ist noch nicht verfügbar."
+                AppTextResolver.string(R.string.auth_delete_unavailable)
             else -> error.message
         }
     }

@@ -14,6 +14,7 @@ import com.nash.skyos.data.AgentPendingQueueStore
 import com.nash.skyos.data.AgentResultEntry
 import com.nash.skyos.data.AgentSocialSetupInput
 import com.nash.skyos.data.AiConversationHistorySource
+import com.nash.skyos.data.AiCallableErrorMessage
 import com.nash.skyos.data.AiConversationHistoryResultEntry
 import com.nash.skyos.data.AiConversationHistorySaveResult
 import com.nash.skyos.data.AiConversationHistoryStore
@@ -1731,32 +1732,10 @@ class AgentViewModel : ViewModel() {
         return s
     }
 
-    private fun userFacingErrorMessage(error: Throwable): String = when (error) {
-        is FirebaseFunctionsException -> when (error.code) {
-            FirebaseFunctionsException.Code.NOT_FOUND,
-            FirebaseFunctionsException.Code.UNIMPLEMENTED,
-            -> "Der Agent braucht aktuell den kostenpflichtigen Server-Tarif. Der Text-Bot funktioniert auch im kostenlosen Modus."
-            FirebaseFunctionsException.Code.UNAVAILABLE -> "Der Skydown Agent ist gerade kurz nicht erreichbar."
-            FirebaseFunctionsException.Code.DEADLINE_EXCEEDED -> "Die Agent-Antwort dauert gerade länger als gewohnt."
-            FirebaseFunctionsException.Code.RESOURCE_EXHAUSTED -> {
-                val server = error.message?.trim().orEmpty()
-                if (server.isNotEmpty()) server
-                else AppTextResolver.string(R.string.ai_level_limit_reached)
-            }
-            FirebaseFunctionsException.Code.INVALID_ARGUMENT -> "Die Anfrage konnte so nicht verarbeitet werden."
-            FirebaseFunctionsException.Code.FAILED_PRECONDITION ->
-                if (error.localizedMessage?.contains("App Check", ignoreCase = true) == true) {
-                    "Der Sicherheitscheck läuft noch. Bitte kurz erneut versuchen."
-                } else {
-                    "Der Agent braucht aktuell den kostenpflichtigen Server-Tarif. Der Text-Bot funktioniert auch im kostenlosen Modus."
-                }
-            FirebaseFunctionsException.Code.PERMISSION_DENIED ->
-                AppTextResolver.string(R.string.ai_level_unavailable)
-            FirebaseFunctionsException.Code.UNAUTHENTICATED -> "Bitte melde dich erneut an und versuch es noch einmal."
-            else -> "Der Skydown Agent ist gerade kurz pausiert."
-        }
-        else -> error.message?.takeIf { it.isNotBlank() }
-            ?: "Der Skydown Agent ist gerade kurz pausiert."
+    private fun userFacingErrorMessage(error: Throwable): String {
+        val resource = (error as? FirebaseFunctionsException)?.code?.name
+            ?.let(AiCallableErrorMessage::resourceFor) ?: R.string.ai_server_internal
+        return AppTextResolver.string(resource)
     }
 
     private fun isAgentRequestAllowed(): Boolean {

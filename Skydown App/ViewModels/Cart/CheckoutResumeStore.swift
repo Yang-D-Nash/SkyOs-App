@@ -131,9 +131,8 @@ final class CheckoutResumeStore: ObservableObject {
                     offerClosedSelection()
                     return
                 case .notFound:
-                    message = record?.requestProtocolVersion == 2
-                        ? "Noch keine Bestellung zugeordnet. Schließe die ungeklärte Anfrage zuerst sicher ab, bevor du neu beginnst."
-                        : "Die frühere Anfrage ist nicht eindeutig zugeordnet. Bitte Bestellungen oder Support prüfen."
+                    message = AppLocalized.text("checkout.notice.no_order",
+                        fallback: "No order is linked yet. Check your orders or contact support before trying again.")
                     return // Absence is not a terminal state. Explicit closure serializes against a late start.
                 case .orderExists: throw CheckoutResumeFailure.unverified
                 }
@@ -145,27 +144,27 @@ final class CheckoutResumeStore: ObservableObject {
             case .paid:
                 do {
                     try finish()
-                    message = "Die Zahlung wurde serverseitig bestätigt. Deine Bestellung findest du unter Bestellungen."
+                    message = AppLocalized.text("checkout.notice.paid", fallback: "The server confirmed your payment. See your orders for details.")
                 } catch {
                     guard generation == identity else { return }
                     blockStorage(error)
                     canRestore = false; resumeURL = nil
-                    message = "Die Zahlung wurde serverseitig bestätigt, aber die Gerätesicherung konnte noch nicht aktualisiert werden. Bitte Bestellungen ansehen und keine zweite Bestellung starten."
+                    message = AppLocalized.text("checkout.notice.paid_local", fallback: "Payment was confirmed, but the device backup could not be updated. Check your orders; do not order again.")
                 }
             case .terminalUnpaid:
                 resumeURL = nil
                 canRestore = true
-                message = "Der Server meldet den Checkout als abgelaufen oder fehlgeschlagen. Du kannst deine Auswahl zurückholen."
+                message = AppLocalized.text("checkout.notice.expired", fallback: "The server reports that checkout expired or failed. Review your saved selection before ordering again.")
             case .unresolved:
                 canRestore = false
                 resumeURL = record?.validatedCheckoutURL
-                message = "Die Zahlung ist noch offen oder wird geprüft. Bitte keine zweite Bestellung aufgeben."
+                message = AppLocalized.text("checkout.notice.pending", fallback: "Payment is still pending or under review. Do not place another order.")
             }
         } catch {
             guard generation == identity, !Task.isCancelled else { return }
             canRestore = false
             resumeURL = nil
-            message = "Der Zahlungsstatus konnte nicht bestätigt werden. Deine Auswahl bleibt gesichert. Bitte erneut prüfen."
+            message = AppLocalized.text("checkout.notice.check_unknown", fallback: "Payment status could not be verified. Your selection is saved. Check your orders before starting again.")
         }
     }
 
@@ -188,14 +187,14 @@ final class CheckoutResumeStore: ObservableObject {
         } catch {
             guard generation == identity, !Task.isCancelled else { return }
             canRestore = false
-            message = "Der Anfrageabschluss ist nicht bestätigt. Bitte erneut prüfen. Deine Auswahl bleibt gesichert."
+            message = AppLocalized.text("checkout.notice.close_unknown", fallback: "Closure could not be confirmed. Your selection is saved. Check again before starting another order.")
         }
     }
 
     private func offerClosedSelection() {
         resumeURL = nil
         canRestore = true
-        message = "Der Server hat diese Anfrage ohne Bestellung geschlossen. Du kannst deine Auswahl zurückholen und erneut prüfen."
+        message = AppLocalized.text("checkout.notice.closed", fallback: "The server closed this request without creating an order. You can recover your saved selection.")
     }
 
     func restored(alongside cart: [CartItem]) throws -> [CartItem] {
@@ -229,7 +228,7 @@ final class CheckoutResumeStore: ObservableObject {
 
     private func blockStorage(_ error: Error) {
         storageBlocked = true
-        message = "Die sichere Gerätespeicherung benötigt eine Prüfung. Bitte keine neue Bestellung starten und den Support kontaktieren."
+        message = AppLocalized.text("checkout.notice.local", fallback: "Secure device storage could not be updated. Check your orders before starting again.")
     }
 
     private func removeDeletedAccount(_ deletedUID: String) {

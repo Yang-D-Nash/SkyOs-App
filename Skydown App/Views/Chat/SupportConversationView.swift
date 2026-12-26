@@ -34,27 +34,27 @@ struct SupportConversationView: View {
                 Button(AppLocalized.text("home.dailyops.refresh", fallback: "Aktualisieren")) { Task { await store.load() } }.disabled(store.busy)
                 if store.busy || store.error != nil {
                     SupportOperationFeedback(busy: store.busy, error: store.error, colorScheme: scheme,
-                        busyTitle: sending ? "Nachricht wird verarbeitet" : "Verlauf wird geladen",
-                        busyMessage: "Bitte warte auf die Rückmeldung. Eine sofortige Supportantwort ist nicht zugesagt.",
-                        recoveryMessage: "Prüfe zuerst den Verlauf. Wenn die Nachricht bereits als gesendet bestätigt wurde, sende sie nicht erneut. Bei unklarer Bestätigung erst aktualisieren.")
+                        busyTitle: sending ? AppLocalized.text("support.states.sending", fallback: "Sending message") : AppLocalized.text("support.states.loading_thread", fallback: "Loading conversation"),
+                        busyMessage: AppLocalized.text("support.states.wait_thread", fallback: "Please wait. An immediate reply is not guaranteed."),
+                        recoveryMessage: AppLocalized.text("support.states.refresh_thread", fallback: "Refresh the conversation before retrying. Do not resend a confirmed message."))
                 }
                 Link(AppLocalized.text("chat.support_conversation.alternatively_by_email", fallback: "Alternativ per E-Mail"), destination: URL(string: "mailto:skydownent@gmail.com")!)
             }
             if !store.busy && store.error == nil && store.messages.isEmpty && store.status == "in_progress" {
-                SkydownStatePanel(title: "Noch keine Nachrichten sichtbar", message: "Die Anfrage ist übernommen. Eine laufende Live-Verbindung oder ständige Besetzung ist damit nicht bestätigt.", colorScheme: scheme, systemImage: "bubble.left.and.bubble.right")
+                SkydownStatePanel(title: AppLocalized.text("support.states.empty_thread", fallback: "No messages yet"), message: AppLocalized.text("support.states.accepted", fallback: "Support has taken the request. This does not mean an agent is online."), colorScheme: scheme, systemImage: "bubble.left.and.bubble.right")
             }
             if store.cursor != nil {
                 Button(AppLocalized.text("ai.history.older_messages", fallback: "Ältere Nachrichten laden")) { Task { await store.load(older: true) } }.disabled(store.busy)
             }
             ForEach(store.messages) { message in
-                DirectChatMessageBubble(message: message, peerName: "Gesprächspartner", startsDay: false)
+                DirectChatMessageBubble(message: message, peerName: AppLocalized.text("support.states.peer", fallback: "Support"), startsDay: false)
                     .listRowBackground(Color.clear).listRowSeparator(.hidden)
             }
         }
         .scrollContentBackground(.hidden)
         .background(SkydownScreenBackground(colorScheme: scheme, world: world))
         .skydownNavigationChrome(colorScheme: scheme)
-        .navigationTitle(AppLocalized.text("chat.support_conversation.support_conversation", fallback: "Supportunterhaltung"))
+        .navigationTitle(AppLocalized.text("support.experience.conversation", fallback: "Support conversation"))
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .interactiveDismissDisabled(sending || !draft.isEmpty)

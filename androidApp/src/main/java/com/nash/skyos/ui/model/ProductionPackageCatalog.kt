@@ -1,8 +1,6 @@
 package com.nash.skyos.ui.model
 
 import org.json.JSONObject
-import java.text.NumberFormat
-import java.util.Locale
 
 internal data class ProductionPackage(
     val id: String,
@@ -14,10 +12,7 @@ internal data class ProductionPackage(
     val lieferung: String,
     val korrekturen: String,
     val hinweis: String,
-) {
-    val amount: String get() = preis?.let { NumberFormat.getIntegerInstance(Locale.GERMANY).format(it) + " €" }
-        ?: "Preis auf Anfrage"
-}
+)
 
 internal data class ProductionPackageGroup(val route: String, val name: String, val packages: List<ProductionPackage>)
 
@@ -28,11 +23,9 @@ private val inquiryLimits = mapOf(
 private val positiveCount = Regex("[1-9][0-9]*")
 
 internal fun packageInquiryFieldError(key: String, value: String): String? = when {
-    value.isEmpty() -> "Bitte ausfüllen."
-    value.length > (inquiryLimits[key] ?: 0) || '\u0000' in value ->
-        "Bitte kürzer eingeben und Sondersteuerzeichen entfernen."
-    key in setOf("rawMinutes", "cameraCount") && !positiveCount.matches(value) ->
-        "Bitte eine ganze Zahl größer als null eingeben."
+    value.isEmpty() -> "required"
+    value.length > (inquiryLimits[key] ?: 0) || '\u0000' in value -> "invalid"
+    key in setOf("rawMinutes", "cameraCount") && !positiveCount.matches(value) -> "whole"
     else -> null
 }
 

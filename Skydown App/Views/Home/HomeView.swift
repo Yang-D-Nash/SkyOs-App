@@ -339,7 +339,7 @@ struct HomeViewContent: View {
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     if let onOpenChats {
-                        Button(AppLocalized.text("ai.sessions.list_title", fallback: "Chats"), systemImage: "message") {
+                        Button(AppLocalized.text("home.ui.chats", fallback: "Open chats"), systemImage: "message") {
                             onOpenChats()
                         }
                         .labelStyle(.iconOnly)

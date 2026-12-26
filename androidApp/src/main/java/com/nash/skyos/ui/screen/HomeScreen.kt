@@ -489,7 +489,7 @@ fun HomeScreen(
                         onOpenChats?.let { open ->
                             SkydownPremiumIconAction(
                                 icon = androidx.compose.material.icons.Icons.Default.ChatBubbleOutline,
-                                contentDescription = "Chats", onClick = open,
+                                contentDescription = stringResource(R.string.home_ui_chats), onClick = open,
                                 accent = MaterialTheme.colorScheme.primary,
                                 shape = RoundedCornerShape(SkydownUiTokens.fullCapsuleRadius),
                             )
@@ -1804,7 +1804,7 @@ private fun HomeProductivityOverviewCard(
         if (syncPaused || !recoverableError.isNullOrBlank()) {
             Spacer(modifier = Modifier.height(6.dp))
             com.nash.skyos.ui.component.HomeSyncFeedback(
-                message = recoverableError?.takeIf { it.isNotBlank() } ?: stringResource(R.string.home_recovery_sync_paused),
+                syncPaused = syncPaused,
                 onRetry = onRetryRecovery,
             )
         }

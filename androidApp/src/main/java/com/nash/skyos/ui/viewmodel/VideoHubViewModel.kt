@@ -5,7 +5,9 @@ import android.content.Intent
 import android.provider.OpenableColumns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nash.skyos.R
 import com.nash.skyos.data.AppContainer
+import com.nash.skyos.data.AppTextResolver
 import com.nash.skyos.data.ExternalVideoHubRequest
 import com.nash.skyos.data.VideoHubService
 import com.nash.skyos.data.VideoHubSnapshotObserving
@@ -209,12 +211,7 @@ class VideoHubViewModel(
                     )
                 }
             }.onFailure {
-                val detail = it.localizedMessage?.takeIf { message -> message.isNotBlank() }
-                failUpload(
-                    detail?.let { message ->
-                        "Der Video-Upload ist fehlgeschlagen: $message"
-                    } ?: "Der Video-Upload ist fehlgeschlagen. Bitte versuch es noch einmal.",
-                )
+                failUpload(AppTextResolver.string(R.string.media_notice_upload_failed))
             }
         }
     }
@@ -276,13 +273,8 @@ class VideoHubViewModel(
                         feedbackIsError = false,
                     )
                 }
-            }.onFailure { error ->
-                val detail = error.localizedMessage?.takeIf { message -> message.isNotBlank() }
-                failUpload(
-                    detail?.let { message ->
-                        "Der YouTube-Link ist fehlgeschlagen: $message"
-                    } ?: "Der YouTube-Link konnte nicht gespeichert werden.",
-                )
+            }.onFailure {
+                failUpload(AppTextResolver.string(R.string.media_notice_link_failed))
             }
         }
     }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_notifications_system_allowed">Dozwolone w Androidzie</string>
+    <string name="settings_notifications_system_disabled">Niewłączone w Androidzie</string>
+    <string name="settings_notifications_system_detail">Zarządzaj uprawnieniem, dźwiękami i podglądem w ustawieniach Androida. Poszczególne kategorie powiadomień mogą mieć własne ustawienia.</string>
+    <string name="settings_notifications_system_manage">Zarządzaj w Androidzie</string>
+</resources>

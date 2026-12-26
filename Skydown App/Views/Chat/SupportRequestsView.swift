@@ -49,13 +49,13 @@ struct SupportRequestsView: View {
             }
             if store.busy || store.error != nil {
                 SupportOperationFeedback(busy: store.busy, error: store.error, colorScheme: scheme,
-                    busyTitle: store.loaded ? "Anfrage wird verarbeitet" : "Anfragen werden geladen",
-                    busyMessage: "Bitte warte auf die Rückmeldung und wiederhole die Aktion nicht mehrfach.",
-                    recoveryMessage: "Aktualisiere zuerst die Übersicht, bevor du erneut anfragst oder zuweist.")
+                    busyTitle: store.loaded ? AppLocalized.text("support.experience.processing", fallback: "Processing request") : AppLocalized.text("support.states.loading_requests", fallback: "Loading requests"),
+                    busyMessage: AppLocalized.text("support.states.wait_request", fallback: "Wait for confirmation before repeating the action."),
+                    recoveryMessage: AppLocalized.text("support.states.refresh_list", fallback: "Refresh the list before sending or assigning again."))
             }
             if store.loaded && !store.busy && store.error == nil && store.items.isEmpty {
-                SkydownStatePanel(title: "Noch keine Anfragen in dieser Übersicht",
-                    message: queue || assigned ? "Hier erscheinen verfügbare oder dir zugewiesene Anfragen. Aktualisiere bei Bedarf die Übersicht." : "Du kannst dein Anliegen über Neue Anfrage beschreiben. Eine Live-Verbindung wird nicht automatisch gestartet.",
+                SkydownStatePanel(title: AppLocalized.text("support.states.empty_requests", fallback: "No requests yet"),
+                    message: queue || assigned ? AppLocalized.text("support.states.empty_team", fallback: "Available or assigned requests appear here. Refresh the list if needed.") : AppLocalized.text("support.states.empty_customer", fallback: "Choose New request to tell us how we can help. This does not start a live chat."),
                     colorScheme: scheme, systemImage: "bubble.left.and.bubble.right")
             }
             ForEach(store.items) { item in
@@ -75,7 +75,7 @@ struct SupportRequestsView: View {
         .skydownNavigationChrome(colorScheme: scheme)
         .scrollDismissesKeyboard(.interactively)
         .skydownKeyboardDismissToolbar()
-        .navigationTitle(queue ? "Support-Eingang" : (assigned ? "Mir zugewiesen" : "Kontakt & Support"))
+        .navigationTitle(queue ? AppLocalized.text("support.states.inbox", fallback: "Support inbox") : (assigned ? AppLocalized.text("support.states.assigned", fallback: "Assigned to me") : AppLocalized.text("support.states.contact", fallback: "Contact and support")))
         .navigationBarTitleDisplayMode(.inline)
         .disabled(store.busy)
         .task { await store.load() }

@@ -80,7 +80,10 @@ struct YouTubeResumePlayer: View {
                                 }
                             }.frame(minHeight: 44)
                         }.foregroundStyle(.white).padding(12).background(.black.opacity(0.85))
-                    } else if isLoading { ProgressView().tint(.white).accessibilityLabel("YouTube") }
+                    } else if isLoading {
+                        ProgressView().tint(.white)
+                            .accessibilityLabel(AppLocalized.text("videohub.youtube.loading", fallback: "Loading player…"))
+                    }
                 }
             }
             .onAppear { isPresented = true }

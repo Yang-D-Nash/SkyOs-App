@@ -24,8 +24,8 @@
     <string name="media_catalog_tracks_loading">Preparing songs</string>
     <string name="media_catalog_tracks">Songs</string>
     <string name="media_catalog_title">Songs &amp; videos</string>
-    <string name="media_catalog_failed">The video catalogue could not load.</string>
-    <string name="media_catalog_retry">Reload</string>
+    <string name="media_catalog_failed">The catalog could not be loaded.</string>
+    <string name="media_catalog_retry">Try again</string>
     <string name="media_catalog_empty">No linked videos yet.</string>
     <string name="media_catalog_search">Search songs or videos</string>
     <string name="media_catalog_all">All</string>

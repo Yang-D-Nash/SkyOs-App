@@ -7,7 +7,11 @@ extension String {
     }
 
     var orderStatusLabel: String {
-        switch lowercased() {
+        orderStatusLabel(technicalFallback: true)
+    }
+
+    func orderStatusLabel(technicalFallback: Bool) -> String {
+        switch trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
         case "manual_preparing":
             return AppLocalized.text("orders.status.manual_preparing", fallback: "Preparing your order")
         case "manual_ordered":
@@ -16,7 +20,7 @@ extension String {
             return AppLocalized.text("orders.status.fulfilled", fallback: "Shipped")
         case "manual_completed":
             return AppLocalized.text("orders.card.completed", fallback: "Completed")
-        case "pending":
+        case "pending", "checkout_pending":
             return AppLocalized.text("orders.status.pending", fallback: "Pending")
         case "open":
             return AppLocalized.text("orders.status.open", fallback: "Open")
@@ -38,7 +42,16 @@ extension String {
             return AppLocalized.text("orders.status.expired", fallback: "Expired")
         case "canceled", "cancelled":
             return AppLocalized.text("orders.status.canceled", fallback: "Canceled")
+        case "verification_failed":
+            return AppLocalized.text("orders.status.verification_failed", fallback: "Payment could not be verified")
+        case "inventory_review_required":
+            return AppLocalized.text("orders.status.inventory_review", fallback: "Order under review")
+        case "refunded":
+            return AppLocalized.text("orders.status.refunded", fallback: "Refunded")
         default:
+            if !technicalFallback {
+                return AppLocalized.text("orders.status.unknown", fallback: "Status unavailable")
+            }
             return replacingOccurrences(of: "_", with: " ").capitalized
         }
     }

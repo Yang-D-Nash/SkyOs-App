@@ -69,7 +69,7 @@ final class DirectChatStore: ObservableObject {
         connection.scheduleTimeout { [weak self] generation in
             guard let self, connection.isCurrent(generation), !liveConnected || !inboxLoaded else { return }
             stopLive()
-            liveError = ready ? "Live-Verbindung dauert zu lange. Bitte prüfe dein Netz und verbinde erneut." : nil
+            liveError = ready ? AppLocalized.text("chat.external.connected_late", fallback: "Connecting is taking longer than expected. Check your connection and reconnect.") : nil
         }
         let inboxObservation = liveService.watchInbox { [weak self] result in
             guard let self, connection.isCurrent(generation) else { return }
@@ -93,7 +93,7 @@ final class DirectChatStore: ObservableObject {
                 inboxLoaded = false
                 chats = []; inboxCursor = nil
                 clearMessages()
-                liveError = ready ? "Live-Verbindung unterbrochen. Bitte erneut verbinden oder manuell aktualisieren." : nil
+                liveError = ready ? AppLocalized.text("chat.external.disconnected", fallback: "The live connection was interrupted. Reconnect or refresh manually.") : nil
             }
         }
         guard connection.add(inboxObservation, generation: generation) else { return }
@@ -119,7 +119,7 @@ final class DirectChatStore: ObservableObject {
             case .failure:
                 stopLive()
                 clearMessages()
-                liveError = "Nachrichten sind live nicht erreichbar. Bitte erneut verbinden."
+                liveError = AppLocalized.text("chat.external.transcript", fallback: "Live messages are unavailable. Reconnect to load them again.")
             }
         }
         connection.add(messageObservation, generation: generation)
@@ -138,7 +138,7 @@ final class DirectChatStore: ObservableObject {
             return false
         } catch {
             guard generation == operationGeneration else { return false }
-            self.error = error.localizedDescription
+            self.error = ChatFailurePresentation.message(for: error)
             return false
         }
     }

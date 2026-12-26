@@ -85,7 +85,7 @@ internal fun ArtistVideoCatalogSection(
             loading -> SkydownPremiumStatePanel(title = "Songs & Videos werden geladen",
                 body = "Die Verknüpfungen werden abgerufen. Es startet keine Wiedergabe.", loading = true)
             failed -> SkydownPremiumStatePanel(title = stringResource(R.string.media_catalog_failed),
-                body = "Prüfe deine Verbindung. Erneut laden ruft nur den Katalog ab und startet keine Wiedergabe.",
+                body = stringResource(R.string.media_notice_catalog_failed),
                 actionLabel = stringResource(R.string.media_catalog_retry), onAction = onRetry,
                 tone = SkydownFeedbackTone.Error)
             else -> {

@@ -719,7 +719,9 @@ fun VideoHubScreen(
                 item {
                     // Eine durchgehende Zeilengruppe (iOS gleich): einfache Linien, kein Abstand, keine Doppellinie.
                     Column {
-                    com.nash.skyos.ui.component.VideoSlateLinkRow("Filmproduktion entdecken", onClick = { showProductionCalculatorSheet = true })
+                    com.nash.skyos.ui.component.VideoSlateLinkRow(
+                        stringResource(R.string.video_production_open), onClick = { showProductionCalculatorSheet = true },
+                    )
                     com.nash.skyos.ui.component.VideoDisclosureSection(
                         title = stringResource(R.string.video_compact_equipment), expanded = showsEquipment,
                         onToggle = { showsEquipment = !showsEquipment }, drawsTopHairline = false,

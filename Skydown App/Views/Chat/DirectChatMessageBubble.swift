@@ -53,8 +53,9 @@ struct DirectChatMessageBubble: View {
                             .allowsHitTesting(false).accessibilityHidden(true))
                         .contentShape(.contextMenuPreview, shape)
                         .contextMenu { DirectChatMessageActions(text: message.text, onCopy: copyMessage) }
-                        .accessibilityLabel("\(message.own ? "Du" : peerName): \(message.text)")
-                        .accessibilityValue("\(message.sentAt.formatted(date: .abbreviated, time: .shortened))\(highlighted ? ", Ausgewählter Suchtreffer" : "")")
+                        .accessibilityLabel("\(message.own ? AppLocalized.text("chat.search.a11y.own", fallback: "You") : peerName): \(message.text)")
+                        .accessibilityValue(message.sentAt.formatted(date: .abbreviated, time: .shortened))
+                        .accessibilityAddTraits(highlighted ? .isSelected : [])
                         .accessibilityAction(named: Text(AppLocalized.text("share.copy_text", fallback: "Copy text"))) {
                             copyMessage()
                         }

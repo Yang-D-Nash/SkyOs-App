@@ -29,7 +29,7 @@ final class SupportRequestStore: ObservableObject {
         defer { if identity == generation { busy = false } }
         do { try await work(); return identity == generation }
         catch is CancellationError { return false }
-        catch { if identity == generation { self.error = error.localizedDescription }; return false }
+        catch { if identity == generation { self.error = ChatFailurePresentation.message(for: error) }; return false }
     }
     func load() async {
         let identity = generation
@@ -56,7 +56,7 @@ final class SupportRequestStore: ObservableObject {
                 items = result; loaded = true
             } catch {
                 guard identity == generation else { return }
-                self.error = "Anfrage gesendet. Die Übersicht konnte noch nicht aktualisiert werden. Bitte lade die Liste erneut."
+                self.error = AppLocalized.text("support.experience.request_sent", fallback: "Request sent. The list could not be refreshed. Reload it.")
             }
         }
     }

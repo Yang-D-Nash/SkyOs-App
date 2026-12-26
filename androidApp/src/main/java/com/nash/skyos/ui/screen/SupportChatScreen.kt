@@ -86,8 +86,8 @@ fun SupportChatScreen(model: SupportChatViewModel, mode: String, uid: String,
     val world = if (mode == "listMine") SkydownAtmosphereWorld.Connection else SkydownAtmosphereWorld.Administration
     Column(Modifier.fillMaxSize().skydownAtmosphereBackground(world = world).safeDrawingPadding().imePadding().padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(if (state.selected != null) "Supportunterhaltung" else when (mode) {
-                "queue" -> "Support-Eingang"; "assigned" -> "Mir zugewiesen"; else -> "Kontakt & Support"
+            Text(if (state.selected != null) stringResource(R.string.support_experience_conversation) else when (mode) {
+                "queue" -> stringResource(R.string.support_states_inbox); "assigned" -> stringResource(R.string.support_states_assigned); else -> stringResource(R.string.support_states_contact)
             }, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
             TextButton(onClick = { leave() }, enabled = !state.sending) { Text(stringResource(R.string.video_cd_back)) }
         }
@@ -122,14 +122,14 @@ fun SupportChatScreen(model: SupportChatViewModel, mode: String, uid: String,
                 }
                 if (state.busy || state.error != null) item("support.feedback") {
                     SupportOperationFeedback(state.busy, state.error,
-                        busyTitle = if (state.loaded) "Anfrage wird verarbeitet" else "Anfragen werden geladen",
-                        busyMessage = "Bitte warte auf die Rückmeldung und wiederhole die Aktion nicht mehrfach.",
-                        recoveryMessage = "Aktualisiere zuerst die Übersicht, bevor du erneut anfragst oder zuweist.")
+                        busyTitle = if (state.loaded) stringResource(R.string.support_experience_processing) else stringResource(R.string.support_states_loading_requests),
+                        busyMessage = stringResource(R.string.support_states_wait_request),
+                        recoveryMessage = stringResource(R.string.support_states_refresh_list))
                 }
                 if (state.loaded && !state.busy && state.error == null && state.items.isEmpty()) item {
-                    SkydownPremiumStatePanel(title = "Noch keine Anfragen in dieser Übersicht",
-                        body = if (mode == "queue" || mode == "assigned") "Hier erscheinen verfügbare oder dir zugewiesene Anfragen. Aktualisiere bei Bedarf die Übersicht."
-                            else "Du kannst dein Anliegen über Neue Anfrage beschreiben. Eine Live-Verbindung wird nicht automatisch gestartet.")
+                    SkydownPremiumStatePanel(title = stringResource(R.string.support_states_empty_requests),
+                        body = if (mode == "queue" || mode == "assigned") stringResource(R.string.support_states_empty_team)
+                            else stringResource(R.string.support_states_empty_customer))
                 }
                 items(state.items, key = { it.id }) { item ->
                     SupportRequestCard(item, queue = mode == "queue", assigned = mode == "assigned", busy = state.busy,
@@ -147,16 +147,16 @@ fun SupportChatScreen(model: SupportChatViewModel, mode: String, uid: String,
                 }
                 if (state.busy || state.error != null) item("support.feedback") {
                     SupportOperationFeedback(state.busy, state.error,
-                        busyTitle = if (state.sending) "Nachricht wird verarbeitet" else "Verlauf wird geladen",
-                        busyMessage = "Bitte warte auf die Rückmeldung. Eine sofortige Supportantwort ist nicht zugesagt.",
-                        recoveryMessage = "Prüfe zuerst den Verlauf. Wenn die Nachricht bereits als gesendet bestätigt wurde, sende sie nicht erneut. Bei unklarer Bestätigung erst aktualisieren.")
+                        busyTitle = if (state.sending) stringResource(R.string.support_states_sending) else stringResource(R.string.support_states_loading_thread),
+                        busyMessage = stringResource(R.string.support_states_wait_thread),
+                        recoveryMessage = stringResource(R.string.support_states_refresh_thread))
                 }
                 if (!state.busy && state.error == null && state.messages.isEmpty() && state.status == "in_progress") item {
-                    SkydownPremiumStatePanel(title = "Noch keine Nachrichten sichtbar",
-                        body = "Die Anfrage ist übernommen. Eine laufende Live-Verbindung oder ständige Besetzung ist damit nicht bestätigt.")
+                    SkydownPremiumStatePanel(title = stringResource(R.string.support_states_empty_thread),
+                        body = stringResource(R.string.support_states_accepted))
                 }
                 if (state.cursor != null) item { TextButton(onClick = { model.messages(true) }, enabled = !state.busy) { Text(stringResource(R.string.direct_chat_load_older_messages)) } }
-                items(state.messages, key = { it.id }) { DirectChatMessageBubble(it, "Gesprächspartner") }
+                items(state.messages, key = { it.id }) { DirectChatMessageBubble(it, stringResource(R.string.support_states_peer)) }
             }
             if (state.canSend) DirectChatComposer(draft, busy = state.busy, sending = state.sending, onDraft = { draft = it },
                 onSend = { val submitted = draft; model.send(submitted) { if (draft == submitted) draft = "" } })

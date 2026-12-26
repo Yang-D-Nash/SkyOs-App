@@ -10,10 +10,10 @@ struct SupportConversationSummary: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var statusText: String {
         switch status {
-        case "in_progress": return "Support hat übernommen. Nachrichten werden beim Aktualisieren geladen."
-        case "closed": return "Anfrage geschlossen. Der Verlauf bleibt lesbar."
-        case "requested", "assigned": return "Wartet auf Übernahme. Noch keine Live-Verbindung."
-        default: return "Status noch nicht bestätigt. Bitte aktualisieren."
+        case "in_progress": return AppLocalized.text("support.summary.active", fallback: "Support has taken the request. Refresh to load messages.")
+        case "closed": return AppLocalized.text("support.summary.closed", fallback: "Request closed. You can still read the conversation.")
+        case "requested", "assigned": return AppLocalized.text("support.summary.waiting", fallback: "Waiting for support. No live chat has started.")
+        default: return AppLocalized.text("support.summary.unknown", fallback: "Status unconfirmed. Refresh to check.")
         }
     }
     var body: some View {
@@ -24,7 +24,7 @@ struct SupportConversationSummary: View {
             DisclosureGroup(isExpanded: $expanded.animation(reduceMotion ? nil : SkydownMotion.statusTransition)) {
                 ScrollView { Text(details).font(AppTypography.body).foregroundStyle(AppColors.text(for: scheme))
                     .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }.frame(maxHeight: 160)
-            } label: { Label(AppLocalized.text("chat.support_conversation_summary.show_request", fallback: "Anliegen anzeigen"), systemImage: "text.alignleft").frame(minHeight: 44) }
+            } label: { Label(expanded ? AppLocalized.text("support.summary.hide", fallback: "Hide request") : AppLocalized.text("support.summary.show", fallback: "Show request"), systemImage: "text.alignleft").frame(minHeight: 44) }
         }
         .padding(16).skydownPanelSurface(colorScheme: scheme, cornerRadius: SkydownLayout.elevatedPanelRadius, appearance: .quiet)
     }

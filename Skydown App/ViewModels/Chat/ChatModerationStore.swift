@@ -32,7 +32,7 @@ final class ChatModerationStore: ObservableObject {
         defer { if identity == generation { busy = false } }
         do { try await operation(); return identity == generation }
         catch is CancellationError { return false }
-        catch { if identity == generation { self.error = error.localizedDescription }; return false }
+        catch { if identity == generation { self.error = ChatFailurePresentation.message(for: error) }; return false }
     }
 
     func load(more: Bool = false, preservingResolutionReceipt: Bool = false) async {

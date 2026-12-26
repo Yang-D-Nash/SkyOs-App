@@ -77,8 +77,10 @@ enum AICallableErrorMessage {
         switch code {
         case .permissionDenied: return "ai.server.access_denied"
         case .unauthenticated: return "ai.server.sign_in"
-        case .unavailable: return "ai.server.unavailable"
+        case .unavailable, .notFound, .unimplemented, .failedPrecondition: return "ai.server.unavailable"
         case .deadlineExceeded: return "ai.server.timeout"
+        case .resourceExhausted: return "ai.server.limit"
+        case .invalidArgument: return "ai.server.invalid"
         case .internal: return "ai.server.internal"
         default: return nil
         }

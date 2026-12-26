@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_notifications_system_allowed">Consentite su Android</string>
+    <string name="settings_notifications_system_disabled">Non attivate su Android</string>
+    <string name="settings_notifications_system_detail">Gestisci autorizzazione, suoni e anteprime nelle impostazioni di Android. Ogni categoria di notifiche può avere impostazioni proprie.</string>
+    <string name="settings_notifications_system_manage">Gestisci su Android</string>
+</resources>

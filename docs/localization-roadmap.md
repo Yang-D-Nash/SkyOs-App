@@ -1,41 +1,46 @@
-# Localization Roadmap (10 Languages)
+# SKYDOWN · Freigabeplan für App-Sprachen
 
-Status date: 2026-04-12
+Ziel: DE, EN, ES, FR, IT, JA, NL, PL, PT, TR auf iOS und Android. Der
+[Sprachenaudit](localization-audit.md) belegt vorhandene Ressourcen und konkrete Lücken.
+Es ist noch keine vollständige Sprache für sämtliche Nutzerwege abgenommen.
 
-## Scope
-- Target locales: `de`, `en`, `es`, `fr`, `it`, `pt`, `nl`, `pl`, `tr`, `ja`
-- Platforms: iOS + Android
-- Goal: no hardcoded UI literals in app screens/components; all user-facing text localized.
+Der native Paketablauf ist als erster vollständiger Übersetzungsumfang im Quellcode
+umgesetzt: 15 Pakete, Preiszusätze, Konditionen, Formular, Prüfung, Fehlermeldungen
+und Speicherbestätigung. Belege: [Angebotsbetrieb](skydown-angebotsbetrieb.md#5-anfrage-und-freigabe-pro-kanal)
+und `node scripts/check_production_package_localization.mjs`. Das ist keine Abnahme
+des übrigen App-UI, der Website, ausgehender Betreiber-Mails oder bereits ausgelieferter Builds.
 
-## Baseline (measured)
-- iOS `Localizable.strings`: 14 keys per locale.
-- Android `strings.xml`: 17 base keys; 11 translated keys per non-base locale.
-- Hardcoded literals detected:
-  - iOS Swift files: 721
-  - Android Kotlin UI files: 532
+## Reihenfolge
 
-See `docs/localization-audit.md` for detailed file-level breakdown.
+1. **Deutsch und Englisch als vollständige Grundlage:** Redaktionelle DE-/EN-Texte abgleichen.
+   Zuerst Konto und Löschung, Preise und Checkout, Projektanfragen, Godai-Zugang sowie Support-
+   und Benachrichtigungszustände prüfen. Übersetzungslücken nicht durch leere Werte verdecken.
+2. **Fest verdrahtete Inhalte lösen:** Formular, Fehlermeldungen, Auswahl und Screenreader-Labels
+   lokalisieren. Pakettexte und serverseitige Meldungen als eigene Arbeitsstränge behandeln.
+   Paket-IDs, Preiswerte und bestehende Preis-Schnappschüsse bleiben stabil.
+3. **Weitere acht Sprachen nachziehen:** Fehlende Schlüssel und auffällige Fallbacks sichten.
+   Fachlich prüfen, ob eine sachlich richtige Übersetzung vorliegt; Markennamen oder
+   länderspezifische Anforderungen nicht blind ersetzen. Für PT eine tatsächlich geprüfte
+   Sprachvariante festhalten, nicht aus `pt` eine Regionsfreigabe ableiten.
+4. **Inhalte außerhalb der UI abnehmen:** Store-Texte und Screenshots, öffentliche Website,
+   Handbücher, CMS-Texte, Push/Mails, Rechts- und Hilfetexte, Provider-Seiten sowie Godai
+   und Diktat haben getrennte Nachweise. Eine lokalisierte Beschriftung ersetzt keinen davon.
 
-## Rollout Plan
-1. Core shell + Settings + Auth
-- iOS: `SettingsView`, `LoginView`, `RegistrationSheet`, `MainTabView`
-- Android: `SettingsScreen`, `LoginScreen`, `RegistrationScreen`, `SkydownApp`
+## Nachweis pro Sprache und Kandidat
 
-2. Commerce + Profile
-- iOS: `CartView`, `OrderView`, `ProfileView`, `ShopView`
-- Android: `CartScreen`, `OrderScreen`, `ProfileScreen`, `ShopScreen`
+Für jede veröffentlichte Kombination aus Plattform, Build und Sprache die tatsächlich
+erreichbaren Bereiche ablaufen. Beleg: `Commit · Build · Gerät/OS · Sprache/Region ·
+Nutzerweg · Zustand · Ergebnis · offener Fehler · Prüfer/Datum`.
 
-3. Media + AI
-- iOS: `MusicView`, `VideoHubView`, `BeatHubView`, `AIView`, `AgentView`
-- Android: `MusicScreen`, `VideoHubScreen`, `BeatHubScreen`, `AiScreen`, `AgentScreen`, `AiHubScreen`
+| Prüfbereich | Erwartung |
+| --- | --- |
+| Einstieg und Konto | Start, Login, Fehler, Ablehnung, Rückweg und irreversible Aktionen sind verständlich. |
+| Medien und Leistungen | Kategorien, klare Auswahl, Paketumfang, Preiszusätze, Anfrage und Rückkehr stimmen; keine falsche Sprache in statischen und serverseitigen Texten. |
+| Merch und Mitgliedschaften | Währung, Preisbasis, Versand, Pflichttexte, Checkout-Zustände und Rückkehr korrekt; Plural, Datums-/Zahlenformat und Anbieterübergabe passend. |
+| Godai, Chat, Support und Push | Einwilligung, Kosten-/Limit-Hinweise, Lade-, Leer-, Fehler- und Retry-Zustände nachvollziehbar. KI-Antwortsprache getrennt prüfen. |
+| Typografie und Zugänglichkeit | Kleiner Bildschirm, große Schrift, lange Texte, japanischer Umbruch, Fokus und Screenreader. Keine abgeschnittenen Pflichttexte. |
 
-4. Final consistency pass
-- unify terminology (`22`, `Skydown`, `SkyOS`)
-- verify placeholders, toasts, errors, mail templates
-- run locale smoke tests on both platforms
-
-## Quality Gate (release)
-- 0 hardcoded user-facing literals in app UI packages
-- key parity across all 10 locales
-- no missing-resource crashes
-- manual smoke test in DE + EN + one non-Latin locale (JA)
+Fehlende oder irreführende Zahlungs-, Preis-, Datenschutz- und Löschtexte sind
+Freigabeblocker für die betroffene Sprachfassung. Das Apple-Sprachenfeld, die
+Store-Listing-Übersetzung und eine in der App abgenommene Sprache nicht gleichsetzen.
+Diese Planung bewirkt keine Sprachentfernung, Store-Änderung oder Veröffentlichung.

@@ -7,7 +7,7 @@ struct SupportOperationFeedback: View {
     let colorScheme: ColorScheme
     var busyTitle = "Bitte kurz warten"
     var busyMessage = "Deine Anfrage wird verarbeitet. Eine sofortige Antwort oder Live-Verbindung ist nicht zugesagt."
-    var failureTitle = "Vorgang prüfen"
+    var failureTitle = AppLocalized.text("support.experience.check_operation", fallback: "Check the operation")
     var recoveryMessage = "Prüfe zuerst Übersicht oder Verlauf. Eine fehlende Bestätigung heißt nicht, dass nichts ausgeführt wurde."
 
     var body: some View {

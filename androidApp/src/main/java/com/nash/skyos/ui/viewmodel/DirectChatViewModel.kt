@@ -1,6 +1,9 @@
 package com.nash.skyos.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
+import com.nash.skyos.data.repository.chatFailureMessage
+import com.nash.skyos.R
+import com.nash.skyos.data.AppTextResolver
 import androidx.lifecycle.viewModelScope
 import com.nash.skyos.model.chat.ChatMessage
 import com.nash.skyos.model.chat.ChatSummary
@@ -59,7 +62,7 @@ class DirectChatViewModel(repository: DirectChatRepository) : ViewModel() {
         operationJob = viewModelScope.launch {
             try { body() }
             catch (cancel: CancellationException) { throw cancel }
-            catch (error: Exception) { if (generation == operationGeneration) mutable.update { it.copy(error = error.localizedMessage ?: "Chat momentan nicht erreichbar.") } }
+            catch (error: Exception) { if (generation == operationGeneration) mutable.update { it.copy(error = chatFailureMessage(error)) } }
             finally { if (generation == operationGeneration) mutable.update { it.copy(busy = false, sending = false, sendingChatId = null) } }
         }
     }
@@ -124,7 +127,7 @@ class DirectChatViewModel(repository: DirectChatRepository) : ViewModel() {
     }
     fun prepareRequest() { if (!mutable.value.busy) mutable.update { it.copy(error = null) } }
     fun request(handle: String, completed: () -> Unit) = operation {
-        DirectChatRecipient.issue(handle, mutable.value.profile?.handle)?.let { throw IllegalArgumentException(it) }
+        DirectChatRecipient.issue(handle, mutable.value.profile?.handle)?.let { issue -> mutable.update { it.copy(error = issue) }; return@operation }
         repository.request(DirectChatRecipient.normalized(handle))
         // Clear only after the write acknowledgement, independently of list refresh.
         completed()
@@ -236,7 +239,7 @@ class DirectChatViewModel(repository: DirectChatRepository) : ViewModel() {
                 liveScope = null
                 connectionGeneration++; messageGeneration++
                 mutable.update { it.copy(live = false, inboxLoading = false,
-                    liveError = if (mutable.value.ready) "Live-Verbindung dauert zu lange. Bitte prüfe dein Netz und verbinde erneut." else null) }
+                    liveError = if (mutable.value.ready) AppTextResolver.string(R.string.chat_external_connected_late) else null) }
             }
         }
         inboxJob = viewModelScope.launch {
@@ -260,7 +263,7 @@ class DirectChatViewModel(repository: DirectChatRepository) : ViewModel() {
             }, onFailure = {
                 disconnect()
                 mutable.update { it.copy(chats = emptyList(), messages = emptyList(), live = false, inboxLoaded = false,
-                    liveError = if (mutable.value.ready) "Live-Verbindung unterbrochen. Bitte erneut verbinden oder aktualisieren." else null) }
+                    liveError = if (mutable.value.ready) AppTextResolver.string(R.string.chat_external_disconnected) else null) }
             }) }
         }
         val selected = mutable.value.selected ?: return
@@ -288,7 +291,7 @@ class DirectChatViewModel(repository: DirectChatRepository) : ViewModel() {
                 }
                 if (!page.cached) reconcileDelivery(selected.id, page.items)
             }, onFailure = { disconnect(); mutable.update { it.copy(messages = emptyList(), live = false,
-                liveError = "Nachrichten sind live nicht erreichbar. Bitte erneut verbinden.") } }) }
+                liveError = AppTextResolver.string(R.string.chat_external_transcript)) } }) }
         }
     }
 }

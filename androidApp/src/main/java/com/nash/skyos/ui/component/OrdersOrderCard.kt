@@ -32,8 +32,8 @@ internal fun OrdersOrderCard(order: Order, canManageOrders: Boolean, expanded: B
     val buyer = order.customerName?.takeIf(String::isNotBlank) ?: order.userEmail
     val title = if (canManageOrders) buyer else order.items.firstOrNull()?.name?.takeIf(String::isNotBlank) ?: buyer
     val email = order.customerEmail?.takeIf(String::isNotBlank) ?: order.userEmail
-    val payment = order.paymentStatus?.takeIf(String::isNotBlank)?.let { localOrderStatusLabel(it) }
-    val shipping = order.fulfillmentStatus?.takeIf(String::isNotBlank)?.let { localOrderStatusLabel(it) }
+    val payment = order.paymentStatus?.takeIf(String::isNotBlank)?.let { localOrderStatusLabel(it, technicalFallback = canManageOrders) }
+    val shipping = order.fulfillmentStatus?.takeIf(String::isNotBlank)?.let { localOrderStatusLabel(it, technicalFallback = canManageOrders) }
     var showReferences by remember(order.id) { mutableStateOf(false) }
     val tracking = order.trackingURL?.takeIf { raw ->
         runCatching { java.net.URI(raw.trim()).let { it.scheme.equals("https", true) &&
@@ -122,13 +122,13 @@ private fun orderMoney(value: Double): String =
 
 @Composable
 @ReadOnlyComposable
-private fun localOrderStatusLabel(raw: String): String {
+private fun localOrderStatusLabel(raw: String, technicalFallback: Boolean = true): String {
     return when (raw.trim().lowercase()) {
         "manual_preparing" -> stringResource(R.string.order_state_manual_preparing)
         "manual_ordered" -> stringResource(R.string.order_state_manual_ordered)
         "manual_shipped" -> stringResource(R.string.order_state_fulfilled)
         "manual_completed" -> stringResource(R.string.order_state_succeeded)
-        "pending" -> stringResource(R.string.order_state_pending)
+        "pending", "checkout_pending" -> stringResource(R.string.order_state_pending)
         "open" -> stringResource(R.string.order_state_open)
         "confirmed" -> stringResource(R.string.order_state_confirmed)
         "paid" -> stringResource(R.string.order_state_paid)
@@ -139,7 +139,10 @@ private fun localOrderStatusLabel(raw: String): String {
         "failed" -> stringResource(R.string.order_state_failed)
         "expired" -> stringResource(R.string.order_state_expired)
         "canceled", "cancelled" -> stringResource(R.string.order_state_canceled)
-        else -> raw.replace("_", " ")
+        "verification_failed" -> stringResource(R.string.orders_status_verification_failed)
+        "inventory_review_required" -> stringResource(R.string.orders_status_inventory_review)
+        "refunded" -> stringResource(R.string.orders_status_refunded)
+        else -> if (!technicalFallback) stringResource(R.string.orders_status_unknown) else raw.replace("_", " ")
             .replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
     }
 }

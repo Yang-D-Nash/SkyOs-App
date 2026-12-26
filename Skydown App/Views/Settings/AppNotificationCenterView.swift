@@ -32,10 +32,10 @@ struct AppNotificationCenterView: View {
                 NotificationInboxHeader(compact: !store.items.isEmpty)
                     .listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
                 Section(AppLocalized.text("notifications.inbox.delivery_title", fallback: "Delivery & system permission")) {
-                    Text(!store.loaded ? AppLocalized.text("notifications.inbox.delivery_unknown", fallback: "Delivery availability is not loaded yet. Your choices do not enable server delivery.") : store.enabled ? "Versand freigegeben. Die Systemerlaubnis und deine Kategorien gelten zusätzlich." :
-                        "Der neue Versand ist noch nicht freigegeben. Hier gespeicherte Einstellungen aktivieren keinen Serverversand.")
+                    Text(!store.loaded ? AppLocalized.text("notifications.inbox.delivery_unknown", fallback: "Delivery availability is not loaded yet. Your choices do not enable server delivery.") : store.enabled ? AppLocalized.text("notifications.status.delivery_on", fallback: "Server delivery is enabled. System permission and your categories still apply.") :
+                        AppLocalized.text("notifications.status.delivery_off", fallback: "Server delivery is off. Saving your preferences does not enable it."))
                         .font(.inter(.footnote)).foregroundStyle(.secondary)
-                    Button(permission.notificationsEnabled ? "Systemeinstellungen öffnen" : "Mitteilungen erlauben") {
+                    Button(AppLocalized.text(permission.permissionState == .notRequested ? "settings.notifications.allow" : "settings.notifications.manage", fallback: permission.permissionState == .notRequested ? "Allow notifications" : "Manage in iOS Settings")) {
                         Task {
                             if permission.permissionState == .notRequested { _ = await permission.requestAuthorization() }
                             else { permission.openSystemSettings() }
@@ -52,7 +52,7 @@ struct AppNotificationCenterView: View {
                 Section {
                     DisclosureGroup(isExpanded: $showsCategories.animation(reduceMotion ? nil : SkydownMotion.statusTransition)) {
                         ForEach(["chats", "orders", "support"], id: \.self) { key in
-                            Toggle(key == "chats" ? "Chats & Kontaktanfragen" : key == "orders" ? "Bestellungen & Zahlungen" : "Support-Antworten",
+                            Toggle(key == "chats" ? AppLocalized.text("notifications.ui.chats_requests", fallback: "Chats and contact requests") : key == "orders" ? AppLocalized.text("notifications.ui.orders_payments", fallback: "Orders and payments") : AppLocalized.text("notifications.ui.support_replies", fallback: "Support replies"),
                                 isOn: Binding(get: { store.preferences[key] == true }, set: { store.preferences[key] = $0 }))
                         }.disabled(!store.loaded || store.busy)
                     } label: {
@@ -60,40 +60,40 @@ struct AppNotificationCenterView: View {
                             .frame(minHeight: 44)
                     }
                     if store.hasUnsavedPreferences {
-                        SkydownStatePanel(title: "Änderungen noch nicht gespeichert",
-                            message: "Die Schalter zeigen deine Auswahl. Erst Speichern übernimmt sie für dein Konto.",
+                        SkydownStatePanel(title: AppLocalized.text("notifications.status.unsaved", fallback: "Unsaved changes"),
+                            message: AppLocalized.text("notifications.status.unsaved_detail", fallback: "Save to apply these categories to your account."),
                             colorScheme: scheme, tone: .warning)
-                        SkydownBrandActionButton(title: "Einstellungen speichern", systemImage: "checkmark",
+                        SkydownBrandActionButton(title: AppLocalized.text("common.save", fallback: "Save"), systemImage: "checkmark",
                             accent: AppColors.accent(for: scheme), colorScheme: scheme,
                             isEnabled: store.loaded && !store.busy && store.hasUnsavedPreferences,
                             action: { Task { await store.save() } })
                         Button(AppLocalized.text("project.draft.discard_action", fallback: "Änderungen verwerfen"), role: .destructive) { store.discardPreferences() }.disabled(store.busy)
                     } else if let feedback = store.feedback {
                         SkydownStatePanel(title: feedback,
-                            message: "Deine Kategorien wurden übernommen. Die Systemerlaubnis und Serverfreigabe gelten weiterhin zusätzlich.",
+                            message: AppLocalized.text("notifications.status.saved_detail", fallback: "Categories saved. System permission and server delivery still apply."),
                             colorScheme: scheme, tone: .success)
                     }
                 } header: { Text(AppLocalized.text("settings.app_notification_center.what_would_you_like", fallback: "Was möchtest du erhalten?")) }
                 footer: { Text(AppLocalized.text("settings.app_notification_center.reminders_stay_with_your", fallback: "Erinnerungen bleiben bei deinen Aufgaben. Werbung und Releases werden nicht automatisch aktiviert. Vorschauen bleiben neutral.")) }
                 Section(AppLocalized.text("settings.app_notification_center.your_notifications", fallback: "Deine Benachrichtigungen")) {
-                    SkydownEditorChoiceField(label: "Verlauf filtern", selection: $filter,
-                        choices: [.init(id: "all", title: "Alle"), .init(id: "unread", title: "Ungelesen"),
-                            .init(id: "chats", title: "Chats"), .init(id: "orders", title: AppLocalized.text("home.utility.orders", fallback: "Bestellungen")),
+                    SkydownEditorChoiceField(label: AppLocalized.text("notifications.ui.filter", fallback: "Filter history"), selection: $filter,
+                        choices: [.init(id: "all", title: AppLocalized.text("notifications.ui.all", fallback: "All")), .init(id: "unread", title: AppLocalized.text("notifications.ui.unread", fallback: "Unread")),
+                            .init(id: "chats", title: AppLocalized.text("notifications.ui.chats", fallback: "Chats")), .init(id: "orders", title: AppLocalized.text("home.utility.orders", fallback: "Bestellungen")),
                             .init(id: "support", title: AppLocalized.text("support.app_support_request_sheet.support", fallback: "Support"))], colorScheme: scheme)
                     Text(AppLocalized.format("settings.app_notification_center.unread_in_loaded_entries", fallback: "%1$@ ungelesen in %2$@ geladenen Einträgen.", "\(store.items.filter { !$0.read }.count)", "\(store.items.count)"))
                         .font(.inter(.caption)).foregroundStyle(.secondary)
                     if store.busy {
-                        SkydownStatePanel(title: store.loaded ? "Bitte kurz warten" : "Mitteilungen werden geladen",
-                            message: store.loaded ? "Deine Aktion wird verarbeitet. Bitte nicht mehrfach tippen." : "Deine Einstellungen und der Verlauf werden abgerufen.",
+                        SkydownStatePanel(title: store.loaded ? AppLocalized.text("notifications.status.busy", fallback: "Please wait") : AppLocalized.text("notifications.status.loading", fallback: "Loading notifications"),
+                            message: store.loaded ? AppLocalized.text("notifications.status.busy_detail", fallback: "Your action is being processed. Avoid tapping again.") : AppLocalized.text("notifications.status.loading_detail", fallback: "Fetching your settings and notification history."),
                             colorScheme: scheme, isLoading: true)
                     }
                     if store.loaded && !store.busy && store.error == nil && store.items.isEmpty {
-                        SkydownStatePanel(title: "Noch keine Mitteilungen",
-                            message: "Neue Chat-, Bestell- und Supporthinweise erscheinen hier, sobald sie vorliegen.", colorScheme: scheme, systemImage: "bell")
+                        SkydownStatePanel(title: AppLocalized.text("notifications.status.empty", fallback: "No notifications yet"),
+                            message: AppLocalized.text("notifications.status.empty_detail", fallback: "Chat, order and support updates appear here when available."), colorScheme: scheme, systemImage: "bell")
                     }
                     if store.loaded && !store.busy && store.error == nil && !store.items.isEmpty && visibleItems.isEmpty {
-                        SkydownStatePanel(title: "Keine passenden Einträge geladen",
-                            message: "Wähle einen anderen Filter oder lade weitere Einträge, sofern eine nächste Seite verfügbar ist.", colorScheme: scheme, systemImage: "line.3.horizontal.decrease.circle")
+                        SkydownStatePanel(title: AppLocalized.text("notifications.status.no_match", fallback: "No matching notifications loaded"),
+                            message: AppLocalized.text("notifications.status.no_match_detail", fallback: "Choose a different filter or load more if another page is available."), colorScheme: scheme, systemImage: "line.3.horizontal.decrease.circle")
                     }
                     ForEach(visibleItems) { item in
                         HStack(alignment: .top) {
@@ -119,8 +119,8 @@ struct AppNotificationCenterView: View {
                 }
             }
             } else {
-                SkydownStatePanel(title: "Benachrichtigungen werden vorbereitet",
-                    message: "Der Verlauf wird für dein aktuelles Konto geprüft.", colorScheme: scheme, isLoading: true)
+                SkydownStatePanel(title: AppLocalized.text("notifications.status.loading", fallback: "Loading notifications"),
+                    message: AppLocalized.text("notifications.status.loading_detail", fallback: "Fetching your settings and notification history."), colorScheme: scheme, isLoading: true)
             }
             }
             .scrollContentBackground(.hidden)

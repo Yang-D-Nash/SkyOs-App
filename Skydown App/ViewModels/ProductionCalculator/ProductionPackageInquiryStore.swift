@@ -53,7 +53,7 @@ final class ProductionPackageInquiryStore: ObservableObject {
     func submit(package: String, version: String, fields: [String: String]) async {
         guard !sending, receipt == nil else { return }
         guard let user = session.current, user.uid == accountUID, user.verified else {
-            error = "Bitte melde dich mit einer bestätigten Konto-E-Mail an."
+            error = "authError"
             return
         }
         if lastFields != fields { requestID = UUID(); lastFields = fields }
@@ -68,7 +68,7 @@ final class ProductionPackageInquiryStore: ObservableObject {
             receipt = result
         } catch {
             guard context == generation, session.current?.uid == user.uid else { return }
-            self.error = "Anfrage konnte nicht bestätigt werden. Du kannst dieselben Angaben erneut senden."
+            self.error = "submitError"
         }
     }
 }

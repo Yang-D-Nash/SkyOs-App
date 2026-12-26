@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_notifications_system_allowed">Android’de izin verildi</string>
+    <string name="settings_notifications_system_disabled">Android’de etkin değil</string>
+    <string name="settings_notifications_system_detail">İzni, sesleri ve önizlemeleri Android ayarlarından yönetebilirsin. Bildirim kategorilerinin ayrı ayarları olabilir.</string>
+    <string name="settings_notifications_system_manage">Android’de yönet</string>
+</resources>

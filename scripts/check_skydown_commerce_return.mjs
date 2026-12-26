@@ -34,7 +34,7 @@ assert(androidOverviewReturn?.includes('val packageId = selectedId') &&
   'Return must keep the package draft and use the exact previous package as the scroll anchor.');
 assert(androidInquiry.includes('TopAppBar(') &&
   androidInquiry.includes('state.receipt == null && (hasDraft || hasAttempt)) confirmExit = true') &&
-  androidInquiry.includes('production_package_sheet_request_named'),
+  androidInquiry.includes('copy.format("requestNamed", label)'),
   'Android package navigation must keep draft protection and package-specific accessible actions.');
 
 const swiftShop = read(ios + 'Views/Shop/ShopView.swift');

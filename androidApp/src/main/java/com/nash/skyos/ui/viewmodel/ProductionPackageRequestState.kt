@@ -77,7 +77,7 @@ internal class ProductionPackageRequestState(
         if (sending || receipt != null) return
         val user = session.current
         if (user == null || user.uid != accountId || !user.verified) {
-            error = "Bitte melde dich mit einer bestätigten Konto-E-Mail an."
+            error = "authError"
             return
         }
         if (lastFields != fields) {
@@ -94,7 +94,7 @@ internal class ProductionPackageRequestState(
             throw cancel
         } catch (_: Exception) {
             if (context == generation && session.current?.uid == user.uid) {
-                error = "Anfrage konnte nicht bestätigt werden. Du kannst dieselben Angaben erneut senden."
+                error = "submitError"
             }
         } finally {
             if (context == generation) sending = false

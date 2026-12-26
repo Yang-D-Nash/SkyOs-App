@@ -76,20 +76,24 @@ fun DirectChatMessageSearch(messages: List<ChatMessage>, selectedId: String?, on
                     placeholderContent = { Text(stringResource(R.string.direct_chat_message_search_search_messages)) }, singleLine = true,
                     trailingIcon = { Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                         if (query.isNotEmpty()) IconButton(onClick = { query = ""; onSelection(null) }, modifier = Modifier.size(48.dp)) {
-                            Icon(Icons.Default.Cancel, "Suchtext löschen")
+                            Icon(Icons.Default.Cancel, stringResource(R.string.common_clear_search))
                         }
                     } },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, autoCorrectEnabled = false),
                     keyboardActions = KeyboardActions(onSearch = { jump(0) }))
-                IconButton(onClick = onClose, modifier = Modifier.size(48.dp)) { Icon(Icons.Default.Close, "Suche schließen") }
+                IconButton(onClick = onClose, modifier = Modifier.size(48.dp)) { Icon(Icons.Default.Close, stringResource(R.string.chat_search_a11y_close)) }
             }
             Column {
-                Text(if (term.isEmpty()) "Nur geladene Nachrichten" else if (matches.isEmpty()) "Kein Treffer in geladenen Nachrichten"
-                    else if (selectedIndex < 0) "${matches.size} Treffer · geladen" else "${index + 1} von ${matches.size} · geladen",
+                Text(when {
+                    term.isEmpty() -> stringResource(R.string.chat_search_a11y_loaded)
+                    matches.isEmpty() -> stringResource(R.string.chat_search_a11y_no_results)
+                    selectedIndex < 0 -> stringResource(R.string.chat_search_a11y_count, matches.size)
+                    else -> stringResource(R.string.chat_search_a11y_position, index + 1, matches.size)
+                },
                     style = MaterialTheme.typography.bodySmall, color = resultInk)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { jump(-1) }, modifier = Modifier.size(48.dp), enabled = matches.isNotEmpty() && index > 0) { Icon(Icons.Default.KeyboardArrowUp, "Neuerer Treffer") }
-                IconButton(onClick = { jump(1) }, modifier = Modifier.size(48.dp), enabled = matches.isNotEmpty() && index < matches.lastIndex) { Icon(Icons.Default.KeyboardArrowDown, "Älterer Treffer") }
+                IconButton(onClick = { jump(-1) }, modifier = Modifier.size(48.dp), enabled = matches.isNotEmpty() && index > 0) { Icon(Icons.Default.KeyboardArrowUp, stringResource(R.string.chat_search_a11y_newer)) }
+                IconButton(onClick = { jump(1) }, modifier = Modifier.size(48.dp), enabled = matches.isNotEmpty() && index < matches.lastIndex) { Icon(Icons.Default.KeyboardArrowDown, stringResource(R.string.chat_search_a11y_older)) }
                 if (matches.isNotEmpty() && selectedIndex < 0) TextButton(onClick = { jump(0) }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.direct_chat_message_search_show)) }
                 }
             }

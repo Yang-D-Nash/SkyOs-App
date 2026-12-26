@@ -26,13 +26,13 @@ struct ProductionPackageCatalog: Decodable {
         static func fieldError(_ key: String, _ value: String) -> String? {
             let limits = ["project": 1200, "deliverables": 600, "date": 120, "location": 200,
                           "participants": 300, "rawMinutes": 5, "cameraCount": 2]
-            guard !value.isEmpty else { return "Bitte ausfüllen." }
+            guard !value.isEmpty else { return "required" }
             guard let max = limits[key], value.utf16.count <= max, !value.contains("\u{0}") else {
-                return "Bitte kürzer eingeben und Sondersteuerzeichen entfernen."
+                return "invalid"
             }
             if ["rawMinutes", "cameraCount"].contains(key),
                value.range(of: "^[1-9][0-9]*$", options: .regularExpression) == nil {
-                return "Bitte eine ganze Zahl größer als null eingeben."
+                return "whole"
             }
             return nil
         }
@@ -49,10 +49,6 @@ struct ProductionPackageCatalog: Decodable {
         let korrekturen: String
         let hinweis: String
 
-        var amount: String {
-            guard let preis else { return "Preis auf Anfrage" }
-            return preis.formatted(.number.locale(Locale(identifier: "de_DE"))) + " €"
-        }
     }
 
     static func load() -> Self? {

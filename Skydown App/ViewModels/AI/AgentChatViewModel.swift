@@ -1874,43 +1874,14 @@ final class AgentChatViewModel: ObservableObject {
     }
 
     private func userFacingErrorMessage(for error: Error) -> String {
-        let nsError = error as NSError
-
         if isOfflineError(error) {
             return AppLocalized.text(
                 "agent.offline.message",
-                fallback: "Du bist offline. Der Agent setzt automatisch fort, sobald die Verbindung wieder da ist."
+                fallback: "You’re offline. The agent resumes when your connection is back."
             )
         }
-
-        if nsError.domain == FunctionsErrorDomain,
-           let code = FunctionsErrorCode(rawValue: nsError.code) {
-            switch code {
-            case .notFound, .unimplemented:
-                return "Der Agent braucht aktuell den kostenpflichtigen Server-Tarif. Der Text-Bot funktioniert auch im kostenlosen Modus."
-            case .unavailable:
-                return "Der Skydown Agent ist gerade kurz nicht erreichbar."
-            case .deadlineExceeded:
-                return "Die Agent-Antwort dauert gerade länger als gewohnt."
-            case .resourceExhausted:
-                return AIExperienceLevel.resourceExhaustedUserMessage(from: error)
-            case .invalidArgument:
-                return "Die Anfrage braucht noch etwas mehr Kontext."
-            case .failedPrecondition:
-                if nsError.localizedDescription.localizedCaseInsensitiveContains("App Check") {
-                    return "Der Sicherheitscheck läuft noch. Bitte kurz erneut versuchen."
-                }
-                return "Der Agent braucht aktuell den kostenpflichtigen Server-Tarif. Der Text-Bot funktioniert auch im kostenlosen Modus."
-            case .permissionDenied:
-                return AIExperienceLevel.unavailableMessage
-            case .unauthenticated:
-                return "Bitte melde dich erneut an und versuch es noch einmal."
-            default:
-                break
-            }
-        }
-
-        return "Der Skydown Agent ist gerade kurz pausiert. Bitte in einem Moment erneut versuchen."
+        return AppLocalized.text(AICallableErrorMessage.localizationKey(for: error) ?? "ai.server.internal",
+            fallback: "The AI service could not complete this request.")
     }
 }
 

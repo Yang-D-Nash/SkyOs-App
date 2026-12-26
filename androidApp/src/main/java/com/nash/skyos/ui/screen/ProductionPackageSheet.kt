@@ -17,6 +17,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
@@ -42,23 +43,31 @@ import com.nash.skyos.ui.theme.skydownSecondaryText
 import com.nash.skyos.ui.theme.SkydownContentTitleTextStyle
 import com.nash.skyos.ui.model.ProductionPackage
 import com.nash.skyos.ui.model.ProductionPackageCatalog
+import com.nash.skyos.ui.model.ProductionPackageCopy
 import com.nash.skyos.ui.model.packageInquiryFieldError
 import com.nash.skyos.ui.viewmodel.ProductionPackageRequestState
 import kotlinx.coroutines.launch
 import org.json.JSONObject
-import androidx.compose.ui.res.stringResource
+import java.text.NumberFormat
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ProductionPackageSheet(initialPackageId: String? = null, onDismiss: () -> Unit) {
     val context = LocalContext.current
+    val locale = LocalConfiguration.current.locales[0]
+    val copy = remember(context, locale) {
+        val resource = runCatching {
+            context.assets.open("production-package-copy.json").bufferedReader().use { JSONObject(it.readText()) }
+        }.getOrNull()
+        ProductionPackageCopy(resource, locale)
+    }
     val catalog = remember(context) {
         runCatching {
             context.assets.open("production-packages.json").bufferedReader().use {
                 ProductionPackageCatalog(JSONObject(it.readText()))
             }
         }.getOrNull()
-    }
+    }?.takeIf { it.version == copy.version }
     val state = remember { ProductionPackageRequestState() }
     val scope = rememberCoroutineScope()
     // Draft, step and confirmed receipt survive rotation; an account switch still clears them.
@@ -119,7 +128,7 @@ internal fun ProductionPackageSheet(initialPackageId: String? = null, onDismiss:
     }
     val keys = listOf("project", "deliverables", "date") +
         if (remote == true) listOf("rawMinutes", "cameraCount") else listOf("location", "participants")
-    val labels = catalog?.labels(remote == true).orEmpty()
+    val labels = keys.map { copy["field.$it"] }
     val chosen = selected
     val unavailableInitialPackage = initialPackageId != null && initialGroup == null
     val visibleGroups = remote?.let { route ->
@@ -196,15 +205,14 @@ internal fun ProductionPackageSheet(initialPackageId: String? = null, onDismiss:
                         ) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
                             Spacer(Modifier.width(SkydownUiTokens.stackSpacingMicro))
-                            Text(stringResource(if (review) R.string.production_package_sheet_edit_details
-                                else R.string.production_package_sheet_packages))
+                            Text(copy[if (review) "edit" else "packages"])
                         }
                     }
                 },
                 actions = {
                     if (!editing) {
                         TextButton(onClick = ::requestClose, enabled = !state.sending) {
-                            Text(stringResource(R.string.common_close))
+                            Text(copy["close"])
                         }
                     }
                 },
@@ -225,29 +233,29 @@ internal fun ProductionPackageSheet(initialPackageId: String? = null, onDismiss:
                 if (catalog == null) {
                     item {
                         SkydownPremiumStatePanel(
-                            title = "Paketkatalog konnte nicht geladen werden",
-                            body = "Es wurde nichts gesendet. Schließe das Blatt und öffne es erneut.",
+                            title = copy["loadError"],
+                            body = copy["loadBody"],
                             tone = SkydownFeedbackTone.Error,
                         )
                     }
                 } else if (state.receipt != null) {
                     item {
                         SkydownPremiumStatePanel(
-                            title = stringResource(R.string.production_calculator_success_title),
-                            body = "SKYDOWN bestätigt Umfang, Termin und Endpreis, bevor du verbindlich annimmst.",
+                            title = copy["sent"],
+                            body = copy["receiptBody"],
                             tone = SkydownFeedbackTone.Success,
                         )
-                        Text(state.receipt.orEmpty(), style = MaterialTheme.typography.labelSmall,
+                        Text(copy.format("reference", state.receipt.orEmpty()), style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.skydownSecondaryText())
-                        BrandActionButton("Zur Paketübersicht", onClick = { returnToOverview(); reset() }, accent = MaterialTheme.colorScheme.primary, filled = false,
+                        BrandActionButton(copy["overview"], onClick = { returnToOverview(); reset() }, accent = MaterialTheme.colorScheme.primary, filled = false,
                             icon = Icons.AutoMirrored.Filled.ArrowBack, modifier = Modifier.fillMaxWidth())
                     }
                 } else if (chosen != null) {
-                    item { ProductionPackageCard(chosen) }
+                    item { ProductionPackageCard(chosen, copy) }
                     item {
-                        Text(if (review) "Angaben prüfen" else "Unverbindliche Anfrage",
+                        Text(copy[if (review) "review" else "form"],
                             style = SkydownContentTitleTextStyle, modifier = Modifier.semantics { heading() })
-                        if (!review) Text(catalog.notice, style = MaterialTheme.typography.bodySmall)
+                        if (!review) Text(copy["notice"], style = MaterialTheme.typography.bodySmall)
                     }
                     keys.zip(labels).forEach { (key, label) ->
                         item(key) {
@@ -263,7 +271,7 @@ internal fun ProductionPackageSheet(initialPackageId: String? = null, onDismiss:
                                     onValueChange = { draftUid = state.accountUid; fields = fields + (key to it) },
                                     label = label,
                                     isError = fieldError != null,
-                                    supportingText = fieldError,
+                                    supportingText = fieldError?.let { copy[it] },
                                     singleLine = number,
                                     maxLines = if (number) 1 else 4,
                                     keyboardOptions = KeyboardOptions(keyboardType =
@@ -275,80 +283,80 @@ internal fun ProductionPackageSheet(initialPackageId: String? = null, onDismiss:
                     }
                     item {
                         if (review) {
-                            Text(catalog.notice, style = MaterialTheme.typography.bodySmall)
-                            BrandActionButton("Unverbindlich anfragen",
+                            Text(copy["notice"], style = MaterialTheme.typography.bodySmall)
+                            BrandActionButton(copy["send"],
                                 onClick = { scope.launch { state.send(chosen.id, catalog.version, values) } },
                                 accent = MaterialTheme.colorScheme.primary, enabled = !state.sending, isLoading = state.sending,
                                 icon = Icons.AutoMirrored.Filled.Send, modifier = Modifier.fillMaxWidth())
                             if (state.sending) SkydownPremiumStatePanel(
-                                title = "Anfrage wird gesendet", body = "", loading = true,
+                                title = copy["sending"], body = "", loading = true,
                             )
                             state.error?.let {
                                 SkydownPremiumStatePanel(
-                                    title = "Anfrage nicht bestätigt", body = it, tone = SkydownFeedbackTone.Error,
+                                    title = copy["notConfirmed"], body = copy[it], tone = SkydownFeedbackTone.Error,
                                 )
                             }
                             if (state.error == null && !state.sending && pendingId != null &&
                                 state.pendingRequest?.first == pendingId) {
                                 SkydownPremiumStatePanel(
-                                    title = "Senden unterbrochen",
-                                    body = "Ob die Anfrage angekommen ist, ist noch nicht bestätigt. Sendest du dieselben " +
-                                        "Angaben erneut, entsteht keine doppelte Anfrage.",
+                                    title = copy["interrupted"],
+                                    body = copy["interruptedBody"],
                                     tone = SkydownFeedbackTone.Warning,
                                 )
                             }
-                            BrandActionButton("Angaben ändern", onClick = { review = false }, accent = MaterialTheme.colorScheme.primary,
+                            BrandActionButton(copy["edit"], onClick = { review = false }, accent = MaterialTheme.colorScheme.primary,
                                 enabled = !state.sending, filled = false, modifier = Modifier.fillMaxWidth())
                         } else {
-                            BrandActionButton("Angaben prüfen", onClick = {
+                            BrandActionButton(copy["review"], onClick = {
                                 reviewScroll.requestScrollToItem(1); review = true
                             }, accent = MaterialTheme.colorScheme.primary,
-                                enabled = keys.size == labels.size && keys.all {
+                                enabled = labels.all { it.isNotBlank() } && keys.all {
                                     packageInquiryFieldError(it, values[it].orEmpty()) == null
                                 }, modifier = Modifier.fillMaxWidth())
-                            BrandActionButton("Zur Paketübersicht", onClick = ::returnToOverview, accent = MaterialTheme.colorScheme.primary, filled = false,
+                            BrandActionButton(copy["overview"], onClick = ::returnToOverview, accent = MaterialTheme.colorScheme.primary, filled = false,
                                 icon = Icons.AutoMirrored.Filled.ArrowBack, modifier = Modifier.fillMaxWidth())
                         }
                     }
                 } else {
-                    item { ProductionPackageHero() }
+                    item { ProductionPackageHero(copy) }
                     if (unavailableInitialPackage) {
-                        item { Text("Dieses Paket ist nicht im aktuellen Katalog. Wähle eine verfügbare Leistung.") }
+                        item { Text(copy["unavailable"]) }
                     }
                     item {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             listOf(false, true).forEach { value ->
                                 com.nash.skyos.ui.component.SkydownChoiceRow(
-                                    title = if (value) "Schnitt & Grading" else "Dreh vor Ort",
-                                    subtitle = if (value) "Ich habe schon Material." else "Ich brauche jemanden, der filmt.",
+                                    title = copy[if (value) "remote" else "onsite"],
+                                    subtitle = copy[if (value) "remoteHint" else "onsiteHint"],
                                     selected = remote == value,
                                     onSelect = { remote = value; conditions = false },
                                 )
                             }
                         }
-                        Text(catalog.notice, modifier = Modifier.padding(top = 12.dp))
+                        Text(copy["notice"], modifier = Modifier.padding(top = 12.dp))
                     }
                     if (remote != null) {
                         visibleGroups.forEach { group ->
                             // SKYDOWN Deep: slate group label, numbered shots.
                             item {
-                                Text(group.name.uppercase(), style = com.nash.skyos.ui.theme.SkydownHeroEyebrowTextStyle,
+                                Text(copy["group." + group.packages.firstOrNull()?.id.orEmpty()].uppercase(locale),
+                                    style = com.nash.skyos.ui.theme.SkydownHeroEyebrowTextStyle,
                                     letterSpacing = 3.sp, color = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.padding(top = 8.dp).semantics { heading() })
                             }
                             group.packages.forEachIndexed { index, pack ->
                                 item(pack.id) {
-                                    ProductionPackageCard(pack, shot = index + 1, onSelect = { choosePackage(pack) })
+                                    ProductionPackageCard(pack, copy, shot = index + 1, onSelect = { choosePackage(pack) })
                                 }
                             }
                         }
                         item {
                             TextButton(onClick = { conditions = !conditions }) {
-                                Text(if (conditions) "Hinweise schließen" else "Was im Paket nicht enthalten ist")
+                                Text(copy[if (conditions) "hideConditions" else "conditions"])
                             }
-                            if (conditions) catalog.conditions.forEach { (title, body) ->
-                                Text(title, style = MaterialTheme.typography.titleSmall)
-                                Text(body, modifier = Modifier.padding(bottom = 8.dp))
+                            if (conditions) catalog.conditions.indices.forEach { index ->
+                                Text(copy["condition.$index.title"], style = MaterialTheme.typography.titleSmall)
+                                Text(copy["condition.$index.body"], modifier = Modifier.padding(bottom = 8.dp))
                             }
                         }
                     }
@@ -365,24 +373,23 @@ internal fun ProductionPackageSheet(initialPackageId: String? = null, onDismiss:
         val keep = { confirmExit = false; replacement = null }
         AlertDialog(
             onDismissRequest = keep,
-            title = { Text(if (switching) "Paket wechseln?" else "Anfrage verlassen?") },
-            text = { Text(if (hasAttempt)
-                "Der Versand ist noch nicht bestätigt. Verwirfst du den Entwurf, kannst du diesen Versuch hier nicht erneut prüfen."
-                else "Deine bisherigen Angaben werden verworfen.") },
+            title = { Text(copy[if (switching) "switchTitle" else "exitTitle"]) },
+            text = { Text(copy[if (hasAttempt) "discardPending" else "discardDraft"]) },
             confirmButton = {
                 TextButton(onClick = {
                     val next = replacement
                     keep()
                     if (next != null) choosePackage(next, discard = true) else { reset(); onDismiss() }
-                }) { Text(if (switching) "Verwerfen und wechseln" else "Verwerfen und schließen") }
+                }) { Text(copy[if (switching) "switchAction" else "exitAction"]) }
             },
-            dismissButton = { TextButton(onClick = keep) { Text("Behalten") } },
+            dismissButton = { TextButton(onClick = keep) { Text(copy["keep"]) } },
         )
     }
 }
 
 @Composable
-private fun ProductionPackageCard(pack: ProductionPackage, shot: Int? = null, onSelect: (() -> Unit)? = null) {
+private fun ProductionPackageCard(pack: ProductionPackage, copy: ProductionPackageCopy, shot: Int? = null, onSelect: (() -> Unit)? = null) {
+    val label = copy["package.${pack.id}.name"]
     Column(
         modifier = Modifier.fillMaxWidth()
             .skydownPanelSurface(cornerRadius = SkydownUiTokens.elevatedPanelRadius, appearance = SkydownPanelAppearance.Quiet)
@@ -391,34 +398,41 @@ private fun ProductionPackageCard(pack: ProductionPackage, shot: Int? = null, on
     ) {
             if (shot != null) Text("SH %02d".format(shot), style = com.nash.skyos.ui.theme.SkydownSectionEyebrowTextStyle,
                 color = MaterialTheme.colorScheme.primary, modifier = Modifier.clearAndSetSemantics {})
-            Text(pack.name, style = com.nash.skyos.ui.theme.SkydownCardTitleTextStyle, modifier = Modifier.semantics { heading() })
+            Text(label, style = com.nash.skyos.ui.theme.SkydownCardTitleTextStyle, modifier = Modifier.semantics { heading() })
             FlowRow(horizontalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
                 if (pack.ab && pack.preis != null) {
-                    Text(stringResource(R.string.production_package_sheet_from),
+                    Text(copy["from"],
                         style = MaterialTheme.typography.labelSmall,
                         fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
                         modifier = Modifier.alignByBaseline())
                 }
-                Text(pack.amount, style = com.nash.skyos.ui.theme.SkydownFigureTextStyle,
+                val amount = pack.preis?.let { NumberFormat.getIntegerInstance(copy.locale).format(it) + "\u00a0€" }
+                    ?: copy["onRequest"]
+                Text(amount, style = com.nash.skyos.ui.theme.SkydownFigureTextStyle,
                     modifier = Modifier.alignByBaseline())
             }
             if (pack.preis != null && pack.steuer.isNotEmpty()) {
-                Text(pack.steuer, color = MaterialTheme.colorScheme.skydownSecondaryText())
+                Text(copy[if (pack.steuer == "brutto") "gross" else "net"],
+                    color = MaterialTheme.colorScheme.skydownSecondaryText())
             }
             Column(verticalArrangement = Arrangement.spacedBy(SkydownUiTokens.stackSpacingMicro)) {
-                Text(stringResource(R.string.production_package_sheet_you_get), style = MaterialTheme.typography.labelLarge)
-                Text(pack.lieferung)
+                Text(copy["youGet"], style = MaterialTheme.typography.labelLarge)
+                Text(copy["package.${pack.id}.delivery"])
             }
-            val corrections = if (pack.korrekturen == "–") "wird im konkreten Angebot festgelegt" else pack.korrekturen
-            Text(stringResource(R.string.production_package_sheet_corrections, corrections))
+            val corrections = when (pack.korrekturen) {
+                "–" -> copy["correctionsPending"]
+                "1 gebündelte Runde" -> copy["correctionsGrouped"]
+                else -> pack.korrekturen
+            }
+            Text(copy.format("corrections", corrections))
             if (onSelect == null) {
-                Text(stringResource(R.string.production_package_sheet_scope), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 6.dp))
-                Text(pack.umfang)
-                if (pack.hinweis.isNotEmpty()) Text(pack.hinweis, style = MaterialTheme.typography.bodySmall)
+                Text(copy["scope"], style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 6.dp))
+                Text(copy["package.${pack.id}.scope"])
+                if (pack.hinweis.isNotEmpty()) Text(copy["package.${pack.id}.note"], style = MaterialTheme.typography.bodySmall)
             }
             if (onSelect != null) {
-                val actionLabel = stringResource(R.string.production_package_sheet_request_named, pack.name)
-                BrandActionButton(stringResource(R.string.production_package_sheet_request), onClick = onSelect,
+                val actionLabel = copy.format("requestNamed", label)
+                BrandActionButton(copy["request"], onClick = onSelect,
                     accent = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.fillMaxWidth().semantics { contentDescription = actionLabel })
             }

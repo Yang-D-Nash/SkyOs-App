@@ -390,9 +390,9 @@ private fun ArtistPagerCard(
     val currentArtistPage = artistPage.coerceIn(0, lastArtistPage)
     val visibleArtists = safeArtists.drop(currentArtistPage * 6).take(6)
     if (safeArtists.isEmpty()) {
-        com.nash.skyos.ui.component.SkydownPremiumStatePanel(title = "Keine passenden Artists",
+        com.nash.skyos.ui.component.SkydownPremiumStatePanel(title = stringResource(R.string.music_search_empty_title),
             body = stringResource(R.string.music_search_empty),
-            actionLabel = "Suche zurücksetzen", onAction = { onSearchChange("") },
+            actionLabel = stringResource(R.string.common_clear_search), onAction = { onSearchChange("") },
             modifier = Modifier.testTag("music.search.empty"))
     }
     if (search.isBlank()) {

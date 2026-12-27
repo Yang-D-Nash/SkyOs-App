@@ -168,7 +168,7 @@ Für Reels, Interviewfilm und Creator-/YouTube-Schnitt aus geliefertem Material.
 
 1. Wähle ein Paket und beschreibe dein Projekt, gewünschte Endfassungen und Wunschtermin.
 2. Beim Dreh ergänze Ort und Beteiligte; beim Schnitt die gesamten Rohminuten und die Kamerazahl. Es gibt keinen Datei-Upload in der Anfrage.
-3. Auf der [Website](https://www.skydown.de/produktion) bereitest du einen E-Mail-Entwurf vor und sendest ihn selbst. In einer App-Version mit nativer Anfrage bestätigt eine Referenz die Speicherung, nicht die Beauftragung.
+3. Auf der [Website](https://www.skydown.de/anfrage) bereitest du einen E-Mail-Entwurf vor und sendest ihn selbst. In einer App-Version mit nativer Anfrage bestätigt eine Referenz die Speicherung, nicht die Beauftragung.
 4. SKYDOWN klärt Machbarkeit und bestätigt Umfang und Endpreis im konkreten Angebot vor der Beauftragung. Die Anfrage reserviert keinen Termin und löst keine Zahlung aus.
 
 Zurück zur [App-Anleitung](handbooks/de/nutzung.md).

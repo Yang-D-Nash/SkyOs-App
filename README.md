@@ -18,7 +18,7 @@
 ## Das Produkt
 
 SKYDOWN verbindet eigene Filme, ZweiZwei-Musik, Merch und kreative Werkzeuge. Die Website führt
-zu Portfolio, Leistungen und Projektanfrage. Die native App verbindet diese Inhalte mit Godai,
+zu Portfolio, Leistungen und zur [Projektanfrage mit Preisrechner](https://www.skydown.de/anfrage). Die native App verbindet diese Inhalte mit Godai,
 Chat, Aufgaben, Notizen und dem eigenen Shop. Die Plattformen teilen Datenverträge und
 Gestaltungsregeln; sie werden nativ für iOS und Android umgesetzt.
 

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SKYDOWN · Projektanfrage</title>
+<meta name="description" content="Plane dein Filmprojekt mit SKYDOWN. Wähle dein Format, vergleiche die Pakete und verschicke deine Projektanfrage.">
+<link rel="canonical" href="https://www.skydown.de/anfrage">
+<link rel="apple-touch-icon" href="assets/skydown-app.png" sizes="180x180">
+<meta property="og:url" content="https://www.skydown.de/anfrage">
+<meta property="og:image" content="https://www.skydown.de/assets/crumble-anfrage.jpg">
+<meta name="twitter:image" content="https://www.skydown.de/assets/crumble-anfrage.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"SKYDOWN · Projektanfrage","url":"https://www.skydown.de/anfrage"}
+</script>
+<link rel="stylesheet" href="shared/tokens.css">
+<link rel="stylesheet" href="inquiry/project-request.css">
+</head>
+<body>
+<main>
+<header><a class="wordmark back-home" href="index.html" aria-label="SKYDOWN">SKYDOWN</a><nav class="lang" aria-label="Sprachen / Languages / Langues"><button type="button" data-lang="de" lang="de" aria-pressed="true">DE</button><button type="button" data-lang="en" lang="en" aria-pressed="false">EN</button><button type="button" data-lang="fr" lang="fr" aria-pressed="false">FR</button></nav></header>
+<section class="hero"><div class="copy"><h1 data-copy="title">Erzähl uns von deinem Film.</h1><p data-copy="intro"></p></div><figure class="media"><img src="assets/crumble-anfrage.jpg" alt=""><figcaption>Crumble · MAVE040</figcaption></figure></section>
+<div class="flow">
+<noscript><p class="fallback">Für die geführte Anfrage ist JavaScript nötig. <a href="mailto:skydownent@gmail.com">Schreib SKYDOWN direkt per E-Mail</a>.</p></noscript>
+<form id="inquiry" hidden>
+<p class="demo" data-copy="demo"></p>
+<p id="progress" class="step" aria-live="polite"></p><ol class="steps" id="steps"></ol><div id="calculator-mobile"></div>
+<section id="project">
+<fieldset><legend id="project-title" tabindex="-1" data-copy="ask"></legend><div class="options" id="options"></div></fieldset>
+
+<label class="field" for="goal" data-copy="goal"></label><textarea id="goal" rows="2" maxlength="400"></textarea>
+<div class="controls"><button type="submit" class="primary" data-copy="continue_"></button></div>
+</section>
+<section id="creative" hidden>
+<h2 tabindex="-1" data-copy="creativeTitle"></h2>
+<p class="scope-intro" data-copy="creativeHelp"></p>
+<fieldset class="brief-group"><legend data-copy="platforms"></legend><div class="chips" data-choice="platform"></div><div id="linkedin-wrap" hidden><label class="field" for="linkedin" data-copy="linkedin"></label><select id="linkedin"></select></div><div id="other-platform-wrap" hidden><label class="field" for="otherPlatform" data-copy="otherPlatform"></label><input id="otherPlatform" type="text" maxlength="120"></div></fieldset>
+<fieldset class="brief-group" aria-describedby="formats-hint"><legend data-copy="formats"></legend>
+<div class="chips" data-choice="format"></div>
+<button type="button" class="text-button" id="all-formats" data-copy="allFormats"></button>
+<p class="hint" id="formats-hint" data-copy="formatsHint"></p></fieldset>
+<fieldset class="brief-group"><legend data-copy="moods"></legend><div class="chips" data-choice="mood"></div></fieldset>
+<fieldset class="brief-group"><legend data-copy="concept"></legend><div class="chips" data-choice="concept"></div></fieldset>
+<details><summary data-copy="deeper"></summary>
+<label class="field" for="feel" data-copy="feel"></label><input id="feel" type="text" maxlength="160">
+<label class="field" for="audience" data-copy="audience"></label><input id="audience" type="text" maxlength="140">
+<label class="field" for="usage" data-copy="usage"></label><select id="usage"></select>
+</details>
+<div class="controls"><button type="button" class="secondary" data-back data-copy="back"></button><button type="submit" class="primary" data-copy="continue_"></button></div>
+</section>
+<section id="scope" hidden>
+<h2 tabindex="-1" data-copy="scopeTitle"></h2>
+<p class="scope-intro" data-copy="scopeHelp"></p>
+<div id="footage-wrap"><label class="field" for="footage" data-copy="footage"></label><input id="footage" type="text" maxlength="105"></div>
+<label class="field" for="deliverables" data-copy="deliverables"></label><input id="deliverables" type="text" maxlength="165">
+<label class="field" for="due" data-copy="due"></label><input id="due" type="text" maxlength="80">
+<div id="event-type-wrap" hidden><label class="field" for="eventType" data-copy="eventType"></label><select id="eventType"></select></div>
+<div id="reels-wrap" hidden><label class="field" for="reelCount" data-copy="reelsWanted"></label><select id="reelCount"></select></div>
+<label class="field" for="ref" data-copy="ref"></label><input id="ref" type="url" inputmode="url" placeholder="https://" maxlength="500">
+<div class="controls"><button type="button" class="secondary" data-back data-copy="back"></button><button type="submit" class="primary" data-copy="continue_"></button></div>
+</section>
+<section id="contact" hidden>
+<h2 id="contact-title" tabindex="-1" data-copy="contact"></h2>
+<label class="field" for="name" data-copy="name"></label><input id="name" type="text" autocomplete="name" maxlength="100">
+<label class="field" for="email" data-copy="email"></label><input id="email" type="email" autocomplete="email" required disabled maxlength="254">
+<div class="controls"><button type="button" class="secondary" data-back data-copy="back"></button><button type="submit" class="primary" data-copy="review"></button></div>
+</section>
+<section id="result" hidden>
+<h2 id="result-title" tabindex="-1" data-copy="result"></h2>
+<label class="field" for="draft" data-copy="resultHint"></label><textarea id="draft" readonly rows="6"></textarea>
+<div class="controls"><button type="button" class="secondary" data-back data-copy="back"></button><a id="send-mail" class="primary mail" href="mailto:skydownent@gmail.com" data-copy="mail"></a><button type="button" class="secondary" id="copy" data-copy="copy"></button></div>
+<p id="status" role="status"></p>
+</section>
+</form>
+<aside class="sidebar"><div id="calculator-desktop">
+<details id="calculator" class="calculator" open>
+<summary><strong data-copy="calculator"></strong><span class="calculator-value" id="calculator-value"></span></summary>
+<div class="calculator-body"><div class="price-guide" id="calculator-content"></div>
+<p class="calculator-status" role="status" id="calculator-status"></p></div>
+</details></div><section class="summary"><h2 data-copy="summary"></h2><dl id="summary"></dl></section><section class="next"><h2 data-copy="nextTitle"></h2><p data-copy="nextBody"></p></section></aside>
+</div>
+<footer aria-label="SKYDOWN">
+<a href="produktion.html#preise">Pakete &amp; Preise</a>
+<a href="privacy.html">Datenschutz</a>
+<a href="imprint.html">Impressum</a>
+</footer>
+</main>
+<script type="module" src="inquiry/project-request.js"></script>
+</body>
+</html>

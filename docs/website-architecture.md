@@ -42,7 +42,19 @@ Die Styles für Live-Vorschau, Produktauswahl, Paketdialog, E-Mail-Vorschau und 
 
 ## Navigation
 
-Die Vorlagen liegen in `scripts/website/header.html`, `scripts/website/directory.html` und `scripts/website/footer.html`. Die vier Seiten mit eigener Kontaktfußzeile behalten diese. Im unteren Menü entfallen direkte Selbstverweise und der Kontaktlink unmittelbar unter dem Anfrageformular. Links dort relativ zur Wurzel von `site/` angeben. Nach einer Änderung `node scripts/sync_website_navigation.mjs --write` ausführen und den Diff prüfen. Ohne Flag prüft das Skript nur. Es erzeugt statisches HTML mit relativen Pfaden, lokalen Ankern und aktuellem Menüpunkt. Auf Filmseiten wird die Anfrage projektspezifisch verlinkt. Ein Track mit der gleichen Kennung hat Vorrang vor der Musikübersicht. Die mobile Navigation verschiebt dieselben Links über `studio-nav.js`.
+Die Vorlagen liegen in `scripts/website/header.html`, `scripts/website/directory.html` und `scripts/website/footer.html`. Die vier Seiten mit eigener Kontaktfußzeile behalten diese. Im unteren Menü entfallen direkte Selbstverweise. Links dort relativ zur Wurzel von `site/` angeben. Nach einer Änderung `node scripts/sync_website_navigation.mjs --write` ausführen und den Diff prüfen. Ohne Flag prüft das Skript nur. Es erzeugt statisches HTML mit relativen Pfaden, lokalen Ankern und aktuellem Menüpunkt. Auf Filmseiten wird die Anfrage projektspezifisch verlinkt. Ein Track mit der gleichen Kennung hat Vorrang vor der Musikübersicht. Die mobile Navigation verschiebt dieselben Links über `studio-nav.js`.
+
+## Öffentliche Projektanfrage
+
+Die [Projektanfrage](https://www.skydown.de/anfrage) ist der Standardlink für allgemeine
+Film- und Schnittanfragen. Das geführte Formular liegt in `site/anfrage.html`, die mehrsprachige
+Oberfläche und Paketlogik in `site/inquiry/project-request.js`. Der Kunde prüft den erzeugten
+Entwurf und versendet ihn in seiner Mail-App. Die Filmreferenzen und Paketdialoge der Website
+haben eigene Einstiegspunkte, damit Motiv und Auswahl in der Anfrage erhalten bleiben.
+
+Bei Preis- oder Leistungsänderungen den Preisrechner zusätzlich mit dem Serverkatalog
+`functions/src/requests/production-packages.json` und der Produktionsseite abgleichen.
+Zu Paketpreis, Preisbasis, Lieferumfang und Extras gehören die Texte für Deutsch, Englisch und Französisch.
 
 ## Einen Film in die Vorschau aufnehmen
 

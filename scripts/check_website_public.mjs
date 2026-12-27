@@ -217,7 +217,7 @@ for (const entry of files) {
       links++;
       continue;
     }
-    const [file,id]=value.split('#');
+    const [file,id]=(value === '/anfrage' ? relative(dirname(path), join(root,'anfrage.html')) : value).split('#');
     const dest=file?resolve(dirname(path),file):path;
     assert(!relative(root,dest).startsWith('..'),value);
     await access(dest);
@@ -245,7 +245,7 @@ for (const entry of files) {
     }
   }
   const image = ['arbeiten.html','standard.html'].includes(local) ? 'produktion' : basename(local,'.html');
-  const card = origin+'/assets/social/'+image+'.jpg';
+  const card = origin+(local === 'anfrage.html' ? '/assets/crumble-anfrage.jpg' : '/assets/social/'+image+'.jpg');
   for (const [name,expected] of [['og:url',url],['og:image',card],['twitter:image',card]]) {
     const values = [...content.matchAll(/<meta (?:name|property)="([^"]+)" content="([^"]+)"/g)]
       .filter(m=>m[1]===name).map(m=>m[2]);

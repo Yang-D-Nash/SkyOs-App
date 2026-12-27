@@ -3865,6 +3865,7 @@ Ziel für die gesamte App: identische sichtbare Funktionen, Rollenrechte, Bedien
 - [ ] Interaktive Geräteabnahme und separate Prüfung der eigenen Domain offen.
 
 - [x] Startseite ohne Zähler bei „Alle Arbeiten“ über Firebase Hosting veröffentlicht. Live-HTML abgeglichen und Portfolio-Link geprüft.
+- [x] Öffentliche Projektanfrage mit dreisprachigem Preisrechner im Website-Quellstand, in der allgemeinen Navigation und in der Sitemap verankert. Auf Firebase Hosting veröffentlicht. [Projektanfrage](https://www.skydown.de/anfrage)
 
 ### Godai · Android-/iOS-Parität
 - [x] Beim Senden erscheint der neue Antwortplatzhalter auch aus einem älteren Verlaufsausschnitt. Im großen Eingabefenster wechselt die primäre Aktion während der Anfrage zu „Antwort stoppen“. Danach zeigt der Chat den Abbruch und behält bereits sichtbaren Text.

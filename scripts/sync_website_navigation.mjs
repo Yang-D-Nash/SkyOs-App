@@ -18,10 +18,13 @@ function render(template, page) {
   // Skip redundant routes in the closing navigation only.
   if (!template.startsWith('<header')) {
     template = template.replace(/<a href="([^"]+)"[^>]*>[^<]*<\/a>/g, (link, href) =>
-      href === page || (page === 'index.html' && href === 'index.html#kontakt') ? '' : link);
+      href === page ? '' : link);
   }
   return template.trim().replace(/^ +$/gm, '').replace(/(href|src)="([^"]+)"/g, (original, key, path) => {
     if (/^(?:[a-z]+:|#|\/)/i.test(path)) return original;
+    if (key === 'href' && path === 'anfrage.html') {
+      return film ? 'href="../index.html#anfrage-' + film + '"' : 'href="/anfrage"';
+    }
     const [file, fragment] = path.split('#');
     let anchor = fragment;
     if (film && file === 'index.html') {
@@ -40,6 +43,7 @@ for (const entry of await readdir(root,{recursive:true,withFileTypes:true})) {
   if (!entry.isFile() || !entry.name.endsWith('.html')) continue;
   const path = join(entry.parentPath, entry.name);
   const page = relative(root,path).replaceAll('\\','/');
+  if (page === 'anfrage.html') continue; // The guided form has its own language navigation.
   const original = await readFile(path, 'utf8');
   let output = original;
   for (const [i,[name,pattern]] of parts.entries()) {

@@ -112,9 +112,11 @@ Symbolbilder nicht als SKYDOWN-Kundenarbeit ausgeben.
 
 ## 5. Anfrage und Freigabe pro Kanal
 
-- **Website:** Der Paketdialog bereitet einen E-Mail-Entwurf vor. Erst wenn der Nutzer
-  in seiner Mail-App versendet, wird eine E-Mail abgeschickt. Es gibt keine serverseitige
-  Anfragereferenz durch bloßes Öffnen der Website. [Produktionsseite](https://www.skydown.de/produktion)
+- **Website:** Die Projektanfrage erfasst Projektart, Plattformen, Formate, Stimmung und
+  optional weitere Angaben zum Briefing. Der Preisrechner zeigt passende Pakete, enthaltene
+  Leistungen und offene Extras. Das Formular erstellt einen E-Mail-Entwurf, den der Kunde
+  in seiner Mail-App prüft und selbst versendet. Im Angebotsprozess zählt der Eingang der E-Mail
+  als Anfrage. [Projektanfrage mit Preisrechner](https://www.skydown.de/anfrage)
 - **App-Quellstand:** Die native Anfrage setzt ein Konto mit bestätigter E-Mail voraus.
   Der Client sendet Paket-ID, Katalogversion, Vorgangs-ID und die fünf Felder des Pfads.
   Der Server prüft Paket und Version und speichert den bestätigten Preis- und Leistungsstand.

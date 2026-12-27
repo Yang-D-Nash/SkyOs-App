@@ -4,6 +4,8 @@ const {createHash} = require("node:crypto");
 const {reserveProjectRequestAllowance} = require("./project-request-limits");
 const {projectSmtpOptions} = require("./project-notification-outbox");
 
+const {formatWebsiteInquiryMail, normalizeBriefing} = require("./website-inquiry-mail");
+
 const origin = "https://www.skydown.de";
 const path = "/api/projektanfrage";
 const maxPayloadSize = 16000;
@@ -22,7 +24,9 @@ function normalize(body) {
       /[\u0000-\u001f\u007f]/.test(email) ||
       typeof text !== "string" || !text.trim() || text.length > 6000 ||
       /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(text)) return null;
-  return {requestId, email, text: text.trim()};
+  const briefing = normalizeBriefing(body.briefing);
+  if (briefing === false) return null;
+  return {requestId, email, text: text.trim(), briefing};
 }
 
 function respondWithStatus(res, status, reference) {
@@ -45,7 +49,9 @@ function createWebsiteInquiryHandler({
     }
     const inquiry = normalize(req.body);
     if (!inquiry) return res.status(400).json({status: "invalid"});
-    const fingerprint = digest(JSON.stringify([inquiry.email, inquiry.text]));
+    const identity = [inquiry.email, inquiry.text];
+    if (inquiry.briefing) identity.push(inquiry.briefing);
+    const fingerprint = digest(JSON.stringify(identity));
     const ref = firestore.collection("websiteProjectInquiries").doc(inquiry.requestId);
     let status;
     let transport;
@@ -68,7 +74,8 @@ function createWebsiteInquiryHandler({
           now: Date.now(),
         });
         transaction.create(ref, {
-          fingerprint, email: inquiry.email, text: inquiry.text, status: "sending", createdAt: new Date(),
+          fingerprint, email: inquiry.email, text: inquiry.text, briefing: inquiry.briefing,
+          status: "sending", createdAt: new Date(),
         });
         return "new";
       });
@@ -84,7 +91,7 @@ function createWebsiteInquiryHandler({
       const result = await transport.sendMail({
         from: sender, to: recipient, replyTo: {address: inquiry.email},
         subject: "SKYDOWN · Projektanfrage von der Website",
-        text: `Anfrage-ID: ${ref.id}\nAntwortadresse: ${inquiry.email}\n\n${inquiry.text}`,
+        ...formatWebsiteInquiryMail(inquiry),
         messageId: `<${ref.id}@skydown.de>`,
       });
       status = result.accepted?.length && !result.rejected?.length ? "accepted_by_smtp" : "delivery_unknown";

@@ -1229,23 +1229,23 @@ function responseValues(){
     if(index===4&&fields.linkedin.value!=='')return t.platformOptions[index]+' ('+t.linkedinOptions[Number(fields.linkedin.value)]+')';
     return t.platformOptions[index];
   }).join(', ');
-  return [[t.labelProject,t.options[kind()]||''],[t.labelPackage,selectedPackage],[t.labelGoal,fields.goal.value],
-      [t.labelPlatforms,platforms],[t.labelFormats,selected('format',t.formatOptions)],
-      [t.labelMood,mood],[t.labelConcept,selected('concept',t.conceptOptions)],[t.labelAudience,fields.audience.value],
-      [t.labelUsage,fields.usage.value===''?'':t.useOptions[Number(fields.usage.value)]],
-      [t.labelFootage,fields.footage.value],
-      [t.labelDeliverables,fields.deliverables.value],[t.labelDate,fields.due.value],
-      [t.labelReels,hasReelChoice()&&fields.reelCount.value!==''?(fields.reelCount.value==='0'?t.reelsNone:fields.reelCount.value+(fields.reelCount.value==='4'?'+':'')):''],
-      [t.labelEvent,kind()===3&&fields.eventType.value!==''?t.eventOptions[Number(fields.eventType.value)]:''],
-      [t.labelReference,fields.ref.value],[t.labelName,fields.name.value],[t.labelEmail,fields.email.value]];
+  return [[t.labelProject,'project',t.options[kind()]||''],[t.labelPackage,'package',selectedPackage],[t.labelGoal,'goal',fields.goal.value],
+      [t.labelPlatforms,'platforms',platforms],[t.labelFormats,'formats',selected('format',t.formatOptions)],
+      [t.labelMood,'mood',mood],[t.labelConcept,'concept',selected('concept',t.conceptOptions)],[t.labelAudience,'audience',fields.audience.value],
+      [t.labelUsage,'usage',fields.usage.value===''?'':t.useOptions[Number(fields.usage.value)]],
+      [t.labelFootage,'footage',fields.footage.value],
+      [t.labelDeliverables,'deliverables',fields.deliverables.value],[t.labelDate,'date',fields.due.value],
+      [t.labelReels,'reels',hasReelChoice()&&fields.reelCount.value!==''?(fields.reelCount.value==='0'?t.reelsNone:fields.reelCount.value+(fields.reelCount.value==='4'?'+':'')):''],
+      [t.labelEvent,'event',kind()===3&&fields.eventType.value!==''?t.eventOptions[Number(fields.eventType.value)]:''],
+      [t.labelReference,'reference',fields.ref.value],[t.labelName,'name',fields.name.value],[t.labelEmail,'email',fields.email.value]];
 }
 function review(){
   const t=i18n[language];
   const values=responseValues();
-  fields.draft.value=values.filter(([,value])=>value.trim()).map(([label,value])=>label+': '+value.trim()).join('\n');
+  fields.draft.value=values.filter(([,,value])=>value.trim()).map(([label,,value])=>label+': '+value.trim()).join('\n');
   const summary=document.querySelector('#summary');
   summary.replaceChildren();
-  values.forEach(([label,value],index)=>{
+  values.forEach(([label,,value],index)=>{
     if(!value.trim()&&![0,3,4,5].includes(index))return;
     if(index>=15)return;
     const term=document.createElement('dt'),data=document.createElement('dd');
@@ -1278,7 +1278,10 @@ async function submitInquiry(){
   const email=fields.email.value.trim();
   const text=fields.draft.value;
   if(attempt?.email!==email||attempt.text!==text){
-    attempt={requestId:crypto.randomUUID(),email,text};
+    const briefing=Object.fromEntries(responseValues()
+      .filter(([,key,value])=>key!=='email'&&value.trim())
+      .map(([,key,value])=>[key,value.trim()]));
+    attempt={requestId:crypto.randomUUID(),email,text,briefing};
   }
   submission={status:'sending',reference:''};
   renderSubmission();

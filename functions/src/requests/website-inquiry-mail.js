@@ -1,0 +1,109 @@
+"use strict";
+
+const summaryFields = [
+  ["package", "Wunschpaket", ["Wunschpaket", "Preferred package", "Formule souhaitée"]],
+  ["formats", "Bildformate", ["Bildformate", "Aspect ratios", "Formats d’image"]],
+  ["date", "Wunschtermin", ["Termin", "Deadline", "Délai"]],
+];
+
+const briefingSections = [
+  ["Projekt", [
+    ["project", "Projektart"], ["goal", "Ziel"], ["event", "Anlass"],
+    ["platforms", "Plattformen und Übergabe"], ["audience", "Zielgruppe"], ["usage", "Einsatz"],
+  ]],
+  ["Kreativbriefing", [
+    ["mood", "Stimmung"], ["concept", "Konzept"], ["reference", "Referenz"],
+  ]],
+  ["Produktion und Lieferung", [
+    ["footage", "Vorhandenes Material"], ["deliverables", "Gewünschte Fassungen"], ["reels", "Zusätzliche Reels / Shorts"],
+  ]],
+];
+
+const allowedFields = new Set([
+  ...summaryFields.map(([key]) => key),
+  ...briefingSections.flatMap(([, fields]) => fields.map(([key]) => key)),
+  "name",
+]);
+
+// Open tabs from previous releases still submit the original plain-text briefing.
+function normalizeBriefing(value) {
+  if (value === undefined) return null;
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const entries = Object.entries(value);
+  if (entries.some(([key, text]) => !allowedFields.has(key) || typeof text !== "string" ||
+      text.length > 900 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(text))) return false;
+  return Object.fromEntries([...allowedFields].filter((key) => Object.hasOwn(value, key))
+      .map((key) => [key, value[key].trim()]));
+}
+
+function escapeHtml(text) {
+  const entities = {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"};
+  return text.replace(/[&<>"']/g, (character) => entities[character]).replace(/\r\n|\r|\n/g, "<br>");
+}
+
+function legacySummary(text, labels) {
+  for (const line of text.split(/\r?\n/)) {
+    const colon = line.indexOf(":");
+    if (colon >= 0 && labels.includes(line.slice(0, colon))) return line.slice(colon + 1).trim();
+  }
+  return "";
+}
+
+function formatWebsiteInquiryMail({briefing, email, requestId, text}) {
+  const summary = summaryFields.map(([key, label, labels]) => [
+    label, (briefing ? briefing[key] : legacySummary(text, labels)) || "Offen",
+  ]);
+  const sections = briefing ? briefingSections.map(([title, fields]) => [
+    title, fields.map(([key, label]) => [label, briefing[key]]).filter(([, value]) => value),
+  ]).filter(([, rows]) => rows.length) : [];
+  const contact = [["Name / Firma", briefing?.name], ["Antwortadresse", email], ["Anfrage-ID", requestId]]
+      .filter(([, value]) => value);
+
+  const plainRows = (rows) => rows.map(([label, value]) => `${label}: ${value}`).join("\n");
+  const plain = [
+    "SKYDOWN · Projektanfrage von der Website", plainRows(summary),
+    ...(sections.length ? sections.map(([title, rows]) => `${title}\n${plainRows(rows)}`) : [`Briefing\n${text}`]),
+    `Kontakt\n${plainRows(contact)}`,
+  ].join("\n\n");
+
+  const bodyRows = (rows) => rows.map(([label, value]) => `
+    <tr><td style="padding:10px 0;border-top:1px solid #d8e2eb">
+      <div style="font-size:12px;line-height:18px;color:#425870;font-weight:bold">${escapeHtml(label)}</div>
+      <div style="font-size:15px;line-height:22px;color:#10243a;overflow-wrap:anywhere">${escapeHtml(value)}</div>
+    </td></tr>`).join("");
+  const section = (title, rows) => `<h2 style="margin:22px 0 8px;font-size:19px;line-height:25px;color:#10243a">${title}</h2>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${bodyRows(rows)}</table>`;
+
+  const html = `<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SKYDOWN · Projektanfrage</title></head>
+<body style="margin:0;padding:0;background:#e8eef4;font-family:Arial,Helvetica,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#e8eef4">
+  <tr><td align="center" style="padding:20px 10px">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px">
+      <tr><td bgcolor="#0a1421" style="padding:25px 22px 11px;border-top:4px solid #5eebff">
+        <p style="margin:0 0 8px;font-size:22px;line-height:26px;font-weight:900;letter-spacing:2px;color:#5eebff">SKYDOWN</p>
+        <h1 style="margin:0;font-size:30px;line-height:34px;color:#f5fbff">Neue Projektanfrage</h1>
+      </td></tr>
+      <tr><td bgcolor="#0a1421" style="padding:0 22px 22px">
+        <table role="presentation" bgcolor="#132a40" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px;border-left:3px solid #5eebff">
+          ${summary.map(([label, value]) => `<tr><td style="padding:8px 14px">
+            <div style="font-size:11px;line-height:16px;letter-spacing:1px;text-transform:uppercase;font-weight:bold;color:#a9d8ef">${escapeHtml(label)}</div>
+            <div style="font-size:17px;line-height:23px;font-weight:bold;color:#f5fbff;overflow-wrap:anywhere">${escapeHtml(value)}</div>
+          </td></tr>`).join("")}
+        </table>
+      </td></tr>
+      <tr><td bgcolor="#f8fbff" style="padding:0 22px 23px">
+        ${sections.length ? sections.map(([title, rows]) => section(title, rows)).join("") : section("Briefing", [["Angaben aus dem Formular", text]])}
+        ${section("Kontakt", contact)}
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>`;
+
+  return {text: plain, html};
+}
+
+module.exports = {formatWebsiteInquiryMail, normalizeBriefing};

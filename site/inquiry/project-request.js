@@ -1277,11 +1277,11 @@ async function submitInquiry(){
   if(sendButton.disabled)return;
   const email=fields.email.value.trim();
   const text=fields.draft.value;
-  if(attempt?.email!==email||attempt.text!==text){
+  if(attempt?.email!==email||attempt.text!==text||attempt.language!==language){
     const briefing=Object.fromEntries(responseValues()
       .filter(([,key,value])=>key!=='email'&&value.trim())
       .map(([,key,value])=>[key,value.trim()]));
-    attempt={requestId:crypto.randomUUID(),email,text,briefing};
+    attempt={requestId:crypto.randomUUID(),email,text,briefing,language};
   }
   submission={status:'sending',reference:''};
   renderSubmission();

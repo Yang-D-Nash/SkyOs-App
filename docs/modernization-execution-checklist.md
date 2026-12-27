@@ -3867,6 +3867,7 @@ Ziel für die gesamte App: identische sichtbare Funktionen, Rollenrechte, Bedien
 - [x] Startseite ohne Zähler bei „Alle Arbeiten“ über Firebase Hosting veröffentlicht. Live-HTML abgeglichen und Portfolio-Link geprüft.
 - [x] Öffentliche Projektanfrage mit dreisprachigem Preisrechner im Website-Quellstand, in der allgemeinen Navigation und in der Sitemap verankert. Auf Firebase Hosting veröffentlicht. [Projektanfrage](https://www.skydown.de/anfrage)
 - [x] Direktversand der Website-Projektanfrage über eine separate Firebase-Funktion mit bestehendem SMTP-Zugang, Anfrage-ID und Begrenzung wiederholter Anfragen. [Betriebsdokumentation](website-architecture.md#öffentliche-projektanfrage)
+- [x] Kundenbestätigung mit Anfrage-ID auf Deutsch, Englisch und Französisch nach Annahme der internen Mail. HTML- und Textfassung, Versandstatus und erneute Übermittlung mit simuliertem Mailversand geprüft.
 - [x] Strukturierte Anfrage-E-Mail mit Projektart und Wunschpaket im Betreff sowie Paket, Bildformaten und Wunschtermin im Kopf sowie getrennten Abschnitten für Projekt, Kreativbriefing, Produktion und Kontakt. Browser-Vorschau und Textfassung geprüft.
 
 ### Godai · Android-/iOS-Parität

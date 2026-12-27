@@ -4,7 +4,7 @@ const {createHash} = require("node:crypto");
 const {reserveProjectRequestAllowance} = require("./project-request-limits");
 const {projectSmtpOptions} = require("./project-notification-outbox");
 
-const {formatWebsiteInquiryMail, normalizeBriefing} = require("./website-inquiry-mail");
+const {formatWebsiteInquiryMail, formatWebsiteInquiryConfirmation, normalizeBriefing} = require("./website-inquiry-mail");
 
 const origin = "https://www.skydown.de";
 const path = "/api/projektanfrage";
@@ -26,7 +26,8 @@ function normalize(body) {
       /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(text)) return null;
   const briefing = normalizeBriefing(body.briefing);
   if (briefing === false) return null;
-  return {requestId, email, text: text.trim(), briefing};
+  const language = ["de", "en", "fr"].includes(body.language) ? body.language : "de";
+  return {requestId, email, text: text.trim(), briefing, language};
 }
 
 function respondWithStatus(res, status, reference) {
@@ -34,6 +35,29 @@ function respondWithStatus(res, status, reference) {
     return res.status(200).json({status: "received", reference});
   }
   return res.status(202).json({status: "delivery_pending", reference});
+}
+
+async function sendCustomerConfirmation({inquiry, recipient, sender, transport, ref, logger}) {
+  let confirmationStatus = "delivery_unknown";
+  try {
+    const result = await transport.sendMail({
+      from: sender, to: {address: inquiry.email}, replyTo: {address: recipient},
+      ...formatWebsiteInquiryConfirmation(inquiry),
+      headers: {"Auto-Submitted": "auto-replied", "X-Auto-Response-Suppress": "All"},
+      messageId: `<${ref.id}.confirmation@skydown.de>`,
+    });
+    if (result.accepted?.length && !result.rejected?.length) confirmationStatus = "accepted_by_smtp";
+  } catch (_) {
+    // An SMTP error or timeout does not prove that the confirmation was not accepted.
+  }
+  if (confirmationStatus === "delivery_unknown") {
+    logger.error("Website inquiry confirmation delivery needs review.", {requestId: ref.id});
+  }
+  try {
+    await ref.update({confirmationStatus, confirmationUpdatedAt: new Date()});
+  } catch (_) {
+    logger.error("Website inquiry confirmation state could not be updated.", {requestId: ref.id, confirmationStatus});
+  }
 }
 
 function createWebsiteInquiryHandler({
@@ -100,7 +124,8 @@ function createWebsiteInquiryHandler({
     if (status === "delivery_unknown") logger.error("Website inquiry delivery needs review.", {requestId: ref.id});
     try {
       if (status === "accepted_by_smtp") {
-        await ref.set({fingerprint, status, deliveredAt: new Date()});
+        await ref.set({fingerprint, status, deliveredAt: new Date(), confirmationStatus: "sending"});
+        await sendCustomerConfirmation({inquiry, recipient, sender, transport, ref, logger});
       } else {
         await ref.update({status, updatedAt: new Date()});
       }

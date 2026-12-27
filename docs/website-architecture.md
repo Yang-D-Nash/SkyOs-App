@@ -54,7 +54,10 @@ versendet die Angaben an das SKYDOWN-Postfach und setzt die geprüfte Kundenadre
 Antwortadresse. Im Betreff stehen Projektart und Wunschpaket. Ohne Paketauswahl erscheint
 „Paket offen“. Die Mail stellt Wunschpaket, Bildformate und Wunschtermin voran, gefolgt von
 Projektangaben, Kreativbriefing, Lieferumfang und Kontakt. Sie enthält eine HTML- und eine
-Textfassung. Die Vorgangs-ID dient als Referenz und schützt vor versehentlichem Doppelversand.
+Textfassung. Nach SMTP-Annahme der internen Nachricht erhält der Kunde automatisch eine
+kurze Bestätigung in der Formularsprache mit derselben Anfrage-ID. Die Adresse des
+SKYDOWN-Postfachs ist ihre Antwortadresse. Die Bestätigung enthält keine Briefinginhalte.
+Die Vorgangs-ID dient als Referenz und schützt vor versehentlichem Doppelversand.
 Die Filmreferenzen und Paketdialoge der Website haben eigene Einstiegspunkte, damit Motiv
 und Auswahl in der Anfrage erhalten bleiben.
 
@@ -65,7 +68,9 @@ Bei unklarer SMTP-Zustellung steht der Vorgang im serverseitigen Bestand
 `websiteProjectInquiries` auf `delivery_unknown` oder `sending`. Vor einer manuellen
 Wiederholung anhand der Anfrage-ID im Postfach und in den Funktionslogs prüfen, ob eine
 Zustellung bereits erfolgt ist. Bei bestätigter SMTP-Annahme bleiben im Datenbankeintrag
-die Prüfsumme, der Status und der Zeitpunkt erhalten.
+die Prüfsumme, der Status, der Zeitpunkt und der getrennte Versandstatus der Kundenbestätigung
+erhalten. Ist nur der Status der Bestätigung unklar, bleibt die interne Anfrage als eingegangen
+bestätigt. Eine erneute Übertragung mit derselben Vorgangs-ID versendet keine weitere Mail.
 
 Bei Preis- oder Leistungsänderungen den Preisrechner zusätzlich mit dem Serverkatalog
 `functions/src/requests/production-packages.json` und der Produktionsseite abgleichen.

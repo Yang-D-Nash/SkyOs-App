@@ -114,9 +114,9 @@ Symbolbilder nicht als SKYDOWN-Kundenarbeit ausgeben.
 
 - **Website:** Die Projektanfrage erfasst Projektart, Plattformen, Formate, Stimmung und
   optional weitere Angaben zum Briefing. Der Preisrechner zeigt passende Pakete, enthaltene
-  Leistungen und offene Extras. Das Formular erstellt einen E-Mail-Entwurf, den der Kunde
-  in seiner Mail-App prüft und selbst versendet. Im Angebotsprozess zählt der Eingang der E-Mail
-  als Anfrage. [Projektanfrage mit Preisrechner](https://www.skydown.de/anfrage)
+  Leistungen und offene Extras. Der Kunde prüft und versendet seine Angaben direkt auf der
+  Website. Die Anfrage kommt mit Referenz im SKYDOWN-Postfach an. Für die Antwort kann das
+  Team die hinterlegte Kundenadresse direkt aus der Nachricht verwenden. [Projektanfrage mit Preisrechner](https://www.skydown.de/anfrage)
 - **App-Quellstand:** Die native Anfrage setzt ein Konto mit bestätigter E-Mail voraus.
   Der Client sendet Paket-ID, Katalogversion, Vorgangs-ID und die fünf Felder des Pfads.
   Der Server prüft Paket und Version und speichert den bestätigten Preis- und Leistungsstand.

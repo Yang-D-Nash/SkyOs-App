@@ -34,7 +34,7 @@ const i18n={
     "copied": "Anfragetext kopiert.",
     "copyError": "Markiere den Text und kopiere ihn selbst.",
     "result": "Deine Anfrage ist bereit.",
-    "resultHint": "Prüfe den Text und öffne deine Mail-App. Dort kannst du ihn bearbeiten und an SKYDOWN senden.",
+    "resultHint": "Prüfe deine Angaben. Mit „Anfrage absenden“ schickst du sie direkt an SKYDOWN.",
     "nextTitle": "Wie geht es weiter?",
     "nextBody": "Im Erstgespräch klären wir Ziel, Umfang und Timing. Danach bekommst du ein Angebot mit Leistungen und Preis.",
     "labelProject": "Projekt",
@@ -178,7 +178,13 @@ const i18n={
     "notSelected": "Paketauswahl aufgehoben.",
     "eventPending": "Wähle im Schritt „Rahmen“ zwischen Hochzeit und Event. Die beiden Angebote unterscheiden sich im Umfang.",
     "quoteScope": "Dein Projekt wird individuell kalkuliert.",
-    "mail": "In Mail-App öffnen"
+    "send": "Anfrage absenden",
+    "sending": "Anfrage wird gesendet …",
+    "received": "Danke, deine Anfrage ist eingegangen. Wir melden uns per E-Mail.",
+    "delivery_pending": "Deine Anfrage ist erfasst. Der E-Mail-Versand wird noch geprüft.",
+    "sendError": "Der Versand konnte gerade nicht bestätigt werden. Versuche es bitte erneut.",
+    "rate_limited": "Zu viele Anfragen in kurzer Zeit. Versuche es bitte später erneut.",
+    "receipt": "Anfrage-ID"
   },
   "en": {
     "title": "Tell us about your film.",
@@ -215,7 +221,7 @@ const i18n={
     "copied": "Enquiry copied.",
     "copyError": "Select and copy the text manually.",
     "result": "Your enquiry is ready.",
-    "resultHint": "Check the text and open your email app. You can edit it there before sending it to SKYDOWN.",
+    "resultHint": "Review your details, then select “Send enquiry” to submit them directly to SKYDOWN.",
     "nextTitle": "What happens next?",
     "nextBody": "In the first call, we agree the goal, scope and timing. Then we send a proposal with the deliverables and price.",
     "labelProject": "Project",
@@ -359,7 +365,13 @@ const i18n={
     "notSelected": "Package selection cleared.",
     "eventPending": "Choose wedding or event in the Scope step. The two options have a different scope.",
     "quoteScope": "We quote this project individually.",
-    "mail": "Open email app"
+    "send": "Send enquiry",
+    "sending": "Sending enquiry…",
+    "received": "Thanks, we received your enquiry. We’ll reply by email.",
+    "delivery_pending": "Your enquiry was recorded. Email delivery is still being checked.",
+    "sendError": "We couldn’t confirm submission. Please try again.",
+    "rate_limited": "Too many requests in a short time. Please try again later.",
+    "receipt": "Enquiry reference"
   },
   "fr": {
     "title": "Parlez-nous de votre film.",
@@ -396,7 +408,7 @@ const i18n={
     "copied": "Demande copiée.",
     "copyError": "Sélectionnez le texte et copiez-le manuellement.",
     "result": "Votre demande est prête.",
-    "resultHint": "Vérifiez le texte et ouvrez votre messagerie. Vous pourrez le modifier avant de l’envoyer à SKYDOWN.",
+    "resultHint": "Vérifiez vos informations, puis cliquez sur « Envoyer la demande » pour les transmettre à SKYDOWN.",
     "nextTitle": "Et ensuite ?",
     "nextBody": "Nous précisons l’objectif, le périmètre et le calendrier lors d’un premier échange. Vous recevez ensuite un devis détaillé.",
     "labelProject": "Projet",
@@ -540,7 +552,13 @@ const i18n={
     "notSelected": "Sélection de la formule annulée.",
     "eventPending": "Choisissez mariage ou événement à l’étape Cadre. Le périmètre des deux prestations diffère.",
     "quoteScope": "Le tarif de ce projet sera établi sur mesure.",
-    "mail": "Ouvrir la messagerie"
+    "send": "Envoyer la demande",
+    "sending": "Envoi de la demande…",
+    "received": "Merci, votre demande a bien été reçue. Nous vous répondrons par e-mail.",
+    "delivery_pending": "Votre demande a été enregistrée. L’envoi de l’e-mail est en cours de vérification.",
+    "sendError": "L’envoi n’a pas pu être confirmé. Veuillez réessayer.",
+    "rate_limited": "Trop de demandes en peu de temps. Veuillez réessayer plus tard.",
+    "receipt": "Référence"
   }
 };
 const packages=[
@@ -1225,8 +1243,6 @@ function review(){
   const t=i18n[language];
   const values=responseValues();
   fields.draft.value=values.filter(([,value])=>value.trim()).map(([label,value])=>label+': '+value.trim()).join('\n');
-  const subject='SKYDOWN · '+t.labelProject+' · '+(t.options[kind()]||t.pending);
-  document.getElementById('send-mail').href='mailto:skydownent@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(fields.draft.value);
   const summary=document.querySelector('#summary');
   summary.replaceChildren();
   values.forEach(([label,value],index)=>{
@@ -1238,6 +1254,54 @@ function review(){
     summary.append(term,data);
   });
 }
+const sendButton=document.getElementById('send-inquiry');
+const resultTitle=document.getElementById('result-title');
+const reviewBack=document.querySelector('#result [data-back]');
+let submission={status:'',reference:''};
+let attempt;
+
+function renderSubmission(){
+  const t=i18n[language];
+  const {status,reference}=submission;
+  const complete=status==='received'||status==='delivery_pending';
+  sendButton.disabled=status==='sending'||complete;
+  sendButton.hidden=complete;
+  reviewBack.disabled=status==='sending';
+  reviewBack.hidden=complete;
+  document.querySelectorAll('[data-lang]').forEach(button=>button.disabled=status==='sending');
+  resultTitle.textContent=complete?t[status]:t.result;
+  fields.status.textContent=reference?t.receipt+': '+reference:status?t[status]:'';
+}
+
+async function submitInquiry(){
+  if(sendButton.disabled)return;
+  const email=fields.email.value.trim();
+  const text=fields.draft.value;
+  if(attempt?.email!==email||attempt.text!==text){
+    attempt={requestId:crypto.randomUUID(),email,text};
+  }
+  submission={status:'sending',reference:''};
+  renderSubmission();
+  try{
+    const response=await fetch('/api/projektanfrage',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(attempt),
+      signal:AbortSignal.timeout(58000)
+    });
+    const data=await response.json();
+    if(response.ok&&['received','delivery_pending'].includes(data.status)&&typeof data.reference==='string'){
+      submission={status:data.status,reference:data.reference};
+      resultTitle.focus();
+    }else{
+      submission={status:response.status===429?'rate_limited':'sendError',reference:''};
+    }
+  }catch{
+    submission={status:'sendError',reference:''};
+  }
+  renderSubmission();
+}
+
 function render(moveFocus=false){
   const t=i18n[language];
   document.documentElement.lang=language;
@@ -1275,7 +1339,7 @@ function render(moveFocus=false){
     panel.querySelectorAll('input,textarea,select').forEach(control=>control.disabled=!active);
   });
   steps.textContent=t.step[position];
-  fields.status.textContent='';
+  renderSubmission();
   context();
   review();
   if(moveFocus)panels[position].querySelector('[tabindex="-1"]').focus();
@@ -1294,9 +1358,10 @@ document.querySelector('#all-formats').addEventListener('click',()=>{
 });
 form.addEventListener('submit',event=>{
   event.preventDefault();
-  if(position<4){position+=1;render(true);}
+  if(position<4){position+=1;render(true);return;}
+  void submitInquiry();
 });
-document.querySelectorAll('[data-back]').forEach(node=>node.addEventListener('click',()=>{position-=1;render(true);}));
+document.querySelectorAll('[data-back]').forEach(node=>node.addEventListener('click',()=>{submission={status:'',reference:''};position-=1;render(true);}));
 document.querySelector('#copy').addEventListener('click',async()=>{
   try{
     await navigator.clipboard.writeText(fields.draft.value);

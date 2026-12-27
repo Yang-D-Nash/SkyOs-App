@@ -12541,6 +12541,19 @@ async function submitAppRequestHandler(request, verifiedProductionInquiry = null
   };
 }
 
+const {createWebsiteInquiryHandler} = require("./src/requests/website-inquiry");
+exports.submitWebsiteInquiry = onRequest({
+  region: "us-central1", timeoutSeconds: 60, maxInstances: 3, concurrency: 8,
+  secrets: [smtpConnectionUrl],
+}, createWebsiteInquiryHandler({
+  firestore: admin.firestore(), getRuntimeConfig,
+  smtpConnection: () => smtpConnectionUrl.value(),
+  createTransport: nodemailer.createTransport,
+  recipient: "skydownent@gmail.com",
+  getSender: () => process.env.APP_REQUEST_NOTIFICATION_FROM || `Skydown Requests <${DEFAULT_SUPPORT_EMAIL}>`,
+  logger,
+}));
+
 exports.submitAppRequest = onCall({
   region: "us-central1",
   timeoutSeconds: 60,

@@ -116,7 +116,7 @@ h1{max-width:13ch;font-size:clamp(3.1rem,6.35vw,5.3rem)}
 #summary dt{padding-top:7px}
 @media(max-width:720px){.calculator{margin:0 0 17px}.calculator>summary{padding:12px 13px}.calculator-body{max-height:430px;overflow:auto}}
 @media(max-width:370px){.options{grid-template-columns:1fr}}
-.mail{display:inline-flex;align-items:center;text-decoration:none}
+#send-inquiry:disabled{opacity:.55;cursor:default}
 .back-home{color:inherit;text-decoration:none}
 .back-home:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 footer{display:flex;flex-wrap:wrap;gap:14px;border-top:1px solid var(--line);margin-top:22px;padding-top:16px;font-size:.81rem}

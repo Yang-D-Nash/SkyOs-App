@@ -63,8 +63,8 @@ Umfang; Netto-/B2B-Angaben richten sich an Geschäftskunden. „Preis auf Anfrag
 Für die Anfrage brauchst du Projektidee, gewünschte Fassungen und Termin. Beim Dreh kommen
 Ort und Beteiligte dazu; beim Schnitt Rohmaterialdauer und Kamerazahl. Es gibt keinen Datei-Upload.
 
-Auf der [Website](https://www.skydown.de/anfrage) bereitest du den Text vor und sendest ihn selbst
-aus deiner Mail-App. Wenn deine App-Version die native Anfrage anbietet, meldest du dich mit
+Auf der [Website](https://www.skydown.de/anfrage) prüfst du deine Angaben und klickst auf
+„Anfrage absenden“. SKYDOWN antwortet an die angegebene E-Mail-Adresse. Wenn deine App-Version die native Anfrage anbietet, meldest du dich mit
 bestätigter E-Mail an und prüfst deine Angaben vor dem Absenden. Eine Anfragereferenz bestätigt
 den Eingang in der App, noch keine Beauftragung. Umfang, Termin und Endpreis klärt SKYDOWN im Angebot.
 

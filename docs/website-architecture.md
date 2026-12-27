@@ -48,9 +48,21 @@ Die Vorlagen liegen in `scripts/website/header.html`, `scripts/website/directory
 
 Die [Projektanfrage](https://www.skydown.de/anfrage) ist der Standardlink für allgemeine
 Film- und Schnittanfragen. Das geführte Formular liegt in `site/anfrage.html`, die mehrsprachige
-Oberfläche und Paketlogik in `site/inquiry/project-request.js`. Der Kunde prüft den erzeugten
-Entwurf und versendet ihn in seiner Mail-App. Die Filmreferenzen und Paketdialoge der Website
-haben eigene Einstiegspunkte, damit Motiv und Auswahl in der Anfrage erhalten bleiben.
+Oberfläche und Paketlogik in `site/inquiry/project-request.js`. Der Kunde prüft die Angaben
+und sendet sie über `POST /api/projektanfrage` an `submitWebsiteInquiry`. Die Firebase-Funktion
+versendet die Angaben an das SKYDOWN-Postfach und setzt die geprüfte Kundenadresse als
+Antwortadresse. Die Vorgangs-ID dient als Referenz und schützt vor versehentlichem Doppelversand.
+Die Filmreferenzen und Paketdialoge der Website haben eigene Einstiegspunkte, damit Motiv
+und Auswahl in der Anfrage erhalten bleiben.
+
+Für den Direktversand zuerst gezielt `submitWebsiteInquiry` mit dem vorhandenen Secret
+`SMTP_CONNECTION_URL` bereitstellen. Anschließend den Hosting-Rewrite und die auf
+`/anfrage` beschränkte Verbindungserlaubnis für dieselbe Domain veröffentlichen.
+Bei unklarer SMTP-Zustellung steht der Vorgang im serverseitigen Bestand
+`websiteProjectInquiries` auf `delivery_unknown` oder `sending`. Vor einer manuellen
+Wiederholung anhand der Anfrage-ID im Postfach und in den Funktionslogs prüfen, ob eine
+Zustellung bereits erfolgt ist. Bei bestätigter SMTP-Annahme bleiben im Datenbankeintrag
+die Prüfsumme, der Status und der Zeitpunkt erhalten.
 
 Bei Preis- oder Leistungsänderungen den Preisrechner zusätzlich mit dem Serverkatalog
 `functions/src/requests/production-packages.json` und der Produktionsseite abgleichen.

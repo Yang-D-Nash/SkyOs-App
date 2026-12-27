@@ -57,8 +57,8 @@ net B2B prices are for businesses, and “price on request” is not a zero pric
 Describe your project, the versions you need and your preferred date. For a shoot, add the
 location and participants. For editing, add total footage length and camera count. No file upload is required.
 
-The [website](https://www.skydown.de/anfrage) prepares a draft that you send from your own email
-app. If your app version supports native inquiries, sign in with a verified email and review your
+On the [website](https://www.skydown.de/anfrage), check your details and select “Send enquiry”.
+SKYDOWN replies to the email address you entered. If your app version supports native inquiries, sign in with a verified email and review your
 details before sending. An inquiry reference confirms that the request was recorded, not that
 the project is booked. SKYDOWN confirms scope, timing and the final price in the project offer.
 

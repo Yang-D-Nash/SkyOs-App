@@ -49,9 +49,20 @@ function legacySummary(text, labels) {
   return "";
 }
 
+function subjectPart(value, fallback) {
+  const clean = (value || "").replace(/[\s\u0000-\u001f\u007f]+/g, " ")
+      .replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "").trim();
+  return [...clean].slice(0, 64).join("") || fallback;
+}
+
 function formatWebsiteInquiryMail({briefing, email, requestId, text}) {
+  const readField = (key, labels) => briefing ? briefing[key] : legacySummary(text, labels);
+  const project = readField("project", ["Projekt", "Project", "Projet"]);
+  const projectType = subjectPart(project, "Projektart offen");
+  const packageName = subjectPart(readField("package", summaryFields[0][2]), "Paket offen");
+  const subject = `${projectType} · ${packageName} | SKYDOWN`;
   const summary = summaryFields.map(([key, label, labels]) => [
-    label, (briefing ? briefing[key] : legacySummary(text, labels)) || "Offen",
+    label, readField(key, labels) || "Offen",
   ]);
   const sections = briefing ? briefingSections.map(([title, fields]) => [
     title, fields.map(([key, label]) => [label, briefing[key]]).filter(([, value]) => value),
@@ -103,7 +114,7 @@ function formatWebsiteInquiryMail({briefing, email, requestId, text}) {
 </body>
 </html>`;
 
-  return {text: plain, html};
+  return {subject, text: plain, html};
 }
 
 module.exports = {formatWebsiteInquiryMail, normalizeBriefing};

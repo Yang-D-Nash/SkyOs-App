@@ -90,7 +90,6 @@ function createWebsiteInquiryHandler({
     try {
       const result = await transport.sendMail({
         from: sender, to: recipient, replyTo: {address: inquiry.email},
-        subject: "SKYDOWN · Projektanfrage von der Website",
         ...formatWebsiteInquiryMail(inquiry),
         messageId: `<${ref.id}@skydown.de>`,
       });

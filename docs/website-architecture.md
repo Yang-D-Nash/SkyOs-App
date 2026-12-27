@@ -51,7 +51,8 @@ Film- und Schnittanfragen. Das geführte Formular liegt in `site/anfrage.html`, 
 Oberfläche und Paketlogik in `site/inquiry/project-request.js`. Der Kunde prüft die Angaben
 und sendet sie über `POST /api/projektanfrage` an `submitWebsiteInquiry`. Die Firebase-Funktion
 versendet die Angaben an das SKYDOWN-Postfach und setzt die geprüfte Kundenadresse als
-Antwortadresse. Die Mail stellt Wunschpaket, Bildformate und Wunschtermin voran, gefolgt von
+Antwortadresse. Im Betreff stehen Projektart und Wunschpaket. Ohne Paketauswahl erscheint
+„Paket offen“. Die Mail stellt Wunschpaket, Bildformate und Wunschtermin voran, gefolgt von
 Projektangaben, Kreativbriefing, Lieferumfang und Kontakt. Sie enthält eine HTML- und eine
 Textfassung. Die Vorgangs-ID dient als Referenz und schützt vor versehentlichem Doppelversand.
 Die Filmreferenzen und Paketdialoge der Website haben eigene Einstiegspunkte, damit Motiv

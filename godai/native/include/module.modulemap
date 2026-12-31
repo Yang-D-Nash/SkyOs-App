@@ -1,0 +1,4 @@
+module GodaiNative {
+    header "godai.h"
+    export *
+}

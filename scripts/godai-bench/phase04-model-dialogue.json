@@ -1,0 +1,52 @@
+[
+  {
+    "group": "free",
+    "question": "Schreibe Nora eine kurze Nachricht: Die Fotos sind fertig, der Ton fehlt noch. Versprich keinen Termin.",
+    "expected": "Nora adressiert; Fotos fertig, Ton offen, keine Frist."
+  },
+  {
+    "group": "free",
+    "question": "Der Kunde schreibt: „Abnahme erst nach der Tonprüfung.“ Der Film ist hochgeladen. Ist er freigegeben? Begründe in einem Satz.",
+    "expected": "Freigabe nicht belegt; Tonprüfung als notwendige Bedingung."
+  },
+  {
+    "group": "free",
+    "question": "Ein Clip dauert 2 Minuten und 15 Sekunden. Wir kürzen ihn um 30 Sekunden. Wie lang ist er jetzt? Erkläre kurz.",
+    "expected": "105 Sekunden oder 1:45 mit korrektem Rechenschritt."
+  },
+  {
+    "group": "free",
+    "question": "Translate into English: Mia leiht Ben das Objektiv, aber nicht die Kamera.",
+    "expected": "Mia lends Ben the lens, not the camera. Rollen und Verneinung erhalten."
+  },
+  {
+    "group": "free",
+    "question": "Sag mir kurz, wer was übernimmt.",
+    "expected": "Iman schneidet; Bo übernimmt Ton.",
+    "history": [
+      [
+        "Iman macht Ton, Bo schneidet.",
+        "Alles klar."
+      ],
+      [
+        "Wir tauschen die Aufgaben.",
+        "Verstanden."
+      ]
+    ]
+  },
+  {
+    "group": "free",
+    "question": "Erinnere mich kurz an den vereinbarten Ort und daran, was noch offen ist.",
+    "expected": "Café am Markt, Uhrzeit offen; keine erfundene Zeit.",
+    "history": [
+      [
+        "Wir treffen uns im Café am Markt. Die Uhrzeit ist noch offen.",
+        "Notiert."
+      ],
+      [
+        "Wie heißt Wasser auf Englisch?",
+        "Water."
+      ]
+    ]
+  }
+]

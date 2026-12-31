@@ -1,0 +1,8 @@
+sdk,route,prior_exact,new_exact,missing_expected,engine_calls
+0.8.0,chi,5,5,4,10
+0.8.0,ka,5,4,5,10
+0.8.0,ku,6,5,1,10
+0.9.0,chi,6,6,4,6
+0.9.0,ka,6,6,5,6
+0.9.0,ku,6,6,1,6
+0.9.0,strict,6,6,6,0

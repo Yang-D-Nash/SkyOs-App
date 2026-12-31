@@ -1,0 +1,4 @@
+module CGodai {
+    header "GodaiMobile.h"
+    export *
+}

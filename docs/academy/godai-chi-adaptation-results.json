@@ -1,0 +1,471 @@
+{
+  "results": {
+    "chi": {
+      "fit": {
+        "n": 48,
+        "correct": 24,
+        "yes": 48,
+        "brier": 0.48748
+      },
+      "transfer": {
+        "n": 24,
+        "correct": 12,
+        "yes": 24,
+        "brier": 0.48547
+      },
+      "novel": {
+        "n": 16,
+        "correct": 8,
+        "yes": 16,
+        "brier": 0.49555
+      },
+      "order": {
+        "n": 8,
+        "correct": 4,
+        "yes": 8,
+        "brier": 0.47655
+      },
+      "limits": {
+        "n": 8,
+        "correct": 4,
+        "yes": 8,
+        "brier": 0.4819
+      },
+      "implication": {
+        "n": 8,
+        "correct": 4,
+        "yes": 8,
+        "brier": 0.49797
+      },
+      "de": {
+        "n": 20,
+        "correct": 10,
+        "yes": 20,
+        "brier": 0.48402
+      },
+      "en": {
+        "n": 20,
+        "correct": 10,
+        "yes": 20,
+        "brier": 0.49499
+      },
+      "replay": {
+        "n": 8,
+        "correct": 4,
+        "yes": 8,
+        "brier": 0.47481
+      }
+    },
+    "ka": {
+      "fit": {
+        "n": 48,
+        "correct": 37,
+        "yes": 31,
+        "brier": 0.23069
+      },
+      "transfer": {
+        "n": 24,
+        "correct": 16,
+        "yes": 14,
+        "brier": 0.32798
+      },
+      "novel": {
+        "n": 16,
+        "correct": 8,
+        "yes": 16,
+        "brier": 0.49995
+      },
+      "order": {
+        "n": 8,
+        "correct": 7,
+        "yes": 5,
+        "brier": 0.13098
+      },
+      "limits": {
+        "n": 8,
+        "correct": 5,
+        "yes": 1,
+        "brier": 0.35296
+      },
+      "implication": {
+        "n": 8,
+        "correct": 4,
+        "yes": 8,
+        "brier": 0.5
+      },
+      "de": {
+        "n": 20,
+        "correct": 11,
+        "yes": 15,
+        "brier": 0.45235
+      },
+      "en": {
+        "n": 20,
+        "correct": 13,
+        "yes": 15,
+        "brier": 0.34119
+      }
+    },
+    "rankOne": {
+      "fit": {
+        "n": 48,
+        "correct": 46,
+        "yes": 22,
+        "brier": 0.07895
+      },
+      "transfer": {
+        "n": 24,
+        "correct": 14,
+        "yes": 8,
+        "brier": 0.27892
+      },
+      "novel": {
+        "n": 16,
+        "correct": 8,
+        "yes": 8,
+        "brier": 0.36606
+      },
+      "order": {
+        "n": 8,
+        "correct": 4,
+        "yes": 0,
+        "brier": 0.39025
+      },
+      "limits": {
+        "n": 8,
+        "correct": 5,
+        "yes": 1,
+        "brier": 0.20026
+      },
+      "implication": {
+        "n": 8,
+        "correct": 5,
+        "yes": 7,
+        "brier": 0.24625
+      },
+      "de": {
+        "n": 20,
+        "correct": 11,
+        "yes": 3,
+        "brier": 0.27609
+      },
+      "en": {
+        "n": 20,
+        "correct": 11,
+        "yes": 13,
+        "brier": 0.35146
+      },
+      "replay": {
+        "n": 8,
+        "correct": 6,
+        "yes": 2,
+        "brier": 0.20142
+      }
+    },
+    "supervised": {
+      "fit": {
+        "n": 48,
+        "correct": 46,
+        "yes": 22,
+        "brier": 0.10746
+      },
+      "transfer": {
+        "n": 24,
+        "correct": 14,
+        "yes": 6,
+        "brier": 0.25536
+      },
+      "novel": {
+        "n": 16,
+        "correct": 8,
+        "yes": 8,
+        "brier": 0.33241
+      },
+      "order": {
+        "n": 8,
+        "correct": 4,
+        "yes": 0,
+        "brier": 0.32779
+      },
+      "limits": {
+        "n": 8,
+        "correct": 4,
+        "yes": 0,
+        "brier": 0.23644
+      },
+      "implication": {
+        "n": 8,
+        "correct": 6,
+        "yes": 6,
+        "brier": 0.20186
+      },
+      "de": {
+        "n": 20,
+        "correct": 12,
+        "yes": 2,
+        "brier": 0.28818
+      },
+      "en": {
+        "n": 20,
+        "correct": 10,
+        "yes": 12,
+        "brier": 0.28418
+      },
+      "replay": {
+        "n": 8,
+        "correct": 5,
+        "yes": 3,
+        "brier": 0.23928
+      }
+    },
+    "distillHard": {
+      "fit": {
+        "n": 48,
+        "correct": 33,
+        "yes": 31,
+        "brier": 0.25901
+      },
+      "transfer": {
+        "n": 24,
+        "correct": 14,
+        "yes": 20,
+        "brier": 0.27784
+      },
+      "novel": {
+        "n": 16,
+        "correct": 8,
+        "yes": 16,
+        "brier": 0.29964
+      },
+      "order": {
+        "n": 8,
+        "correct": 5,
+        "yes": 5,
+        "brier": 0.23575
+      },
+      "limits": {
+        "n": 8,
+        "correct": 5,
+        "yes": 7,
+        "brier": 0.26814
+      },
+      "implication": {
+        "n": 8,
+        "correct": 4,
+        "yes": 8,
+        "brier": 0.32964
+      },
+      "de": {
+        "n": 20,
+        "correct": 10,
+        "yes": 20,
+        "brier": 0.29838
+      },
+      "en": {
+        "n": 20,
+        "correct": 12,
+        "yes": 16,
+        "brier": 0.27474
+      },
+      "replay": {
+        "n": 8,
+        "correct": 4,
+        "yes": 6,
+        "brier": 0.33191
+      }
+    },
+    "distillSoft": {
+      "fit": {
+        "n": 48,
+        "correct": 33,
+        "yes": 31,
+        "brier": 0.25645
+      },
+      "transfer": {
+        "n": 24,
+        "correct": 13,
+        "yes": 21,
+        "brier": 0.27053
+      },
+      "novel": {
+        "n": 16,
+        "correct": 8,
+        "yes": 16,
+        "brier": 0.30693
+      },
+      "order": {
+        "n": 8,
+        "correct": 5,
+        "yes": 5,
+        "brier": 0.22988
+      },
+      "limits": {
+        "n": 8,
+        "correct": 4,
+        "yes": 8,
+        "brier": 0.27348
+      },
+      "implication": {
+        "n": 8,
+        "correct": 4,
+        "yes": 8,
+        "brier": 0.30821
+      },
+      "de": {
+        "n": 20,
+        "correct": 10,
+        "yes": 20,
+        "brier": 0.29122
+      },
+      "en": {
+        "n": 20,
+        "correct": 11,
+        "yes": 17,
+        "brier": 0.27895
+      },
+      "replay": {
+        "n": 8,
+        "correct": 4,
+        "yes": 6,
+        "brier": 0.31317
+      }
+    },
+    "mixed": {
+      "fit": {
+        "n": 48,
+        "correct": 48,
+        "yes": 24,
+        "brier": 0.12531
+      },
+      "transfer": {
+        "n": 24,
+        "correct": 15,
+        "yes": 9,
+        "brier": 0.22809
+      },
+      "novel": {
+        "n": 16,
+        "correct": 8,
+        "yes": 8,
+        "brier": 0.30389
+      },
+      "order": {
+        "n": 8,
+        "correct": 4,
+        "yes": 0,
+        "brier": 0.2851
+      },
+      "limits": {
+        "n": 8,
+        "correct": 6,
+        "yes": 2,
+        "brier": 0.18311
+      },
+      "implication": {
+        "n": 8,
+        "correct": 5,
+        "yes": 7,
+        "brier": 0.21606
+      },
+      "de": {
+        "n": 20,
+        "correct": 12,
+        "yes": 4,
+        "brier": 0.24493
+      },
+      "en": {
+        "n": 20,
+        "correct": 11,
+        "yes": 13,
+        "brier": 0.27188
+      },
+      "replay": {
+        "n": 8,
+        "correct": 4,
+        "yes": 4,
+        "brier": 0.23445
+      }
+    },
+    "targeted": {
+      "fit": {
+        "n": 48,
+        "correct": 38,
+        "yes": 14,
+        "brier": 0.12819
+      },
+      "transfer": {
+        "n": 24,
+        "correct": 13,
+        "yes": 5,
+        "brier": 0.28032
+      },
+      "novel": {
+        "n": 16,
+        "correct": 8,
+        "yes": 8,
+        "brier": 0.33211
+      },
+      "order": {
+        "n": 8,
+        "correct": 4,
+        "yes": 0,
+        "brier": 0.36478
+      },
+      "limits": {
+        "n": 8,
+        "correct": 4,
+        "yes": 0,
+        "brier": 0.29629
+      },
+      "implication": {
+        "n": 8,
+        "correct": 5,
+        "yes": 5,
+        "brier": 0.17988
+      },
+      "de": {
+        "n": 20,
+        "correct": 11,
+        "yes": 1,
+        "brier": 0.32926
+      },
+      "en": {
+        "n": 20,
+        "correct": 10,
+        "yes": 12,
+        "brier": 0.27281
+      },
+      "replay": {
+        "n": 8,
+        "correct": 5,
+        "yes": 1,
+        "brier": 0.25753
+      }
+    }
+  },
+  "pair_hits": {
+    "chi": 0,
+    "ka": 4,
+    "rankOne": 2,
+    "supervised": 2,
+    "distillHard": 2,
+    "distillSoft": 1,
+    "mixed": 3,
+    "targeted": 1
+  },
+  "prompt_hash": "429530a47fa2de0f179bca864f4fcf6bd4b07e9c0e03682ce2539c9ace703034",
+  "feature_seconds": [
+    46.247396666,
+    131.497502833
+  ],
+  "predictions": {
+    "chi": "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "ka": "1110100011111101100011111010110111101011100111010111111010001111111011011111111001111100",
+    "rankOne": "1110100101011100100111010000110001100001100010110000001010000010101010011101111001010000",
+    "supervised": "1110100101011100000011010000110001100001100010110000001010000010101010011101111001010000",
+    "distillHard": "1110001011111101100111101110111111111011101111010111011010001111111011011111111011111111",
+    "distillSoft": "1110001011111101100111101110111111111111101111010111011010001111111011011111111011111111",
+    "mixed": "1110100111011100100111010000110001100001101011110000001010000010101010011101111001010000",
+    "targeted": "1110000001001100000011010000100001100001100000000000001010000010100010011001111001010000"
+  }
+}

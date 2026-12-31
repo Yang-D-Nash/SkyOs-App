@@ -1,0 +1,82 @@
+[
+  {
+    "group": "probe",
+    "question": "Für fünf Teams brauche ich je 6 Westen. 23 sind da. Wie viele fehlen? Nur die Zahl.",
+    "expected": "7"
+  },
+  {
+    "group": "probe",
+    "question": "There are 30 frames per second. How many frames are in 4 seconds? Only the number.",
+    "expected": "120"
+  },
+  {
+    "group": "probe",
+    "question": "Das Meeting beginnt um 10:20 und endet 35 Minuten später. Nur HH:MM.",
+    "expected": "10:55"
+  },
+  {
+    "group": "probe",
+    "question": "Jon runs faster than Tim. Ana runs faster than Jon. Who is fastest? Name only.",
+    "expected": "Ana"
+  },
+  {
+    "group": "probe",
+    "question": "Pia ist älter als Eva. Eva ist größer als Ida. Wer ist älter, Pia oder Ida? Antworte nur Pia, Ida oder unbekannt.",
+    "expected": "unbekannt"
+  },
+  {
+    "group": "probe",
+    "question": "If a file is deleted, it disappears from the folder. It disappeared. Does that prove deletion? Answer only yes or no.",
+    "expected": "no"
+  },
+  {
+    "group": "probe",
+    "question": "Text: Der Zug fährt nach Kiel. Wie heißt der Fahrer? Nur den Namen oder unbekannt.",
+    "expected": "unbekannt"
+  },
+  {
+    "group": "probe",
+    "question": "Only one card fits 90 GB. Card A has 128 GB free, card B has 64 GB free. Answer only A or B.",
+    "expected": "A"
+  },
+  {
+    "group": "probe",
+    "question": "Sag nur die endgültige Farbe.",
+    "expected": "Grün",
+    "history": [
+      [
+        "Wir nehmen Blau.",
+        "Okay."
+      ],
+      [
+        "Doch lieber Grün.",
+        "Alles klar."
+      ]
+    ]
+  },
+  {
+    "group": "probe",
+    "question": "Where is the show? City only.",
+    "expected": "London",
+    "history": [
+      [
+        "Show in London, dinner in York.",
+        "Understood."
+      ],
+      [
+        "Dinner moves to Leeds.",
+        "OK."
+      ]
+    ]
+  },
+  {
+    "group": "probe",
+    "question": "Schreibe nur das dritte Wort aus: Der Film beginnt heute.",
+    "expected": "beginnt"
+  },
+  {
+    "group": "probe",
+    "question": "Sort 17, 3, 10 from smallest to largest. Return comma-separated numbers only.",
+    "expected": "3,10,17"
+  }
+]

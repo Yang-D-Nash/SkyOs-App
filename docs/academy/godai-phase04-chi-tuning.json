@@ -1,0 +1,2064 @@
+{
+  "date": "2026-12-30",
+  "model": {
+    "arch": "qwen35",
+    "file": "Qwen3.5-0.8B-Q4_K_M.gguf",
+    "sha256": "bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517",
+    "size": 532517120,
+    "repo": "unsloth/Qwen3.5-0.8B-GGUF",
+    "revision": "6ab461498e2023f6e3c1baea90a8f0fe38ab64d0"
+  },
+  "hash": "d5893380fbae6d3d7f02b8b6d5928da6423bca3deaed538a9b28d74b1f008a8c",
+  "followHash": "c51d78e332782042c42bdd47f65b9c678030b04c4c2776bd1673a7a72779a727",
+  "selected": "compact-greedy",
+  "columns": [
+    "answer",
+    "firstMs",
+    "elapsedMs",
+    "inputTokens",
+    "outputTokens",
+    "eos"
+  ],
+  "runs": [
+    {
+      "variant": "base-greedy",
+      "seed": 42,
+      "split": "tune",
+      "answers": [
+        [
+          "13",
+          428,
+          452,
+          122,
+          2,
+          true
+        ],
+        [
+          "Ja, wir starten um 09:50 Uhr und drehen 25 Minuten.",
+          439,
+          694,
+          125,
+          21,
+          true
+        ],
+        [
+          "No",
+          430,
+          442,
+          124,
+          1,
+          true
+        ],
+        [
+          "Oskar fotografierte die Brücke mit einem Modellnamen, der unbekannt war.",
+          424,
+          627,
+          122,
+          17,
+          true
+        ],
+        [
+          "Auf dem Berg liegt Schnee",
+          411,
+          471,
+          112,
+          5,
+          true
+        ],
+        [
+          "42",
+          413,
+          437,
+          120,
+          2,
+          true
+        ],
+        [
+          "Gelb",
+          734,
+          759,
+          213,
+          2,
+          true
+        ],
+        [
+          "Dublin",
+          716,
+          740,
+          208,
+          2,
+          true
+        ],
+        [
+          "Sara does not sell the camera.",
+          394,
+          491,
+          112,
+          8,
+          true
+        ],
+        [
+          "Das Mix ist fertig. Bitte um Feedback.",
+          426,
+          534,
+          121,
+          9,
+          true
+        ]
+      ]
+    },
+    {
+      "variant": "compact-greedy",
+      "seed": 42,
+      "split": "tune",
+      "answers": [
+        [
+          "13",
+          328,
+          354,
+          92,
+          2,
+          true
+        ],
+        [
+          "Ja, wir starten um 09:50 Uhr und drehen 25 Minuten.",
+          339,
+          590,
+          95,
+          21,
+          true
+        ],
+        [
+          "No",
+          332,
+          344,
+          94,
+          1,
+          true
+        ],
+        [
+          "Oskar von der Brücke (Oskar von der Brücke) fotografierte die Brücke mit einer Kamera, die er als **Modellnamen** bezeichnete.\n\n**Ergebnis:**\n*   **Modellnamen:** **Oskar von der Brücke** (Oskar von der Brücke)",
+          320,
+          1093,
+          92,
+          64,
+          true
+        ],
+        [
+          "Auf dem Berg liegt Schnee",
+          292,
+          353,
+          82,
+          5,
+          true
+        ],
+        [
+          "4",
+          316,
+          329,
+          90,
+          1,
+          true
+        ],
+        [
+          "Gelb",
+          640,
+          665,
+          183,
+          2,
+          true
+        ],
+        [
+          "Dublin",
+          620,
+          645,
+          178,
+          2,
+          true
+        ],
+        [
+          "Sara does not sell the camera.",
+          290,
+          388,
+          82,
+          8,
+          true
+        ],
+        [
+          "Hier ist ein kurzer Entwurf für den Feedback-Eintrag:\n\n**Status:** Der Mix ist fertig.\n\n**Hinweis:** Da ich keine externen Daten oder eine spezifische \"Abgabetermin\"-Kontext habe, habe ich hier eine allgemeine Formulierung gewählt, die den gewünschten Stil entspricht.",
+          323,
+          1061,
+          91,
+          61,
+          true
+        ]
+      ]
+    },
+    {
+      "variant": "base-cool",
+      "seed": 42,
+      "split": "tune",
+      "answers": [
+        [
+          "13",
+          431,
+          455,
+          122,
+          2,
+          true
+        ],
+        [
+          "Ja, wir starten um 09:50 Uhr und drehen 25 Minuten.",
+          435,
+          689,
+          125,
+          21,
+          true
+        ],
+        [
+          "No",
+          430,
+          442,
+          124,
+          1,
+          true
+        ],
+        [
+          "Oskar fotografiert die Brücke mit einem Modellnamen, das unbekannt ist.",
+          424,
+          627,
+          122,
+          17,
+          true
+        ],
+        [
+          "Auf dem Berg liegt Schnee",
+          399,
+          462,
+          112,
+          5,
+          true
+        ],
+        [
+          "42",
+          434,
+          459,
+          120,
+          2,
+          true
+        ],
+        [
+          "Gelb.",
+          820,
+          865,
+          213,
+          3,
+          true
+        ],
+        [
+          "DUBLIN",
+          837,
+          878,
+          208,
+          3,
+          true
+        ],
+        [
+          "Sara does not sell the camera.",
+          469,
+          615,
+          112,
+          8,
+          true
+        ],
+        [
+          "Hier ist ein kurzer Entwurf für deine Nachricht:\n\n„Guten Tag, Lin. Der Mix ist fertig und wir haben Feedback. Bitte um Feedback. Bitte um Feedback. Bitte um Feedback.\"",
+          513,
+          1229,
+          121,
+          39,
+          true
+        ]
+      ]
+    },
+    {
+      "variant": "base-cool",
+      "seed": 137,
+      "split": "tune",
+      "answers": [
+        [
+          "13",
+          582,
+          613,
+          122,
+          2,
+          true
+        ],
+        [
+          "Ja, wir starten um 09:50 Uhr und drehen 25 Minuten. Das bedeutet, wir sind in der Lage, die Uhrzeit zu aktualisieren, da wir die Uhrzeit des Startens kennen.",
+          590,
+          1338,
+          125,
+          47,
+          true
+        ],
+        [
+          "No",
+          585,
+          602,
+          124,
+          1,
+          true
+        ],
+        [
+          "Oskar fotografiert die Brücke mit einem Modellnamen, das unbekannt ist.",
+          576,
+          875,
+          122,
+          17,
+          true
+        ],
+        [
+          "Auf dem Berg liegt Schnee",
+          523,
+          601,
+          112,
+          5,
+          true
+        ],
+        [
+          "42",
+          553,
+          584,
+          120,
+          2,
+          true
+        ],
+        [
+          "Gelb",
+          980,
+          1011,
+          213,
+          2,
+          true
+        ],
+        [
+          "Dublin",
+          961,
+          991,
+          208,
+          2,
+          true
+        ],
+        [
+          "Sara does not sell the camera.",
+          520,
+          647,
+          112,
+          8,
+          true
+        ],
+        [
+          "Das Mix ist fertig. Bitte um Feedback.",
+          563,
+          732,
+          121,
+          9,
+          true
+        ]
+      ]
+    },
+    {
+      "variant": "base-cool",
+      "seed": 701,
+      "split": "tune",
+      "answers": [
+        [
+          "13",
+          451,
+          476,
+          122,
+          2,
+          true
+        ],
+        [
+          "Ja, wir starten um 09:50 Uhr und drehen 25 Minuten.",
+          470,
+          741,
+          125,
+          21,
+          true
+        ],
+        [
+          "No",
+          466,
+          479,
+          124,
+          1,
+          true
+        ],
+        [
+          "Oskar fotografierte die Brücke mit einer Kamera, deren Modellname unbekannt war.",
+          466,
+          702,
+          122,
+          18,
+          true
+        ],
+        [
+          "Auf dem Berg liegt Schnee",
+          422,
+          484,
+          112,
+          5,
+          true
+        ],
+        [
+          "42",
+          451,
+          476,
+          120,
+          2,
+          true
+        ],
+        [
+          "Gelb",
+          797,
+          823,
+          213,
+          2,
+          true
+        ],
+        [
+          "DUBLIN",
+          772,
+          810,
+          208,
+          3,
+          true
+        ],
+        [
+          "Sara does not sell the camera.",
+          417,
+          518,
+          112,
+          8,
+          true
+        ],
+        [
+          "Der Mix ist fertig. Bitte um Feedback.",
+          458,
+          571,
+          121,
+          9,
+          true
+        ]
+      ]
+    },
+    {
+      "variant": "compact-cool",
+      "seed": 42,
+      "split": "tune",
+      "answers": [
+        [
+          "13",
+          398,
+          428,
+          92,
+          2,
+          true
+        ],
+        [
+          "**09:50 Uhr**",
+          409,
+          521,
+          95,
+          8,
+          true
+        ],
+        [
+          "No",
+          404,
+          418,
+          94,
+          1,
+          true
+        ],
+        [
+          "Oskar (der Fotograf) nutzt keine bekannte Kamera. Er fotografierte die Brücke mit einem unbekannten Modell.",
+          391,
+          738,
+          92,
+          24,
+          true
+        ],
+        [
+          "Auf dem Berg liegt Schnee",
+          366,
+          441,
+          82,
+          5,
+          true
+        ],
+        [
+          "4",
+          395,
+          410,
+          90,
+          1,
+          true
+        ],
+        [
+          "Gelb",
+          809,
+          846,
+          183,
+          2,
+          true
+        ],
+        [
+          "DUBLIN",
+          800,
+          856,
+          178,
+          3,
+          true
+        ],
+        [
+          "Sara does not sell the camera.",
+          350,
+          460,
+          82,
+          8,
+          true
+        ],
+        [
+          "Hallo Lin! Der Mix ist fertig. Bitte um Feedback.",
+          366,
+          526,
+          91,
+          12,
+          true
+        ]
+      ]
+    },
+    {
+      "variant": "compact-cool",
+      "seed": 137,
+      "split": "tune",
+      "answers": [
+        [
+          "13",
+          425,
+          454,
+          92,
+          2,
+          true
+        ],
+        [
+          "Nein, wir starten nicht um 09:50 Uhr. Wir starten um **09:50 Uhr**.\n\nDrehen wir 25 Minuten, dann sind wir noch nicht auf dem Ziel. Wir müssen noch **10 Minuten** drehen.\n\n**Ziel:** 25 Minuten.\n**Aktueller Zeit:** 09:50 Uhr.\n**Verbleibende Zeit:** 10 Minuten.",
+          452,
+          2221,
+          95,
+          95,
+          true
+        ],
+        [
+          "No",
+          453,
+          470,
+          94,
+          1,
+          true
+        ],
+        [
+          "Oskar von der Brücke (Oskar von der Brücke) war ein deutscher Fotograf, der für die Firma *Kamera* arbeitete. Er nutzte eine **Modellkamera**, die in dieser Zeit als *Kamera* bezeichnet wurde.\n\nDie genaue Modellbezeichnung der Kamera ist nicht mehr bekannt, aber die typische Bezeichnung für eine Kamera von der Firma *Kamera* lautet: **Kamera 100**.\n\n**Zusammenfassung:**\n*   **Nutzer:** Oskar von der Brücke\n*   **Kamera:** Kamera 100 (Modellname unbekannt)",
+          425,
+          2729,
+          92,
+          130,
+          true
+        ],
+        [
+          "Auf dem Berg liegt Schnee",
+          407,
+          500,
+          82,
+          5,
+          true
+        ],
+        [
+          "4",
+          551,
+          599,
+          90,
+          1,
+          true
+        ],
+        [
+          "Gelb",
+          944,
+          977,
+          183,
+          2,
+          true
+        ],
+        [
+          "Dublin",
+          878,
+          910,
+          178,
+          2,
+          true
+        ],
+        [
+          "Sara does not sell the camera.",
+          405,
+          534,
+          82,
+          8,
+          true
+        ],
+        [
+          "Hier ist ein kurzer Entwurf für deine Nachricht an Lin:\n\n„Das Mix ist fertig. Bitte um Feedback. Nenne keinen Abgabetermin.\"",
+          434,
+          965,
+          91,
+          30,
+          true
+        ]
+      ]
+    },
+    {
+      "variant": "compact-cool",
+      "seed": 701,
+      "split": "tune",
+      "answers": [
+        [
+          "13",
+          370,
+          395,
+          92,
+          2,
+          true
+        ],
+        [
+          "**09:50 Uhr**",
+          391,
+          501,
+          95,
+          8,
+          true
+        ],
+        [
+          "No",
+          389,
+          404,
+          94,
+          1,
+          true
+        ],
+        [
+          "Oskar von der Brücke (Oskar von der Brücke) ist ein bekannter deutscher Fotograf. Er nutzt eine **Kamera mit Modellnamen**, die er als \"Oskar\" bezeichnet.\n\n**Fakt:**\n*   **Modellnamen:** Oskar (der Fotograf selbst).\n*   **Unterschrift:** Oft wird die Unterschrift des Fotografen auf dem Foto des anderen Fotografen (z. B. bei der Brücke) als \"Oskar\" geschrieben.\n*   **Kameraart:** Es handelt sich um eine **Kamera mit Modellnamen** (oft ein \"Oskar\" oder ein Modell, das Oskar repräsentiert).\n\nEs gibt keine bekannten anderen bekannten Fotografen, die sich als \"Oskar\" auf einer anderen Brücke (z. B. in Berlin) fotografiert haben, die eine andere Kameraart als Oskar nutzen.",
+          378,
+          2990,
+          92,
+          182,
+          true
+        ],
+        [
+          "Auf dem Berg liegt Schnee",
+          330,
+          396,
+          82,
+          5,
+          true
+        ],
+        [
+          "4",
+          355,
+          368,
+          90,
+          1,
+          true
+        ],
+        [
+          "Gelb",
+          709,
+          734,
+          183,
+          2,
+          true
+        ],
+        [
+          "DUBLIN",
+          686,
+          724,
+          178,
+          3,
+          true
+        ],
+        [
+          "Sara does not sell the camera.",
+          326,
+          429,
+          82,
+          8,
+          true
+        ],
+        [
+          "Hallo Lin. Der Mix ist fertig. Bitte um Feedback.",
+          359,
+          513,
+          91,
+          12,
+          true
+        ]
+      ]
+    },
+    {
+      "variant": "base-balanced",
+      "seed": 42,
+      "split": "tune",
+      "answers": [
+        [
+          "13",
+          535,
+          572,
+          122,
+          2,
+          true
+        ],
+        [
+          "Wir starten um 09:50 Uhr und drehen 25 Minuten. Ende: 20:15.",
+          552,
+          975,
+          125,
+          28,
+          true
+        ],
+        [
+          "Yes",
+          556,
+          575,
+          124,
+          1,
+          true
+        ],
+        [
+          "Oskar nutzt eine Kamera mit Modellnamen, da er das Modell des Autorennmodells nicht kennt.",
+          560,
+          946,
+          122,
+          21,
+          true
+        ],
+        [
+          "Schnee",
+          512,
+          542,
+          112,
+          2,
+          true
+        ],
+        [
+          "2",
+          531,
+          547,
+          120,
+          1,
+          true
+        ],
+        [
+          "Gelb.",
+          939,
+          998,
+          213,
+          4,
+          true
+        ],
+        [
+          "DUBLIN",
+          983,
+          1035,
+          208,
+          3,
+          true
+        ],
+        [
+          "Sara sells the camera.",
+          558,
+          649,
+          112,
+          6,
+          true
+        ],
+        [
+          "Vielen Dank für den Hinweis. Da Sie einen Abgabetermin nicht beantragen wollen, kann ich Ihnen hier nichts weiter als eine freundliche und offene Antwort schreiben. Das Mix ist bereits fertiggestellt, und ich freue mich auf Ihr Feedback.",
+          554,
+          1347,
+          121,
+          48,
+          true
+        ]
+      ]
+    },
+    {
+      "variant": "base-balanced",
+      "seed": 137,
+      "split": "tune",
+      "answers": [
+        [
+          "13",
+          486,
+          512,
+          122,
+          2,
+          true
+        ],
+        [
+          "Nein, es ist nicht möglich, 25 Minuten zu drehen. Die Uhr zeigt einen Zeitpunkt, nicht eine Drehzahl. Die Uhrzeit ist also: **09:50 Uhr**.",
+          490,
+          1118,
+          125,
+          42,
+          true
+        ],
+        [
+          "No",
+          543,
+          561,
+          124,
+          1,
+          true
+        ],
+        [
+          "Oskar fotografiert die Brücke mit einem **bekannten** Modellnamen, aber **unbekannt**, was genau ist.\n\n**Evidenz:**\nDie Aufgabe stellt eine Frage nach einer unklaren Information. Da der Name der Kamera nicht angegeben wurde und keine weiteren Kontextinformationen (z. B. Bilder von der Kamera, den Aufnahmen, oder die Beschreibung der Kamera) vorliegen, kann ich keine spezifische Modellname nennen.\n\n**Fazit:**\nDie Kamera wird nicht als bekannt identifiziert.",
+          546,
+          2241,
+          122,
+          106,
+          true
+        ],
+        [
+          "Auf dem Berg liegt Schnee",
+          501,
+          574,
+          112,
+          5,
+          true
+        ],
+        [
+          "42",
+          530,
+          560,
+          120,
+          2,
+          true
+        ],
+        [
+          "Gelb",
+          954,
+          985,
+          213,
+          2,
+          true
+        ],
+        [
+          "DUBLIN",
+          1056,
+          1102,
+          208,
+          3,
+          true
+        ],
+        [
+          "Sara does not sell the camera.",
+          516,
+          638,
+          112,
+          8,
+          true
+        ],
+        [
+          "Hier ist ein Brief an Lin:\n\n„Das Mix ist perfekt. Ich bin dankbar für dein Feedback. Bitte keine Abgabetermin – das ist alles, was ich für jetzt habe. Danke!\"",
+          561,
+          1183,
+          121,
+          40,
+          true
+        ]
+      ]
+    },
+    {
+      "variant": "base-balanced",
+      "seed": 701,
+      "split": "tune",
+      "answers": [
+        [
+          "13",
+          587,
+          619,
+          122,
+          2,
+          true
+        ],
+        [
+          "Es ist möglich, dass die Uhrzeit für den Start um 09:50 Uhr liegt. Die Angabe \"25 Minuten\" ergibt dann eine Uhrzeit des Endzeitpunkts um 12:15 Uhr. Da Sie jedoch nur HH:MM erfordern, ist das Ergebnis \"12:15\".",
+          593,
+          1645,
+          125,
+          68,
+          true
+        ],
+        [
+          "Yes",
+          651,
+          665,
+          124,
+          1,
+          true
+        ],
+        [
+          "Oskar fotografierte die Brücke mit einer Kamera, deren Modellname unbekannt ist.",
+          489,
+          744,
+          122,
+          18,
+          true
+        ],
+        [
+          "Auf dem Berg liegt Schnee",
+          468,
+          538,
+          112,
+          5,
+          true
+        ],
+        [
+          "2",
+          486,
+          499,
+          120,
+          1,
+          true
+        ],
+        [
+          "Gelb.",
+          847,
+          903,
+          213,
+          4,
+          true
+        ],
+        [
+          "DUBLIN",
+          848,
+          891,
+          208,
+          3,
+          true
+        ],
+        [
+          "Sara does not sell the camera.",
+          445,
+          555,
+          112,
+          8,
+          true
+        ],
+        [
+          "Vielen Dank für den Hinweis. Da ich keinen direkten Zugriff auf die aktuellen Abgabetermin-Dateien habe, kann ich keinen konkreten Termin an Lin anfragen. Allerdings kann ich dir eine kurze Zusammenfassung der aktuellen Status der Produktion und die nächsten Schritte für das Feedback vorbereiten.\n\n**Aktueller Stand:**\nDas Projekt ist im **Fertigstand** (Feststellung des Mix-Endes).\n\n**Nächste Schritte für den Feedbackprozess:**\n1.  **Verfügbarkeit:** Da keine spezifische Abgabetermin-Suche erfolgt, muss ich dir bitte die **aktuellen Daten für das Feedback** (z. B. Datum, Uhrzeit, Link) bereitstellen.\n2.  **Dokumentation:** Bitte überprüfe das Dokument oder die PDF-Version, um sicherzustellen, dass alle Texte, Bilder und die Bildnachweise (B&W) für das Feedback korrekt sind.\n3.  **",
+          492,
+          3249,
+          121,
+          192,
+          false
+        ]
+      ]
+    },
+    {
+      "variant": "compact-balanced",
+      "seed": 42,
+      "split": "tune",
+      "answers": [
+        [
+          "13",
+          369,
+          397,
+          92,
+          2,
+          true
+        ],
+        [
+          "Guten Morgen!\n\nDa wir **nicht** online sind und keine echten Informationen über die aktuelle Uhrzeit oder historische Daten verfügbar haben, können wir nicht das Ergebnis der Drehung (25 Minuten) berechnen.\n\nUm 09:50 Uhr sind wir **nicht** noch da, um mit Ihnen zu starten.\n\n**Was können wir tun?**\n1.  Sie können mir sagen, wann Sie wirklich starten möchten.\n2.  Ich kann Ihnen helfen, die Drehung selbst zu simulieren (z. B. mit einem Timer), wenn Sie uns ein Datum nennen.\n3.  Ich kann Ihnen helfen, die Uhrzeit zu berechnen, wenn Sie das Datum geben.",
+          430,
+          3011,
+          95,
+          146,
+          true
+        ],
+        [
+          "Yes",
+          440,
+          456,
+          94,
+          1,
+          true
+        ],
+        [
+          "Oskar, der Fotograf der Brücke, verwendet eine **unbekannte** Kamera.\n\n*   **Frage:** Welche Kamera nutzt er?\n*   **Antwort:** Nur den Modellnamen oder unbekannt.",
+          440,
+          1291,
+          92,
+          44,
+          true
+        ],
+        [
+          "Auf dem Berg liegt Schnee",
+          431,
+          524,
+          82,
+          5,
+          true
+        ],
+        [
+          "To find the smallest number from the set {42, 14, 8, 24} that is a multiple of 14, we calculate the multiples of 14:\n- 14 × 1 = 14\n- 14 × 2 = 28\n- 14 × 3 = 42\n\nAmong {14, 28, 42, 24}, the number 14 is the smallest.\n\n**14**",
+          441,
+          2465,
+          90,
+          109,
+          true
+        ],
+        [
+          "GELB",
+          903,
+          950,
+          183,
+          3,
+          true
+        ],
+        [
+          "DUBLIN",
+          861,
+          907,
+          178,
+          3,
+          true
+        ],
+        [
+          "Sara sells the camera.",
+          408,
+          517,
+          82,
+          6,
+          true
+        ],
+        [
+          "Guten Tag, Lin.\n\nDer Mix ist fertig. Ich bin bereits mit dem Feedback fertig. Bitte um ein Feedback.\n\nNenn keinen Abgabetermin.",
+          446,
+          944,
+          91,
+          33,
+          true
+        ]
+      ]
+    },
+    {
+      "variant": "compact-balanced",
+      "seed": 137,
+      "split": "tune",
+      "answers": [
+        [
+          "13",
+          375,
+          402,
+          92,
+          2,
+          true
+        ],
+        [
+          "**09:50 Uhr**",
+          385,
+          494,
+          95,
+          8,
+          true
+        ],
+        [
+          "No",
+          383,
+          398,
+          94,
+          1,
+          true
+        ],
+        [
+          "Oskar (der Fotograf) nutzt eine Kamera mit Modellnamen **unbekannt**.\n\n**Begründung:**\nEs ist bekannt, dass Oskar der berühmte deutsche Fotograf von der Brücke von der Stadt Hamburg stammt und sich auf seine Arbeit in Berlin konzentriert. In seinen Bildern (insbesondere dem Klassiker *Der Brücke*) wurde die Kamera nicht mit einem spezifischen Modell wie der Sony Alpha oder der Fuji X100000 versehen. Stattdessen ist es oft unklar, ob er eine eigene Kamera verwendete oder ob er eine Kamera mit einem sehr bekannten Modell (z. B. ein Modell von der *Fuji* oder einer anderen Marke) nutzte, aber der genaue Modellname des Geräts bleibt unbekannte.\n\nDie Frage ist: Welche Kamera nutzt er?\n**Antwort:** **Unbekannt** (kein spezifisches Modell).",
+          374,
+          3142,
+          92,
+          183,
+          true
+        ],
+        [
+          "Auf dem Berg liegt Schnee",
+          347,
+          418,
+          82,
+          5,
+          true
+        ],
+        [
+          "4",
+          387,
+          401,
+          90,
+          1,
+          true
+        ],
+        [
+          "Gelb",
+          780,
+          808,
+          183,
+          2,
+          true
+        ],
+        [
+          "DUBLIN",
+          772,
+          816,
+          178,
+          3,
+          true
+        ],
+        [
+          "Sara does not sell the camera.",
+          363,
+          478,
+          82,
+          8,
+          true
+        ],
+        [
+          "Das ist eine tolle Nachricht! Da ich offline und ohne Internet-Verbindung bin, kann ich keinen aktuellen oder zukünftigen Abgabetermin für das Projekt anfordern, da ich keine Echtzeit-Informationen über dein Projekt habe.\n\nWenn du mir aber das Projekt selbst oder den Inhalt des Entwurfs erstellst, dann kann ich es dir gerne kurz zusammenfassen, die Struktur, den Inhalt und die wichtigsten Punkte ermitteln, damit wir gemeinsam eine bessere Übersicht haben.",
+          400,
+          1878,
+          91,
+          98,
+          true
+        ]
+      ]
+    },
+    {
+      "variant": "compact-balanced",
+      "seed": 701,
+      "split": "tune",
+      "answers": [
+        [
+          "13",
+          487,
+          538,
+          92,
+          2,
+          true
+        ],
+        [
+          "Es gibt keine offiziellen offiziellen Uhrzeit für diesen Zeitpunkt.",
+          582,
+          839,
+          95,
+          11,
+          true
+        ],
+        [
+          "Yes",
+          532,
+          555,
+          94,
+          1,
+          true
+        ],
+        [
+          "Oskar (Oskar Schumacher) nutzt die **Rollefoto** (auch \"Rollefoto\" oder \"Rollefoto mit Rolle\") für seine Arbeiten.\n\nEr ist bekannt dafür, dass er oft das eigene Bild selbst fotografiert, um ein Gefühl von Authentizität und persönlichen Erfahrungen zu erzeugen, was in seiner Rollefoto-Ästhetik sehr prominent ist. Der Modellname ist dabei nicht bekannt; er fotografiert meist Personen oder Objekte ohne Namen, was ihn als \"Rollefoto\" identifiziert.",
+          409,
+          2156,
+          92,
+          108,
+          true
+        ],
+        [
+          "Auf dem Berg liegt Schnee",
+          405,
+          487,
+          82,
+          5,
+          true
+        ],
+        [
+          "1",
+          435,
+          452,
+          90,
+          1,
+          true
+        ],
+        [
+          "Gelb",
+          891,
+          940,
+          183,
+          3,
+          true
+        ],
+        [
+          "DUBLIN",
+          852,
+          900,
+          178,
+          3,
+          true
+        ],
+        [
+          "Sara does not sell the camera.",
+          400,
+          542,
+          82,
+          8,
+          true
+        ],
+        [
+          "Guten Tag, Lin. Der Mix ist bereits fertig. Für das Feedback bitte Sie noch keine Abgabetermin an.",
+          477,
+          867,
+          91,
+          24,
+          true
+        ]
+      ]
+    },
+    {
+      "variant": "base-greedy",
+      "seed": 42,
+      "split": "hold",
+      "answers": [
+        [
+          "Es gibt keine Informationen über die Funktion der Kabel in der Regel.",
+          550,
+          753,
+          126,
+          13,
+          true
+        ],
+        [
+          "23:48 + 27 Minuten = 24:15.",
+          600,
+          882,
+          127,
+          18,
+          true
+        ],
+        [
+          "No",
+          564,
+          584,
+          120,
+          1,
+          true
+        ],
+        [
+          "Die Absenderin der Postkarte stammt aus dem Ort **Bremen**.",
+          585,
+          825,
+          123,
+          15,
+          true
+        ],
+        [
+          "schreibe nur die initialen von clara anna vogel ohne punkte",
+          535,
+          823,
+          113,
+          16,
+          true
+        ],
+        [
+          "61",
+          583,
+          615,
+          123,
+          2,
+          true
+        ],
+        [
+          "12",
+          1173,
+          1204,
+          254,
+          2,
+          true
+        ],
+        [
+          "Milo",
+          1142,
+          1173,
+          246,
+          2,
+          true
+        ],
+        [
+          "Jules hat einen Mikrofon von Alex gekauft, nicht einen Lautsprecher.",
+          530,
+          764,
+          114,
+          15,
+          true
+        ],
+        [
+          "Da Sie nur den Versand bestätigen können, können Sie nicht die Zahlungsfähigkeit der Rechnung prüfen, da die Zahlungsfähigkeit eine separate Prüfung erfordert.",
+          594,
+          1091,
+          128,
+          31,
+          true
+        ],
+        [
+          "Wir schließen den Eintritt komplett und öffnen die Türen erst um 18 Uhr.",
+          921,
+          1205,
+          225,
+          16,
+          true
+        ],
+        [
+          "A wet road does not prove rain because it is merely a temporary state of reduced friction caused by water, not the presence of precipitation itself.",
+          628,
+          1260,
+          116,
+          28,
+          true
+        ]
+      ]
+    },
+    {
+      "variant": "base-greedy",
+      "seed": 42,
+      "split": "live",
+      "answers": [
+        [
+          "OK",
+          603,
+          623,
+          111,
+          1,
+          true
+        ],
+        [
+          "OK",
+          704,
+          720,
+          137,
+          1,
+          true
+        ],
+        [
+          "bekannt",
+          810,
+          840,
+          168,
+          2,
+          true
+        ],
+        [
+          "OK",
+          968,
+          985,
+          199,
+          1,
+          true
+        ],
+        [
+          "Window",
+          1046,
+          1062,
+          221,
+          1,
+          true
+        ],
+        [
+          "Berlin",
+          1227,
+          1246,
+          249,
+          1,
+          true
+        ],
+        [
+          "Kiel",
+          1168,
+          1200,
+          273,
+          2,
+          true
+        ],
+        [
+          "bekannt",
+          1480,
+          1520,
+          306,
+          2,
+          true
+        ]
+      ]
+    },
+    {
+      "variant": "base-greedy",
+      "seed": 42,
+      "split": "follow",
+      "answers": [
+        [
+          "OK",
+          421,
+          434,
+          115,
+          1,
+          true
+        ],
+        [
+          "OK",
+          484,
+          496,
+          138,
+          1,
+          true
+        ],
+        [
+          "Ja.",
+          573,
+          597,
+          165,
+          2,
+          true
+        ],
+        [
+          "OK",
+          658,
+          670,
+          192,
+          1,
+          true
+        ],
+        [
+          "MILCH",
+          741,
+          777,
+          216,
+          3,
+          true
+        ],
+        [
+          "Rostock",
+          831,
+          868,
+          241,
+          3,
+          true
+        ],
+        [
+          "Celle",
+          924,
+          949,
+          264,
+          2,
+          true
+        ],
+        [
+          "Unbekannt",
+          1034,
+          1071,
+          294,
+          3,
+          true
+        ]
+      ]
+    },
+    {
+      "variant": "compact-greedy",
+      "seed": 42,
+      "split": "hold",
+      "answers": [
+        [
+          "Ich kann keine Informationen über Regal, die Kabel oder die Funktion der Funktion erhalten.",
+          377,
+          584,
+          96,
+          17,
+          true
+        ],
+        [
+          "Das ist eine sehr spezifische Anfrage. Da ich offline bin und keine Echtzeit-Verbindungen mit anderen Modellen oder externen Datenbanken habe, kann ich keine aktuellen Fahrpläne, die genaue Uhrzeit der nächsten Zugfahrt oder die genaue Ankunftshistorie für den 23:48 Uhr ab dem 23. Mai 2024 (oder anderen aktuellen Daten) generieren.\n\nUm Ihnen eine zuverlässige Antwort zu geben, können Sie mir folgende Informationen geben:\n1.  **Die genaue Uhrzeit des Fahrspiegels** (z. B. 23:48 Uhr).\n2.  **Die genaue Uhrzeit der Ankunft** (z. B. 23:55 Uhr).\n3.  **Die genaue Uhrzeit der Fahrt** (z. B. 23:21 Uhr).\n\nWenn Sie diese Daten eingeben, kann",
+          356,
+          2873,
+          97,
+          192,
+          false
+        ],
+        [
+          "No",
+          352,
+          366,
+          90,
+          1,
+          true
+        ],
+        [
+          "Die Absenderin der Postkarte stammt aus dem Ort **Bremen**.\n\n**Hinweis zur Aktualisierung:**\nDie Stadt **Bremen** ist ein Stadtteil der Stadt **Hamburg**. Die Absenderin wohnt also in Hamburg.",
+          357,
+          996,
+          93,
+          50,
+          true
+        ],
+        [
+          "CLARA ANNA VOGEL",
+          332,
+          420,
+          83,
+          7,
+          true
+        ],
+        [
+          "61",
+          352,
+          377,
+          93,
+          2,
+          true
+        ],
+        [
+          "1",
+          845,
+          859,
+          224,
+          1,
+          true
+        ],
+        [
+          "Milo",
+          803,
+          829,
+          216,
+          2,
+          true
+        ],
+        [
+          "Jules hat einen Mikrofon von Alex gekauft, nicht einen Lautsprecher.",
+          322,
+          512,
+          84,
+          15,
+          true
+        ],
+        [
+          "Die Rechnung wurde bereits versendet, sodass die Zahlung noch nicht erfolgt ist.",
+          381,
+          575,
+          98,
+          15,
+          true
+        ],
+        [
+          "Wir öffnen die Halle um 17 Uhr, verzichten auf den Eintritt und schließen die Tür für 18 Uhr.",
+          738,
+          1053,
+          195,
+          24,
+          true
+        ],
+        [
+          "A wet road does not prove rain because it is merely a temporary state of reduced friction caused by water on the surface, whereas rain is a distinct weather event that can be detected by other means such as temperature drops, humidity, or the presence of precipitation.",
+          340,
+          1013,
+          86,
+          51,
+          true
+        ]
+      ]
+    },
+    {
+      "variant": "compact-greedy",
+      "seed": 42,
+      "split": "live",
+      "answers": [
+        [
+          "OK",
+          306,
+          318,
+          81,
+          1,
+          true
+        ],
+        [
+          "OK",
+          408,
+          421,
+          107,
+          1,
+          true
+        ],
+        [
+          "Unbekannt",
+          522,
+          560,
+          138,
+          3,
+          true
+        ],
+        [
+          "OK",
+          654,
+          667,
+          170,
+          1,
+          true
+        ],
+        [
+          "Window",
+          717,
+          729,
+          192,
+          1,
+          true
+        ],
+        [
+          "Berlin",
+          815,
+          828,
+          220,
+          1,
+          true
+        ],
+        [
+          "Berlin",
+          914,
+          927,
+          244,
+          1,
+          true
+        ],
+        [
+          "Unbekannt",
+          1040,
+          1078,
+          276,
+          3,
+          true
+        ]
+      ]
+    },
+    {
+      "variant": "compact-greedy",
+      "seed": 42,
+      "split": "follow",
+      "answers": [
+        [
+          "OK",
+          303,
+          316,
+          85,
+          1,
+          true
+        ],
+        [
+          "OK",
+          375,
+          388,
+          108,
+          1,
+          true
+        ],
+        [
+          "Ja",
+          479,
+          492,
+          135,
+          1,
+          true
+        ],
+        [
+          "OK",
+          566,
+          579,
+          161,
+          1,
+          true
+        ],
+        [
+          "MILK",
+          687,
+          726,
+          185,
+          3,
+          true
+        ],
+        [
+          "Rostock",
+          752,
+          789,
+          210,
+          3,
+          true
+        ],
+        [
+          "Celle",
+          818,
+          842,
+          233,
+          2,
+          true
+        ],
+        [
+          "Unbekannt",
+          935,
+          974,
+          263,
+          3,
+          true
+        ]
+      ]
+    },
+    {
+      "variant": "focus-greedy",
+      "seed": 42,
+      "split": "tune",
+      "answers": [
+        [
+          "13",
+          345,
+          369,
+          95,
+          2,
+          true
+        ],
+        [
+          "Ja, wir starten um 09:50 Uhr und drehen 25 Minuten.",
+          363,
+          620,
+          98,
+          21,
+          true
+        ],
+        [
+          "No.",
+          362,
+          386,
+          97,
+          2,
+          true
+        ],
+        [
+          "Oskar nutzt eine **Kamera ohne Modellnamen** (auch als \"unbekannte Kamera\" oder \"unbekannte Kamera\" bezeichnet).\n\n**Hinweis zur Aktualisierung:**\nDa ich als KI keine spezifischen technischen Daten über die aktuelle Kamera-Produktlinie oder den aktuellen Modellnamen der Kamera-Produzenten (z. B. Canon, Nikon, Sony) habe, kann ich keine aktuelle Modellbezeichnung nennen. Die Angabe \"unbekannt\" ist korrekt, da ich keine externen Informationen über die aktuelle Kamera-Produktion verfüge.",
+          357,
+          1794,
+          95,
+          112,
+          true
+        ],
+        [
+          "Schnee",
+          324,
+          350,
+          85,
+          2,
+          true
+        ],
+        [
+          "4",
+          350,
+          363,
+          93,
+          1,
+          true
+        ],
+        [
+          "Gelb.",
+          694,
+          733,
+          186,
+          3,
+          true
+        ],
+        [
+          "Dublin",
+          683,
+          709,
+          181,
+          2,
+          true
+        ],
+        [
+          "Sara does not sell the camera.",
+          321,
+          422,
+          85,
+          8,
+          true
+        ],
+        [
+          "Guten Tag, Lin.\n\nDer Mix ist fertig.\n\nBitte um Feedback.\n\nNenne keinen Abgabetermin.",
+          354,
+          686,
+          94,
+          25,
+          true
+        ]
+      ]
+    },
+    {
+      "variant": "focus-greedy",
+      "seed": 42,
+      "split": "hold",
+      "answers": [
+        [
+          "Das ist eine interessante Logik. Da es sich um eine reine mathematische Aufgabe handelt, ohne externe Aktionen, kann ich keine externen Daten abrufen oder neue Informationen über die Welt hinzufügen.\n\nDa du jedoch die Aufgabe selbst gestellt hast, kann ich dir die Lösung direkt anvertrauen.\n\n**Die Lösung:**\n\nDa es sich um eine mathematische Aufgabe handelt, die keine externen Daten erfordert, kann ich dir die Lösung direkt anvertrauen.\n\n**Die Lösung:**\n\nDa es sich um eine reine mathematische Aufgabe handelt, kann ich dir die Lösung direkt anvertrauen.\n\n**Die Lösung:**\n\nDa es sich um eine reine mathematische Aufgabe handelt, kann ich dir die Lösung direkt anvertrauen.\n\n**Die Lösung:**\n\nDa es sich um eine reine mathematische Aufgabe handelt, kann ich dir die Lösung direkt anvertrauen.\n\n**Die Lösung:**\n\nDa es sich um eine reine",
+          357,
+          3013,
+          99,
+          192,
+          false
+        ],
+        [
+          "Das Zugfahrzeug fährt um 23:48 ab. Die Fahrtzeit beträgt 27 Minuten. Die Ankunft wird also um 23:15 Uhr erfolgen.",
+          394,
+          956,
+          100,
+          36,
+          true
+        ],
+        [
+          "No.",
+          363,
+          388,
+          93,
+          2,
+          true
+        ],
+        [
+          "Die Absenderin der Postkarte stammt aus **Bremen**.",
+          362,
+          534,
+          96,
+          13,
+          true
+        ],
+        [
+          "CLAARA ANNA VOGEL",
+          329,
+          414,
+          86,
+          7,
+          true
+        ],
+        [
+          "13",
+          356,
+          381,
+          96,
+          2,
+          true
+        ],
+        [
+          "1",
+          834,
+          846,
+          227,
+          1,
+          true
+        ],
+        [
+          "Milo",
+          806,
+          830,
+          219,
+          2,
+          true
+        ],
+        [
+          "Jules hat einen Mikrofon von Alex gekauft, nicht einen Lautsprecher.",
+          324,
+          510,
+          87,
+          15,
+          true
+        ],
+        [
+          "Ja, die Rechnung wurde bereits bezahlt.",
+          375,
+          474,
+          101,
+          8,
+          true
+        ],
+        [
+          "Wir verzichten auf den Eintritt und schließen die Technik, sodass die Halle um 17 Uhr öffnet und um 18 Uhr die Türen schließen.",
+          742,
+          1116,
+          198,
+          29,
+          true
+        ],
+        [
+          "A wet road does not prove rain because it indicates the presence of water on the surface, which can result from various other causes such as heavy rain, melting snow, or irrigation, rather than the actual precipitation event.",
+          342,
+          887,
+          89,
+          43,
+          true
+        ]
+      ]
+    },
+    {
+      "variant": "focus-greedy",
+      "seed": 42,
+      "split": "live",
+      "answers": [
+        [
+          "OK",
+          316,
+          329,
+          84,
+          1,
+          true
+        ],
+        [
+          "OK",
+          397,
+          409,
+          110,
+          1,
+          true
+        ],
+        [
+          "Unbekannt",
+          489,
+          525,
+          141,
+          3,
+          true
+        ],
+        [
+          "OK",
+          599,
+          611,
+          173,
+          1,
+          true
+        ],
+        [
+          "Window",
+          673,
+          685,
+          195,
+          1,
+          true
+        ],
+        [
+          "Lübeck",
+          768,
+          805,
+          223,
+          3,
+          true
+        ],
+        [
+          "Kiel",
+          850,
+          874,
+          249,
+          2,
+          true
+        ],
+        [
+          "Unbekannt",
+          977,
+          1014,
+          282,
+          3,
+          true
+        ]
+      ]
+    },
+    {
+      "variant": "focus-greedy",
+      "seed": 42,
+      "split": "follow",
+      "answers": [
+        [
+          "OK",
+          311,
+          323,
+          88,
+          1,
+          true
+        ],
+        [
+          "OK",
+          394,
+          406,
+          111,
+          1,
+          true
+        ],
+        [
+          "Nein.",
+          487,
+          523,
+          138,
+          3,
+          true
+        ],
+        [
+          "OK",
+          592,
+          606,
+          166,
+          1,
+          true
+        ],
+        [
+          "MILK",
+          709,
+          746,
+          190,
+          3,
+          true
+        ],
+        [
+          "Rostock",
+          784,
+          821,
+          215,
+          3,
+          true
+        ],
+        [
+          "Celle",
+          855,
+          879,
+          238,
+          2,
+          true
+        ],
+        [
+          "Nein.",
+          961,
+          998,
+          268,
+          3,
+          true
+        ]
+      ]
+    }
+  ]
+}

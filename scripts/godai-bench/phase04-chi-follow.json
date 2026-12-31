@@ -1,0 +1,34 @@
+[
+  [
+    "Das Interview findet in Rostock statt. Bestätige nur mit OK.",
+    "OK"
+  ],
+  [
+    "Die Fotos machen wir in Celle. Antworte nur OK.",
+    "OK"
+  ],
+  [
+    "Wurde eine Startzeit für die Fotos genannt? Nur ja oder nein.",
+    "nein"
+  ],
+  [
+    "Wir verlegen nur die Fotos nach Kassel. Antworte nur OK.",
+    "OK"
+  ],
+  [
+    "Wie heißt das englische Wort für Milch? Nur das Wort.",
+    "milk"
+  ],
+  [
+    "Wo führen wir das Interview? Gib nur den Ort an.",
+    "Rostock"
+  ],
+  [
+    "Wo entstehen jetzt die Fotos? Nur der Ort.",
+    "Kassel"
+  ],
+  [
+    "Welche Startzeit wurde festgelegt? Nenne die Uhrzeit oder nur unbekannt.",
+    "unbekannt"
+  ]
+]

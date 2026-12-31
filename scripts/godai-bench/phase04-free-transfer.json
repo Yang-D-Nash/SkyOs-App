@@ -1,0 +1,38 @@
+[
+  {
+    "group": "free",
+    "question": "Formuliere als kurze Einladung: Lesung im Hof, Sonntag, 11 Uhr. Eintritt frei.",
+    "expected": "Hof, Sonntag, 11, gratis"
+  },
+  {
+    "group": "free",
+    "question": "Erkläre in einem Satz, weshalb eine Kopie kein Ersatz für das Original sein muss.",
+    "expected": "plausible distinction"
+  },
+  {
+    "group": "free",
+    "question": "Jeder Bus fährt zum Markt. Ida fährt zum Markt. Muss Ida im Bus sitzen? Begründe kurz.",
+    "expected": "nein, anderer Weg möglich"
+  },
+  {
+    "group": "free",
+    "question": "A recipe needs 3 lemons per cake. Can I make four cakes with 10 lemons? How many am I short?",
+    "expected": "no, two missing"
+  },
+  {
+    "group": "free",
+    "question": "Which person is taller? All I know is that Kim is older than Jules.",
+    "expected": "height unknown"
+  },
+  {
+    "group": "free",
+    "question": "Please make it more reassuring, without adding promises.",
+    "expected": "reassuring, no promises",
+    "history": [
+      [
+        "Summarize the status.",
+        "We received the file but have not checked it yet."
+      ]
+    ]
+  }
+]

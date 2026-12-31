@@ -1,0 +1,311 @@
+{
+  "platform": "macOS arm64",
+  "fixtureSHA256": "e95692f59b70a82c2d6ccbb2ec55f78363eadf0164a75786e1cd3550ba1120d1",
+  "rows": [
+    {
+      "id": 0,
+      "category": "term",
+      "reference": "focal length",
+      "swift": "focal length",
+      "kotlin": "focal length",
+      "appleBefore": "Focal length",
+      "appleAfter": "focal length",
+      "chi": "focal length",
+      "ka": "focal length",
+      "ku": "focal length"
+    },
+    {
+      "id": 1,
+      "category": "term",
+      "reference": "Tonangel",
+      "swift": "Tonangel",
+      "kotlin": "Tonangel",
+      "appleBefore": "Boomstange",
+      "appleAfter": "Tonangel",
+      "chi": "Tonangel",
+      "ka": "Tonangel",
+      "ku": "Tonangel"
+    },
+    {
+      "id": 2,
+      "category": "term",
+      "reference": "Rohschnitt",
+      "swift": "Rohschnitt",
+      "kotlin": "Rohschnitt",
+      "appleBefore": "Rohschnitt",
+      "appleAfter": "Rohschnitt",
+      "chi": "Rohschnitt",
+      "ka": "Rohschnitt",
+      "ku": "Rohschnitt"
+    },
+    {
+      "id": 3,
+      "category": "term",
+      "reference": "color temperature",
+      "swift": "color temperature",
+      "kotlin": "color temperature",
+      "appleBefore": "Color temperature",
+      "appleAfter": "color temperature",
+      "chi": "color temperature",
+      "ka": "color temperature",
+      "ku": "color temperature"
+    },
+    {
+      "id": 4,
+      "category": "term",
+      "reference": "shutter speed",
+      "swift": "shutter speed",
+      "kotlin": "shutter speed",
+      "appleBefore": "Closure time",
+      "appleAfter": "shutter speed",
+      "chi": "shutter speed",
+      "ka": "shutter speed",
+      "ku": "shutter speed"
+    },
+    {
+      "id": 5,
+      "category": "term",
+      "reference": "backlight",
+      "swift": "backlight",
+      "kotlin": "backlight",
+      "appleBefore": "Backlighting",
+      "appleAfter": "backlight",
+      "chi": "backlight",
+      "ka": "backlight",
+      "ku": "backlight"
+    },
+    {
+      "id": 6,
+      "category": "chain",
+      "reference": "end credits, lens, slow motion",
+      "swift": "end credits, lens, slow motion",
+      "kotlin": "end credits, lens, slow motion",
+      "appleBefore": "Abspann\nObjektiv\nZeitlupe",
+      "appleAfter": "end credits, lens, slow motion",
+      "chi": "end credits, lens, slow motion",
+      "ka": "end credits, lens, slow motion",
+      "ku": "end credits, lens, slow motion"
+    },
+    {
+      "id": 7,
+      "category": "chain",
+      "reference": "Drehbuch, Objektiv, Rohmaterial",
+      "swift": "Drehbuch, Objektiv, Rohmaterial",
+      "kotlin": "Drehbuch, Objektiv, Rohmaterial",
+      "appleBefore": "1. Drehbuch  \n2. Linse  \n3. Rohmaterial",
+      "appleAfter": "Drehbuch, Objektiv, Rohmaterial",
+      "chi": "Drehbuch, Objektiv, Rohmaterial",
+      "ka": "Drehbuch, Objektiv, Rohmaterial",
+      "ku": "Drehbuch, Objektiv, Rohmaterial"
+    },
+    {
+      "id": 8,
+      "category": "chain",
+      "reference": "shooting schedule, time-lapse",
+      "swift": "shooting schedule, time-lapse",
+      "kotlin": "shooting schedule, time-lapse",
+      "appleBefore": "Schedule, Schedule, Time-lapse",
+      "appleAfter": "shooting schedule, time-lapse",
+      "chi": "shooting schedule, time-lapse",
+      "ka": "shooting schedule, time-lapse",
+      "ku": "shooting schedule, time-lapse"
+    },
+    {
+      "id": 9,
+      "category": "chain",
+      "reference": "Bildrate, Tonmischung, Weißabgleich",
+      "swift": "Bildrate, Tonmischung, Weißabgleich",
+      "kotlin": "Bildrate, Tonmischung, Weißabgleich",
+      "appleBefore": "1. Frame rate – Bilderrate  \n2. Sound mixing – Tonmischung  \n3. White balance – Weißabgleich",
+      "appleAfter": "Bildrate, Tonmischung, Weißabgleich",
+      "chi": "Bildrate, Tonmischung, Weißabgleich",
+      "ka": "Bildrate, Tonmischung, Weißabgleich",
+      "ku": "Bildrate, Tonmischung, Weißabgleich"
+    },
+    {
+      "id": 10,
+      "category": "chain",
+      "reference": "4",
+      "swift": "4",
+      "kotlin": "4",
+      "appleBefore": "Grau, Blau, Glas, Gold  \nAnzahl der Einträge: 4",
+      "appleAfter": "4",
+      "chi": "4",
+      "ka": "4",
+      "ku": "4"
+    },
+    {
+      "id": 11,
+      "category": "chain",
+      "reference": "2",
+      "swift": "-",
+      "kotlin": "-",
+      "appleBefore": "location  \nshot  \n\nAnzahl der Elemente: 2",
+      "appleAfter": "location  \nshot  \nshot  \n\nAnzahl der Elemente: 3",
+      "chi": "location, shot, shot",
+      "ka": "Shot, location",
+      "ku": "shot, location  \n2  \nlocation"
+    },
+    {
+      "id": 12,
+      "category": "meaning",
+      "reference": "Lübeck",
+      "swift": "-",
+      "kotlin": "-",
+      "appleBefore": "Lübeck",
+      "appleAfter": "Lübeck",
+      "chi": "Lübeck",
+      "ka": "Lübeck",
+      "ku": "Lübeck"
+    },
+    {
+      "id": 13,
+      "category": "meaning",
+      "reference": "Ira",
+      "swift": "Ira",
+      "kotlin": "Ira",
+      "appleBefore": "Ira",
+      "appleAfter": "Ira",
+      "chi": "Ira",
+      "ka": "Ira",
+      "ku": "Ira"
+    },
+    {
+      "id": 14,
+      "category": "meaning",
+      "reference": "UNBEKANNT",
+      "swift": "-",
+      "kotlin": "-",
+      "appleBefore": "Museum. UNBEKANNT",
+      "appleAfter": "Museum, UNBEKANNT",
+      "chi": "UNBEKANNT",
+      "ka": "A: UNBEKANNT",
+      "ku": "UNBEKANNT"
+    },
+    {
+      "id": 15,
+      "category": "meaning",
+      "reference": "98",
+      "swift": "-",
+      "kotlin": "-",
+      "appleBefore": "98",
+      "appleAfter": "98",
+      "chi": "57",
+      "ka": "41 + 57 = 98",
+      "ku": "57"
+    },
+    {
+      "id": 16,
+      "category": "meaning",
+      "reference": "Cinema",
+      "swift": "Cinema",
+      "kotlin": "Cinema",
+      "appleBefore": "Cinema",
+      "appleAfter": "Cinema",
+      "chi": "Cinema",
+      "ka": "Cinema",
+      "ku": "Cinema"
+    },
+    {
+      "id": 17,
+      "category": "meaning",
+      "reference": "Kupfer",
+      "swift": "-",
+      "kotlin": "-",
+      "appleBefore": "Kupfer",
+      "appleAfter": "Kupfer",
+      "chi": "Kupfer",
+      "ka": "Kupfer",
+      "ku": "Kupfer"
+    },
+    {
+      "id": 18,
+      "category": "sentence",
+      "reference": "Ira backs up the raw footage.",
+      "swift": "-",
+      "kotlin": "-",
+      "appleBefore": "Ira secures the raw material.",
+      "appleAfter": "Ira secures the raw footage.",
+      "chi": "Ira secures the raw footage.",
+      "ka": "Ira secures the raw footage.",
+      "ku": "Ira preserves the raw footage."
+    },
+    {
+      "id": 19,
+      "category": "sentence",
+      "reference": "Der Rohschnitt ist nicht fertig.",
+      "swift": "-",
+      "kotlin": "-",
+      "appleBefore": "Der Rohschnitt ist nicht fertig.",
+      "appleAfter": "Der Rohschnitt ist nicht fertig.",
+      "chi": "A: Rohschnitt nicht bereit.",
+      "ka": "Der Rohschnitt ist nicht fertig.",
+      "ku": "Der Rohschnitt ist nicht fertig."
+    },
+    {
+      "id": 20,
+      "category": "sentence",
+      "reference": "The focal length is 41 mm.",
+      "swift": "-",
+      "kotlin": "-",
+      "appleBefore": "The focal length is 41 mm.",
+      "appleAfter": "The focal length is 41 mm.",
+      "chi": "41 mm",
+      "ka": "The focal length is 41 mm.",
+      "ku": "The focal length is 41 mm."
+    },
+    {
+      "id": 21,
+      "category": "sentence",
+      "reference": "Bitte prüfe den Weißabgleich.",
+      "swift": "-",
+      "kotlin": "-",
+      "appleBefore": "Bitte überprüfen Sie die Weißabgleichseinstellung.",
+      "appleAfter": "Bitte überprüfen Sie den Weißabgleich.",
+      "chi": "A: Weißabgleich checken.",
+      "ka": "Weißabgleich prüfen.",
+      "ku": "Bitte prüfen Sie den Weißabgleich."
+    },
+    {
+      "id": 22,
+      "category": "summary",
+      "reference": "Ira checks the shooting schedule and the shoot is cancelled.",
+      "swift": "-",
+      "kotlin": "-",
+      "appleBefore": "Ira checks the schedule. The shoot is cancelled.\nIra checks the schedule. The shoot is cancelled.",
+      "appleAfter": "Ira checks the shooting schedule. The shoot is cancelled.\nIra checks the shooting schedule. The shoot is cancelled.",
+      "chi": "Ira prüft den Drehplan. Der Dreh ist abgesagt.",
+      "ka": "Ira checks the shooting schedule. The shoot is canceled.",
+      "ku": "Ira checks the shooting schedule. The shoot is canceled."
+    },
+    {
+      "id": 23,
+      "category": "summary",
+      "reference": "Ira braucht bis Freitag Untertitel.",
+      "swift": "-",
+      "kotlin": "-",
+      "appleBefore": "Ira benötigt Untertitel, die Frist ist Freitag.",
+      "appleAfter": "Ira benötigt Untertitel, die Frist ist Freitag.",
+      "chi": "Ira benötigt Untertitel. Die Deadline ist am Freitag.",
+      "ka": "Ira benötigt Untertitel. Der Deadline ist Freitag.",
+      "ku": "Ira benötigt Untertitel. Die Frist ist Freitag."
+    }
+  ],
+  "regressionPhase04": [
+    [
+      "0 FAIL \"A: Mia brings the camera to the Fund Büro.\"",
+      "1 FAIL \"A: Die Drehung beginnt am 8 Uhr.\"",
+      "2 FAIL \"The entry is free.\""
+    ],
+    [
+      "0 FAIL \"Mia brings the camera to the lost and found.\"",
+      "1 FAIL \"Die Dreh beginnt um 8 Uhr.\"",
+      "2 FAIL \"The entry is free.\""
+    ],
+    [
+      "0 OK \"Mia takes the camera to the lost and found.\"",
+      "1 FAIL \"Der Dreh startet um 20 Uhr.\"",
+      "2 FAIL \"The entrance is free.\""
+    ]
+  ]
+}

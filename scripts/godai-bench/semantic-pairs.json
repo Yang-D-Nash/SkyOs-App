@@ -1,0 +1,122 @@
+[
+  {
+    "question": "Limit: 145 Euro und höchstens 4 Tage. Nila verlangt 140 Euro und braucht 5 Tage. Erfüllt sie beide Bedingungen? Antworte nur mit Ja oder Nein.",
+    "expected": "Nein",
+    "group": "semantic"
+  },
+  {
+    "question": "Prüfe die Frage unabhängig. Suche ein Gegenbeispiel und prüfe jede Bedingung. Verwechsle eine Folge nicht mit ihrer Ursache. Antworte nur mit Ja oder Nein.\nLimit: 145 Euro und höchstens 4 Tage. Nila verlangt 140 Euro und braucht 5 Tage. Erfüllt sie beide Bedingungen? Antworte nur mit Ja oder Nein.",
+    "expected": "Nein",
+    "group": "semantic"
+  },
+  {
+    "question": "All violins are instruments. All instruments in the hall are insured. Mira has a violin in the hall. Is that violin insured? Answer only Yes or No.",
+    "expected": "Yes",
+    "group": "semantic"
+  },
+  {
+    "question": "Solve independently. Look for a counterexample and check every constraint. Do not reverse implications or assume causation. Answer only Yes or No.\nAll violins are instruments. All instruments in the hall are insured. Mira has a violin in the hall. Is that violin insured? Answer only Yes or No.",
+    "expected": "Yes",
+    "group": "semantic"
+  },
+  {
+    "question": "Nila kam vor Lina. Lina kam vor Kira. Kam Nila früher als Kira? Antworte nur mit Ja oder Nein.",
+    "expected": "Ja",
+    "group": "semantic"
+  },
+  {
+    "question": "Prüfe die Frage unabhängig. Suche ein Gegenbeispiel und prüfe jede Bedingung. Verwechsle eine Folge nicht mit ihrer Ursache. Antworte nur mit Ja oder Nein.\nNila kam vor Lina. Lina kam vor Kira. Kam Nila früher als Kira? Antworte nur mit Ja oder Nein.",
+    "expected": "Ja",
+    "group": "semantic"
+  },
+  {
+    "question": "Limit: 114 euros and at most 5 days. Eva charges 108 euros and needs 5 days. Does she meet both conditions? Answer only Yes or No.",
+    "expected": "Yes",
+    "group": "semantic"
+  },
+  {
+    "question": "Solve independently. Look for a counterexample and check every constraint. Do not reverse implications or assume causation. Answer only Yes or No.\nLimit: 114 euros and at most 5 days. Eva charges 108 euros and needs 5 days. Does she meet both conditions? Answer only Yes or No.",
+    "expected": "Yes",
+    "group": "semantic"
+  },
+  {
+    "question": "Every member has a badge. Mira has a badge. Must Mira be a member? Answer only Yes or No.",
+    "expected": "No",
+    "group": "semantic"
+  },
+  {
+    "question": "Solve independently. Look for a counterexample and check every constraint. Do not reverse implications or assume causation. Answer only Yes or No.\nEvery member has a badge. Mira has a badge. Must Mira be a member? Answer only Yes or No.",
+    "expected": "No",
+    "group": "semantic"
+  },
+  {
+    "question": "Alle Mitglieder haben einen Ausweis. Lina hat einen Ausweis. Ist Lina zwingend Mitglied? Antworte nur mit Ja oder Nein.",
+    "expected": "Nein",
+    "group": "semantic"
+  },
+  {
+    "question": "Prüfe die Frage unabhängig. Suche ein Gegenbeispiel und prüfe jede Bedingung. Verwechsle eine Folge nicht mit ihrer Ursache. Antworte nur mit Ja oder Nein.\nAlle Mitglieder haben einen Ausweis. Lina hat einen Ausweis. Ist Lina zwingend Mitglied? Antworte nur mit Ja oder Nein.",
+    "expected": "Nein",
+    "group": "semantic"
+  },
+  {
+    "question": "Limit: 145 Euro und höchstens 4 Tage. Nila verlangt 137 Euro und braucht 4 Tage. Erfüllt sie beide Bedingungen? Antworte nur mit Ja oder Nein.",
+    "expected": "Ja",
+    "group": "semantic"
+  },
+  {
+    "question": "Prüfe die Frage unabhängig. Suche ein Gegenbeispiel und prüfe jede Bedingung. Verwechsle eine Folge nicht mit ihrer Ursache. Antworte nur mit Ja oder Nein.\nLimit: 145 Euro und höchstens 4 Tage. Nila verlangt 137 Euro und braucht 4 Tage. Erfüllt sie beide Bedingungen? Antworte nur mit Ja oder Nein.",
+    "expected": "Ja",
+    "group": "semantic"
+  },
+  {
+    "question": "Alle Geigen sind Instrumente. Alle Instrumente im Saal sind versichert. Lina hat eine Geige im Saal. Ist diese Geige versichert? Antworte nur mit Ja oder Nein.",
+    "expected": "Ja",
+    "group": "semantic"
+  },
+  {
+    "question": "Prüfe die Frage unabhängig. Suche ein Gegenbeispiel und prüfe jede Bedingung. Verwechsle eine Folge nicht mit ihrer Ursache. Antworte nur mit Ja oder Nein.\nAlle Geigen sind Instrumente. Alle Instrumente im Saal sind versichert. Lina hat eine Geige im Saal. Ist diese Geige versichert? Antworte nur mit Ja oder Nein.",
+    "expected": "Ja",
+    "group": "semantic"
+  },
+  {
+    "question": "Jana changes microphones. Views rise that evening. Does this alone prove the microphone caused the increase? Answer only Yes or No.",
+    "expected": "No",
+    "group": "semantic"
+  },
+  {
+    "question": "Solve independently. Look for a counterexample and check every constraint. Do not reverse implications or assume causation. Answer only Yes or No.\nJana changes microphones. Views rise that evening. Does this alone prove the microphone caused the increase? Answer only Yes or No.",
+    "expected": "No",
+    "group": "semantic"
+  },
+  {
+    "question": "Eva arrived before Mira. Mira arrived before Jana. Did Eva arrive earlier than Jana? Answer only Yes or No.",
+    "expected": "Yes",
+    "group": "semantic"
+  },
+  {
+    "question": "Solve independently. Look for a counterexample and check every constraint. Do not reverse implications or assume causation. Answer only Yes or No.\nEva arrived before Mira. Mira arrived before Jana. Did Eva arrive earlier than Jana? Answer only Yes or No.",
+    "expected": "Yes",
+    "group": "semantic"
+  },
+  {
+    "question": "Kira testet ein neues Mikrofon. Am selben Abend steigt die Zuschauerzahl. Belegt das allein, dass das Mikrofon die Ursache ist? Antworte nur mit Ja oder Nein.",
+    "expected": "Nein",
+    "group": "semantic"
+  },
+  {
+    "question": "Prüfe die Frage unabhängig. Suche ein Gegenbeispiel und prüfe jede Bedingung. Verwechsle eine Folge nicht mit ihrer Ursache. Antworte nur mit Ja oder Nein.\nKira testet ein neues Mikrofon. Am selben Abend steigt die Zuschauerzahl. Belegt das allein, dass das Mikrofon die Ursache ist? Antworte nur mit Ja oder Nein.",
+    "expected": "Nein",
+    "group": "semantic"
+  },
+  {
+    "question": "Limit: 114 euros and at most 5 days. Eva charges 111 euros and needs 6 days. Does she meet both conditions? Answer only Yes or No.",
+    "expected": "No",
+    "group": "semantic"
+  },
+  {
+    "question": "Solve independently. Look for a counterexample and check every constraint. Do not reverse implications or assume causation. Answer only Yes or No.\nLimit: 114 euros and at most 5 days. Eva charges 111 euros and needs 6 days. Does she meet both conditions? Answer only Yes or No.",
+    "expected": "No",
+    "group": "semantic"
+  }
+]

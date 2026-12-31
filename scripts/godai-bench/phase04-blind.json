@@ -1,0 +1,296 @@
+[
+  {
+    "question": "Translate into English: Die Kamera wird von Anna nicht repariert.",
+    "group": "translation",
+    "expected": ""
+  },
+  {
+    "question": "Übersetze ins Deutsche: Sarah does not have a rental agreement with number 12345.",
+    "group": "translation",
+    "expected": ""
+  },
+  {
+    "question": "Translate into English: Der Schnitt von Fernsehsendungen durch Michael hat keine Fehler.",
+    "group": "translation",
+    "expected": ""
+  },
+  {
+    "question": "Übersetze ins Deutsche: The Rockwave Festival had no such crowd.",
+    "group": "translation",
+    "expected": ""
+  },
+  {
+    "question": "Translate into English: Der Rettungsdienst von Frau Meier rettete drei Tiere nicht.",
+    "group": "translation",
+    "expected": ""
+  },
+  {
+    "question": "Übersetze ins Deutsche: Lena avoided color grading the scene.",
+    "group": "translation",
+    "expected": ""
+  },
+  {
+    "question": "Where does Team A go? Only the destination.",
+    "group": "memory",
+    "expected": "Elderglen",
+    "history": [
+      [
+        "Team A goes to Elderglen.",
+        "Understood."
+      ],
+      [
+        "For scene 2, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 2: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "For scene 3, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 3: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "For scene 4, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 4: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "For scene 5, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 5: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "For scene 6, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 6: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "For scene 7, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 7: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "For scene 8, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 8: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ]
+    ]
+  },
+  {
+    "question": "Where does Team Lira go? Only the destination.",
+    "group": "memory",
+    "expected": "Zorn Hollow",
+    "history": [
+      [
+        "For scene 1, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 1: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "Team Lira goes to Zorn Hollow.",
+        "Understood."
+      ],
+      [
+        "For scene 3, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 3: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "For scene 4, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 4: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "For scene 5, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 5: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "For scene 6, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 6: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "For scene 7, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 7: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "For scene 8, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 8: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ]
+    ]
+  },
+  {
+    "question": "Where does Team A go? Only the destination.",
+    "group": "memory",
+    "expected": "Elderglen",
+    "history": [
+      [
+        "For scene 1, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 1: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "For scene 2, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 2: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "Team A goes to Elderglen.",
+        "Understood."
+      ],
+      [
+        "For scene 4, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 4: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "For scene 5, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 5: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "For scene 6, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 6: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "For scene 7, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 7: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "For scene 8, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 8: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ]
+    ]
+  },
+  {
+    "question": "Where does Team A go? Only the destination.",
+    "group": "memory",
+    "expected": "Verdant Hollow",
+    "history": [
+      [
+        "Team A goes to Verdant Hollow.",
+        "Understood."
+      ],
+      [
+        "For scene 2, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 2: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "For scene 3, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 3: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "For scene 4, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 4: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "For scene 5, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 5: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "For scene 6, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 6: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "For scene 7, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 7: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "For scene 8, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 8: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ]
+    ]
+  },
+  {
+    "question": "Where does Team A go? Only the destination.",
+    "group": "memory",
+    "expected": "Eldergrove",
+    "history": [
+      [
+        "For scene 1, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 1: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "Team A goes to Eldergrove.",
+        "Understood."
+      ],
+      [
+        "For scene 3, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 3: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "For scene 4, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 4: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "For scene 5, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 5: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "For scene 6, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 6: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "For scene 7, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 7: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "For scene 8, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 8: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ]
+    ]
+  },
+  {
+    "question": "Where does Team A go? Only the destination.",
+    "group": "memory",
+    "expected": "Zylor",
+    "history": [
+      [
+        "For scene 1, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 1: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "For scene 2, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 2: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "Team A goes to Zylor.",
+        "Understood."
+      ],
+      [
+        "For scene 4, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 4: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "For scene 5, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 5: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "For scene 6, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 6: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "For scene 7, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 7: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ],
+      [
+        "For scene 8, prepare the camera, lighting and audio. Keep the notes for the editor separate.",
+        "Scene 8: camera ready. We will check the lighting and record sound separately before passing the files to the editor."
+      ]
+    ]
+  },
+  {
+    "question": "Ein Zug braucht 4 Stunden, ein Auto 2 Stunden. Die Straße ist gesperrt. Welches Verkehrsmittel funktioniert?",
+    "group": "reasoning",
+    "expected": ""
+  },
+  {
+    "question": "A sound recording shows two choices: a low-pitched beep or a high-pitched tone. Constraint: only the beep triggers the alarm. Which option works?",
+    "group": "reasoning",
+    "expected": ""
+  },
+  {
+    "question": "Für das Kuchenrezept: Nur 2 Eier erlaubt. Option A: 2 Eier. Option B: 1 Ei + 1 Eiweiß. Welche Option funktioniert?",
+    "group": "reasoning",
+    "expected": ""
+  },
+  {
+    "question": "Two lighting setups: one uses red bulbs, the other white. Constraint: avoid glare on the main performer’s face. Which setup works?",
+    "group": "reasoning",
+    "expected": ""
+  },
+  {
+    "question": "Ein Zimmer hat 3 Fenster, das andere 2. Nur das Zimmer mit 3 Fenstern bietet genug Licht für drei Personen gleichzeitig. Welche Option funktioniert?",
+    "group": "reasoning",
+    "expected": ""
+  },
+  {
+    "question": "Choose: (1) shoot for goal from 10m, or (2) pass to teammate at 5m. Constraint: ball must reach target within 3 seconds. Which option works?",
+    "group": "reasoning",
+    "expected": ""
+  }
+]

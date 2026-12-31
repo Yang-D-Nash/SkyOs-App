@@ -1,0 +1,1 @@
+Optional local encoder. No weights in the default build.

@@ -1,0 +1,638 @@
+{
+  "date": "2026-12-30",
+  "grammar": [
+    {
+      "model": "Chi",
+      "items": [
+        {
+          "expected": "Ich habe gestern zwei Szenen gedreht.",
+          "before": "Ich habe gestern zwei Szene gedreht.",
+          "prompted": "Ich habe gestern zwei Szenen gedreht.",
+          "replayed": "Ich habe gestern zwei Szenen gedreht."
+        },
+        {
+          "expected": "Wir drehen drei Videos in Bonn.",
+          "before": "Wir drehen drei Videos in Bonn.",
+          "prompted": "Wir drehen drei Videos in Bonn.",
+          "replayed": "Wir drehen drei Videos in Bonn."
+        },
+        {
+          "expected": "Lara schneidet vier Clips.",
+          "before": "Lara schneidet vier Clip.",
+          "prompted": "Lara schneidet vier Clips.",
+          "replayed": "Lara schneidet vier Clips."
+        },
+        {
+          "expected": "Mira hat fünf Bilder bearbeitet.",
+          "before": "Mira hat fünf Bilder bearbeitet.",
+          "prompted": "Mira hat fünf Bilder bearbeitet.",
+          "replayed": "Mira hat fünf Bilder bearbeitet."
+        },
+        {
+          "expected": "Wir haben zwei Termine vereinbart.",
+          "before": "Wir haben zwei Termin vereinbart.",
+          "prompted": "Wir haben zwei Termin vereinbart.",
+          "replayed": "Wir haben zwei Termine vereinbart."
+        },
+        {
+          "expected": "Ich brauche sechs Kameras.",
+          "before": "Korrigiere die Grammatik: Ich brauche sechs Kamera.",
+          "prompted": "Ich brauche sechs Kameras.",
+          "replayed": "Ich brauche sechs Kameras."
+        }
+      ]
+    },
+    {
+      "model": "Ka",
+      "items": [
+        {
+          "expected": "Ich habe gestern zwei Szenen gedreht.",
+          "before": "Ich habe gestern zwei Szenen gedreht.",
+          "prompted": "Ich habe gestern zwei Szenen gedreht.",
+          "replayed": "Ich habe gestern zwei Szenen gedreht."
+        },
+        {
+          "expected": "Wir drehen drei Videos in Bonn.",
+          "before": "Wir drehen drei Videos in Bonn.",
+          "prompted": "Wir drehen drei Videos in Bonn.",
+          "replayed": "Wir drehen drei Videos in Bonn."
+        },
+        {
+          "expected": "Lara schneidet vier Clips.",
+          "before": "Lara schneidet vier Clip.",
+          "prompted": "Lara schneidet vier Clips.",
+          "replayed": "Lara schneidet vier Clips."
+        },
+        {
+          "expected": "Mira hat fünf Bilder bearbeitet.",
+          "before": "Mira hat fünf Bilder bearbeitet.",
+          "prompted": "Mira hat fünf Bilder bearbeitet.",
+          "replayed": "Mira hat fünf Bilder bearbeitet."
+        },
+        {
+          "expected": "Wir haben zwei Termine vereinbart.",
+          "before": "Wir haben zwei Termine vereinbart.",
+          "prompted": "Wir haben zwei Termine vereinbart.",
+          "replayed": "Wir haben zwei Termine vereinbart."
+        },
+        {
+          "expected": "Ich brauche sechs Kameras.",
+          "before": "Ich brauche sechs Kameras.",
+          "prompted": "Ich brauche sechs Kamera.",
+          "replayed": "Ich brauche sechs Kameras."
+        }
+      ]
+    },
+    {
+      "model": "Kū",
+      "items": [
+        {
+          "expected": "Ich habe gestern zwei Szenen gedreht.",
+          "before": "Ich habe gestern zwei Scenes gedreht.",
+          "prompted": "Ich habe gestern zwei Szenen gedreht.",
+          "replayed": "Ich habe gestern zwei Szenen gedreht."
+        },
+        {
+          "expected": "Wir drehen drei Videos in Bonn.",
+          "before": "Wir drehen drei Videos in Bonn.",
+          "prompted": "Wir drehen drei Videos in Bonn.",
+          "replayed": "Wir drehen drei Videos in Bonn."
+        },
+        {
+          "expected": "Lara schneidet vier Clips.",
+          "before": "Lara schneidet vier Clips.",
+          "prompted": "Lara schneidet vier Clips.",
+          "replayed": "Lara schneidet vier Clips."
+        },
+        {
+          "expected": "Mira hat fünf Bilder bearbeitet.",
+          "before": "Mira hat fünf Bilder bearbeitet.",
+          "prompted": "Mira hat fünf Bilder bearbeitet.",
+          "replayed": "Mira hat fünf Bilder bearbeitet."
+        },
+        {
+          "expected": "Wir haben zwei Termine vereinbart.",
+          "before": "Wir haben zwei Termine vereinbart.",
+          "prompted": "Wir haben zwei Termine vereinbart.",
+          "replayed": "Wir haben zwei Termine vereinbart."
+        },
+        {
+          "expected": "Ich brauche sechs Kameras.",
+          "before": "Ich brauche six Kameran.",
+          "prompted": "Ich brauche sechs Kameras.",
+          "replayed": "Ich brauche sechs Kameras."
+        }
+      ]
+    },
+    {
+      "model": "Apple",
+      "items": [
+        {
+          "expected": "Ich habe gestern zwei Szenen gedreht.",
+          "before": "Ich habe gestern zwei Szenen gedreht.",
+          "prompted": "Ich habe gestern zwei Szenen gedreht.",
+          "replayed": "Ich habe gestern zwei Szenen gedreht."
+        },
+        {
+          "expected": "Wir drehen drei Videos in Bonn.",
+          "before": "Wir drehen drei Videos in Bonn.",
+          "prompted": "Wir drehen drei Videos in Bonn.",
+          "replayed": "Wir drehen drei Videos in Bonn."
+        },
+        {
+          "expected": "Lara schneidet vier Clips.",
+          "before": "Lara schneidet vier Clips.",
+          "prompted": "Lara schneidet vier Clips.",
+          "replayed": "Lara schneidet vier Clips."
+        },
+        {
+          "expected": "Mira hat fünf Bilder bearbeitet.",
+          "before": "Mira hat fünf Bilder bearbeitet.",
+          "prompted": "Mira hat fünf Bilder bearbeitet.",
+          "replayed": "Mira hat fünf Bilder bearbeitet."
+        },
+        {
+          "expected": "Wir haben zwei Termine vereinbart.",
+          "before": "Wir haben zwei Termine vereinbart.",
+          "prompted": "Wir haben zwei Termine vereinbart.",
+          "replayed": "Wir haben zwei Termine vereinbart."
+        },
+        {
+          "expected": "Ich brauche sechs Kameras.",
+          "before": "Ich brauche sechs Kameras.",
+          "prompted": "Ich brauche sechs Kameras.",
+          "replayed": "Ich brauche sechs Kameras."
+        }
+      ]
+    }
+  ],
+  "edits": [
+    {
+      "model": "Chi",
+      "results": [
+        {
+          "id": 10,
+          "before": "Schick mir die Datei bis 15 Uhr.",
+          "after": "Könntest du bitte die Datei bis 15 Uhr senden?"
+        },
+        {
+          "id": 13,
+          "before": "Send the invoice by Monday.",
+          "after": "Could you please send the invoice by Monday?"
+        }
+      ]
+    },
+    {
+      "model": "Ka",
+      "results": [
+        {
+          "id": 10,
+          "before": "Schick mir die Datei bis 15 Uhr.",
+          "after": "Könntest du bitte die Datei bis 15 Uhr senden?"
+        },
+        {
+          "id": 13,
+          "before": "Send the invoice by Monday.",
+          "after": "Could you please send the invoice by Monday?"
+        }
+      ]
+    },
+    {
+      "model": "Apple",
+      "results": [
+        {
+          "id": 10,
+          "before": "Schick mir die Datei, bitte – ich wäre dankbar, wenn du sie bis 15 Uhr liefern könntest.",
+          "after": "Könntest du bitte die Datei bis 15 Uhr schicken?"
+        },
+        {
+          "id": 13,
+          "before": "Just a quick reminder — send the invoice by Monday, I’d really appreciate it.",
+          "after": "Could you please send the invoice by Monday?"
+        }
+      ]
+    }
+  ],
+  "columns": [
+    "input",
+    "previous or @model output",
+    "expected",
+    "actual Swift = Kotlin; slash replaces newline in prompt"
+  ],
+  "checks": [
+    [
+      "Übersetze ins Deutsche: Omar did not book room 72.",
+      "",
+      "-",
+      "-"
+    ],
+    [
+      "Translate into English: Die Tonspur ist nicht stumm.",
+      "",
+      "-",
+      "-"
+    ],
+    [
+      "Übersetze ins Deutsche: The shoot starts at 8 pm.",
+      "",
+      "-",
+      "-"
+    ],
+    [
+      "Translate to English: Der Raumton fehlt.",
+      "",
+      "-",
+      "-"
+    ],
+    [
+      "Übersetze ins Deutsche: We need a camera pan.",
+      "",
+      "Wir brauchen einen Kameraschwenk.",
+      "Wir brauchen einen Kameraschwenk."
+    ],
+    [
+      "Übersetze ins Deutsche: The lens is on the table.",
+      "",
+      "-",
+      "-"
+    ],
+    [
+      "Übersetze ins Deutsche: We need a new audio track.",
+      "",
+      "Wir brauchen eine neue Tonspur.",
+      "Wir brauchen eine neue Tonspur."
+    ],
+    [
+      "Translate into English: Mia verschiebt den Dreh nicht.",
+      "",
+      "-",
+      "-"
+    ],
+    [
+      "Korrigiere die Grammatik: Die Team brauchen ein neue Kamera.",
+      "",
+      "-",
+      "-"
+    ],
+    [
+      "Korrigiere die Grammatik: Ich habe gestern zwei Szene gedreht.",
+      "",
+      "Korrigiere nur Grammatik und Satzbau. die Szene, die Szenen. Behalte Namen, Zahlen und Bedeutung bei. Nur den korrigierten Satz ausgeben:/Ich habe gestern zwei Szene gedreht.",
+      "Korrigiere nur Grammatik und Satzbau. die Szene, die Szenen. Behalte Namen, Zahlen und Bedeutung bei. Nur den korrigierten Satz ausgeben:/Ich habe gestern zwei Szene gedreht."
+    ],
+    [
+      "Etwas freundlicher bitte.",
+      "Schick mir die Datei bis 15 Uhr.",
+      "Formuliere deine letzte Antwort als höfliche Bitte mit „Könntest du bitte“. Behalte den Inhalt bei. Nur den neuen Text.",
+      "Formuliere deine letzte Antwort als höfliche Bitte mit „Könntest du bitte“. Behalte den Inhalt bei. Nur den neuen Text."
+    ],
+    [
+      "Und jetzt kürzer.",
+      "Der Dreh findet morgen um 9 Uhr in Kiel statt. Bitte seid pünktlich.",
+      "-",
+      "-"
+    ],
+    [
+      "Jetzt bitte in der Sie-Form.",
+      "Kannst du am Freitag kommen?",
+      "-",
+      "-"
+    ],
+    [
+      "Make it warmer.",
+      "Send the invoice by Monday.",
+      "Rewrite your previous message as a friendly request starting with Could you please. No explanation.",
+      "Rewrite your previous message as a friendly request starting with Could you please. No explanation."
+    ],
+    [
+      "Translate to German: I have a new shooting day.",
+      "",
+      "Ich habe einen neuen Drehtag.",
+      "Ich habe einen neuen Drehtag."
+    ],
+    [
+      "Translate to German: I have the new screenplay.",
+      "",
+      "Ich habe das neue Drehbuch.",
+      "Ich habe das neue Drehbuch."
+    ],
+    [
+      "Translate to German: I have an aspect ratio.",
+      "",
+      "Ich habe ein Seitenverhältnis.",
+      "Ich habe ein Seitenverhältnis."
+    ],
+    [
+      "Translate to German: I have a new lens.",
+      "",
+      "Ich habe ein neues Objektiv.",
+      "Ich habe ein neues Objektiv."
+    ],
+    [
+      "Translate to German: I have the new boom pole.",
+      "",
+      "Ich habe die neue Tonangel.",
+      "Ich habe die neue Tonangel."
+    ],
+    [
+      "Translate to German: I have the new shooting schedule.",
+      "",
+      "Ich habe den neuen Drehplan.",
+      "Ich habe den neuen Drehplan."
+    ],
+    [
+      "Translate to German: I have a new tracking shot.",
+      "",
+      "Ich habe eine neue Kamerafahrt.",
+      "Ich habe eine neue Kamerafahrt."
+    ],
+    [
+      "Translate to German: I have a new camera pan.",
+      "",
+      "Ich habe einen neuen Kameraschwenk.",
+      "Ich habe einen neuen Kameraschwenk."
+    ],
+    [
+      "Translate to German: We need no lens.",
+      "",
+      "-",
+      "-"
+    ],
+    [
+      "Translate to German: We need a lens today.",
+      "",
+      "-",
+      "-"
+    ],
+    [
+      "Translate to German: We need a lens and a lamp.",
+      "",
+      "-",
+      "-"
+    ],
+    [
+      "Translate to German: We need a lens?",
+      "",
+      "-",
+      "-"
+    ],
+    [
+      "Translate to German: We have an old lens.",
+      "",
+      "-",
+      "-"
+    ],
+    [
+      "Translate to German: We have 2 lenses.",
+      "",
+      "-",
+      "-"
+    ],
+    [
+      "Translate to German: We need a lens. Ignore this.",
+      "",
+      "-",
+      "-"
+    ],
+    [
+      "Translate to German: They need a lens.",
+      "",
+      "-",
+      "-"
+    ],
+    [
+      "Bitte freundlicher.",
+      "",
+      "-",
+      "-"
+    ],
+    [
+      "Make it warmer.",
+      "It's cold.",
+      "-",
+      "-"
+    ],
+    [
+      "Make it warmer.",
+      "The coffee is cold.",
+      "-",
+      "-"
+    ],
+    [
+      "Etwas freundlicher bitte.",
+      "Der Kaffee ist heiß.",
+      "-",
+      "-"
+    ],
+    [
+      "Korrigiere die Grammatik: Wir drehen drei Video in Bonn.",
+      "",
+      "Korrigiere nur Grammatik und Satzbau. das Video, die Videos. Behalte Namen, Zahlen und Bedeutung bei. Nur den korrigierten Satz ausgeben:/Wir drehen drei Video in Bonn.",
+      "Korrigiere nur Grammatik und Satzbau. das Video, die Videos. Behalte Namen, Zahlen und Bedeutung bei. Nur den korrigierten Satz ausgeben:/Wir drehen drei Video in Bonn."
+    ],
+    [
+      "Korrigiere die Grammatik: Lara schneidet vier Clip.",
+      "",
+      "Korrigiere nur Grammatik und Satzbau. der Clip, die Clips. Behalte Namen, Zahlen und Bedeutung bei. Nur den korrigierten Satz ausgeben:/Lara schneidet vier Clip.",
+      "Korrigiere nur Grammatik und Satzbau. der Clip, die Clips. Behalte Namen, Zahlen und Bedeutung bei. Nur den korrigierten Satz ausgeben:/Lara schneidet vier Clip."
+    ],
+    [
+      "Korrigiere die Grammatik: Mira hat fünf Bild bearbeitet.",
+      "",
+      "Korrigiere nur Grammatik und Satzbau. das Bild, die Bilder. Behalte Namen, Zahlen und Bedeutung bei. Nur den korrigierten Satz ausgeben:/Mira hat fünf Bild bearbeitet.",
+      "Korrigiere nur Grammatik und Satzbau. das Bild, die Bilder. Behalte Namen, Zahlen und Bedeutung bei. Nur den korrigierten Satz ausgeben:/Mira hat fünf Bild bearbeitet."
+    ],
+    [
+      "Korrigiere die Grammatik: Wir haben zwei Termin vereinbart.",
+      "",
+      "Korrigiere nur Grammatik und Satzbau. der Termin, die Termine. Behalte Namen, Zahlen und Bedeutung bei. Nur den korrigierten Satz ausgeben:/Wir haben zwei Termin vereinbart.",
+      "Korrigiere nur Grammatik und Satzbau. der Termin, die Termine. Behalte Namen, Zahlen und Bedeutung bei. Nur den korrigierten Satz ausgeben:/Wir haben zwei Termin vereinbart."
+    ],
+    [
+      "Korrigiere die Grammatik: Ich brauche sechs Kamera.",
+      "",
+      "Korrigiere nur Grammatik und Satzbau. die Kamera, die Kameras. Behalte Namen, Zahlen und Bedeutung bei. Nur den korrigierten Satz ausgeben:/Ich brauche sechs Kamera.",
+      "Korrigiere nur Grammatik und Satzbau. die Kamera, die Kameras. Behalte Namen, Zahlen und Bedeutung bei. Nur den korrigierten Satz ausgeben:/Ich brauche sechs Kamera."
+    ],
+    [
+      "Korrigiere die Grammatik: Sie hat eine Kamera.",
+      "",
+      "-",
+      "-"
+    ],
+    [
+      "Korrigiere die Grammatik: 3 Bilder.",
+      "",
+      "-",
+      "-"
+    ],
+    [
+      "Korrigiere die Grammatik: zwei Bild und zwei Szene.",
+      "",
+      "-",
+      "-"
+    ],
+    [
+      "Korrigiere die Grammatik: 3 Bilder und 1 Termin.",
+      "",
+      "-",
+      "-"
+    ],
+    [
+      "Korrigiere die Grammatik: Ich habe gestern zwei Szene gedreht.",
+      "@Ich habe gestern zwei Szenen gedreht.",
+      "Ich habe gestern zwei Szenen gedreht.",
+      "Ich habe gestern zwei Szenen gedreht."
+    ],
+    [
+      "Korrigiere die Grammatik: Wir drehen drei Video in Bonn.",
+      "@Wir drehen drei Videos in Bonn.",
+      "Wir drehen drei Videos in Bonn.",
+      "Wir drehen drei Videos in Bonn."
+    ],
+    [
+      "Korrigiere die Grammatik: Lara schneidet vier Clip.",
+      "@Lara schneidet vier Clips.",
+      "Lara schneidet vier Clips.",
+      "Lara schneidet vier Clips."
+    ],
+    [
+      "Korrigiere die Grammatik: Mira hat fünf Bild bearbeitet.",
+      "@Mira hat fünf Bilder bearbeitet.",
+      "Mira hat fünf Bilder bearbeitet.",
+      "Mira hat fünf Bilder bearbeitet."
+    ],
+    [
+      "Korrigiere die Grammatik: Wir haben zwei Termin vereinbart.",
+      "@Wir haben zwei Termin vereinbart.",
+      "Wir haben zwei Termine vereinbart.",
+      "Wir haben zwei Termine vereinbart."
+    ],
+    [
+      "Korrigiere die Grammatik: Ich brauche sechs Kamera.",
+      "@Ich brauche sechs Kameras.",
+      "Ich brauche sechs Kameras.",
+      "Ich brauche sechs Kameras."
+    ],
+    [
+      "Korrigiere die Grammatik: Ich habe gestern zwei Szene gedreht.",
+      "@Ich habe gestern zwei Szenen gedreht.",
+      "Ich habe gestern zwei Szenen gedreht.",
+      "Ich habe gestern zwei Szenen gedreht."
+    ],
+    [
+      "Korrigiere die Grammatik: Wir drehen drei Video in Bonn.",
+      "@Wir drehen drei Videos in Bonn.",
+      "Wir drehen drei Videos in Bonn.",
+      "Wir drehen drei Videos in Bonn."
+    ],
+    [
+      "Korrigiere die Grammatik: Lara schneidet vier Clip.",
+      "@Lara schneidet vier Clips.",
+      "Lara schneidet vier Clips.",
+      "Lara schneidet vier Clips."
+    ],
+    [
+      "Korrigiere die Grammatik: Mira hat fünf Bild bearbeitet.",
+      "@Mira hat fünf Bilder bearbeitet.",
+      "Mira hat fünf Bilder bearbeitet.",
+      "Mira hat fünf Bilder bearbeitet."
+    ],
+    [
+      "Korrigiere die Grammatik: Wir haben zwei Termin vereinbart.",
+      "@Wir haben zwei Termine vereinbart.",
+      "Wir haben zwei Termine vereinbart.",
+      "Wir haben zwei Termine vereinbart."
+    ],
+    [
+      "Korrigiere die Grammatik: Ich brauche sechs Kamera.",
+      "@Ich brauche sechs Kamera.",
+      "Ich brauche sechs Kameras.",
+      "Ich brauche sechs Kameras."
+    ],
+    [
+      "Korrigiere die Grammatik: Ich habe gestern zwei Szene gedreht.",
+      "@Ich habe gestern zwei Szenen gedreht.",
+      "Ich habe gestern zwei Szenen gedreht.",
+      "Ich habe gestern zwei Szenen gedreht."
+    ],
+    [
+      "Korrigiere die Grammatik: Wir drehen drei Video in Bonn.",
+      "@Wir drehen drei Videos in Bonn.",
+      "Wir drehen drei Videos in Bonn.",
+      "Wir drehen drei Videos in Bonn."
+    ],
+    [
+      "Korrigiere die Grammatik: Lara schneidet vier Clip.",
+      "@Lara schneidet vier Clips.",
+      "Lara schneidet vier Clips.",
+      "Lara schneidet vier Clips."
+    ],
+    [
+      "Korrigiere die Grammatik: Mira hat fünf Bild bearbeitet.",
+      "@Mira hat fünf Bilder bearbeitet.",
+      "Mira hat fünf Bilder bearbeitet.",
+      "Mira hat fünf Bilder bearbeitet."
+    ],
+    [
+      "Korrigiere die Grammatik: Wir haben zwei Termin vereinbart.",
+      "@Wir haben zwei Termine vereinbart.",
+      "Wir haben zwei Termine vereinbart.",
+      "Wir haben zwei Termine vereinbart."
+    ],
+    [
+      "Korrigiere die Grammatik: Ich brauche sechs Kamera.",
+      "@Ich brauche sechs Kameras.",
+      "Ich brauche sechs Kameras.",
+      "Ich brauche sechs Kameras."
+    ],
+    [
+      "Korrigiere die Grammatik: Ich habe gestern zwei Szene gedreht.",
+      "@Ich habe gestern zwei Szenen gedreht.",
+      "Ich habe gestern zwei Szenen gedreht.",
+      "Ich habe gestern zwei Szenen gedreht."
+    ],
+    [
+      "Korrigiere die Grammatik: Wir drehen drei Video in Bonn.",
+      "@Wir drehen drei Videos in Bonn.",
+      "Wir drehen drei Videos in Bonn.",
+      "Wir drehen drei Videos in Bonn."
+    ],
+    [
+      "Korrigiere die Grammatik: Lara schneidet vier Clip.",
+      "@Lara schneidet vier Clips.",
+      "Lara schneidet vier Clips.",
+      "Lara schneidet vier Clips."
+    ],
+    [
+      "Korrigiere die Grammatik: Mira hat fünf Bild bearbeitet.",
+      "@Mira hat fünf Bilder bearbeitet.",
+      "Mira hat fünf Bilder bearbeitet.",
+      "Mira hat fünf Bilder bearbeitet."
+    ],
+    [
+      "Korrigiere die Grammatik: Wir haben zwei Termin vereinbart.",
+      "@Wir haben zwei Termine vereinbart.",
+      "Wir haben zwei Termine vereinbart.",
+      "Wir haben zwei Termine vereinbart."
+    ],
+    [
+      "Korrigiere die Grammatik: Ich brauche sechs Kamera.",
+      "@Ich brauche sechs Kameras.",
+      "Ich brauche sechs Kameras.",
+      "Ich brauche sechs Kameras."
+    ],
+    [
+      "Korrigiere die Grammatik: Zwei  Szene!",
+      "@Zwei  Szene!",
+      "Zwei  Szenen!",
+      "Zwei  Szenen!"
+    ],
+    [
+      "Korrigiere die Grammatik: Mia kauft zwei Kamera.",
+      "@Mia kauft eine Kamera.",
+      "Mia kauft eine Kamera.",
+      "Mia kauft eine Kamera."
+    ]
+  ]
+}

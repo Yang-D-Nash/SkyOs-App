@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="godai_local_title">Godai</string>
+    <string name="godai_local_privacy">Yalnızca bu cihazda · Bulutta geçmiş tutulmaz</string>
+    <string name="godai_local_info">Bu sohbet geçicidir. Bulut araçları, görsel oluşturma ve bulut eşitlemesi kullanılamaz.</string>
+    <string name="godai_local_ready">Bu cihazda yapay zekâ modeli kullanılabilir</string>
+    <string name="godai_local_limited">Yerel SKYDOWN rehberi, metin sayacı ve hesap makinesi · Yapay zekâ ile serbest sohbet yok</string>
+    <string name="godai_local_unavailable">Yerel rehberde bu sorunun yanıtı yok. Bir konu seçmeyi deneyin.</string>
+    <string name="godai_local_placeholder">Bir soru yazın…</string>
+    <string name="godai_local_clear">Temizle</string>
+    <string name="godai_local_send">Gönder</string>
+    <string name="godai_local_loading">Yanıt hazırlanıyor…</string>
+    <string name="godai_local_cancelled">İptal edildi</string>
+    <string name="godai_local_stop">Yanıtı durdur</string>
+    <string name="godai_local_model_error">Cihazdaki yapay zekâ yanıt veremedi. Daha kısa bir soru sor.</string>
+    <string name="godai_local_model_notice">Cihazdaki yapay zekâ · Yanıtlarda hatalar olabilir.</string>
+    <string name="godai_local_model_start">Cihazdaki model yükleniyor…</string>
+    <string name="godai_local_space">Boşluk</string>
+    <string name="godai_local_delete">Geri sil</string>
+    <string name="godai_local_back">Geri</string>
+    <string name="godai_local_music_video">Müzik klibi</string>
+    <string name="godai_local_films">Filmler</string>
+    <string name="godai_local_keyboard">Klavye</string>
+    <string name="godai_local_prices">Paketler</string>
+    <string name="godai_local_services">Hizmetler</string>
+    <string name="godai_local_more">Diğer harfler</string>
+    <string name="godai_local_calculate">Hesapla</string>
+    <string name="godai_local_count">Metni say</string>
+    <string name="godai_local_private_hint">Yalnızca bu cihazda. Çıkınca bu konuşma silinir. Örnek: 18 × (42 + 8) veya #count Merhaba Godai</string>
+    <string name="godai_local_words">Kelimeler</string>
+    <string name="godai_local_characters">Karakterler</string>
+    <string name="godai_local_lines">Satırlar</string>
+    <string name="godai_local_math_error">İşlemi kontrol edin. Örnek: 3 × (2 + 5)</string>
+    <string name="godai_local_count_hint">Metni #count komutundan sonra girin</string>
+</resources>

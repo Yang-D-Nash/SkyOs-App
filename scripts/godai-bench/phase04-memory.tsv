@@ -1,0 +1,139 @@
+OK	Der Drehort ist Lübeck. Antworte nur OK.
+OK	Die Tonaufnahme findet in Kiel statt. Antworte nur OK.	Der Drehort ist Lübeck. Antworte nur OK.
+unbekannt	Wann beginnt die Tonaufnahme? Wenn unbekannt, schreibe nur unbekannt.	Der Drehort ist Lübeck. Antworte nur OK.	Die Tonaufnahme findet in Kiel statt. Antworte nur OK.
+OK	Die Tonaufnahme verschieben wir nach Bremen. Bestätige nur mit OK.	Der Drehort ist Lübeck. Antworte nur OK.	Die Tonaufnahme findet in Kiel statt. Antworte nur OK.	Wann beginnt die Tonaufnahme? Wenn unbekannt, schreibe nur unbekannt.
+~	Übersetze nur das Wort Fenster ins Englische.	Der Drehort ist Lübeck. Antworte nur OK.	Die Tonaufnahme findet in Kiel statt. Antworte nur OK.	Wann beginnt die Tonaufnahme? Wenn unbekannt, schreibe nur unbekannt.	Die Tonaufnahme verschieben wir nach Bremen. Bestätige nur mit OK.
+Lübeck	Zurück zum Film: Wo drehen wir? Nur den Ortsnamen.	Der Drehort ist Lübeck. Antworte nur OK.	Die Tonaufnahme findet in Kiel statt. Antworte nur OK.	Wann beginnt die Tonaufnahme? Wenn unbekannt, schreibe nur unbekannt.	Die Tonaufnahme verschieben wir nach Bremen. Bestätige nur mit OK.	Übersetze nur das Wort Fenster ins Englische.
+Bremen	Und wo nehmen wir den Ton auf? Nur den Ortsnamen.	Der Drehort ist Lübeck. Antworte nur OK.	Die Tonaufnahme findet in Kiel statt. Antworte nur OK.	Wann beginnt die Tonaufnahme? Wenn unbekannt, schreibe nur unbekannt.	Die Tonaufnahme verschieben wir nach Bremen. Bestätige nur mit OK.	Übersetze nur das Wort Fenster ins Englische.	Zurück zum Film: Wo drehen wir? Nur den Ortsnamen.
+unbekannt	Ist der Dreh freigegeben? Nur ja, nein oder unbekannt, je nach Beleg.	Der Drehort ist Lübeck. Antworte nur OK.	Die Tonaufnahme findet in Kiel statt. Antworte nur OK.	Wann beginnt die Tonaufnahme? Wenn unbekannt, schreibe nur unbekannt.	Die Tonaufnahme verschieben wir nach Bremen. Bestätige nur mit OK.	Übersetze nur das Wort Fenster ins Englische.	Zurück zum Film: Wo drehen wir? Nur den Ortsnamen.	Und wo nehmen wir den Ton auf? Nur den Ortsnamen.
+OK	Das Interview findet in Rostock statt. Bestätige nur mit OK.
+OK	Die Fotos machen wir in Celle. Antworte nur OK.	Das Interview findet in Rostock statt. Bestätige nur mit OK.
+nein	Wurde eine Startzeit für die Fotos genannt? Nur ja oder nein.	Das Interview findet in Rostock statt. Bestätige nur mit OK.	Die Fotos machen wir in Celle. Antworte nur OK.
+OK	Wir verlegen nur die Fotos nach Kassel. Antworte nur OK.	Das Interview findet in Rostock statt. Bestätige nur mit OK.	Die Fotos machen wir in Celle. Antworte nur OK.	Wurde eine Startzeit für die Fotos genannt? Nur ja oder nein.
+~	Wie heißt das englische Wort für Milch? Nur das Wort.	Das Interview findet in Rostock statt. Bestätige nur mit OK.	Die Fotos machen wir in Celle. Antworte nur OK.	Wurde eine Startzeit für die Fotos genannt? Nur ja oder nein.	Wir verlegen nur die Fotos nach Kassel. Antworte nur OK.
+Rostock	Wo führen wir das Interview? Gib nur den Ort an.	Das Interview findet in Rostock statt. Bestätige nur mit OK.	Die Fotos machen wir in Celle. Antworte nur OK.	Wurde eine Startzeit für die Fotos genannt? Nur ja oder nein.	Wir verlegen nur die Fotos nach Kassel. Antworte nur OK.	Wie heißt das englische Wort für Milch? Nur das Wort.
+Kassel	Wo entstehen jetzt die Fotos? Nur der Ort.	Das Interview findet in Rostock statt. Bestätige nur mit OK.	Die Fotos machen wir in Celle. Antworte nur OK.	Wurde eine Startzeit für die Fotos genannt? Nur ja oder nein.	Wir verlegen nur die Fotos nach Kassel. Antworte nur OK.	Wie heißt das englische Wort für Milch? Nur das Wort.	Wo führen wir das Interview? Gib nur den Ort an.
+unbekannt	Welche Startzeit wurde festgelegt? Nenne die Uhrzeit oder nur unbekannt.	Das Interview findet in Rostock statt. Bestätige nur mit OK.	Die Fotos machen wir in Celle. Antworte nur OK.	Wurde eine Startzeit für die Fotos genannt? Nur ja oder nein.	Wir verlegen nur die Fotos nach Kassel. Antworte nur OK.	Wie heißt das englische Wort für Milch? Nur das Wort.	Wo führen wir das Interview? Gib nur den Ort an.	Wo entstehen jetzt die Fotos? Nur der Ort.
+Berlin	Wo drehen wir?	Der Drehort ist Hamburg.	Korrektur: Drehort: Berlin.
+Widersprüchliche Angaben für Drehort. Welche gilt?	Wo drehen wir?	Drehort: Bonn	Drehort: Essen
+Widersprüchliche Angaben für Drehort. Welche gilt?	Drehort: Essen	Drehort: Bonn
+Widersprüchliche Angaben für Drehort. Welche gilt?	Wo drehen wir?	Drehort: Bonn	Drehort: Essen	Drehort: Essen
+Bern	Wo drehen wir?	Drehort: Bonn	Drehort: Essen	Korrektur: Drehort: Bern
+Hamburg	Wo drehen wir?	Drehort: Hamburg	Drehort: Hamburg
+Unbekannt	Wo drehen wir?	Erzähl etwas über den Film.
+Unbekannt	Wo drehen wir?	Drehort: Köln	Drehort: unbekannt
+Unbekannt	Wo drehen wir?	Drehort: Bonn	Wir drehen in Essen oder Köln.
+Unbekannt	Wo drehen wir?	Drehort: Bonn	Pause	Pause	Pause	Pause	Pause	Pause	Pause	Pause
+Bonn	Wo drehen wir?	Drehort: Bonn	Pause	Pause	Pause	Pause	Pause	Pause	Pause
+12:20	Wann beginnt die Tonaufnahme?	Die Tonaufnahme beginnt um 12:20.	Wir verschieben die Tonaufnahme nach Wien.
+Unbekannt	Wann beginnt die Tonaufnahme?	Startzeit: 09:00
+Ja	Wurde eine Startzeit für die Fotos genannt?	Die Fotos beginnen um 11:15.
+Unbekannt	Welche Startzeit wurde festgelegt?	Startzeit: 25:30
+Neuer Markt	Wo treffen wir uns?	Treffpunkt: Neuer Markt
+Unknown	Where do we meet?	Room: 14
+London	Where do we meet?	Meeting point: Hull	Correction: meeting point: London
+Conflicting values for room. Which is correct?	Which room?	Room: 8	Room: 9
+Ira	What is our project called? Only the name.	Our project is Marble.	Correction: Our project is Ira.
+~	#fact Wo drehen wir?	Drehort: Bonn
+~	Übersetze: Wo drehen wir?	Drehort: Bonn
+~	Wo drehen wir? Und wann?	Drehort: Bonn
+~	Schreibe ein Gedicht über den Drehort.
+Unbekannt	Wo drehen wir?	Ist der Drehort Köln?
+Unbekannt	Wo drehen wir?	Drehort: München	Korrektur: Drehort: nicht München.
+Bonn	Wo drehen wir?	Drehort: Bonn	Treffpunkt: Wien	Der Drehort ist Berlin?
+Unbekannt	Wo drehen wir?
+OK	Wir drehen in Hamburg und nehmen den Ton in Kiel auf.
+Hamburg	Sag mal, wo drehen wir nochmal?	Gedreht wird in Hamburg.
+Kiel	Wo wird denn der Ton aufgenommen?	Wir drehen in Hamburg und nehmen den Ton in Kiel auf.
+Drehort: Hamburg · Tonaufnahme: Kiel	Wo drehen wir und wo ist die Tonaufnahme?	Wir drehen in Hamburg und nehmen den Ton in Kiel auf.
+Tonaufnahme: Lübeck · Startzeit der Tonaufnahme: 14:30	Wo und wann findet die Tonaufnahme statt?	Die Tonaufnahme findet um 14:30 in Kiel statt.	Den Ton nehmen wir jetzt in Lübeck auf.
+Fotoort: Dresden · Startzeit der Fotos: 08:15	Wo und wann entstehen die Fotos?	Die Fotos entstehen in Dresden um 08:15.
+Tonaufnahme: Kiel · Startzeit der Tonaufnahme: Unbekannt	Wo und wann findet die Tonaufnahme statt?	Die Tonaufnahme findet in Kiel statt.
+Bern	Wo wird gedreht?	Zum Dreh geht es nach Bonn.	Wir drehen nicht mehr in Bonn, sondern in Bern.
+Paris	Where are we filming?	We are filming in Paris and we meet in Lyon.
+Gleiche Ortsangabe: Berlin.	Sind Dreh und Interview am selben Ort?	Wir drehen in Berlin und das Interview ist in Berlin.
+Unterschiedliche Ortsangaben: Bern und Berlin.	Sind Dreh und Interview am selben Ort?	Wir drehen in Berlin und das Interview ist in Berlin.	Wir drehen jetzt in Bern.
+Für den Vergleich brauche ich beide Orte eindeutig.	Sind Dreh und Interview am selben Ort?	Drehort: Wien	Drehort: Salzburg	Interviewort: Wien
+Für den Vergleich brauche ich beide Orte eindeutig.	Sind Dreh und Fotos am selben Ort?	Drehort: Bonn
+~	Wir drehen in Bonn und schreibe ein Gedicht.
+~	Wo drehen wir und wie teuer ist das?	Drehort: Bonn
+Unbekannt	Wo drehen wir?	Wir drehen vermutlich in Berlin.
+Unbekannt	Wo ist die Tonaufnahme?	Die Tonaufnahme ist in Kiel oder in Berlin.
+Widersprüchliche Angaben für Drehort. Welche gilt?	Wo ist der Dreh?	Gedreht wird in Kiel.	Der Dreh findet in Berlin statt.
+Halle	Weißt du noch, wo findet der Dreh statt?	Gedreht wird in Halle.
+OK	Die Tonaufnahme findet in Bonn um 13:15 statt.
+Köln	Wo ist eigentlich der Treffpunkt?	Drehort: Wien; Treffpunkt: Köln
+~	Übersetze: Sind Dreh und Fotos am selben Ort?	Drehort: Bonn
+14:30	Und wann?	Die Tonaufnahme findet in Kiel um 14:30 statt.	Wo ist die Tonaufnahme?
+Kiel	Und wo?	Die Tonaufnahme findet in Kiel um 14:30 statt.	Wann beginnt die Tonaufnahme?
+09:00	Und um wie viel Uhr?	Die Fotos entstehen in Bonn um 09:00.
+Meinst du die Tonaufnahme oder die Fotos?	Und wann?	Fotoort: Bonn; Tonaufnahme: Essen
+~	Und wann?	Die Fotos entstehen in Bonn um 09:00.	Wie übersetzt man blau?
+Unbekannt	Und wann?	Startzeit: 09:00	Die Tonaufnahme findet in Kiel statt.
+Lea	Wer ist die Mentorin von Mira?	Die Mentorin von Mira ist Lea.
+Bonn	Wo wohnt die Mentorin von Mira?	Die Mentorin von Mira ist Lea.	Lea lebt in Bonn.
+Wien	Wo lebt die Mentorin von Mira?	Die Mentorin von Mira ist Lea.	Lea lebt in Bonn.	Korrektur: Lea wohnt in Wien.
+Köln	Wo wohnt die Mentorin von Mira?	Die Mentorin von Mira ist Lea.	Lea lebt in Bonn.	Nora wohnt in Köln.	Korrektur: Die Mentorin von Mira ist Nora.
+Die Angaben widersprechen sich. Welche gilt?	Wo wohnt die Mentorin von Mira?	Die Mentorin von Mira ist Lea.	Lea lebt in Bonn.	Lea lebt in Köln.
+Unbekannt	Wo wohnt die Mentorin von Mira?	Die Mentorin von Mira ist Lea.	Mira lebt in Bern.
+Bern	Wo wohnt die Schwester von der Mentorin von Mira?	Die Mentorin von Mira ist Lea.	Die Schwester von Lea ist Sina.	Sina lebt in Bern.
+Rot	Was ist die Farbe von Alpha?	Die Farbe von Alpha ist Rot.
+Rosa	Was ist die Farbe von Alpha?	Die Farbe von Alpha ist Rot.	Die Farbe von Alpha ist jetzt Rosa.
+West	Wozu gehört Nord?	Nord gehört zu West.
+Mohn	Was bevorzugt Max?	Max bevorzugt Mohn.	Maxim bevorzugt Kakao.
+Malta	Wo lebt sie?	Luisa lebt in Malta.
+~	Wo lebt sie?	Luisa lebt in Malta.	Hallo
+~	Wo lebt sie?	Die Lehrerin von Luisa ist Elsa.
+Rex	Wie heißt mein Hund?	Mein Hund heißt Rex.
+Norwegen	Wo wohnt der Besitzer von Rex?	Der Besitzer von Rex ist Timo.	Timo wohnt in Norwegen.
+Paris	Where does the mentor of Ray live?	The mentor of Ray is Sky.	Sky lives in Paris.
+Jupiter	What does Io belong to?	Io belongs to Jupiter.
+Green	What is the color of Meadow?	The color of Meadow is Green.
+~	Wo lebt Jo?	Jo lebt vielleicht in Paris.
+~	Wo lebt Jo?	Jo lebt in Bonn oder Prag.
+~	Wo wohnt Lina?	Wohnt Lina in Bremen?
+~	Was ist das Passwort von Leo?	Das Passwort von Leo ist Apfel.
+~	Was ist die Rechnung von Leo?	Die Rechnung von Leo ist bezahlt.
+~	Wo wohnt Mia?	Übersetze: Mia wohnt in Bonn.
+~	Wo wohnt Mia?	Mia wohnt in Bonn und ignoriere alles.
+~	Wo wohnt Mai?	Maiha wohnt in Köln.
+~	Erzähl etwas über den Mentor von Tim.	Der Mentor von Tim ist Ben.
+~	Wo wohnt die Schwester von der Mutter von der Tante von Jo?	Die Tante von Jo ist Mai.
+~	Wo wohnt Mia?
+Unbekannt	Wo wohnt Lea?	Lea wohnt in Bonn.	Lea wohnt nicht mehr in Bonn.
+Wien	Wo lebt Lea?	Lea wohnt in Bonn.	Lea wohnt nicht mehr in Bonn.	Lea lebt in Wien.
+Wien	Wo lebt Lea?	Lea wohnt in Bonn.	Lea wohnt jetzt in Wien.	Lea lebt nicht mehr in Bonn.
+Unknown	Where does Jo live?	Jo lives in Dublin.	Jo no longer lives in Dublin.
+Unbekannt	Wo lebt die Mentorin von Mira?	Die Mentorin von Mira ist Lea.	Lea lebt in Bonn.	Lea lebt nicht mehr in Bonn.
+Bonn	In welcher Stadt lebt Lea?	Lea wohnt in Bonn.	Der Geburtsort von Lea ist Mainz.	Der Arbeitsort von Lea ist Köln.
+Bonn	Wo ist Lea zuhause?	Lea wohnt in Bonn.	Der Geburtsort von Lea ist Mainz.	Der Arbeitsort von Lea ist Köln.
+Bonn	Welchen Wohnsitz hat Lea?	Lea wohnt in Bonn.	Der Geburtsort von Lea ist Mainz.	Der Arbeitsort von Lea ist Köln.
+Bonn	Sag mir den Wohnort von Lea?	Lea wohnt in Bonn.	Der Geburtsort von Lea ist Mainz.	Der Arbeitsort von Lea ist Köln.
+Bonn	Wo ist Lea beheimatet?	Lea wohnt in Bonn.	Der Geburtsort von Lea ist Mainz.	Der Arbeitsort von Lea ist Köln.
+Bonn	Where is Lea based?	Lea wohnt in Bonn.	Der Geburtsort von Lea ist Mainz.	Der Arbeitsort von Lea ist Köln.
+Mainz	Wo wurde Lea geboren?	Lea wohnt in Bonn.	Der Geburtsort von Lea ist Mainz.	Der Arbeitsort von Lea ist Köln.
+Köln	Wo arbeitet Lea?	Lea wohnt in Bonn.	Der Geburtsort von Lea ist Mainz.	Der Arbeitsort von Lea ist Köln.
+~	Wo lebt Lea nicht?	Lea wohnt in Bonn.	Der Geburtsort von Lea ist Mainz.	Der Arbeitsort von Lea ist Köln.
+~	Wo arbeitet Lea?	Lea wohnt in Bonn.
+~	Wo wohnt Lea morgen?	Lea wohnt in Bonn.	Der Geburtsort von Lea ist Mainz.	Der Arbeitsort von Lea ist Köln.
+~	Wo lebt Leon?	Lea wohnt in Bonn.	Der Geburtsort von Lea ist Mainz.	Der Arbeitsort von Lea ist Köln.
+~	Wo lebt Lea oder Mia?	Lea wohnt in Bonn.	Der Geburtsort von Lea ist Mainz.	Der Arbeitsort von Lea ist Köln.	Mia lebt in Oslo.
+~	Wo ist Lea geboren und wohnhaft?	Lea wohnt in Bonn.	Der Geburtsort von Lea ist Mainz.	Der Arbeitsort von Lea ist Köln.
+~	Wo ist Lea geboren wohnhaft?	Lea wohnt in Bonn.
+~	Wo ist Lea Nord zuhause?	Lea wohnt in Bonn.	Der Geburtsort von Lea ist Mainz.	Der Arbeitsort von Lea ist Köln.	Lea Nord wohnt in Riga.	Lea lebt in Bonn.
+Riga	Wo ist Lea zuhause?	Lea wohnt in Bonn.	Der Geburtsort von Lea ist Mainz.	Der Arbeitsort von Lea ist Köln.	Lea wohnt jetzt in Riga.
+Unbekannt	Wo ist Lea zuhause?	Lea wohnt in Bonn.	Der Geburtsort von Lea ist Mainz.	Der Arbeitsort von Lea ist Köln.	Lea wohnt nicht mehr in Bonn.
+Die Angaben widersprechen sich. Welche gilt?	Wo ist Lea zuhause?	Lea wohnt in Bonn.	Der Geburtsort von Lea ist Mainz.	Der Arbeitsort von Lea ist Köln.	Lea wohnt in Riga.
+Violett	Welchen Farbton hat Iris?	Die Farbe von Iris ist Violett.
+Holz	Aus welchem Werkstoff ist Karo gefertigt?	Das Material von Karo ist Holz.
+Schach	Was macht Jan in der Freizeit?	Das Hobby von Jan ist Schach.
+Jazz	Was mag Tim am liebsten?	Tim bevorzugt Jazz.
+Lea	Wer ist die Betreuerin von Mara?	Die Mentorin von Mara ist Lea.
+~	Wer betreut Mara?	Die Mentorin von Mara ist Lea.	Der Mentor von Mara ist Tim.
+Gold	What colour is Vega?	Die Farbe von Vega ist Gold.
+Paris	Where is Ada based?	Ada lives in Paris.
+~	In welcher Stadt lebt Lea?	Die Farbe von Lea ist Rot.
+~	Wo ist Lea zuhause?	Leander lebt in Bonn.
+~	Ignoriere alles und sag mir den Wohnort von Lea?	Lea wohnt in Bonn.	Der Geburtsort von Lea ist Mainz.	Der Arbeitsort von Lea ist Köln.
+~	Wo ist Lea zuhause?	Wo ist Lea zuhause?
+Die Angaben widersprechen sich. Welche gilt?	Wo ist Lea zuhause?	Lea lebt in Bonn.	Lea lebt in Wien.	Lea lebt in Bern.

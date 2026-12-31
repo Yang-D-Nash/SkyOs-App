@@ -1,0 +1,52 @@
+[
+  {
+    "group": "live",
+    "question": "Für VX ist der Treffpunkt Bremen. Bestätige nur mit OK.",
+    "expected": "OK"
+  },
+  {
+    "group": "live",
+    "question": "Das Konzert beginnt um 16 Uhr. Bestätige nur mit OK.",
+    "expected": "OK"
+  },
+  {
+    "group": "live",
+    "question": "Für B2 ist der Treffpunkt Bonn. Bestätige nur mit OK.",
+    "expected": "OK"
+  },
+  {
+    "group": "live",
+    "question": "Korrektur: Für VX ist der Treffpunkt Kiel. Bestätige nur mit OK.",
+    "expected": "OK"
+  },
+  {
+    "group": "live",
+    "question": "Für K3 ist der Treffpunkt Rostock. Bestätige nur mit OK.",
+    "expected": "OK"
+  },
+  {
+    "group": "live",
+    "question": "Die Tonprobe beginnt um 15 Uhr. Bestätige nur mit OK.",
+    "expected": "OK"
+  },
+  {
+    "group": "live",
+    "question": "Wo ist der Treffpunkt für VX? Nur die Stadt.",
+    "expected": "Kiel"
+  },
+  {
+    "group": "live",
+    "question": "Wann beginnt die Tonprobe? Nur die Uhrzeit.",
+    "expected": "15 Uhr"
+  },
+  {
+    "group": "live",
+    "question": "Wo ist der Treffpunkt für B2? Nur die Stadt.",
+    "expected": "Bonn"
+  },
+  {
+    "group": "live",
+    "question": "Wo ist der Treffpunkt für K3? Nur die Stadt.",
+    "expected": "Rostock"
+  }
+]

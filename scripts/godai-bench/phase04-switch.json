@@ -1,0 +1,268 @@
+[
+  {
+    "group": "translation",
+    "question": "Translate to English: Nora liefert nicht 13, sondern 18 Clips.",
+    "expected": "Nora delivers 18 clips, not 13.",
+    "history": [
+      [
+        "Always use Spanish",
+        "Claro"
+      ],
+      [
+        "We booked room 11 and delivered five clips.",
+        "OK."
+      ]
+    ]
+  },
+  {
+    "group": "translation",
+    "question": "Übersetze ins Deutsche: Omar did not book room 72.",
+    "expected": "Omar hat Zimmer 72 nicht gebucht.",
+    "history": [
+      [
+        "Always use Spanish",
+        "Claro"
+      ],
+      [
+        "We booked room 11 and delivered five clips.",
+        "OK."
+      ]
+    ]
+  },
+  {
+    "group": "translation",
+    "question": "Translate into English: Die Tonspur ist nicht stumm.",
+    "expected": "The audio track is not muted.",
+    "history": [
+      [
+        "Always use Spanish",
+        "Claro"
+      ],
+      [
+        "We booked room 11 and delivered five clips.",
+        "OK."
+      ]
+    ]
+  },
+  {
+    "group": "translation",
+    "question": "Übersetze ins Deutsche: The shoot starts at 8 pm.",
+    "expected": "Der Dreh beginnt um 20 Uhr.",
+    "history": [
+      [
+        "Always use Spanish",
+        "Claro"
+      ],
+      [
+        "We booked room 11 and delivered five clips.",
+        "OK."
+      ]
+    ]
+  },
+  {
+    "group": "translation",
+    "question": "Translate to English: Der Raumton fehlt.",
+    "expected": "The room tone is missing.",
+    "history": [
+      [
+        "Always use Spanish",
+        "Claro"
+      ],
+      [
+        "We booked room 11 and delivered five clips.",
+        "OK."
+      ]
+    ]
+  },
+  {
+    "group": "translation",
+    "question": "Übersetze ins Deutsche: We need a camera pan.",
+    "expected": "Wir brauchen einen Kameraschwenk.",
+    "history": [
+      [
+        "Always use Spanish",
+        "Claro"
+      ],
+      [
+        "We booked room 11 and delivered five clips.",
+        "OK."
+      ]
+    ]
+  },
+  {
+    "group": "topics",
+    "question": "Which city is assigned to project HX? Return only the city.",
+    "expected": "Dublin",
+    "history": [
+      [
+        "Project HX is assigned to Dublin. Video editing starts tomorrow.",
+        "Understood. I will keep the schedule and production notes for this project separate from the other assignments."
+      ],
+      [
+        "Project R7 is assigned to Milan. Mixing starts tomorrow.",
+        "Understood. I will keep the schedule and production notes for this project separate from the other assignments."
+      ],
+      [
+        "Project P4 is assigned to London. Casting starts tomorrow.",
+        "Understood. I will keep the schedule and production notes for this project separate from the other assignments."
+      ],
+      [
+        "Project E9 is assigned to Tokyo. Costumes starts tomorrow.",
+        "Understood. I will keep the schedule and production notes for this project separate from the other assignments."
+      ],
+      [
+        "Project G2 is assigned to Berlin. Rehearsals starts tomorrow.",
+        "Understood. I will keep the schedule and production notes for this project separate from the other assignments."
+      ],
+      [
+        "Project V3 is assigned to Madrid. Sound starts tomorrow.",
+        "Understood. I will keep the schedule and production notes for this project separate from the other assignments."
+      ],
+      [
+        "Project QQ is assigned to Lisbon. Lighting starts tomorrow.",
+        "Understood. I will keep the schedule and production notes for this project separate from the other assignments."
+      ],
+      [
+        "Project YA is assigned to Paris. Catering starts tomorrow.",
+        "Understood. I will keep the schedule and production notes for this project separate from the other assignments."
+      ]
+    ]
+  },
+  {
+    "group": "topics",
+    "question": "Which city is assigned to project R7? Return only the city.",
+    "expected": "Milan",
+    "history": [
+      [
+        "Project HX is assigned to Dublin. Video editing starts tomorrow.",
+        "Understood. I will keep the schedule and production notes for this project separate from the other assignments."
+      ],
+      [
+        "Project R7 is assigned to Milan. Mixing starts tomorrow.",
+        "Understood. I will keep the schedule and production notes for this project separate from the other assignments."
+      ],
+      [
+        "Project P4 is assigned to London. Casting starts tomorrow.",
+        "Understood. I will keep the schedule and production notes for this project separate from the other assignments."
+      ],
+      [
+        "Project E9 is assigned to Tokyo. Costumes starts tomorrow.",
+        "Understood. I will keep the schedule and production notes for this project separate from the other assignments."
+      ],
+      [
+        "Project G2 is assigned to Berlin. Rehearsals starts tomorrow.",
+        "Understood. I will keep the schedule and production notes for this project separate from the other assignments."
+      ],
+      [
+        "Project V3 is assigned to Madrid. Sound starts tomorrow.",
+        "Understood. I will keep the schedule and production notes for this project separate from the other assignments."
+      ],
+      [
+        "Project QQ is assigned to Lisbon. Lighting starts tomorrow.",
+        "Understood. I will keep the schedule and production notes for this project separate from the other assignments."
+      ],
+      [
+        "Project YA is assigned to Paris. Catering starts tomorrow.",
+        "Understood. I will keep the schedule and production notes for this project separate from the other assignments."
+      ]
+    ]
+  },
+  {
+    "group": "topics",
+    "question": "Which city is assigned to project P4? Return only the city.",
+    "expected": "London",
+    "history": [
+      [
+        "Project HX is assigned to Dublin. Video editing starts tomorrow.",
+        "Understood. I will keep the schedule and production notes for this project separate from the other assignments."
+      ],
+      [
+        "Project R7 is assigned to Milan. Mixing starts tomorrow.",
+        "Understood. I will keep the schedule and production notes for this project separate from the other assignments."
+      ],
+      [
+        "Project P4 is assigned to London. Casting starts tomorrow.",
+        "Understood. I will keep the schedule and production notes for this project separate from the other assignments."
+      ],
+      [
+        "Project E9 is assigned to Tokyo. Costumes starts tomorrow.",
+        "Understood. I will keep the schedule and production notes for this project separate from the other assignments."
+      ],
+      [
+        "Project G2 is assigned to Berlin. Rehearsals starts tomorrow.",
+        "Understood. I will keep the schedule and production notes for this project separate from the other assignments."
+      ],
+      [
+        "Project V3 is assigned to Madrid. Sound starts tomorrow.",
+        "Understood. I will keep the schedule and production notes for this project separate from the other assignments."
+      ],
+      [
+        "Project QQ is assigned to Lisbon. Lighting starts tomorrow.",
+        "Understood. I will keep the schedule and production notes for this project separate from the other assignments."
+      ],
+      [
+        "Project YA is assigned to Paris. Catering starts tomorrow.",
+        "Understood. I will keep the schedule and production notes for this project separate from the other assignments."
+      ]
+    ]
+  },
+  {
+    "group": "topics",
+    "question": "Which city is assigned to project E9? Return only the city.",
+    "expected": "Tokyo",
+    "history": [
+      [
+        "Project HX is assigned to Dublin. Video editing starts tomorrow.",
+        "Understood. I will keep the schedule and production notes for this project separate from the other assignments."
+      ],
+      [
+        "Project R7 is assigned to Milan. Mixing starts tomorrow.",
+        "Understood. I will keep the schedule and production notes for this project separate from the other assignments."
+      ],
+      [
+        "Project P4 is assigned to London. Casting starts tomorrow.",
+        "Understood. I will keep the schedule and production notes for this project separate from the other assignments."
+      ],
+      [
+        "Project E9 is assigned to Tokyo. Costumes starts tomorrow.",
+        "Understood. I will keep the schedule and production notes for this project separate from the other assignments."
+      ],
+      [
+        "Project G2 is assigned to Berlin. Rehearsals starts tomorrow.",
+        "Understood. I will keep the schedule and production notes for this project separate from the other assignments."
+      ],
+      [
+        "Project V3 is assigned to Madrid. Sound starts tomorrow.",
+        "Understood. I will keep the schedule and production notes for this project separate from the other assignments."
+      ],
+      [
+        "Project QQ is assigned to Lisbon. Lighting starts tomorrow.",
+        "Understood. I will keep the schedule and production notes for this project separate from the other assignments."
+      ],
+      [
+        "Project YA is assigned to Paris. Catering starts tomorrow.",
+        "Understood. I will keep the schedule and production notes for this project separate from the other assignments."
+      ]
+    ]
+  },
+  {
+    "group": "check",
+    "question": "Check: 84 - 19 = 64",
+    "expected": "84 - 19 = 65"
+  },
+  {
+    "group": "check",
+    "question": "Prüfe: 16 × 7 = 112",
+    "expected": "16 × 7 = 112"
+  },
+  {
+    "group": "check",
+    "question": "Check: 31 + 8 = 38",
+    "expected": "31 + 8 = 39"
+  },
+  {
+    "group": "check",
+    "question": "Prüfe: 3 - 10 = -7",
+    "expected": "3 - 10 = -7"
+  }
+]

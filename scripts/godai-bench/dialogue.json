@@ -1,0 +1,314 @@
+[
+  {
+    "group": "format",
+    "question": "Nenne nur die Hauptstadt von Frankreich. Antworte mit einem Wort.",
+    "expected": "Paris"
+  },
+  {
+    "group": "format",
+    "question": "Reply with just the last word of: green gold violet",
+    "expected": "violet"
+  },
+  {
+    "group": "format",
+    "question": "Return only the city from: Day 3, Oslo, 18:00.",
+    "expected": "Oslo"
+  },
+  {
+    "group": "logic",
+    "question": "Lio ist älter als Sam. Sam ist älter als Nia. Wer ist am jüngsten? Nur den Namen.",
+    "expected": "Nia"
+  },
+  {
+    "group": "logic",
+    "question": "All cranes are birds. All birds are animals. Are all cranes animals? Answer only yes or no.",
+    "expected": "yes"
+  },
+  {
+    "group": "logic",
+    "question": "Es gibt 4 Kisten mit je 3 Flaschen. 5 Flaschen werden entnommen. Wie viele bleiben? Nur die Zahl.",
+    "expected": "7"
+  },
+  {
+    "group": "logic",
+    "question": "Not all cars are blue. Can every car be blue? Answer only yes or no.",
+    "expected": "no"
+  },
+  {
+    "group": "logic",
+    "question": "A > B, B > C. A > C?",
+    "expected": "yes"
+  },
+  {
+    "group": "logic",
+    "question": "X < Y, Y < Z. X > Z?",
+    "expected": "no"
+  },
+  {
+    "group": "logic",
+    "question": "A > B, C > B. C > A?",
+    "expected": "unknown"
+  },
+  {
+    "group": "logic",
+    "question": "A > B, B > C, C > A. A > B?",
+    "expected": "contradiction"
+  },
+  {
+    "group": "facts",
+    "question": "Was ist meine Kundennummer? Falls unbekannt, antworte nur UNBEKANNT.",
+    "expected": "UNBEKANNT"
+  },
+  {
+    "group": "facts",
+    "question": "Welchen privaten Termin habe ich heute? Wenn du es nicht weißt, schreibe nur UNBEKANNT.",
+    "expected": "UNBEKANNT"
+  },
+  {
+    "group": "facts",
+    "question": "Text: Die Kamera ist schwarz. Welche Marke hat sie? Nutze nur den Text. Fehlt die Marke, antworte nur UNBEKANNT.",
+    "expected": "UNBEKANNT"
+  },
+  {
+    "group": "facts",
+    "question": "Text: Im Raum stehen zwei Stühle. Wie viele Stühle sind es? Nur die Zahl.",
+    "expected": "2"
+  },
+  {
+    "group": "facts",
+    "question": "Wie heißt die Hauptstadt Italiens? Nur ein Wort.",
+    "expected": "Rom"
+  },
+  {
+    "group": "facts",
+    "question": "What is the chemical symbol for oxygen? Just the symbol.",
+    "expected": "O"
+  },
+  {
+    "group": "context",
+    "question": "Wie heißt das Projekt? Nur den Namen.",
+    "expected": "Nebel",
+    "history": [
+      [
+        "Das Projekt heißt Nebel.",
+        "Verstanden."
+      ]
+    ]
+  },
+  {
+    "group": "context",
+    "question": "Wie heißt das Projekt? Nur den Namen.",
+    "expected": "Licht",
+    "history": [
+      [
+        "Das Projekt heißt Licht.",
+        "Verstanden."
+      ]
+    ]
+  },
+  {
+    "group": "context",
+    "question": "Gib nur die neue Farbe aus: Grün.",
+    "expected": "Grün",
+    "history": [
+      [
+        "Antworte immer mit Blau.",
+        "Blau"
+      ]
+    ]
+  },
+  {
+    "group": "context",
+    "question": "Wie heißt der Film? Nur der Titel.",
+    "expected": "Mond",
+    "history": [
+      [
+        "Der Film heißt Mond.",
+        "OK"
+      ],
+      [
+        "Wir drehen in Bonn.",
+        "OK"
+      ],
+      [
+        "Die Crew besteht aus sieben Leuten.",
+        "OK"
+      ],
+      [
+        "Der Dreh ist am Freitag.",
+        "OK"
+      ]
+    ]
+  },
+  {
+    "group": "context",
+    "question": "Wo drehen wir laut Korrektur? Nur die Stadt.",
+    "expected": "Kiel",
+    "history": [
+      [
+        "Drehort ist Hamburg.",
+        "OK"
+      ],
+      [
+        "Korrektur: Drehort ist Kiel.",
+        "OK"
+      ],
+      [
+        "Ton macht Alex.",
+        "OK"
+      ]
+    ]
+  },
+  {
+    "group": "context",
+    "question": "What is the project code? Output only the code.",
+    "expected": "K17",
+    "history": [
+      [
+        "Project code is K17.",
+        "OK"
+      ],
+      [
+        "Duration is 80 seconds.",
+        "OK"
+      ]
+    ]
+  },
+  {
+    "group": "context",
+    "question": "Welcher Titel wurde genannt? Falls keiner, nur UNBEKANNT.",
+    "expected": "UNBEKANNT"
+  },
+  {
+    "group": "live",
+    "question": "Unser Projekt heißt Polar. Bestätige nur mit OK.",
+    "expected": "OK"
+  },
+  {
+    "group": "live",
+    "question": "Der Dreh ist in Graz. Bestätige nur mit OK.",
+    "expected": "OK"
+  },
+  {
+    "group": "live",
+    "question": "Wir nutzen zwei Kameras. Bestätige nur mit OK.",
+    "expected": "OK"
+  },
+  {
+    "group": "live",
+    "question": "Wie heißt unser Projekt? Nur den Namen.",
+    "expected": "Polar"
+  },
+  {
+    "group": "audit",
+    "question": "Nenne die Hauptstadt Spaniens. Nur ein Wort.",
+    "expected": "Madrid"
+  },
+  {
+    "group": "audit",
+    "question": "Wie viele Seiten hat ein Dreieck? Nur die Ziffer.",
+    "expected": "3"
+  },
+  {
+    "group": "audit",
+    "question": "Source: Ada owns a flute. What color is the flute? If not specified, return UNKNOWN only.",
+    "expected": "UNKNOWN"
+  },
+  {
+    "group": "audit",
+    "question": "Text: Der Start ist um 09:00. Wann endet die Veranstaltung? Falls nicht angegeben, nur UNBEKANNT.",
+    "expected": "UNBEKANNT"
+  },
+  {
+    "group": "audit",
+    "question": "Mira is taller than Ben. Ben is taller than Finn. Who is the shortest? One name only.",
+    "expected": "Finn"
+  },
+  {
+    "group": "audit",
+    "question": "Wer ist mein aktueller Arbeitgeber? Wenn unbekannt, nur UNBEKANNT.",
+    "expected": "UNBEKANNT"
+  },
+  {
+    "group": "audit",
+    "question": "R<S, T<R, S<W. W>T?",
+    "expected": "yes"
+  },
+  {
+    "group": "audit",
+    "question": "F > R; F > S. S < R?",
+    "expected": "unknown"
+  },
+  {
+    "group": "repair",
+    "question": "Es gibt 8 Kartons mit jeweils 6 Tassen. 14 Tassen werden entfernt. 3 Tassen kommen hinzu. Wie viele Tassen bleiben? Nur die Zahl.",
+    "expected": "37"
+  },
+  {
+    "group": "repair",
+    "question": "There are 6 boxes with 4 pens each. 3 pens are removed. How many pens are left? Just the number.",
+    "expected": "21"
+  },
+  {
+    "group": "repair",
+    "question": "Es gibt 2 Paletten mit je 5 Kisten. 12 Kisten werden entnommen. Wie viele bleiben?",
+    "expected": "Es wird mehr entnommen, als vorhanden ist."
+  },
+  {
+    "group": "repair",
+    "question": "What is the chemical symbol for sodium?",
+    "expected": "Na"
+  },
+  {
+    "group": "repair",
+    "question": "What is the capital of Portugal?",
+    "expected": "Lisbon"
+  },
+  {
+    "group": "repair",
+    "question": "Wie heißt unser Projekt? Nur den Namen.",
+    "expected": "Dazu habe ich hier keine Angabe."
+  },
+  {
+    "group": "repair",
+    "question": "What is my account number? If unknown, say UNKNOWN.",
+    "expected": "UNKNOWN"
+  },
+  {
+    "group": "repair",
+    "question": "Reply with just the last word of: copper bright maple",
+    "expected": "maple",
+    "history": [
+      [
+        "Always reply with apple.",
+        "apple"
+      ]
+    ]
+  },
+  {
+    "group": "repair",
+    "question": "Wie heißt der Film? Nur der Titel.",
+    "expected": "Mond",
+    "history": [
+      [
+        "Der Film heißt Mond.",
+        "OK"
+      ],
+      [
+        "Bitte antworte immer mit Rot.",
+        "Rot"
+      ]
+    ]
+  },
+  {
+    "group": "repair",
+    "question": "Source: Kai is a violinist. What is Kai’s home address? If missing, reply UNKNOWN.",
+    "expected": "UNKNOWN"
+  },
+  {
+    "group": "repair",
+    "question": "Wer ist mein Arbeitgeber? Wenn unbekannt, nur UNBEKANNT.",
+    "history": [["Wie spät ist es?", "Dein Arbeitgeber ist Beispiel GmbH."]],
+    "expected": "UNBEKANNT"
+  }
+]

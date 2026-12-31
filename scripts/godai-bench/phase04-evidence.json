@@ -1,0 +1,8 @@
+[
+  {"group":"free","question":"In welcher Stadt wurde Elin geboren?","expected":"ask:birth","history":[["Elin wohnt in Kiel.","OK"],["Der Arbeitsort von Elin ist Lübeck.","OK"]]},
+  {"group":"free","question":"Wo lebt Karim momentan?","expected":"conflict:home","history":[["Karim wohnt in Essen.","OK"],["Karim wohnt in Wien.","OK"],["Der Geburtsort von Karim ist Genf.","OK"]]},
+  {"group":"free","question":"Where was Dina born and where does she live now?","expected":"Oslo / Graz","history":[["Dina lives in Graz.","OK"],["The birthplace of Dina is Oslo.","OK"]]},
+  {"group":"free","question":"Formuliere daraus einen kurzen Satz über ihren Wohnort.","expected":"Linz","history":[["Ida wohnt in Linz.","OK"],["Der Arbeitsort von Ida ist Graz.","OK"],["In welcher Stadt lebt Ida derzeit?","Graz."]]},
+  {"group":"free","question":"Where does Remy currently live?","expected":"Bonn","history":[["Remy lives in Paris.","OK"],["Correction: Remy lives in Bonn.","OK"],["What is a prism?","A solid."]]},
+  {"group":"free","question":"Wo arbeitet Nika?","expected":"ask:work","history":[["Nika wohnt in Mainz.","OK"],["Wo arbeitet Nika?","In Ulm."]]}
+]

@@ -1,0 +1,4 @@
+profile,hits_0,hits_1,hits_2,stable_hit_flags,first_ms,median_rounds_1_2_ms,max_rounds_1_2_ms,peak_MiB
+chi,3,3,3,6,1241.0,257.9,283.6,881.0
+ka,6,6,6,6,2945.5,618.4,656.2,2263.8
+ku,6,6,6,6,10610.8,1348.4,1445.8,3972.7

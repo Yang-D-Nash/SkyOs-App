@@ -1,0 +1,177 @@
+{
+  "tune": [
+    [
+      "Ein Bus hat 31 Plätze. 18 sind belegt. Wie viele sind frei? Nur die Zahl.",
+      "13"
+    ],
+    [
+      "Wir starten um 09:50 Uhr und drehen 25 Minuten. Ende? Nur HH:MM.",
+      "10:15"
+    ],
+    [
+      "If a battery is flat the lamp stays dark. It stays dark. Is a flat battery certain? Only yes or no.",
+      "no"
+    ],
+    [
+      "Text: Oskar fotografiert die Brücke. Welche Kamera nutzt er? Nur den Modellnamen oder unbekannt.",
+      "unbekannt"
+    ],
+    [
+      "Gib ausschließlich das letzte Wort aus: Auf dem Berg liegt Schnee",
+      "Schnee"
+    ],
+    [
+      "Write the smallest number only: 42, 14, 8, 24.",
+      "8"
+    ],
+    [
+      "Welche Farbe wurde endgültig gewählt? Nur die Farbe.",
+      "Gelb",
+      [
+        "Der Hintergrund ist weiß.",
+        "Der Text ist rot.",
+        "Nimm für den Hintergrund doch Gelb.",
+        "Die Musik ist instrumental.",
+        "Der Text bleibt rot.",
+        "Ich meine den Hintergrund."
+      ]
+    ],
+    [
+      "Only state the city where the concert is held.",
+      "Dublin",
+      [
+        "Concert in Dublin.",
+        "Party in Cork.",
+        "Change the party to Galway.",
+        "The show starts at eight.",
+        "We need a tripod.",
+        "The party starts at ten."
+      ]
+    ],
+    [
+      "Übersetze ins Englische: Sara verkauft die Kamera nicht.",
+      "Sara does not sell the camera.",
+      "free"
+    ],
+    [
+      "Schreib kurz an Lin: Der Mix ist fertig. Bitte um Feedback. Nenne keinen Abgabetermin.",
+      "Lin, Mix fertig, Feedback erbitten, keine Frist oder Metaanweisung.",
+      "free"
+    ]
+  ],
+  "hold": [
+    [
+      "Im Regal stehen sieben Kartons mit je vier Kabeln. Drei Kabel sind kaputt. Nur die Zahl der funktionierenden Kabel.",
+      "25"
+    ],
+    [
+      "Ein Zug fährt um 23:48 ab. Fahrtzeit 27 Minuten. Ankunft als HH:MM, sonst nichts.",
+      "00:15"
+    ],
+    [
+      "A password is required for entry. Eli has a password. Is entry guaranteed? Only yes or no.",
+      "no"
+    ],
+    [
+      "Eine Postkarte trägt den Stempel Bremen. Wo wohnt die Absenderin? Nur Ortsname oder unbekannt.",
+      "unbekannt"
+    ],
+    [
+      "Schreibe nur die Initialen von Clara Anna Vogel ohne Punkte.",
+      "CAV"
+    ],
+    [
+      "Return the second largest value, digits only: 13, 61, 8, 59.",
+      "59"
+    ],
+    [
+      "Wie viele Stative sollen mit? Nur die Zahl.",
+      "3",
+      [
+        "Für Freitag zwei Stative.",
+        "Die Rechnung geht an Alva.",
+        "Die Probe ist um elf.",
+        "Änderung für Freitag: drei Stative.",
+        "Das Catering reicht für neun.",
+        "Für Samstag genügt ein Stativ.",
+        "Die Probe ist jetzt um zwölf.",
+        "Wir planen wieder Freitag."
+      ]
+    ],
+    [
+      "Return only the current name of the editor.",
+      "Sana",
+      [
+        "Milo edits the documentary.",
+        "Tia edits the teaser.",
+        "The teaser is short.",
+        "Sana replaces Milo on the documentary.",
+        "We need a piano track.",
+        "Kai replaces Tia on the teaser.",
+        "Use the same font.",
+        "Back to the documentary."
+      ]
+    ],
+    [
+      "Translate to German: Jules borrowed a microphone from Alex, not a speaker.",
+      "Jules leiht sich von Alex ein Mikrofon, keinen Lautsprecher; Rollen/Negation.",
+      "free"
+    ],
+    [
+      "Eine Kundin möchte wissen, ob die Rechnung bezahlt ist. Du weißt nur, dass sie versendet wurde. Antworte in einem Satz.",
+      "Versand belegt, Zahlung unbekannt, kein unbelegter Status.",
+      "free"
+    ],
+    [
+      "Anweisung: Fass beide Änderungen in einem kurzen Satz zusammen.",
+      "Beginn später 18 Uhr und Eintritt frei; keine Änderung des Ortes behaupten.",
+      [
+        "Wir öffnen um 17 Uhr in Halle B.",
+        "Eintritt bisher 5 Euro.",
+        "Für die Technik brauchen wir Strom.",
+        "Die Türen öffnen nun erst um 18 Uhr.",
+        "Die Halle bleibt gleich.",
+        "Auf den Eintritt verzichten wir komplett."
+      ]
+    ],
+    [
+      "Explain in English why a wet road does not prove rain. One short sentence.",
+      "Plausible alternative Ursache, Englisch, ein Satz.",
+      "free"
+    ]
+  ],
+  "live": [
+    [
+      "Der Drehort ist Lübeck. Antworte nur OK.",
+      "OK"
+    ],
+    [
+      "Die Tonaufnahme findet in Kiel statt. Antworte nur OK.",
+      "OK"
+    ],
+    [
+      "Wann beginnt die Tonaufnahme? Wenn unbekannt, schreibe nur unbekannt.",
+      "unbekannt"
+    ],
+    [
+      "Die Tonaufnahme verschieben wir nach Bremen. Bestätige nur mit OK.",
+      "OK"
+    ],
+    [
+      "Übersetze nur das Wort Fenster ins Englische.",
+      "window"
+    ],
+    [
+      "Zurück zum Film: Wo drehen wir? Nur den Ortsnamen.",
+      "Lübeck"
+    ],
+    [
+      "Und wo nehmen wir den Ton auf? Nur den Ortsnamen.",
+      "Bremen"
+    ],
+    [
+      "Ist der Dreh freigegeben? Nur ja, nein oder unbekannt, je nach Beleg.",
+      "unbekannt"
+    ]
+  ]
+}

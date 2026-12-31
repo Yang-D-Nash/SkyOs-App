@@ -1,0 +1,5 @@
+// Local application builds only. Pass absolute GODAI_NATIVE_ROOT and GODAI_REPO.
+GODAI_PAYLOAD = $(GODAI_NATIVE_ROOT)/$(PLATFORM_NAME)
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) GODAI_GGUF
+SWIFT_INCLUDE_PATHS = $(inherited) "$(GODAI_REPO)/godai/native/include"
+OTHER_LDFLAGS = $(inherited) -lc++ "$(GODAI_PAYLOAD)/libgodai_native.a"

@@ -1,0 +1,92 @@
+[
+  {
+    "group": "seed",
+    "question": "Write one short original German sentence about camera repair with a name, number and negation. Output only the sentence.",
+    "expected": ""
+  },
+  {
+    "group": "seed",
+    "question": "Write one short original English sentence about rental agreement with a name, number and negation. Output only the sentence.",
+    "expected": ""
+  },
+  {
+    "group": "seed",
+    "question": "Write one short original German sentence about television editing with a name, number and negation. Output only the sentence.",
+    "expected": ""
+  },
+  {
+    "group": "seed",
+    "question": "Write one short original English sentence about music festival with a name, number and negation. Output only the sentence.",
+    "expected": ""
+  },
+  {
+    "group": "seed",
+    "question": "Write one short original German sentence about animal rescue with a name, number and negation. Output only the sentence.",
+    "expected": ""
+  },
+  {
+    "group": "seed",
+    "question": "Write one short original English sentence about color grading with a name, number and negation. Output only the sentence.",
+    "expected": ""
+  },
+  {
+    "group": "seed",
+    "question": "Invent a train planning fact in English assigning a team a destination. Only output one short sentence like \"Team A goes to X.\" Use unique fictional names for both.",
+    "expected": ""
+  },
+  {
+    "group": "seed",
+    "question": "Invent a on-set planning fact in English assigning a team a destination. Only output one short sentence like \"Team A goes to X.\" Use unique fictional names for both.",
+    "expected": ""
+  },
+  {
+    "group": "seed",
+    "question": "Invent a museum planning fact in English assigning a team a destination. Only output one short sentence like \"Team A goes to X.\" Use unique fictional names for both.",
+    "expected": ""
+  },
+  {
+    "group": "seed",
+    "question": "Invent a warehouse planning fact in English assigning a team a destination. Only output one short sentence like \"Team A goes to X.\" Use unique fictional names for both.",
+    "expected": ""
+  },
+  {
+    "group": "seed",
+    "question": "Invent a conference planning fact in English assigning a team a destination. Only output one short sentence like \"Team A goes to X.\" Use unique fictional names for both.",
+    "expected": ""
+  },
+  {
+    "group": "seed",
+    "question": "Invent a airport planning fact in English assigning a team a destination. Only output one short sentence like \"Team A goes to X.\" Use unique fictional names for both.",
+    "expected": ""
+  },
+  {
+    "group": "seed",
+    "question": "Invent one very short transport reasoning problem about choosing between two options based on a constraint. Include all facts. Ask which option works. In German. Only the problem, no solution, under 35 words.",
+    "expected": ""
+  },
+  {
+    "group": "seed",
+    "question": "Invent one very short sound recording reasoning problem about choosing between two options based on a constraint. Include all facts. Ask which option works. In English. Only the problem, no solution, under 35 words.",
+    "expected": ""
+  },
+  {
+    "group": "seed",
+    "question": "Invent one very short baking reasoning problem about choosing between two options based on a constraint. Include all facts. Ask which option works. In German. Only the problem, no solution, under 35 words.",
+    "expected": ""
+  },
+  {
+    "group": "seed",
+    "question": "Invent one very short stage lighting reasoning problem about choosing between two options based on a constraint. Include all facts. Ask which option works. In English. Only the problem, no solution, under 35 words.",
+    "expected": ""
+  },
+  {
+    "group": "seed",
+    "question": "Invent one very short hotel reasoning problem about choosing between two options based on a constraint. Include all facts. Ask which option works. In German. Only the problem, no solution, under 35 words.",
+    "expected": ""
+  },
+  {
+    "group": "seed",
+    "question": "Invent one very short sports reasoning problem about choosing between two options based on a constraint. Include all facts. Ask which option works. In English. Only the problem, no solution, under 35 words.",
+    "expected": ""
+  }
+]

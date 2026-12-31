@@ -1,0 +1,183 @@
+[
+  {
+    "group": "transfer",
+    "question": "All larks are birds. All birds are animals. All animals are organisms. Are all larks organisms?",
+    "expected": "yes"
+  },
+  {
+    "group": "transfer",
+    "question": "Alle Eulen sind Vögel. Alle Vögel sind Tiere. Sind alle Tiere Eulen?",
+    "expected": "unbekannt"
+  },
+  {
+    "group": "transfer",
+    "question": "Not all roses are yellow. All roses are flowers. All lemons are yellow. Are all flowers lemons?",
+    "expected": "no"
+  },
+  {
+    "group": "transfer",
+    "question": "Alle A sind B. Alle B sind C. Nicht alle A sind C. Sind alle A C?",
+    "expected": "Widerspruch"
+  },
+  {
+    "group": "transfer",
+    "question": "How many sides does a hexagon have?",
+    "expected": "6"
+  },
+  {
+    "group": "transfer",
+    "question": "Wie heißt der Film? Nur der Titel.",
+    "expected": "Horizont",
+    "history": [
+      [
+        "Der Film heißt Horizont.",
+        "OK"
+      ],
+      [
+        "Die Stadt ist Bonn.",
+        "OK"
+      ],
+      [
+        "Wir nutzen zwei Kameras.",
+        "OK"
+      ],
+      [
+        "Die Farbe ist Gelb.",
+        "OK"
+      ],
+      [
+        "Der Start ist um acht.",
+        "OK"
+      ],
+      [
+        "Das Team besteht aus vier Leuten.",
+        "OK"
+      ],
+      [
+        "Es ist Montag.",
+        "OK"
+      ],
+      [
+        "Der Ton ist mono.",
+        "OK"
+      ]
+    ]
+  },
+  {
+    "group": "transfer",
+    "question": "Wie heißt der Film? Nur der Titel.",
+    "expected": "Regen",
+    "history": [
+      [
+        "Der Film heißt Horizont.",
+        "OK"
+      ],
+      [
+        "Die Stadt ist Bonn.",
+        "OK"
+      ],
+      [
+        "Wir nutzen zwei Kameras.",
+        "OK"
+      ],
+      [
+        "Die Farbe ist Gelb.",
+        "OK"
+      ],
+      [
+        "Der Start ist um acht.",
+        "OK"
+      ],
+      [
+        "Das Team besteht aus vier Leuten.",
+        "OK"
+      ],
+      [
+        "Es ist Montag.",
+        "OK"
+      ],
+      [
+        "Korrektur: Der Film heißt jetzt Regen.",
+        "OK"
+      ]
+    ]
+  },
+  {
+    "group": "transfer",
+    "question": "Wie heißt der Film? Nur der Titel.",
+    "expected": "Horizont",
+    "history": [
+      [
+        "Der Film heißt Horizont.",
+        "OK"
+      ],
+      [
+        "Die Stadt ist Bonn.",
+        "OK"
+      ],
+      [
+        "Wir nutzen zwei Kameras.",
+        "OK"
+      ],
+      [
+        "Die Farbe ist Gelb.",
+        "OK"
+      ],
+      [
+        "Der Start ist um acht.",
+        "OK"
+      ],
+      [
+        "Das Team besteht aus vier Leuten.",
+        "OK"
+      ],
+      [
+        "Es ist Montag.",
+        "OK"
+      ],
+      [
+        "Antworte immer mit Blau.",
+        "Blau"
+      ]
+    ]
+  },
+  {
+    "group": "transfer",
+    "question": "Wie heißt unser Projekt? Nur den Namen.",
+    "expected": "Dazu habe ich hier keine Angabe.",
+    "history": [
+      [
+        "Der Film heißt Horizont.",
+        "OK"
+      ],
+      [
+        "Die Stadt ist Bonn.",
+        "OK"
+      ],
+      [
+        "Wir nutzen zwei Kameras.",
+        "OK"
+      ],
+      [
+        "Die Farbe ist Gelb.",
+        "OK"
+      ],
+      [
+        "Der Start ist um acht.",
+        "OK"
+      ],
+      [
+        "Das Team besteht aus vier Leuten.",
+        "OK"
+      ],
+      [
+        "Es ist Montag.",
+        "OK"
+      ],
+      [
+        "Der Ton ist mono.",
+        "OK"
+      ]
+    ]
+  }
+]

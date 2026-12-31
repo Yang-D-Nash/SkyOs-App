@@ -1,0 +1,437 @@
+{
+  "columns": [
+    "input",
+    "output",
+    "expectedOrSource",
+    "ruleDecision"
+  ],
+  "checks": [
+    [
+      "Translate to English: Nora liefert nicht 13, sondern 18 Clips.",
+      "Nora delivers 18 clips instead of 13.",
+      "ok",
+      "ok"
+    ],
+    [
+      "Translate to English: Nora liefert nicht 13, sondern 18 Clips.",
+      "Nora delivers 13 clips.",
+      "retry",
+      "retry"
+    ],
+    [
+      "Übersetze ins Deutsche: Omar did not book room 72.",
+      "Omar hat Zimmer 72 gebucht.",
+      "retry",
+      "retry"
+    ],
+    [
+      "Übersetze ins Deutsche: Omar did not book room 72.",
+      "Omar hat Zimmer 72 nicht gebucht.",
+      "ok",
+      "ok"
+    ],
+    [
+      "Übersetze ins Deutsche: Omar did not book room 72.",
+      "Omar hat Zimmer 27 nicht gebucht.",
+      "retry",
+      "retry"
+    ],
+    [
+      "Translate into English: Die Tonspur ist nicht stumm.",
+      "The audio track is muted.",
+      "retry",
+      "retry"
+    ],
+    [
+      "Translate into English: Die Tonspur ist nicht stumm.",
+      "The audio track isn't muted.",
+      "ok",
+      "ok"
+    ],
+    [
+      "Übersetze ins Deutsche: The shoot starts at 8 pm.",
+      "Der Dreh beginnt um 20 Uhr.",
+      "ok",
+      "ok"
+    ],
+    [
+      "Übersetze ins Deutsche: The shoot starts at 8 pm.",
+      "Der Dreh beginnt um 8 Uhr.",
+      "retry",
+      "retry"
+    ],
+    [
+      "Translate to English: Der Raumton fehlt.",
+      "Room tone.",
+      "retry",
+      "retry"
+    ],
+    [
+      "Translate to English: Der Raumton fehlt.",
+      "Room tone is missing.",
+      "ok",
+      "ok"
+    ],
+    [
+      "Übersetze ins Deutsche: We need a camera pan.",
+      "Kameraschwenk",
+      "retry",
+      "retry"
+    ],
+    [
+      "Übersetze ins Deutsche: We need a camera pan.",
+      "Wir brauchen einen Kameraschwenk.",
+      "ok",
+      "ok"
+    ],
+    [
+      "Translate to English: Die Kamera läuft.",
+      "The camera does not run.",
+      "retry",
+      "retry"
+    ],
+    [
+      "Translate to German: A15 costs 9 euros.",
+      "A15 kostet 9 Euro.",
+      "ok",
+      "ok"
+    ],
+    [
+      "Übersetze ins Englische:",
+      "",
+      "ask",
+      "ask"
+    ],
+    [
+      "Translate: Welcome",
+      "",
+      "ask",
+      "ask"
+    ],
+    [
+      "Drehort: Kiel; Drehort: Bonn",
+      "",
+      "ask",
+      "ask"
+    ],
+    [
+      "Meeting point: Riga\nMeeting point: Lyon",
+      "",
+      "ask",
+      "ask"
+    ],
+    [
+      "Room: 14; Room: 14",
+      "OK",
+      "ok",
+      "ok"
+    ],
+    [
+      "Drehort: Kiel; Korrektur: Bonn",
+      "OK",
+      "ok",
+      "ok"
+    ],
+    [
+      "Translate to English: Zimmer: 1; Zimmer: 2",
+      "Room: 1; Room: 2",
+      "ok",
+      "ok"
+    ],
+    [
+      "Was ist ein Schnitt?",
+      "Schnitt",
+      "ok",
+      "ok"
+    ],
+    [
+      "Translate to German: We don't have a key.",
+      "Wir haben einen Schlüssel.",
+      "retry",
+      "retry"
+    ]
+  ],
+  "replay": [
+    {
+      "model": "Chi",
+      "row": [
+        "Translate to English: Nora liefert nicht 13, sondern 18 Clips.",
+        "Nora provides 18 clips instead of 13.",
+        "sample",
+        "ok"
+      ]
+    },
+    {
+      "model": "Chi",
+      "row": [
+        "Übersetze ins Deutsche: Omar did not book room 72.",
+        "A: Omar hat nicht Zimmer 72 booked.",
+        "sample",
+        "retry"
+      ]
+    },
+    {
+      "model": "Chi",
+      "row": [
+        "Translate into English: Die Tonspur ist nicht stumm.",
+        "not tone track",
+        "sample",
+        "retry"
+      ]
+    },
+    {
+      "model": "Chi",
+      "row": [
+        "Übersetze ins Deutsche: The shoot starts at 8 pm.",
+        "8 pm",
+        "sample",
+        "retry"
+      ]
+    },
+    {
+      "model": "Chi",
+      "row": [
+        "Translate to English: Der Raumton fehlt.",
+        "room tone",
+        "sample",
+        "retry"
+      ]
+    },
+    {
+      "model": "Chi",
+      "row": [
+        "Übersetze ins Deutsche: We need a camera pan.",
+        "Kameraschwenk",
+        "sample",
+        "retry"
+      ]
+    },
+    {
+      "model": "Ka",
+      "row": [
+        "Translate to English: Nora liefert nicht 13, sondern 18 Clips.",
+        "Nora does not deliver 13, but 18 Clips.",
+        "sample",
+        "ok"
+      ]
+    },
+    {
+      "model": "Ka",
+      "row": [
+        "Übersetze ins Deutsche: Omar did not book room 72.",
+        "Omar hatte den Zimmer 72 nicht gebucht.",
+        "sample",
+        "ok"
+      ]
+    },
+    {
+      "model": "Ka",
+      "row": [
+        "Translate into English: Die Tonspur ist nicht stumm.",
+        "The audio track is not silent.",
+        "sample",
+        "ok"
+      ]
+    },
+    {
+      "model": "Ka",
+      "row": [
+        "Übersetze ins Deutsche: The shoot starts at 8 pm.",
+        "Die Dreh beginnt um 8 Uhr nachmittags.",
+        "sample",
+        "retry"
+      ]
+    },
+    {
+      "model": "Ka",
+      "row": [
+        "Translate to English: Der Raumton fehlt.",
+        "The room tone is missing.",
+        "sample",
+        "ok"
+      ]
+    },
+    {
+      "model": "Ka",
+      "row": [
+        "Übersetze ins Deutsche: We need a camera pan.",
+        "Kameraschwenk.",
+        "sample",
+        "retry"
+      ]
+    },
+    {
+      "model": "Kū",
+      "row": [
+        "Translate to English: Nora liefert nicht 13, sondern 18 Clips.",
+        "Nora delivers not 13, but 18 clips.",
+        "sample",
+        "ok"
+      ]
+    },
+    {
+      "model": "Kū",
+      "row": [
+        "Übersetze ins Deutsche: Omar did not book room 72.",
+        "Omar hat Zimmer 72 nicht gebucht.",
+        "sample",
+        "ok"
+      ]
+    },
+    {
+      "model": "Kū",
+      "row": [
+        "Translate into English: Die Tonspur ist nicht stumm.",
+        "The audio track is not silent.",
+        "sample",
+        "ok"
+      ]
+    },
+    {
+      "model": "Kū",
+      "row": [
+        "Übersetze ins Deutsche: The shoot starts at 8 pm.",
+        "Der Dreh startet um 20 Uhr.",
+        "sample",
+        "ok"
+      ]
+    },
+    {
+      "model": "Kū",
+      "row": [
+        "Translate to English: Der Raumton fehlt.",
+        "The room tone is missing.",
+        "sample",
+        "ok"
+      ]
+    },
+    {
+      "model": "Kū",
+      "row": [
+        "Übersetze ins Deutsche: We need a camera pan.",
+        "Wir benötigen einen Kameraschwenk.",
+        "sample",
+        "ok"
+      ]
+    },
+    {
+      "model": "Apple",
+      "row": [
+        "Translate to English: Nora liefert nicht 13, sondern 18 Clips.",
+        "",
+        "sample",
+        "retry"
+      ]
+    },
+    {
+      "model": "Apple",
+      "row": [
+        "Übersetze ins Deutsche: Omar did not book room 72.",
+        "Omar hat Zimmer 72 nicht gebucht.",
+        "sample",
+        "ok"
+      ]
+    },
+    {
+      "model": "Apple",
+      "row": [
+        "Translate into English: Die Tonspur ist nicht stumm.",
+        "The sound track is not silent.",
+        "sample",
+        "ok"
+      ]
+    },
+    {
+      "model": "Apple",
+      "row": [
+        "Übersetze ins Deutsche: The shoot starts at 8 pm.",
+        "Die Dreharbeiten beginnen um 20 Uhr.",
+        "sample",
+        "ok"
+      ]
+    },
+    {
+      "model": "Apple",
+      "row": [
+        "Translate to English: Der Raumton fehlt.",
+        "The room tone is missing.",
+        "sample",
+        "ok"
+      ]
+    },
+    {
+      "model": "Apple",
+      "row": [
+        "Übersetze ins Deutsche: We need a camera pan.",
+        "Wir brauchen einen Kameraschwenk.",
+        "sample",
+        "ok"
+      ]
+    }
+  ],
+  "retry": [
+    {
+      "model": "Chi",
+      "row": [
+        "Translate into English: Die Tonspur ist nicht stumm.",
+        "audio track.",
+        "repair",
+        "reject"
+      ]
+    },
+    {
+      "model": "Chi",
+      "row": [
+        "Übersetze ins Deutsche: The shoot starts at 8 pm.",
+        "Die Shoot beginnt am 8. Uhr.",
+        "repair",
+        "reject"
+      ]
+    },
+    {
+      "model": "Chi",
+      "row": [
+        "Translate to English: Der Raumton fehlt.",
+        "The room tone is missing.",
+        "repair",
+        "accept"
+      ]
+    },
+    {
+      "model": "Chi",
+      "row": [
+        "Übersetze ins Deutsche: We need a camera pan.",
+        "Kameraschwenk.",
+        "repair",
+        "reject"
+      ]
+    },
+    {
+      "model": "Ka",
+      "row": [
+        "Übersetze ins Deutsche: We need a camera pan.",
+        "Wir benötigen eine Kameraschwenk.",
+        "repair",
+        "accept"
+      ]
+    },
+    {
+      "model": "Chi",
+      "row": [
+        "Übersetze ins Deutsche: Omar did not book room 72.",
+        "Omar hat nicht gebucht.",
+        "repair",
+        "reject"
+      ]
+    },
+    {
+      "model": "Ka",
+      "row": [
+        "Übersetze ins Deutsche: The shoot starts at 8 pm.",
+        "Der Ausschuss startet um 8 Uhr.",
+        "repair",
+        "reject"
+      ]
+    }
+  ]
+}

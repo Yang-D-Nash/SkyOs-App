@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="godai_local_title">Godai</string>
+    <string name="godai_local_privacy">Nur auf diesem Gerät · Kein Verlauf in der Cloud</string>
+    <string name="godai_local_info">Dieser Chat ist vorübergehend. Keine Cloud-Tools, Bildgenerierung oder Cloud-Synchronisierung.</string>
+    <string name="godai_local_ready">KI-Modell auf diesem Gerät verfügbar</string>
+    <string name="godai_local_limited">Lokaler SKYDOWN-Guide, Textzähler und Rechner · Kein freier KI-Chat</string>
+    <string name="godai_local_unavailable">Der lokale Guide hat dazu keine Antwort. Wähle ein Thema aus.</string>
+    <string name="godai_local_placeholder">Frage eingeben…</string>
+    <string name="godai_local_clear">Leeren</string>
+    <string name="godai_local_send">Senden</string>
+    <string name="godai_local_loading">Antwort wird vorbereitet…</string>
+    <string name="godai_local_cancelled">Abgebrochen</string>
+    <string name="godai_local_stop">Antwort stoppen</string>
+    <string name="godai_local_model_error">Die lokale KI konnte nicht antworten. Versuche eine kürzere Frage.</string>
+    <string name="godai_local_model_notice">Lokale KI · Antworten können Fehler enthalten.</string>
+    <string name="godai_local_model_start">Lokales Modell wird geladen…</string>
+    <string name="godai_local_space">Leerzeichen</string>
+    <string name="godai_local_delete">Rücktaste</string>
+    <string name="godai_local_back">Zurück</string>
+    <string name="godai_local_music_video">Musikvideo</string>
+    <string name="godai_local_films">Filme</string>
+    <string name="godai_local_keyboard">Tastatur</string>
+    <string name="godai_local_prices">Pakete</string>
+    <string name="godai_local_services">Leistungen</string>
+    <string name="godai_local_more">Weitere Buchstaben</string>
+    <string name="godai_local_calculate">Berechnen</string>
+    <string name="godai_local_count">Text zählen</string>
+    <string name="godai_local_private_hint">Nur auf diesem Gerät. Beim Verlassen wird der Chat gelöscht. Beispiel: 18 × (42 + 8) oder #count Hallo Godai</string>
+    <string name="godai_local_words">Wörter</string>
+    <string name="godai_local_characters">Zeichen</string>
+    <string name="godai_local_lines">Zeilen</string>
+    <string name="godai_local_math_error">Prüfe den Rechenausdruck. Beispiel: 3 × (2 + 5)</string>
+    <string name="godai_local_count_hint">Gib nach #count einen Text ein</string>
+</resources>

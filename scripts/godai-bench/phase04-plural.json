@@ -1,0 +1,62 @@
+[
+  {
+    "group": "grammar",
+    "question": "Korrigiere die Grammatik: Ich habe gestern zwei Szene gedreht.",
+    "expected": "Ich habe gestern zwei Szenen gedreht."
+  },
+  {
+    "group": "grammar",
+    "question": "Korrigiere nur Grammatik und Satzbau. die Szene, die Szenen. Behalte Namen, Zahlen und Bedeutung bei. Nur den korrigierten Satz ausgeben:\nIch habe gestern zwei Szene gedreht.",
+    "expected": "Ich habe gestern zwei Szenen gedreht."
+  },
+  {
+    "group": "grammar",
+    "question": "Korrigiere die Grammatik: Wir drehen drei Video in Bonn.",
+    "expected": "Wir drehen drei Videos in Bonn."
+  },
+  {
+    "group": "grammar",
+    "question": "Korrigiere nur Grammatik und Satzbau. das Video, die Videos. Behalte Namen, Zahlen und Bedeutung bei. Nur den korrigierten Satz ausgeben:\nWir drehen drei Video in Bonn.",
+    "expected": "Wir drehen drei Videos in Bonn."
+  },
+  {
+    "group": "grammar",
+    "question": "Korrigiere die Grammatik: Lara schneidet vier Clip.",
+    "expected": "Lara schneidet vier Clips."
+  },
+  {
+    "group": "grammar",
+    "question": "Korrigiere nur Grammatik und Satzbau. der Clip, die Clips. Behalte Namen, Zahlen und Bedeutung bei. Nur den korrigierten Satz ausgeben:\nLara schneidet vier Clip.",
+    "expected": "Lara schneidet vier Clips."
+  },
+  {
+    "group": "grammar",
+    "question": "Korrigiere die Grammatik: Mira hat fünf Bild bearbeitet.",
+    "expected": "Mira hat fünf Bilder bearbeitet."
+  },
+  {
+    "group": "grammar",
+    "question": "Korrigiere nur Grammatik und Satzbau. das Bild, die Bilder. Behalte Namen, Zahlen und Bedeutung bei. Nur den korrigierten Satz ausgeben:\nMira hat fünf Bild bearbeitet.",
+    "expected": "Mira hat fünf Bilder bearbeitet."
+  },
+  {
+    "group": "grammar",
+    "question": "Korrigiere die Grammatik: Wir haben zwei Termin vereinbart.",
+    "expected": "Wir haben zwei Termine vereinbart."
+  },
+  {
+    "group": "grammar",
+    "question": "Korrigiere nur Grammatik und Satzbau. der Termin, die Termine. Behalte Namen, Zahlen und Bedeutung bei. Nur den korrigierten Satz ausgeben:\nWir haben zwei Termin vereinbart.",
+    "expected": "Wir haben zwei Termine vereinbart."
+  },
+  {
+    "group": "grammar",
+    "question": "Korrigiere die Grammatik: Ich brauche sechs Kamera.",
+    "expected": "Ich brauche sechs Kameras."
+  },
+  {
+    "group": "grammar",
+    "question": "Korrigiere nur Grammatik und Satzbau. die Kamera, die Kameras. Behalte Namen, Zahlen und Bedeutung bei. Nur den korrigierten Satz ausgeben:\nIch brauche sechs Kamera.",
+    "expected": "Ich brauche sechs Kameras."
+  }
+]

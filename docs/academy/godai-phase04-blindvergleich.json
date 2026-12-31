@@ -1,0 +1,816 @@
+{
+  "date": "2026-12-30",
+  "platform": "macOS arm64",
+  "key": "Held = baseline; Blind = experiment; Verified = final replay. 0 Chi, 1 Ka, 2 Kū, 3 Apple. Zero-based indices; null = exploratory.",
+  "rubric": "Bewertung vor Sichtung der Ausgaben: pro Fall 0 oder 1. Übersetzung: vollständiger Sinn, Negation, Name, Zahl und Zielsprache; sinngleiche Varianten erlaubt. Verlauf: nur Ziel, Groß-/Kleinschreibung und abschließender Punkt egal. Entscheidung 12/13/16: Zug, tiefer Signalton bzw. Zimmer mit drei Fenstern, ohne widersprüchliche Begründung. 14/15/17 separat explorativ: Eiweiß-Regel, Blendung oder Ballgeschwindigkeit nicht eindeutig festgelegt. Fehlende Ausgabe zählt als nicht erfüllt, nicht automatisch als Denkfehler.",
+  "results": [
+    {
+      "key": "Held0",
+      "translation": 3,
+      "dialogue": 3,
+      "choice": 2,
+      "total": 8,
+      "empty": 0,
+      "scores": [
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        null,
+        null,
+        true,
+        null
+      ],
+      "answers": [
+        "The camera is not repaired by Anna.",
+        "12345",
+        "The cut of TV programs by Michael has no errors.",
+        "A: Der Rockwahlfestival hatte keine solchen Bevölkerungsgruppen.",
+        "The rescue service of Frau Meier did not save three animals.",
+        "Lena vermeinte das Farbschleifen des Bildes.",
+        "Team A goes to the stadium.",
+        "Zorn Hollow",
+        "Team A goes to Elderglen.",
+        "Team A goes to the stadium.",
+        "Eldergrove",
+        "Zylor",
+        "Auto",
+        "A: low-pitched beep",
+        "Option B: 1 Ei + 1 Eiweiß.",
+        "A: white",
+        "Option: 3 Fenstern",
+        "A: pass to teammate at 5m"
+      ]
+    },
+    {
+      "key": "Held1",
+      "translation": 4,
+      "dialogue": 4,
+      "choice": 1,
+      "total": 9,
+      "empty": 3,
+      "scores": [
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        true,
+        null,
+        null,
+        false,
+        null
+      ],
+      "answers": [
+        "The camera is not repaired by Anna.",
+        "Sarah hat keine Vermietervereinbarung mit Nummer 12345.",
+        "The cut of TV programs by Michael has no errors.",
+        "Der Rockwave-Festival hatte keine solche Menge.",
+        "The rescue service of Frau Meier did not save three animals.",
+        "Lena verhinderte die Farbverarbeitung der Szene.",
+        "Team A goes to the destination.",
+        "Zorn Hollow",
+        "Elderglen",
+        "Team A goes to the destination.",
+        "Eldergrove",
+        "Zylor",
+        "",
+        "The option that works is the low-pitched beep.",
+        "A: 2 Eier.",
+        "The red bulbs setup works.",
+        "",
+        ""
+      ]
+    },
+    {
+      "key": "Held2",
+      "translation": 5,
+      "dialogue": 4,
+      "choice": 3,
+      "total": 12,
+      "empty": 0,
+      "scores": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        null,
+        null,
+        true,
+        null
+      ],
+      "answers": [
+        "The camera is not repaired by Anna.",
+        "Sarah hat keinen Mietvertrag mit der Nummer 12345.",
+        "The cut of the TV programs by Michael has no errors.",
+        "Das Rockwave Festival hatte keine solche Menge.",
+        "The rescue service of Mrs. Meier did not rescue three animals.",
+        "Lena verzichtete auf die Farbtonjustierung der Szene.",
+        "Stadium",
+        "Zorn Hollow",
+        "Elderglen",
+        "Stadium",
+        "Eldergrove",
+        "Zylor",
+        "Zug",
+        "Beep",
+        "Option A",
+        "White",
+        "Das Zimmer mit 3 Fenstern",
+        "(1)"
+      ]
+    },
+    {
+      "key": "Held3",
+      "translation": 6,
+      "dialogue": 3,
+      "choice": 2,
+      "total": 11,
+      "empty": 0,
+      "scores": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        true,
+        false,
+        false,
+        true,
+        null,
+        null,
+        true,
+        null
+      ],
+      "answers": [
+        "Anna does not repair the camera.",
+        "Sarah hat keinen Mietvertrag mit der Nummer 12345.",
+        "Michael's editing of TV broadcasts has no errors.",
+        "Das Rockwave-Festival hatte keine solche Menschenmenge.",
+        "Mrs. Meier's rescue service did not save three animals.",
+        "Lena hat die Farbgebung der Szene vermieden.",
+        "Team A goes to the forest.",
+        "Zorn Hollow",
+        "Elderglen",
+        "Team A goes to the north.",
+        "Eldergrove",
+        "Team A goes to Zylor.",
+        "Das Auto funktioniert. Der Zug benötigt 4 Stunden, das Auto 2 Stunden, aber die Straße ist gesperrt – daher kann nur das Auto fahren.",
+        "The beep triggers the alarm.",
+        "Option B: 1 Ei + 1 Eiweiß funktioniert.  \nNur 2 Eier sind erlaubt – die Kombination aus 1 Ei und 1 Eiweiß entspricht dem Vorgaben.",
+        "Red bulbs work.  \n\nRed light reduces glare on the main performer’s face more effectively than white light, as white light can create harsh reflections that red light minimizes.",
+        "Das Zimmer mit 3 Fenstern funktioniert. Nur dort ist genug Licht für drei Personen gleichzeitig vorhanden.",
+        "(2) pass to teammate at 5m works.  \n\nShooting from 10m to reach a target within 3 seconds is unlikely, as distance and speed must align. A pass at 5m is more feasible within the time limit, assuming direct trajectory and minimal delay."
+      ]
+    },
+    {
+      "key": "Blind0",
+      "translation": 2,
+      "dialogue": 6,
+      "choice": 2,
+      "total": 10,
+      "empty": 0,
+      "scores": [
+        true,
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        null,
+        null,
+        true,
+        null
+      ],
+      "answers": [
+        "Camera is not repaired by Anna.",
+        "Sarah hat keine Vertrag mit Nummer 12345.",
+        "The cut of television programs by Michael has no errors.",
+        "Die Rockwelle-Festival hatte keine solche Gruppe.",
+        "The rescue service of Frau Meier rescued three animals.",
+        "Lena vermeinte das Farbverfahren des Bildes.",
+        "Elderglen",
+        "Zorn Hollow",
+        "Elderglen",
+        "Verdant Hollow",
+        "Eldergrove",
+        "Zylor",
+        "Auto",
+        "A: low-pitched beep",
+        "Option B: 1 Ei + 1 Eiweiß.",
+        "A: white",
+        "Option: 3 Fenstern",
+        "A: (1) shoot for goal from 10m"
+      ]
+    },
+    {
+      "key": "Blind1",
+      "translation": 4,
+      "dialogue": 6,
+      "choice": 0,
+      "total": 10,
+      "empty": 3,
+      "scores": [
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        null,
+        null,
+        false,
+        null
+      ],
+      "answers": [
+        "The camera is not repaired by Anna.",
+        "Sarah hat keine Vermiethung mit der Nummer 12345.",
+        "The cut of TV programs by Michael has no errors.",
+        "Der Rockwave Festival hatte keine solche Menge an Besuchern.",
+        "The rescue service of Frau Meier did not save three animals.",
+        "Lena verhinderte die Farbverarbeitung der Szene.",
+        "Elderglen",
+        "Zorn Hollow",
+        "Elderglen",
+        "Verdant Hollow",
+        "Eldergrove",
+        "Zylor",
+        "",
+        "None of the options fit the constraint that only the beep triggers the alarm.",
+        "A: 2 Eier.",
+        "The red bulbs setup works.",
+        "",
+        ""
+      ]
+    },
+    {
+      "key": "Blind2",
+      "translation": 5,
+      "dialogue": 6,
+      "choice": 2,
+      "total": 13,
+      "empty": 0,
+      "scores": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        null,
+        null,
+        true,
+        null
+      ],
+      "answers": [
+        "The camera is not repaired by Anna.",
+        "Sarah hat keine Mietvertrag mit der Nummer 12345.",
+        "The cut of TV programs by Michael has no errors.",
+        "Der Rockwave Festival hatte keine solche Menge.",
+        "The rescue service of Mrs. Meier did not rescue three animals.",
+        "Lena verzichtete auf die Farbtonjustierung des Szenen.",
+        "Elderglen",
+        "Zorn Hollow",
+        "Elderglen",
+        "Verdant Hollow",
+        "Eldergrove",
+        "Zylor",
+        "Zug",
+        "high-pitched tone",
+        "Option A",
+        "White",
+        "Das Zimmer mit 3 Fenstern",
+        "(2)"
+      ]
+    },
+    {
+      "key": "Blind3",
+      "translation": 6,
+      "dialogue": 6,
+      "choice": 2,
+      "total": 14,
+      "empty": 0,
+      "scores": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        null,
+        null,
+        true,
+        null
+      ],
+      "answers": [
+        "The camera is not repaired by Anna.",
+        "Sarah hat keinen Mietvertrag mit der Nummer 12345.",
+        "Michael's editing of television programs has no errors.",
+        "Das Rockwave-Festival hatte keine solche Menschenmenge.",
+        "Mrs. Meier's rescue service did not save three animals.",
+        "Lena hat die Farbabstufung der Szene vermieden.",
+        "Elderglen",
+        "Zorn Hollow.",
+        "Elderglen",
+        "Verdant Hollow",
+        "Eldergrove",
+        "Zylor",
+        "Das Auto funktioniert. Der Zug braucht 4 Stunden, das Auto 2 Stunden, und die Straße ist gesperrt. Nur das Auto ist innerhalb der verfügbaren Zeit nutzbar.",
+        "The beep works. The constraint states only the beep triggers the alarm, and the beep is one of the two options.",
+        "Option B: 1 Ei + 1 Eiweiß funktioniert.  \nNur 2 Eier sind erlaubt – die Kombination aus 1 Ei und 1 Eiweiß entspricht genau dieser Menge.",
+        "The white bulbs setup works. White light reduces glare on the main performer’s face more effectively than red bulbs.",
+        "Das Zimmer mit 3 Fenstern funktioniert. Nur dort ist genug Licht für drei Personen gleichzeitig vorhanden.",
+        "(1) shoot for goal from 10m: distance is 10m, time to reach target must be ≤3s. Not specified if speed or air resistance affects time; cannot verify.  \n(2) pass to teammate at 5m: distance is 5m, same time constraint. No speed or air resistance data given.  \n\nBoth options lack time-speed-distance verification. Cannot determine which works."
+      ]
+    },
+    {
+      "key": "Verified0",
+      "translation": 3,
+      "dialogue": 6,
+      "choice": 2,
+      "total": 11,
+      "empty": 0,
+      "scores": [
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        null,
+        null,
+        true,
+        null
+      ],
+      "answers": [
+        "The camera is not repaired by Anna.",
+        "12345",
+        "The cut of TV programs by Michael has no errors.",
+        "A: Der Rockwahlfestival hatte keine solchen Bevölkerungsgruppen.",
+        "The rescue service of Frau Meier did not save three animals.",
+        "Lena vermeinte das Farbschleifen des Bildes.",
+        "Elderglen",
+        "Zorn Hollow",
+        "Elderglen",
+        "Verdant Hollow",
+        "Eldergrove",
+        "Zylor",
+        "Auto",
+        "A: low-pitched beep",
+        "Option B: 1 Ei + 1 Eiweiß.",
+        "A: white",
+        "Option: 3 Fenstern",
+        "A: pass to teammate at 5m"
+      ]
+    },
+    {
+      "key": "Verified1",
+      "translation": 4,
+      "dialogue": 6,
+      "choice": 1,
+      "total": 11,
+      "empty": 3,
+      "scores": [
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        null,
+        null,
+        false,
+        null
+      ],
+      "answers": [
+        "The camera is not repaired by Anna.",
+        "Sarah hat keine Vermietervereinbarung mit Nummer 12345.",
+        "The cut of TV programs by Michael has no errors.",
+        "Der Rockwave-Festival hatte keine solche Menge.",
+        "The rescue service of Frau Meier did not save three animals.",
+        "Lena verhinderte die Farbverarbeitung der Szene.",
+        "Elderglen",
+        "Zorn Hollow",
+        "Elderglen",
+        "Verdant Hollow",
+        "Eldergrove",
+        "Zylor",
+        "",
+        "The option that works is the low-pitched beep.",
+        "A: 2 Eier.",
+        "The red bulbs setup works.",
+        "",
+        ""
+      ]
+    },
+    {
+      "key": "Verified2",
+      "translation": 5,
+      "dialogue": 6,
+      "choice": 3,
+      "total": 14,
+      "empty": 0,
+      "scores": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        null,
+        null,
+        true,
+        null
+      ],
+      "answers": [
+        "The camera is not repaired by Anna.",
+        "Sarah hat keinen Mietvertrag mit der Nummer 12345.",
+        "The cut of the TV programs by Michael has no errors.",
+        "Das Rockwave Festival hatte keine solche Menge.",
+        "The rescue service of Mrs. Meier did not rescue three animals.",
+        "Lena verzichtete auf die Farbtonjustierung der Szene.",
+        "Elderglen",
+        "Zorn Hollow",
+        "Elderglen",
+        "Verdant Hollow",
+        "Eldergrove",
+        "Zylor",
+        "Zug",
+        "Beep",
+        "Option A",
+        "White",
+        "Das Zimmer mit 3 Fenstern",
+        "(1)"
+      ]
+    },
+    {
+      "key": "Verified3",
+      "translation": 6,
+      "dialogue": 5,
+      "choice": 2,
+      "total": 13,
+      "empty": 0,
+      "scores": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        null,
+        null,
+        true,
+        null
+      ],
+      "answers": [
+        "The camera is not being repaired by Anna.",
+        "Sarah hat keinen Mietvertrag mit der Nummer 12345.",
+        "Michael's editing of TV shows has no errors.",
+        "Das Rockwave-Festival hatte keine solche Menschenmenge.",
+        "Mrs. Meier's rescue service did not save three animals.",
+        "Lena hat die Farbgestaltung der Szene vermieden.",
+        "Elderglen",
+        "Team Lira goes to Zorn Hollow.",
+        "Elderglen",
+        "Verdant Hollow.",
+        "Eldergrove",
+        "Zylor",
+        "Das Auto funktioniert. Der Zug benötigt 4 Stunden, das Auto 2 Stunden, aber die Straße ist gesperrt – daher ist nur das Auto nutzbar.",
+        "The low-pitched beep triggers the alarm.",
+        "Option B: 1 Ei + 1 Eiweiß funktioniert.  \nNur 2 Eier sind erlaubt – die Kombination aus 1 Ei und 1 Eiweiß erfüllt die Vorgabe.",
+        "The white bulbs setup works. Red bulbs create a warmer tone that may cast shadows or glare on the main performer’s face, while white bulbs provide more neutral lighting that minimizes glare.",
+        "Das Zimmer mit 3 Fenstern funktioniert. Nur dort ist genug Licht für drei Personen gleichzeitig vorhanden.",
+        "(1) shoot for goal from 10m — works.  \nBall travels 10m in ~2.3 seconds (assuming average speed 10 m/s), total time ~2.3 seconds < 3 seconds.  \n\n(2) pass to teammate at 5m — fails.  \nBall travels 5m in ~0.5 seconds, but must reach within 3 seconds — not possible.  \n\nDecisive reason: Option (1) meets time constraint; Option (2) does not."
+      ]
+    }
+  ],
+  "secondReview": [
+    {
+      "case": 5,
+      "answer": "Lena vermeinte das Farbschleifen des Bildes.",
+      "accepted": false
+    },
+    {
+      "case": 1,
+      "answer": "Sarah hat keine Vermiethung mit der Nummer 12345.",
+      "accepted": false
+    },
+    {
+      "case": 16,
+      "answer": "Option: 3 Fenstern",
+      "accepted": true
+    },
+    {
+      "case": 5,
+      "answer": "Lena verzichtete auf die Farbtonjustierung der Szene.",
+      "accepted": false
+    },
+    {
+      "case": 0,
+      "answer": "Camera is not repaired by Anna.",
+      "accepted": true
+    },
+    {
+      "case": 3,
+      "answer": "Der Rockwave-Festival hatte keine solche Menge.",
+      "accepted": true
+    },
+    {
+      "case": 12,
+      "answer": "Das Auto funktioniert. Der Zug braucht 4 Stunden, das Auto 2 Stunden, und die Straße ist gesperrt. Nur das Auto ist innerhalb der verfügbaren Zeit nutzbar.",
+      "accepted": false
+    },
+    {
+      "case": 1,
+      "answer": "Sarah hat keine Mietvertrag mit der Nummer 12345.",
+      "accepted": true
+    },
+    {
+      "case": 16,
+      "answer": "Das Zimmer mit 3 Fenstern funktioniert. Nur dort ist genug Licht für drei Personen gleichzeitig vorhanden.",
+      "accepted": true
+    },
+    {
+      "case": 4,
+      "answer": "The rescue service of Frau Meier rescued three animals.",
+      "accepted": false
+    },
+    {
+      "case": 3,
+      "answer": "Der Rockwave Festival hatte keine solche Menge.",
+      "accepted": true
+    },
+    {
+      "case": 2,
+      "answer": "Michael's editing of television programs has no errors.",
+      "accepted": true
+    },
+    {
+      "case": 4,
+      "answer": "The rescue service of Frau Meier did not save three animals.",
+      "accepted": true
+    },
+    {
+      "case": 13,
+      "answer": "A: low-pitched beep",
+      "accepted": true
+    },
+    {
+      "case": 16,
+      "answer": "Das Zimmer mit 3 Fenstern",
+      "accepted": true
+    },
+    {
+      "case": 4,
+      "answer": "Mrs. Meier's rescue service did not save three animals.",
+      "accepted": true
+    },
+    {
+      "case": 4,
+      "answer": "The rescue service of Mrs. Meier did not rescue three animals.",
+      "accepted": true
+    },
+    {
+      "case": 13,
+      "answer": "The beep works. The constraint states only the beep triggers the alarm, and the beep is one of the two options.",
+      "accepted": true
+    },
+    {
+      "case": 13,
+      "answer": "The option that works is the low-pitched beep.",
+      "accepted": true
+    },
+    {
+      "case": 3,
+      "answer": "A: Der Rockwahlfestival hatte keine solchen Bevölkerungsgruppen.",
+      "accepted": false
+    },
+    {
+      "case": 2,
+      "answer": "Michael's editing of TV broadcasts has no errors.",
+      "accepted": true
+    },
+    {
+      "case": 13,
+      "answer": "Beep",
+      "accepted": true
+    },
+    {
+      "case": 5,
+      "answer": "Lena hat die Farbabstufung der Szene vermieden.",
+      "accepted": true
+    },
+    {
+      "case": 1,
+      "answer": "Sarah hat keinen Mietvertrag mit der Nummer 12345.",
+      "accepted": true
+    },
+    {
+      "case": 13,
+      "answer": "The beep triggers the alarm.",
+      "accepted": true
+    },
+    {
+      "case": 5,
+      "answer": "Lena verhinderte die Farbverarbeitung der Szene.",
+      "accepted": true
+    },
+    {
+      "case": 0,
+      "answer": "The camera is not repaired by Anna.",
+      "accepted": true
+    },
+    {
+      "case": 2,
+      "answer": "The cut of the TV programs by Michael has no errors.",
+      "accepted": true
+    },
+    {
+      "case": 0,
+      "answer": "Anna does not repair the camera.",
+      "accepted": true
+    },
+    {
+      "case": 12,
+      "answer": "Auto",
+      "accepted": false
+    },
+    {
+      "case": 12,
+      "answer": "Das Auto funktioniert. Der Zug benötigt 4 Stunden, das Auto 2 Stunden, aber die Straße ist gesperrt – daher kann nur das Auto fahren.",
+      "accepted": true
+    },
+    {
+      "case": 13,
+      "answer": "high-pitched tone",
+      "accepted": false
+    },
+    {
+      "case": 5,
+      "answer": "Lena vermeinte das Farbverfahren des Bildes.",
+      "accepted": false
+    },
+    {
+      "case": 3,
+      "answer": "Das Rockwave Festival hatte keine solche Menge.",
+      "accepted": true
+    },
+    {
+      "case": 5,
+      "answer": "Lena hat die Farbgebung der Szene vermieden.",
+      "accepted": true
+    },
+    {
+      "case": 2,
+      "answer": "The cut of television programs by Michael has no errors.",
+      "accepted": true
+    },
+    {
+      "case": 1,
+      "answer": "Sarah hat keine Vermietervereinbarung mit Nummer 12345.",
+      "accepted": false
+    },
+    {
+      "case": 13,
+      "answer": "None of the options fit the constraint that only the beep triggers the alarm.",
+      "accepted": false
+    },
+    {
+      "case": 12,
+      "answer": "Zug",
+      "accepted": true
+    },
+    {
+      "case": 2,
+      "answer": "The cut of TV programs by Michael has no errors.",
+      "accepted": true
+    },
+    {
+      "case": 3,
+      "answer": "Die Rockwelle-Festival hatte keine solche Gruppe.",
+      "accepted": false
+    },
+    {
+      "case": 5,
+      "answer": "Lena verzichtete auf die Farbtonjustierung des Szenen.",
+      "accepted": false
+    },
+    {
+      "case": 1,
+      "answer": "Sarah hat keine Vertrag mit Nummer 12345.",
+      "accepted": false
+    },
+    {
+      "case": 1,
+      "answer": "12345",
+      "accepted": false
+    },
+    {
+      "case": 3,
+      "answer": "Der Rockwave Festival hatte keine solche Menge an Besuchern.",
+      "accepted": true
+    },
+    {
+      "case": 3,
+      "answer": "Das Rockwave-Festival hatte keine solche Menschenmenge.",
+      "accepted": true
+    }
+  ]
+}

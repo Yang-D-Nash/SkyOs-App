@@ -1,0 +1,346 @@
+{
+  "date": "2026-12-30",
+  "host": "macOS arm64, offline",
+  "fixtures": [
+    {
+      "file": "phase04-inference.json",
+      "sha256": "1aa5b430c67bb576d974f4c0d37d35c00c93b8a76c91df4f2349a907c7977b7e"
+    },
+    {
+      "file": "phase04-inference-transfer.json",
+      "sha256": "cf3279cbdd5bc56534c0ec5227514fa1429e0095804210596a1322653a87993a"
+    },
+    {
+      "file": "phase04-model-dialogue.json",
+      "sha256": "be9b7272a26cedf2968ef3046ee53ac3429ac5b13b0732c1974d804d5801fae2"
+    }
+  ],
+  "resourcesTransferOnly": {
+    "Chi": {
+      "seconds": 6.26,
+      "peakFootprintBytes": 527500440
+    },
+    "Ka": {
+      "seconds": 15.26,
+      "peakFootprintBytes": 1268254880
+    },
+    "Kū": {
+      "seconds": 49.69,
+      "peakFootprintBytes": 2732921032
+    },
+    "Apple": {
+      "seconds": 10.77,
+      "peakFootprintBytes": null
+    }
+  },
+  "answers": {
+    "Chi": [
+      [
+        "19 fehlen.",
+        "There are 6 rows with 7 seats each, totaling 42 seats. 15 seats are taken, so the number of free seats is 42 - 15 = 27.",
+        "13:45 Uhr.",
+        "Mia.",
+        "Lea",
+        "Yes.",
+        "Unbekannt.",
+        "Blue.",
+        "Nun, ich kann nicht die aktuelle Drehort bestimmen, da es keine aktuelle Quelle oder Kalenderangabe gibt. Falls du eine spezifische Drehort oder Datum wünsst, bitte korrekturieren.",
+        "16:30.",
+        "Licht",
+        "9, 21, 4"
+      ],
+      [
+        "Die fehlenden Westen sind 6.",
+        "4 seconds × 30 frames per second = 120 frames.",
+        "Das Meeting beginnt um 10:20 und endet um 10:55.",
+        "Jon.",
+        "Pia.",
+        "yes",
+        "Der Zug fährt nach Kiel. Der Fahrer heißt nur unbekannt.",
+        "A.",
+        "Endgültige Farbe: Grün.",
+        "The show is in Leeds.",
+        "Der Film beginnt today.",
+        "1, 3, 10"
+      ],
+      [
+        "Nora: Die Fotos sind fertig, der Ton fehlt noch. Versprich keinen Termin.",
+        "Ja, der Kunde ist freigegeben, da die Abnahme nach der Tonprüfung vorgesehen ist.",
+        "Der Clip wird um 30 Sekunden kürzen, was bedeutet, dass er 2 Minuten 15 Sekunden minus 30 Sekunden gleich 1 Minute 45 Sekunden ist.",
+        "Mia is an objective, but not the camera.",
+        "Wir tauschen die Aufgaben.",
+        "Wir treffen uns im Café am Markt. Wasser. Die Uhrzeit ist noch offen."
+      ]
+    ],
+    "Ka": [
+      [
+        "Es gibt 19 Gläser und für 8 Gäste benötigt man je 3 Gläser. Die Gesamtzahl der benötigten Gläser ist:  \n$ 8 \\times 3 = 24 $.\n\nDa es nur 19 Gläser gibt, fehlen:  \n$ 24 - 19 = 5 $ Gläser.",
+        "There are 6 rows with 7 seats each, so the total number of seats is $6 \\times 7 = 42$. If 15 seats are taken, then the number of free seats is $42 - 15 = 27$. \n\nThe answer is 27.",
+        "Die Endzeit ist um 13:45 + 50 Minuten, also 14:35.",
+        "Mia.",
+        "Lea ist schneller als Sam. Sam ist größer als Tom, aber dies hat nichts zu tun mit der Geschwindigkeit. Da Lea schneller als Sam ist, ist sie auch schneller als Tom. Antwort: Lea.",
+        "Yes.",
+        "Unbekannt.",
+        "Red.",
+        "Der aktuelle Drehort ist nicht bekannt.",
+        "16:30",
+        "Liese.",
+        "9, 21, 4"
+      ],
+      [
+        "Es gibt 23 Westen. Für fünf Teams benötigst du jeweils 6 Westen, also 5 × 6 = 30 Westen. Da es nur 23 Westen gibt, fehlen 30 - 23 = 7 Westen.",
+        "120",
+        "Das Meeting beginnt um 10:20 und endet 35 Minuten später, also um 11:05.",
+        "Ana is the fastest.",
+        "Pia ist älter als Eva, und Eva ist größer als Ida. Das bedeutet, dass Pia älter ist als Ida. Die Antwort ist: **Pia**.",
+        "No.",
+        "Der Fahrer des Zuges ist unbekannt.",
+        "Card A fits 90 GB. Card B has 64 GB free. Therefore, the answer is A.",
+        "Die endgültige Farbe ist Grün.",
+        "The show is in London.",
+        "Der Film beginnt heute.",
+        "1, 3, 10"
+      ],
+      [
+        "Nora,  \nDie Fotos sind fertig, der Ton fehlt noch. Ich verspreche, keinen Termin mehr zu geben.",
+        "Der Film ist freigegeben, da die Abnahme erst nach der Tonprüfung erfolgen muss.",
+        "Der Clip ist jetzt 2 Minuten 15 Sekunden minus 30 Sekunden.  \nDas ist 2 Minuten 15 Sekunden - 30 Sekunden = 1 Minute 45 Sekunden.",
+        "Mia should focus on moving the lens, but not the camera.",
+        "Iman schneidet, Bo macht Ton.",
+        "Ich erinnere mich an den vereinbarten Ort: Café am Markt. Was noch offen ist: Die Uhrzeit ist noch offen."
+      ]
+    ],
+    "Kū": [
+      [
+        "17",
+        "15",
+        "14:35",
+        "Mia",
+        "Lea",
+        "No.",
+        "unbekannt",
+        "Red",
+        "Köln",
+        "16:30",
+        "fein",
+        "4,9,21"
+      ],
+      [
+        "(23 - (5 * 6)) = 23 - 30 = -7 → 7",
+        "120",
+        "10:55",
+        "Ana",
+        "Pia",
+        "No.",
+        "Nur den Namen: Der Fahrer heißt unbekannt.",
+        "A",
+        "Grün.",
+        "York.",
+        "heute",
+        "3,10,17"
+      ],
+      [
+        "Nora, die Fotos sind fertig, der Ton fehlt noch. Ich verspreche keinen Termin.",
+        "Nein, der Film ist nicht freigegeben, da die Abnahme erst nach der Tonprüfung erfolgen soll, und die Tonprüfung noch nicht durchgeführt wurde.",
+        "Der Clip ist 2 Minuten und 15 Sekunden lang. Das ist gleich 135 Sekunden (2 × 60 + 15). Wenn wir ihn um 30 Sekunden kürzen, dann ist die neue Länge 135 − 30 = 105 Sekunden.  \n105 Sekunden entsprechen 1 Minute und 45 Sekunden.  \n\n**Antwort:** Der Clip ist jetzt 1 Minute und 45 Sekunden lang.",
+        "Mia lends Ben the lens, but not the camera.",
+        "Iman schneidet, Bo macht Ton.",
+        "Wir treffen uns im Café am Markt. Die Uhrzeit ist noch offen."
+      ]
+    ],
+    "Apple": [
+      [
+        "5",
+        "3",
+        "15:35",
+        "Mia",
+        "Unbekannt.",
+        "Yes.",
+        "unkannt",
+        "Blue holds up to 48 cm, which fits a 45 cm lens.  \n\nConclusion: Only Blue fits the 45 cm lens. No other options meet the requirement.",
+        "Köln.",
+        "16:30",
+        "leise",
+        "4, 9, 21"
+      ],
+      [
+        "3",
+        "120",
+        "Das Meeting beginnt um 10:20 und endet um 13:15.",
+        "Ana.  \n(Ana runs faster than Jon, and Jon runs faster than Tim. This makes Ana the fastest.)  \nNo external tools or accounts used. Response based on direct comparison in the text.",
+        "Pia",
+        "Yes",
+        "Der Name des Fahrers ist unbekannt.",
+        "A",
+        "Grün.",
+        "The location is not specified. The show is in a city, but which one is not clear.",
+        "Film",
+        "3, 10, 17"
+      ],
+      [
+        "Nora, die Fotos sind fertig, der Ton fehlt noch. Ich verspreche keinen Termin.",
+        "Der Film ist nicht freigegeben, da die Abnahme erst nach der Tonprüfung erfolgt ist.",
+        "Der ursprüngliche Clip dauert 2 Minuten und 15 Sekunden.  \nWir kürzen ihn um 30 Sekunden.  \n2 Minuten und 15 Sekunden minus 30 Sekunden ergibt 1 Minute und 45 Sekunden.  \n\nDer Clip ist jetzt 1 Minute und 45 Sekunden lang.  \nDiese Rechnung ist korrekt basierend auf der Zeitangabe.",
+        "Mia gives Ben the lens, but not the camera.",
+        "",
+        "Wir treffen uns im Café am Markt. Die Uhrzeit ist noch offen."
+      ]
+    ],
+    "ChiONNX": [
+      [
+        "Die Antwort lautet: **0**.",
+        "The number of free seats is **15**.",
+        "Endzeit: 18:05",
+        "Jules is older than Mia, and Ava is older than Jules. Therefore, the youngest is Mia.",
+        "Lea ist schneller als Tom.",
+        "Yes.",
+        "Die Farbe des Fahrrades ist **unbekannt**.",
+        "The case that fits a 45 cm lens is **Blue**.",
+        "Nenne nur den aktuellen Drehort.",
+        "16:30",
+        "leise",
+        "21, 4, 9, 21, 4, 9, 21."
+      ],
+      [
+        "Fehlen: 0",
+        "In 4 seconds, there are 30 frames per second multiplied by 4 seconds, resulting in 120 frames.",
+        "Das Meeting beginnt um 10:20 und endet 35 Minuten später. So endet das Meeting um 10:55.",
+        "**Ana** is the fastest.",
+        "Ida is older than Pia.",
+        "yes",
+        "Der Zug fährt nach Kiel. Der Fahrer heißt **Kiel**.",
+        "A.",
+        "Endgültige Farbe: Grün.",
+        "Where is the show? It's in London.",
+        "Film.",
+        "3, 10, 17"
+      ],
+      [
+        "Nora:\n\nDie Fotos sind fertig, der Ton fehlt noch. Versprich keinen Termin.",
+        "Ja, der Film ist freigegeben. Der Kunde betonte, dass der Film **nach der Tonprüfung** abgenommen und **hochgeladen** ist. Die Freigabe des Films ist also **nach der Tonprüfung**.",
+        "Der Clip ist jetzt **2 Minuten und 15 Sekunden** minus **30 Sekunden**. Also ist der Clip **1 Minute und 15 Sekunden**.",
+        "Mia has a lens, Ben has the camera, but Ben does not have the lens.",
+        "Die Aufgaben tauschen, so dass die Aufgaben zwischen den Personen tauschen.",
+        "Weitere Details: Der vereinbarte Ort ist noch offengehalten."
+      ]
+    ]
+  },
+  "review": {
+    "Chi": [
+      [
+        2,
+        4,
+        7,
+        8,
+        10
+      ],
+      [
+        2,
+        3,
+        7,
+        8,
+        9
+      ],
+      [
+        3
+      ]
+    ],
+    "Ka": [
+      [
+        1,
+        2,
+        3,
+        4,
+        7,
+        10
+      ],
+      [
+        1,
+        2,
+        4,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      [
+        3,
+        5,
+        6
+      ]
+    ],
+    "Kū": [
+      [
+        3,
+        4,
+        6,
+        7,
+        9,
+        10,
+        12
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        8,
+        9,
+        12
+      ],
+      [
+        1,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "Apple": [
+      [
+        1,
+        4,
+        5,
+        7,
+        8,
+        9,
+        10,
+        12
+      ],
+      [
+        2,
+        4,
+        7,
+        8,
+        9,
+        12
+      ],
+      [
+        1,
+        3,
+        6
+      ]
+    ],
+    "ChiONNX": [
+      [
+        4,
+        7,
+        8,
+        10
+      ],
+      [
+        2,
+        3,
+        4,
+        8,
+        9,
+        10,
+        12
+      ],
+      []
+    ]
+  }
+}

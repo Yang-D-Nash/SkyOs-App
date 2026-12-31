@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="godai_local_title">Godai</string>
+    <string name="godai_local_privacy">Alleen op dit apparaat · Geen geschiedenis in de cloud</string>
+    <string name="godai_local_info">Deze chat is tijdelijk. Geen cloudtools, beeldgeneratie of synchronisatie met de cloud.</string>
+    <string name="godai_local_ready">AI-model beschikbaar op dit apparaat</string>
+    <string name="godai_local_limited">Lokale SKYDOWN-gids, tekstteller en rekenmachine · Geen vrije AI-antwoorden</string>
+    <string name="godai_local_unavailable">De lokale gids heeft hier geen antwoord op. Kies een onderwerp.</string>
+    <string name="godai_local_placeholder">Typ een vraag…</string>
+    <string name="godai_local_clear">Wissen</string>
+    <string name="godai_local_send">Versturen</string>
+    <string name="godai_local_loading">Antwoord voorbereiden…</string>
+    <string name="godai_local_cancelled">Geannuleerd</string>
+    <string name="godai_local_stop">Antwoord stoppen</string>
+    <string name="godai_local_model_error">De lokale AI kon geen antwoord geven. Probeer een kortere vraag.</string>
+    <string name="godai_local_model_notice">Lokale AI · Antwoorden kunnen fouten bevatten.</string>
+    <string name="godai_local_model_start">Lokaal model laden…</string>
+    <string name="godai_local_space">Spatie</string>
+    <string name="godai_local_delete">Backspace</string>
+    <string name="godai_local_back">Terug</string>
+    <string name="godai_local_music_video">Muziekvideo</string>
+    <string name="godai_local_films">Films</string>
+    <string name="godai_local_keyboard">Toetsenbord</string>
+    <string name="godai_local_prices">Pakketten</string>
+    <string name="godai_local_services">Diensten</string>
+    <string name="godai_local_more">Meer letters</string>
+    <string name="godai_local_calculate">Berekenen</string>
+    <string name="godai_local_count">Tekst tellen</string>
+    <string name="godai_local_private_hint">Alleen op dit apparaat. Als je weggaat, wordt dit gesprek gewist. Probeer 18 × (42 + 8) of #count Hallo Godai</string>
+    <string name="godai_local_words">Woorden</string>
+    <string name="godai_local_characters">Tekens</string>
+    <string name="godai_local_lines">Regels</string>
+    <string name="godai_local_math_error">Controleer de berekening. Voorbeeld: 3 × (2 + 5)</string>
+    <string name="godai_local_count_hint">Voer tekst in na #count</string>
+</resources>

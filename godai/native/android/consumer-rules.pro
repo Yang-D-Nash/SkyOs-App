@@ -1,0 +1,1 @@
+-keep class godai.local.GodaiGGUF { *; }

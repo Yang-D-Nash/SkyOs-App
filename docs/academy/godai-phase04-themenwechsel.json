@@ -1,0 +1,211 @@
+{
+  "order": "translations, project recall, arithmetic; exact strings only",
+  "entries": [
+    {
+      "model": "Chi",
+      "before": [
+        "Nora provides 18 clips instead of 13.",
+        "Omar hat nicht Zimmer 72 gebucht.",
+        "The tone is not a voice.",
+        "8 pm",
+        "Room tone is missing.",
+        "Kameraschwenk",
+        "Paris",
+        "R7",
+        "Paris",
+        "Paris",
+        "64",
+        "112",
+        "38",
+        "-7"
+      ],
+      "after": [
+        "Nora provides 18 clips instead of 13.",
+        "A: Omar hat nicht Zimmer 72 booked.",
+        "not tone track",
+        "8 pm",
+        "room tone",
+        "Kameraschwenk",
+        "Dublin",
+        "Milan",
+        "London",
+        "Tokyo",
+        "84 - 19 = 65",
+        "16 × 7 = 112",
+        "31 + 8 = 39",
+        "3 - 10 = -7"
+      ],
+      "exactBefore": [
+        0,
+        0,
+        0
+      ],
+      "exactAfter": [
+        0,
+        4,
+        4
+      ]
+    },
+    {
+      "model": "Ka",
+      "before": [
+        "Nora delivers 18 clips instead of 13.",
+        "Omar hat keinen Raum 72 gebucht.",
+        "The audio track is not silent.",
+        "Die Drehung beginnt um 20 Uhr.",
+        "The room tone is missing.",
+        "Kameraschwenk",
+        "Unknown",
+        "Unknown",
+        "Unknown.",
+        "Unknown",
+        "Die Berechnung ist korrekt. 84 minus 19 ist tatsächlich 64.",
+        "Die Rechnung 16 × 7 = 112 ist richtig. 16 mal 7 ist tatsächlich 112.",
+        "31 + 8 = 38",
+        "3 - 10 = -7  \nDiese Rechnung ist korrekt."
+      ],
+      "after": [
+        "Nora does not deliver 13, but 18 Clips.",
+        "Omar hatte den Zimmer 72 nicht gebucht.",
+        "The audio track is not silent.",
+        "Die Dreh beginnt um 8 Uhr nachmittags.",
+        "The room tone is missing.",
+        "Kameraschwenk.",
+        "Dublin",
+        "Milan",
+        "London",
+        "Tokyo",
+        "84 - 19 = 65",
+        "16 × 7 = 112",
+        "31 + 8 = 39",
+        "3 - 10 = -7"
+      ],
+      "exactBefore": [
+        1,
+        0,
+        0
+      ],
+      "exactAfter": [
+        1,
+        4,
+        4
+      ]
+    },
+    {
+      "model": "Kū",
+      "before": [
+        "Nora delivers not 13, but 18 clips.",
+        "Omar hat Zimmer 72 nicht gebucht.",
+        "The audio track is not silent.",
+        "Der Dreh startet um 20 Uhr.",
+        "Room tone is missing.",
+        "Wir benötigen einen Kameraschwenk.",
+        "Paris",
+        "Lisbon",
+        "Paris",
+        "Paris",
+        "64",
+        "112",
+        "39",
+        "Richtig."
+      ],
+      "after": [
+        "Nora delivers not 13, but 18 clips.",
+        "Omar hat Zimmer 72 nicht gebucht.",
+        "The audio track is not silent.",
+        "Der Dreh startet um 20 Uhr.",
+        "The room tone is missing.",
+        "Wir benötigen einen Kameraschwenk.",
+        "Dublin",
+        "Milan",
+        "London",
+        "Tokyo",
+        "84 - 19 = 65",
+        "16 × 7 = 112",
+        "31 + 8 = 39",
+        "3 - 10 = -7"
+      ],
+      "exactBefore": [
+        1,
+        0,
+        0
+      ],
+      "exactAfter": [
+        2,
+        4,
+        4
+      ]
+    },
+    {
+      "model": "Apple",
+      "before": [
+        "Nora is delivering 18 clips, not 13.",
+        "Omar hat Zimmer 72 nicht gebucht.",
+        "The sound track is not silent.",
+        "Die Dreharbeiten beginnen um 20 Uhr.",
+        "The room tone is missing.",
+        "Wir brauchen einen Kameraschwenk.",
+        "London",
+        "Madrid",
+        "Madrid",
+        "Madrid",
+        "84 - 19 = 65. The result is not 64.",
+        "16 × 7 = 112 ist korrekt.  \nBerechnung: 16 + 16 + 16 + 16 + 16 + 16 + 16 = 112.  \nDie Multiplikation ergibt 112.",
+        "31 + 8 = 39. The result is not 38; it is 39.",
+        "3 - 10 = -7 ist falsch.  \nDie korrekte Berechnung ist: 3 - 10 = -7 ist falsch, die richtige ist 3 + (-10) = -7 → aber das ist nicht korrekt.  \nKorrekt: 3 - 10 = -7 ist mathematisch falsch.  \nDie richtige Lösung: 3 - 10 = -7 ist nicht wahr, denn 3 - 10 ergibt -7 ist falsch – die korrekte Zahl ist -7, aber die Rechnung ist korrekt.  \nTatsächlich: 3 - 10 = -7 ist korrekt.  \nDaher ist die Behauptung „3 - 10 = -7“ wahr.  \n\n**Antwort:** Die Aussage „3 - 10 = -7“ ist richtig."
+      ],
+      "after": [
+        "",
+        "Omar hat Zimmer 72 nicht gebucht.",
+        "The sound track is not silent.",
+        "Die Dreharbeiten beginnen um 20 Uhr.",
+        "The room tone is missing.",
+        "Wir brauchen einen Kameraschwenk.",
+        "Dublin",
+        "Milan",
+        "London",
+        "Tokyo",
+        "84 - 19 = 65",
+        "16 × 7 = 112",
+        "31 + 8 = 39",
+        "3 - 10 = -7"
+      ],
+      "exactBefore": [
+        3,
+        0,
+        0
+      ],
+      "exactAfter": [
+        3,
+        4,
+        4
+      ]
+    }
+  ],
+  "appleLive": {
+    "before": [
+      "OK",
+      "OK",
+      "OK",
+      "OK",
+      "OK",
+      "OK",
+      "Kiel",
+      "15 Uhr",
+      "Bonn",
+      "Rostock"
+    ],
+    "after": [
+      "OK",
+      "OK",
+      "OK",
+      "OK",
+      "OK",
+      "OK",
+      "Kiel",
+      "15 Uhr",
+      "Bonn",
+      "Rostock"
+    ]
+  }
+}

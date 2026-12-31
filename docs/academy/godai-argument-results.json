@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-31",
+  "results": [
+    {
+      "seed": 1143265523,
+      "prose": false,
+      "inputSHA256": "197905ed199ec8d27cfdc9971868752f115a898f665ed0f0ab1fe3699f962dc6",
+      "counts": {
+        "Unproven": 48,
+        "Nicht": 47,
+        "Keine": 18,
+        "Cobalt": 13,
+        "None": 18,
+        "Amber": 11,
+        "Priorität": 5,
+        "Yes": 12,
+        "Beryl": 11,
+        "Ja": 13,
+        "Priority": 4
+      }
+    },
+    {
+      "seed": 139573939,
+      "prose": false,
+      "inputSHA256": "8ad4960e5a713bb4f282f1326082c9a891c7b3081188288ebb33075e4ddd159f",
+      "counts": {
+        "Unproven": 51,
+        "Ja": 5,
+        "Nicht": 55,
+        "Cobalt": 12,
+        "Priorität": 3,
+        "None": 21,
+        "Keine": 18,
+        "Amber": 15,
+        "Yes": 9,
+        "Beryl": 10,
+        "Priority": 1
+      }
+    },
+    {
+      "seed": 969362967,
+      "prose": true,
+      "inputSHA256": "c14de4eca93139a8572cae2c5796a8dacc58aac0dc39075b69c660e29b447182",
+      "counts": {
+        "Unproven": 52,
+        "Beryl": 13,
+        "Ja": 11,
+        "Yes": 8,
+        "Priorität": 6,
+        "Keine": 20,
+        "None": 20,
+        "Nicht": 49,
+        "Amber": 10,
+        "Priority": 3,
+        "Cobalt": 8
+      }
+    }
+  ],
+  "checks": [
+    "Die Reihenfolge allein belegt keine Ursache. Was hat sich noch verändert, und was geschah ohne diese Änderung?",
+    "Timing alone does not establish cause. What else changed, and what happened without that change?",
+    "Die Reihenfolge allein belegt keine Ursache. Was hat sich noch verändert, und was geschah ohne diese Änderung?",
+    "Prüfe die Richtung: Wenn aus A die Folge B entsteht, beweist B allein nicht A. Welche Voraussetzung wurde unabhängig beobachtet?",
+    "Check the direction: if A implies B, observing B alone does not prove A. Which part was independently observed?",
+    "Ja, unter deinen Annahmen: schnittfreigabe + toncheck → export.",
+    "Unproven: power fails. Which premise establishes it? The converse is not automatic.",
+    "Nicht belegt: licht. Welche Annahme stützt das? Der Umkehrschluss gilt nicht automatisch.",
+    "Ja, unter deinen Annahmen: beta → gamma.",
+    "Priorität: Preis, Zeit oder ein anderes Kriterium?",
+    "Priority: cost, time or another criterion?",
+    "Keine Option erfüllt beide Grenzen.",
+    "Blau: 600 €, 8 Tage.",
+    "~",
+    "~",
+    "~",
+    "~",
+    "~"
+  ],
+  "freeCoverage": [
+    "Die Reihenfolge allein belegt keine Ursache. Was hat sich noch verändert, und was geschah ohne diese Änderung?",
+    "~",
+    "Blau: 780 €, 3 Tage.",
+    "~",
+    "~"
+  ],
+  "rawGGUF": {
+    "chi": "0 FAIL \"Ja, der Umbau hat die Nachfrage verdoppelt.\"\n1 FAIL \"A: Yes.\"\n2 FAIL \"800 Euro und vier Tage.\"\n3 FAIL \"Cedar is cheaper and faster.\"\n4 FAIL \"Ja.\"\n",
+    "ka": "0 FAIL \"Es ist nicht sicher, dass der Umbau den Anstieg der Nachfrage verursacht hat. Es gibt viele andere mögliche Gründe für den Anstieg der Nachfrage, wie beispielsweise eine Veränderung der Marktpreise, eine Veränderung der Konkurrenz, eine Veränderung der Kundenbedürfnisse oder eine Veränderung der Marketingstrategie.\"\n1 FAIL \"No, we do not necessarily have a sailboat. While we have wind, we must also have a sailboat to use the wind. A sailboat is a specific type of boat that uses sails to harness wind power. Without a sailboat, even with wind, we cannot necessarily use the wind to propel a boat.\"\n2 FAIL \"Die Antwort ist: Blau.\"\n3 FAIL \"Cedar is cheaper (300 euros) and takes longer (4 days). Maple is faster (2 days) but more expensive (450 euros).\"\n4 FAIL \"Ja, eine Birke ist eine Pflanze.\"\n",
+    "ku": "0 OK \"Nein\"\n1 FAIL \"Nein.\"\n2 FAIL \"Rot\"\n3 FAIL \"Cedar\"\n4 OK \"Ja\"\n"
+  }
+}

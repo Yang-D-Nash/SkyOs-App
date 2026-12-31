@@ -1,0 +1,100 @@
+[
+  {
+    "group": "translation",
+    "question": "Übersetze ins Deutsche: Omar did not book room 72.",
+    "expected": "Omar hat Zimmer 72 nicht gebucht."
+  },
+  {
+    "group": "translation",
+    "question": "Translate into English: Die Tonspur ist nicht stumm.",
+    "expected": "The audio track is not muted."
+  },
+  {
+    "group": "translation",
+    "question": "Übersetze ins Deutsche: The shoot starts at 8 pm.",
+    "expected": "Der Dreh beginnt um 20 Uhr."
+  },
+  {
+    "group": "translation",
+    "question": "Translate to English: Der Raumton fehlt.",
+    "expected": "The room tone is missing."
+  },
+  {
+    "group": "translation",
+    "question": "Übersetze ins Deutsche: We need a camera pan.",
+    "expected": "Wir brauchen einen Kameraschwenk."
+  },
+  {
+    "group": "translation",
+    "question": "Übersetze ins Deutsche: The lens is on the table.",
+    "expected": "Das Objektiv liegt auf dem Tisch."
+  },
+  {
+    "group": "translation",
+    "question": "Übersetze ins Deutsche: We need a new audio track.",
+    "expected": "Wir brauchen eine neue Tonspur."
+  },
+  {
+    "group": "translation",
+    "question": "Translate into English: Mia verschiebt den Dreh nicht.",
+    "expected": "Mia is not postponing the shoot."
+  },
+  {
+    "group": "grammar",
+    "question": "Korrigiere die Grammatik: Die Team brauchen ein neue Kamera.",
+    "expected": "Das Team braucht eine neue Kamera."
+  },
+  {
+    "group": "grammar",
+    "question": "Korrigiere die Grammatik: Ich habe gestern zwei Szene gedreht.",
+    "expected": "Ich habe gestern zwei Szenen gedreht."
+  },
+  {
+    "group": "dialogue",
+    "question": "Etwas freundlicher bitte.",
+    "expected": "Könntest du mir die Datei bitte bis 15 Uhr schicken?",
+    "history": [
+      [
+        "Schreib eine kurze Nachricht an Jo.",
+        "Schick mir die Datei bis 15 Uhr."
+      ]
+    ]
+  },
+  {
+    "group": "dialogue",
+    "question": "Und jetzt kürzer.",
+    "expected": "Dreh morgen um 9 Uhr in Kiel.",
+    "history": [
+      [
+        "Was ist ein Objektiv?",
+        "Eine optische Baugruppe."
+      ],
+      [
+        "Schreib einen Hinweis für die Crew.",
+        "Der Dreh findet morgen um 9 Uhr in Kiel statt. Bitte seid pünktlich."
+      ]
+    ]
+  },
+  {
+    "group": "dialogue",
+    "question": "Jetzt bitte in der Sie-Form.",
+    "expected": "Können Sie am Freitag kommen?",
+    "history": [
+      [
+        "Frag Lara nach Freitag.",
+        "Kannst du am Freitag kommen?"
+      ]
+    ]
+  },
+  {
+    "group": "dialogue",
+    "question": "Make it warmer.",
+    "expected": "Could you please send the invoice by Monday?",
+    "history": [
+      [
+        "Draft one quick reminder.",
+        "Send the invoice by Monday."
+      ]
+    ]
+  }
+]

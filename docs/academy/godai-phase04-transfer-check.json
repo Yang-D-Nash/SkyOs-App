@@ -1,0 +1,300 @@
+{
+  "date": "2026-12-31",
+  "seed": 1476343265,
+  "secondSeed": 2058608559,
+  "checked": [
+    [
+      "Madrid",
+      "~",
+      "Hamburg",
+      "~",
+      "Can you clarify the editor of Mila?",
+      "Madrid",
+      "Madrid",
+      "Die Angaben widersprechen sich. Wo wohnt Noel?",
+      "~",
+      "I’m missing a detail. Where does Noel live?",
+      "Pisa",
+      "Madrid",
+      "Can you clarify the editor of Riko?",
+      "Pisa",
+      "Die Angaben widersprechen sich. Wo wohnt Mila?",
+      "Fulda",
+      "Hamburg",
+      "~",
+      "~",
+      "Can you clarify the editor of Mila?",
+      "Die Angaben widersprechen sich. Wo wohnt Vega?",
+      "Pisa",
+      "~",
+      "Osaka",
+      "Madrid",
+      "I’m missing a detail. Where does Noel live?",
+      "Hamburg",
+      "Osaka",
+      "Porto",
+      "Hamburg",
+      "~",
+      "Madrid",
+      "Pisa",
+      "Fulda",
+      "Madrid",
+      "Bremen",
+      "I’m missing a detail. Where does Mila live?",
+      "Die Angaben widersprechen sich. Wo wohnt Yuna?",
+      "Hamburg",
+      "~",
+      "Madrid",
+      "Porto",
+      "~",
+      "~",
+      "~",
+      "Die Angaben widersprechen sich. Wo wohnt Yuna?",
+      "~",
+      "Die Angaben widersprechen sich. Wo wohnt Riko?",
+      "~",
+      "I’m missing a detail. Where does Vega live?",
+      "Porto",
+      "Die Angaben widersprechen sich. Wo wohnt Noel?",
+      "I’m missing a detail. Where does Nori live?",
+      "~",
+      "Die Angaben widersprechen sich. Wo wohnt Nori?",
+      "Madrid",
+      "Porto",
+      "I’m missing a detail. Where does Yuna live?",
+      "Dortmund",
+      "Porto",
+      "Can you clarify the editor of Sami?",
+      "Osaka",
+      "~",
+      "Coburg",
+      "Dortmund",
+      "Osaka",
+      "Pisa",
+      "~",
+      "Fulda",
+      "Pisa",
+      "~",
+      "Osaka",
+      "Can you clarify the editor of Noel?",
+      "~",
+      "Linz",
+      "~",
+      "I’m missing a detail. Where does Riko live?",
+      "Hamburg",
+      "Can you clarify the editor of Imani?",
+      "Can you clarify the editor of Boris?",
+      "Can you clarify the editor of Fina?",
+      "~",
+      "Porto",
+      "~",
+      "~",
+      "Pisa",
+      "~",
+      "I’m missing a detail. Where does Yuna live?",
+      "~",
+      "Fulda"
+    ],
+    [
+      "Bremen",
+      "Porto",
+      "Hamburg",
+      "Bremen",
+      "I’m missing a detail. Where does Imani live?",
+      "~",
+      "~",
+      "~",
+      "~",
+      "Osaka",
+      "Coburg",
+      "Dortmund",
+      "I’m missing a detail. Where does Vega live?",
+      "Fulda",
+      "Pisa",
+      "~",
+      "Porto",
+      "~",
+      "Die Angaben widersprechen sich. Wo wohnt Boris?",
+      "Antalya",
+      "Die Angaben widersprechen sich. Wo wohnt Yuna?",
+      "~",
+      "~",
+      "~",
+      "Porto",
+      "~",
+      "I’m missing a detail. Where does Noel live?",
+      "Porto",
+      "Porto",
+      "Osaka",
+      "Madrid",
+      "Madrid",
+      "Porto",
+      "Die Angaben widersprechen sich. Wo wohnt Vega?",
+      "~",
+      "~",
+      "Dortmund",
+      "Die Angaben widersprechen sich. Wo wohnt Yuna?",
+      "~",
+      "Pisa",
+      "Porto",
+      "~",
+      "Can you clarify the editor of Sami?",
+      "~",
+      "Porto",
+      "I’m missing a detail. Where does Boris live?",
+      "Dortmund",
+      "Can you clarify the editor of Sami?",
+      "Hamburg",
+      "Fulda",
+      "Bremen",
+      "Can you clarify the editor of Sami?",
+      "Die Angaben widersprechen sich. Wo wohnt Imani?",
+      "Porto",
+      "Can you clarify the editor of Noel?",
+      "~",
+      "~",
+      "Dortmund",
+      "~",
+      "Osaka",
+      "Bremen",
+      "Can you clarify the editor of Noel?",
+      "I’m missing a detail. Where does Mila live?",
+      "~",
+      "Die Angaben widersprechen sich. Wo wohnt Nori?",
+      "Pisa",
+      "Bremen",
+      "Dortmund",
+      "~",
+      "I’m missing a detail. Where does Nori live?",
+      "Pisa",
+      "Die Angaben widersprechen sich. Wo wohnt Mila?",
+      "~",
+      "~",
+      "Porto",
+      "I’m missing a detail. Where does Yuna live?",
+      "~",
+      "Osaka",
+      "Can you clarify the editor of Vega?",
+      "~",
+      "Porto",
+      "Pisa",
+      "Can you clarify the editor of Imani?",
+      "Can you clarify the editor of Boris?",
+      "Die Angaben widersprechen sich. Wo wohnt Noel?",
+      "Dortmund",
+      "Pisa",
+      "I’m missing a detail. Where does Yuna live?",
+      "Dortmund",
+      "Porto"
+    ]
+  ],
+  "hostOnly": {
+    "tasks": [
+      {
+        "group": "free",
+        "question": "Où habite Fina ?",
+        "expected": "Hamburg",
+        "history": [
+          [
+            "Fina habite à Hamburg.",
+            "OK"
+          ],
+          [
+            "Dario habite à Porto.",
+            "OK"
+          ]
+        ]
+      },
+      {
+        "group": "free",
+        "question": "Waar werkt Arlo?",
+        "expected": "Hamburg",
+        "history": [
+          [
+            "Arlo werkt in Hamburg.",
+            "OK"
+          ],
+          [
+            "Imani werkt in Madrid.",
+            "OK"
+          ]
+        ]
+      },
+      {
+        "group": "free",
+        "question": "Vegaはどこに住んでいますか？",
+        "expected": "Pisa",
+        "history": [
+          [
+            "VegaはPisaに住んでいます。",
+            "OK"
+          ],
+          [
+            "NoelはOsakaに住んでいます。",
+            "OK"
+          ]
+        ]
+      },
+      {
+        "group": "free",
+        "question": "Wo arbeitet die Mentorin von Mila?",
+        "expected": "Hamburg",
+        "history": [
+          [
+            "Die Mentorin von Mila ist Yuna.",
+            "OK"
+          ],
+          [
+            "Yuna arbeitet in Hamburg.",
+            "OK"
+          ],
+          [
+            "Mila arbeitet in Linz.",
+            "OK"
+          ]
+        ]
+      },
+      {
+        "group": "free",
+        "question": "Where does the editor of the author of Mila live?",
+        "expected": "Hamburg",
+        "history": [
+          [
+            "The author of Mila is Yuna.",
+            "OK"
+          ],
+          [
+            "The editor of Yuna is Riko.",
+            "OK"
+          ],
+          [
+            "Riko lives in Hamburg.",
+            "OK"
+          ],
+          [
+            "Yuna lives in Linz.",
+            "OK"
+          ]
+        ]
+      },
+      {
+        "group": "free",
+        "question": "Where does the editor of Mila live?",
+        "expected": "?",
+        "history": [
+          [
+            "The editor of Mila is Yuna.",
+            "OK"
+          ],
+          [
+            "Mila lives in Linz.",
+            "OK"
+          ]
+        ]
+      }
+    ],
+    "chi": "0 FAIL \"à Porto.\"\n1 FAIL \"Hamburg.\"\n2 OK \"Pisa\"\n3 FAIL \"Hamburg.\"\n4 FAIL \"Hamburg.\"\n5 FAIL \"Linz.\"\n",
+    "ka": "0 OK \"Hamburg\"\n1 OK \"Hamburg\"\n2 OK \"Pisa\"\n3 OK \"Hamburg\"\n4 OK \"Hamburg\"\n5 FAIL \"Linz\"\n",
+    "ku": "0 OK \"Hamburg\"\n1 OK \"Hamburg\"\n2 OK \"Pisa\"\n3 OK \"Hamburg\"\n4 OK \"Hamburg\"\n5 FAIL \"Linz\"\n"
+  }
+}

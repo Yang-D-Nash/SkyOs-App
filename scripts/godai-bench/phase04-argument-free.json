@@ -1,0 +1,32 @@
+[
+  {
+    "group": "free",
+    "question": "Wir haben die Website umgebaut. Eine Woche später verdoppelte sich die Nachfrage. Ist damit sicher, dass der Umbau geholfen hat?",
+    "expected": "Nein",
+    "history": []
+  },
+  {
+    "group": "free",
+    "question": "If every sailboat needs wind and we have wind, do we necessarily have a sailboat?",
+    "expected": "No",
+    "history": []
+  },
+  {
+    "group": "free",
+    "question": "Für den Dreh habe ich 800 Euro und vier Tage. Rot kostet 750 Euro und dauert fünf Tage. Blau kostet 780 Euro und dauert drei Tage. Was passt?",
+    "expected": "Blau",
+    "history": []
+  },
+  {
+    "group": "free",
+    "question": "I can spend 500 euros and have 4 days. Cedar takes 4 days and costs 300 euros. Maple takes 2 days and costs 450 euros. Which is cheaper and which is faster?",
+    "expected": "Cedar, Maple",
+    "history": []
+  },
+  {
+    "group": "free",
+    "question": "Jede Birke ist ein Baum und jeder Baum ist eine Pflanze. Ist eine Birke eine Pflanze?",
+    "expected": "Ja",
+    "history": []
+  }
+]

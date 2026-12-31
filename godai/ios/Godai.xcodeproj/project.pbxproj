@@ -1,0 +1,378 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B50000000000000000000001 = {isa = PBXBuildFile; fileRef = E50000000000000000000001; };
+		B50000000000000000000002 = {isa = PBXBuildFile; fileRef = E50000000000000000000002; };
+		B50000000000000000000003 = {isa = PBXBuildFile; fileRef = E50000000000000000000003; };
+		B50000000000000000000004 = {isa = PBXBuildFile; fileRef = E50000000000000000000004; };
+		BFA000000000000000000001 = {isa = PBXBuildFile; fileRef = AFA000000000000000000001; };
+		BFA000000000000000000002 = {isa = PBXBuildFile; fileRef = AFA000000000000000000002; };
+		D00000000000000000000001 /* GodaiApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000001 /* GodaiApp.swift */; };
+		D00000000000000000000002 /* GodaiSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000002 /* GodaiSession.swift */; };
+		D00000000000000000000003 /* GodaiScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000003 /* GodaiScreen.swift */; };
+		D00000000000000000000004 /* GodaiComposer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000004 /* GodaiComposer.swift */; };
+		D00000000000000000000005 /* GodaiDesign.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000005 /* GodaiDesign.swift */; };
+		D00000000000000000000006 /* GodaiTopics.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000006 /* GodaiTopics.swift */; };
+		D00000000000000000000007 /* GodaiGuideIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000007 /* GodaiGuideIndex.swift */; };
+		D00000000000000000000008 /* GodaiLocalEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000008 /* GodaiLocalEngine.swift */; };
+		D0000000000000000000001A /* GodaiConversationMemory.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000001A /* GodaiConversationMemory.swift */; };
+		D0000000000000000000001B /* GodaiRelationEmbedding.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000001B /* GodaiRelationEmbedding.swift */; };
+		D0000000000000000000001C /* GodaiProof.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000001C /* GodaiProof.swift */; };
+		D0000000000000000000001D /* GodaiReflectionRun.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000001D /* GodaiReflectionRun.swift */; };
+		D00000000000000000000009 /* GodaiPublicGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000009 /* GodaiPublicGuide.swift */; };
+		D0000000000000000000000A /* GodaiDeviceModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000000A /* GodaiDeviceModel.swift */; };
+		D0000000000000000000000B /* GodaiKeypad.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000000B /* GodaiKeypad.swift */; };
+		D0000000000000000000000C /* ProductionPackageCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000000C /* ProductionPackageCatalog.swift */; };
+		D0000000000000000000000D /* ProductionPackageCopy.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000000D /* ProductionPackageCopy.swift */; };
+		D0000000000000000000000E /* godai-public-works.json in Resources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000000E /* godai-public-works.json */; };
+		D0000000000000000000000F /* production-package-copy.json in Resources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000000F /* production-package-copy.json */; };
+		D00000000000000000000010 /* production-packages.json in Resources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000010 /* production-packages.json */; };
+		D00000000000000000000011 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000011 /* Assets.xcassets */; };
+		D00000000000000000000012 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000012 /* Localizable.strings */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		E50000000000000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "../native/e5/GodaiE5.swift"; sourceTree = SOURCE_ROOT; };
+		E50000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = "../native/e5/godai_e5.cpp"; sourceTree = SOURCE_ROOT; };
+		E50000000000000000000003 = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = "../native/e5/tokens.cpp"; sourceTree = SOURCE_ROOT; };
+		E50000000000000000000004 = {isa = PBXFileReference; lastKnownFileType = folder; path = GodaiE5; sourceTree = GODAI_E5_ASSETS; };
+		AFA000000000000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "../native/apple/GodaiGGUF.swift"; sourceTree = SOURCE_ROOT; };
+		AFA000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = folder; path = GodaiModels; sourceTree = GODAI_PAYLOAD; };
+		F00000000000000000000064 /* Godai.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Godai.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F00000000000000000000001 /* GodaiApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GodaiApp.swift"; sourceTree = "<group>"; };
+		F00000000000000000000002 /* GodaiSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GodaiSession.swift"; sourceTree = "<group>"; };
+		F00000000000000000000003 /* GodaiScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GodaiScreen.swift"; sourceTree = "<group>"; };
+		F00000000000000000000004 /* GodaiComposer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GodaiComposer.swift"; sourceTree = "<group>"; };
+		F00000000000000000000005 /* GodaiDesign.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GodaiDesign.swift"; sourceTree = "<group>"; };
+		F00000000000000000000006 /* GodaiTopics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GodaiTopics.swift"; sourceTree = "<group>"; };
+		F00000000000000000000007 /* GodaiGuideIndex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "GodaiGuideIndex.swift"; path = "GodaiCore/GodaiGuideIndex.swift"; sourceTree = "<group>"; };
+		F00000000000000000000008 /* GodaiLocalEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "GodaiLocalEngine.swift"; path = "GodaiCore/GodaiLocalEngine.swift"; sourceTree = "<group>"; };
+		F0000000000000000000001A /* GodaiConversationMemory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "GodaiConversationMemory.swift"; path = "GodaiCore/GodaiConversationMemory.swift"; sourceTree = "<group>"; };
+		F0000000000000000000001B /* GodaiRelationEmbedding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "GodaiRelationEmbedding.swift"; path = "GodaiCore/GodaiRelationEmbedding.swift"; sourceTree = "<group>"; };
+		F0000000000000000000001C /* GodaiProof.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "GodaiProof.swift"; path = "GodaiCore/GodaiProof.swift"; sourceTree = "<group>"; };
+		F0000000000000000000001D /* GodaiReflectionRun.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "GodaiReflectionRun.swift"; path = "GodaiCore/GodaiReflectionRun.swift"; sourceTree = "<group>"; };
+		F00000000000000000000009 /* GodaiPublicGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "GodaiPublicGuide.swift"; path = "Services/AI/GodaiPublicGuide.swift"; sourceTree = "<group>"; };
+		F0000000000000000000000A /* GodaiDeviceModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "GodaiDeviceModel.swift"; path = "Services/AI/GodaiDeviceModel.swift"; sourceTree = "<group>"; };
+		F0000000000000000000000B /* GodaiKeypad.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "GodaiKeypad.swift"; path = "Views/AI/GodaiKeypad.swift"; sourceTree = "<group>"; };
+		F0000000000000000000000C /* ProductionPackageCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ProductionPackageCatalog.swift"; path = "Models/ProductionCalculator/ProductionPackageCatalog.swift"; sourceTree = "<group>"; };
+		F0000000000000000000000D /* ProductionPackageCopy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ProductionPackageCopy.swift"; path = "Models/ProductionCalculator/ProductionPackageCopy.swift"; sourceTree = "<group>"; };
+		F0000000000000000000000E /* godai-public-works.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = "godai-public-works.json"; path = "Resources/godai-public-works.json"; sourceTree = "<group>"; };
+		F0000000000000000000000F /* production-package-copy.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = "production-package-copy.json"; path = "Models/ProductionCalculator/production-package-copy.json"; sourceTree = "<group>"; };
+		F00000000000000000000010 /* production-packages.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = "production-packages.json"; path = "Models/ProductionCalculator/production-packages.json"; sourceTree = "<group>"; };
+		F00000000000000000000011 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets.xcassets"; sourceTree = "<group>"; };
+		FE0000000000000000000001 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "de"; path = "de.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		FE0000000000000000000002 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "en"; path = "en.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		FE0000000000000000000003 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "es"; path = "es.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		FE0000000000000000000004 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "fr"; path = "fr.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		FE0000000000000000000005 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "it"; path = "it.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		FE0000000000000000000006 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ja"; path = "ja.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		FE0000000000000000000007 /* nl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "nl"; path = "nl.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		FE0000000000000000000008 /* pl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pl"; path = "pl.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		FE0000000000000000000009 /* pt */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt"; path = "pt.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		FE000000000000000000000A /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "tr"; path = "tr.lproj/Localizable.strings"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		A00000000000000000000000 = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000001 /* Godai */,
+				A00000000000000000000002 /* Local engine and public data */,
+				A00000000000000000000003 /* Localization */,
+				F00000000000000000000011 /* Assets.xcassets */,
+				A00000000000000000000004 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A00000000000000000000001 /* Godai */ = {
+			isa = PBXGroup;
+			children = (
+				F00000000000000000000001 /* GodaiApp.swift */,
+				F00000000000000000000002 /* GodaiSession.swift */,
+				F00000000000000000000003 /* GodaiScreen.swift */,
+				F00000000000000000000004 /* GodaiComposer.swift */,
+				F00000000000000000000005 /* GodaiDesign.swift */,
+				F00000000000000000000006 /* GodaiTopics.swift */,
+			);
+			name = "Godai";
+			path = "Sources";
+			sourceTree = "<group>";
+		};
+		A00000000000000000000002 /* Local engine and public data */ = {
+			isa = PBXGroup;
+			children = (
+				F00000000000000000000007 /* GodaiGuideIndex.swift */,
+				F00000000000000000000008 /* GodaiLocalEngine.swift */,
+				F0000000000000000000001A /* GodaiConversationMemory.swift */,
+				F0000000000000000000001B /* GodaiRelationEmbedding.swift */,
+				F0000000000000000000001C /* GodaiProof.swift */,
+				F0000000000000000000001D /* GodaiReflectionRun.swift */,
+				F00000000000000000000009 /* GodaiPublicGuide.swift */,
+				F0000000000000000000000A /* GodaiDeviceModel.swift */,
+				F0000000000000000000000B /* GodaiKeypad.swift */,
+				F0000000000000000000000C /* ProductionPackageCatalog.swift */,
+				F0000000000000000000000D /* ProductionPackageCopy.swift */,
+				F0000000000000000000000E /* godai-public-works.json */,
+				F0000000000000000000000F /* production-package-copy.json */,
+				F00000000000000000000010 /* production-packages.json */,
+			);
+			name = "Local engine and public data";
+			path = "../../Skydown App";
+			sourceTree = "<group>";
+		};
+		A00000000000000000000003 /* Localization */ = {
+			isa = PBXGroup;
+			children = (
+				F00000000000000000000012 /* Localizable.strings */,
+			);
+			name = "Localization";
+			path = "../strings/ios";
+			sourceTree = "<group>";
+		};
+		A00000000000000000000004 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F00000000000000000000064 /* Godai.app */,
+			);
+			name = "Products";
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXVariantGroup section */
+		F00000000000000000000012 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				FE0000000000000000000001 /* de */,
+				FE0000000000000000000002 /* en */,
+				FE0000000000000000000003 /* es */,
+				FE0000000000000000000004 /* fr */,
+				FE0000000000000000000005 /* it */,
+				FE0000000000000000000006 /* ja */,
+				FE0000000000000000000007 /* nl */,
+				FE0000000000000000000008 /* pl */,
+				FE0000000000000000000009 /* pt */,
+				FE000000000000000000000A /* tr */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C00000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BFA000000000000000000001,
+				B50000000000000000000001,
+				B50000000000000000000002,
+				B50000000000000000000003,
+				D00000000000000000000001 /* GodaiApp.swift in Sources */,
+				D00000000000000000000002 /* GodaiSession.swift in Sources */,
+				D00000000000000000000003 /* GodaiScreen.swift in Sources */,
+				D00000000000000000000004 /* GodaiComposer.swift in Sources */,
+				D00000000000000000000005 /* GodaiDesign.swift in Sources */,
+				D00000000000000000000006 /* GodaiTopics.swift in Sources */,
+				D00000000000000000000007 /* GodaiGuideIndex.swift in Sources */,
+				D00000000000000000000008 /* GodaiLocalEngine.swift in Sources */,
+				D0000000000000000000001A /* GodaiConversationMemory.swift in Sources */,
+				D0000000000000000000001B /* GodaiRelationEmbedding.swift in Sources */,
+				D0000000000000000000001C /* GodaiProof.swift in Sources */,
+				D0000000000000000000001D /* GodaiReflectionRun.swift in Sources */,
+				D00000000000000000000009 /* GodaiPublicGuide.swift in Sources */,
+				D0000000000000000000000A /* GodaiDeviceModel.swift in Sources */,
+				D0000000000000000000000B /* GodaiKeypad.swift in Sources */,
+				D0000000000000000000000C /* ProductionPackageCatalog.swift in Sources */,
+				D0000000000000000000000D /* ProductionPackageCopy.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C00000000000000000000002 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BFA000000000000000000002,
+				B50000000000000000000004,
+				D0000000000000000000000E /* godai-public-works.json in Resources */,
+				D0000000000000000000000F /* production-package-copy.json in Resources */,
+				D00000000000000000000010 /* production-packages.json in Resources */,
+				D00000000000000000000011 /* Assets.xcassets in Resources */,
+				D00000000000000000000012 /* Localizable.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		C00000000000000000000003 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXNativeTarget section */
+		B00000000000000000000001 /* Godai */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E00000000000000000000001 /* Godai target configurations */;
+			buildPhases = (
+				C00000000000000000000001 /* Sources */,
+				C00000000000000000000002 /* Resources */,
+				C00000000000000000000003 /* Frameworks */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = Godai;
+			productName = Godai;
+			productReference = F00000000000000000000064 /* Godai.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B00000000000000000000000 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastSwiftUpdateCheck = 2600;
+				LastUpgradeCheck = 2600;
+			};
+			buildConfigurationList = E00000000000000000000000 /* Godai project configurations */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (de, en, es, fr, it, ja, nl, pl, pt, tr, Base);
+			mainGroup = A00000000000000000000000;
+			productRefGroup = A00000000000000000000004 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B00000000000000000000001 /* Godai */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin XCBuildConfiguration section */
+		E00000000000000000000002 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		E00000000000000000000003 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		E00000000000000000000004 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Godai;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				MARKETING_VERSION = 1.0;
+				GODAI_PAYLOAD = "$(SRCROOT)/../native/apple";
+				PRODUCT_BUNDLE_IDENTIFIER = de.skydown.godai;
+				SWIFT_INCLUDE_PATHS = "$(inherited) $(SRCROOT)/../native/e5";
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				GODAI_E5_ASSETS = "$(SRCROOT)/../native/e5/empty";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		E00000000000000000000005 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Godai;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				MARKETING_VERSION = 1.0;
+				GODAI_PAYLOAD = "$(SRCROOT)/../native/apple";
+				PRODUCT_BUNDLE_IDENTIFIER = de.skydown.godai;
+				SWIFT_INCLUDE_PATHS = "$(inherited) $(SRCROOT)/../native/e5";
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				GODAI_E5_ASSETS = "$(SRCROOT)/../native/e5/empty";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		E00000000000000000000000 /* Godai project configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E00000000000000000000002 /* Debug */,
+				E00000000000000000000003 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E00000000000000000000001 /* Godai target configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E00000000000000000000004 /* Debug */,
+				E00000000000000000000005 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = B00000000000000000000000 /* Project object */;
+}

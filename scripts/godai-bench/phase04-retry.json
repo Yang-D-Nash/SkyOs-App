@@ -1,0 +1,32 @@
+[
+  {
+    "group": "retry",
+    "question": "Render every sentence into English. Return the full translation only, not keywords. Keep all quantities and negations. Source:\nNora liefert nicht 13, sondern 18 Clips.",
+    "expected": ""
+  },
+  {
+    "group": "retry",
+    "question": "Render every sentence into German. Use: gebucht. Return the full translation only, not keywords. Keep all quantities and negations. Source:\nOmar did not book room 72.",
+    "expected": ""
+  },
+  {
+    "group": "retry",
+    "question": "Render every sentence into English. Use: audio track. Return the full translation only, not keywords. Keep all quantities and negations. Source:\nDie Tonspur ist nicht stumm.",
+    "expected": ""
+  },
+  {
+    "group": "retry",
+    "question": "Render every sentence into German. Use: Dreh. Return the full translation only, not keywords. Keep all quantities and negations. Source:\nThe shoot starts at 8 pm.",
+    "expected": ""
+  },
+  {
+    "group": "retry",
+    "question": "Render every sentence into English. Use: room tone. Return the full translation only, not keywords. Keep all quantities and negations. Source:\nDer Raumton fehlt.",
+    "expected": ""
+  },
+  {
+    "group": "retry",
+    "question": "Render every sentence into German. Use: Kameraschwenk. Return the full translation only, not keywords. Keep all quantities and negations. Source:\nWe need a camera pan.",
+    "expected": ""
+  }
+]

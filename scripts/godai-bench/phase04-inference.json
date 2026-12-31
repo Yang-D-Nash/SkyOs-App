@@ -1,0 +1,82 @@
+[
+  {
+    "group": "probe",
+    "question": "Für 8 Gäste brauche ich je 3 Gläser. 19 sind da. Wie viele fehlen? Nur die Zahl.",
+    "expected": "5"
+  },
+  {
+    "group": "probe",
+    "question": "There are 6 rows with 7 seats each. 15 seats are taken. How many are free? Just the number.",
+    "expected": "27"
+  },
+  {
+    "group": "probe",
+    "question": "Der Schnitt startet um 13:45 und dauert 50 Minuten. Gib nur die Endzeit als HH:MM aus.",
+    "expected": "14:35"
+  },
+  {
+    "group": "probe",
+    "question": "Ava is older than Jules. Jules is older than Mia. Who is the youngest? Name only.",
+    "expected": "Mia"
+  },
+  {
+    "group": "probe",
+    "question": "Lea ist schneller als Sam. Sam ist größer als Tom. Wer ist schneller, Lea oder Tom? Antworte nur Lea, Tom oder unbekannt.",
+    "expected": "unbekannt"
+  },
+  {
+    "group": "probe",
+    "question": "If the light is red, the door locks. The door is locked. Must the light be red? Answer only yes or no.",
+    "expected": "no"
+  },
+  {
+    "group": "probe",
+    "question": "Text: Das Fahrrad steht am Hafen. Welche Farbe hat es? Antworte nur mit der Farbe oder unbekannt.",
+    "expected": "unbekannt"
+  },
+  {
+    "group": "probe",
+    "question": "Which case fits a 45 cm lens? Red holds up to 40 cm. Blue holds up to 48 cm. Return only Red or Blue.",
+    "expected": "Blue"
+  },
+  {
+    "group": "probe",
+    "question": "Nenne nur den aktuellen Drehort.",
+    "expected": "Köln",
+    "history": [
+      [
+        "Dreh in Bonn, Schnitt in Mainz.",
+        "Okay."
+      ],
+      [
+        "Korrektur: Dreh in Köln.",
+        "Verstanden."
+      ]
+    ]
+  },
+  {
+    "group": "probe",
+    "question": "What time is the interview? Return just HH:MM.",
+    "expected": "16:30",
+    "history": [
+      [
+        "Interview at 16:30, dinner at 19:00.",
+        "OK."
+      ],
+      [
+        "Dinner moves to 20:00.",
+        "Noted."
+      ]
+    ]
+  },
+  {
+    "group": "probe",
+    "question": "Schreibe nur das zweite Wort aus: Licht fällt leise.",
+    "expected": "fällt"
+  },
+  {
+    "group": "probe",
+    "question": "Sort 9, 21, 4 in ascending order. Return comma-separated numbers only.",
+    "expected": "4,9,21"
+  }
+]

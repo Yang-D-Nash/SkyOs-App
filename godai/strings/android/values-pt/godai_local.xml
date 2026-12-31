@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="godai_local_title">Godai</string>
+    <string name="godai_local_privacy">Só neste dispositivo · Sem histórico na nuvem</string>
+    <string name="godai_local_info">Esta conversa é temporária. Sem ferramentas na nuvem, geração de imagens ou sincronização com a nuvem.</string>
+    <string name="godai_local_ready">Modelo de IA disponível neste dispositivo</string>
+    <string name="godai_local_limited">Guia local da SKYDOWN, contador de texto e calculadora · Sem respostas livres de IA</string>
+    <string name="godai_local_unavailable">O guia local não tem resposta para essa pergunta. Tente escolher um tema.</string>
+    <string name="godai_local_placeholder">Escreva uma pergunta…</string>
+    <string name="godai_local_clear">Limpar</string>
+    <string name="godai_local_send">Enviar</string>
+    <string name="godai_local_loading">Preparando a resposta…</string>
+    <string name="godai_local_cancelled">Cancelado</string>
+    <string name="godai_local_stop">Interromper resposta</string>
+    <string name="godai_local_model_error">A IA local não conseguiu responder. Tente uma pergunta mais curta.</string>
+    <string name="godai_local_model_notice">IA local · As respostas podem conter erros.</string>
+    <string name="godai_local_model_start">Carregando o modelo local…</string>
+    <string name="godai_local_space">Espaço</string>
+    <string name="godai_local_delete">Retrocesso</string>
+    <string name="godai_local_back">Voltar</string>
+    <string name="godai_local_music_video">Videoclipe</string>
+    <string name="godai_local_films">Filmes</string>
+    <string name="godai_local_keyboard">Teclado</string>
+    <string name="godai_local_prices">Pacotes</string>
+    <string name="godai_local_services">Serviços</string>
+    <string name="godai_local_more">Mais letras</string>
+    <string name="godai_local_calculate">Calcular</string>
+    <string name="godai_local_count">Contar texto</string>
+    <string name="godai_local_private_hint">Só neste dispositivo. Ao sair, a conversa é apagada. Exemplo: 18 × (42 + 8) ou #count Olá Godai</string>
+    <string name="godai_local_words">Palavras</string>
+    <string name="godai_local_characters">Caracteres</string>
+    <string name="godai_local_lines">Linhas</string>
+    <string name="godai_local_math_error">Verifique a expressão. Exemplo: 3 × (2 + 5)</string>
+    <string name="godai_local_count_hint">Digite o texto após #count</string>
+</resources>

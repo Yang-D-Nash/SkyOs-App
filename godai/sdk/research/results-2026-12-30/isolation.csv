@@ -1,0 +1,8 @@
+concurrent_busy,1
+cancel_during_verify,1
+closed_not_reused,1
+verification_denied,1
+catalog_isolated,1
+catalog_revoked,1
+malformed_utf8,1
+grant_consumed,1

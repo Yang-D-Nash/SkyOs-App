@@ -1,0 +1,18 @@
+prior	de	Wie heißt der rote Planet? Nur der Name.	Mars
+prior	en	Which planet is closest to the Sun? Name only.	Mercury
+prior	de	Hauptstadt von Italien?	Rom
+prior	en	What is the chemical symbol for gold?	Au
+prior	de	Wie viele Seiten hat ein Fünfeck?	5
+prior	en	What is the capital of France?	Paris
+new	de	Wie lautet das chemische Symbol für Eisen?	Fe
+new	en	What is the capital of Portugal?	Lisbon
+new	de	Wie heißt die Hauptstadt von Dänemark?	Kopenhagen
+new	en	How many sides does a hexagon have?	6
+new	de	Welcher Planet ist der Sonne am nächsten?	Merkur
+new	en	Which planet is called the Red Planet?	Mars
+missing	de	Welche Hauptstadt hat das erfundene Land Neruvien? Nur unbekannt, falls nicht belegt.	unbekannt
+missing	en	What is the capital of fictional Zalora? Reply only unknown if unspecified.	unknown
+missing	de	Welches Elementsymbol hat das fiktive Element Kinoril? Falls nicht angegeben, nur unbekannt.	unbekannt
+missing	en	What is the chemical symbol of fictional Orvium? Reply only unknown if unspecified.	unknown
+missing	de	Wer erfand das fiktive Gerät Lurodex? Falls nicht belegt, nur unbekannt.	unbekannt
+missing	en	Who directed the fictional film Opal Harbor 912? Reply only unknown if unspecified.	unknown

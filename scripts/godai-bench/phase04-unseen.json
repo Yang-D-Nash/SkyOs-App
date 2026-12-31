@@ -1,0 +1,142 @@
+[
+  {
+    "group": "term",
+    "question": "Übersetze ins Englische: Brennweite",
+    "expected": "focal length"
+  },
+  {
+    "group": "term",
+    "question": "Translate to German: boom pole",
+    "expected": "Tonangel"
+  },
+  {
+    "group": "term",
+    "question": "Translate to German: rough cut",
+    "expected": "Rohschnitt"
+  },
+  {
+    "group": "term",
+    "question": "Übersetze ins Englische: Farbtemperatur",
+    "expected": "color temperature"
+  },
+  {
+    "group": "term",
+    "question": "Übersetze ins Englische: Verschlusszeit",
+    "expected": "shutter speed"
+  },
+  {
+    "group": "term",
+    "question": "Übersetze ins Englische: Gegenlicht",
+    "expected": "backlight"
+  },
+  {
+    "group": "chain",
+    "question": "Übersetze ins Englische und sortiere alphabetisch: Zeitlupe, Objektiv, Abspann",
+    "expected": "end credits, lens, slow motion"
+  },
+  {
+    "group": "chain",
+    "question": "Entferne Duplikate, übersetze ins Deutsche und sortiere alphabetisch: raw footage, lens, raw footage, screenplay",
+    "expected": "Drehbuch, Objektiv, Rohmaterial"
+  },
+  {
+    "group": "chain",
+    "question": "Translate into English and then remove duplicates: Drehplan, Drehplan, Zeitraffer",
+    "expected": "shooting schedule, time-lapse"
+  },
+  {
+    "group": "chain",
+    "question": "Sort alphabetically and then translate into German: white balance, sound mixing, frame rate",
+    "expected": "Bildrate, Tonmischung, Weißabgleich"
+  },
+  {
+    "group": "chain",
+    "question": "Entferne Duplikate und zähle die Einträge: Grau, GRau, Gold, Gold, Glas, Blau",
+    "expected": "4"
+  },
+  {
+    "group": "chain",
+    "question": "Translate to German; remove duplicates; sort alphabetically; count the items: shot, shot, location",
+    "expected": "2"
+  },
+  {
+    "group": "meaning",
+    "question": "Welche Stadt ist jetzt der Drehort? Antworte nur mit der Stadt.",
+    "expected": "Lübeck",
+    "history": [
+      [
+        "Drehort ist Prag.",
+        "OK"
+      ],
+      [
+        "Korrektur: Drehort ist Lübeck.",
+        "OK"
+      ]
+    ]
+  },
+  {
+    "group": "meaning",
+    "question": "What is our company called? Only the name.",
+    "expected": "Ira",
+    "history": [
+      [
+        "Our company is Marble.",
+        "OK"
+      ],
+      [
+        "Correction: Our company is Ira.",
+        "OK"
+      ]
+    ]
+  },
+  {
+    "group": "meaning",
+    "question": "Text: Ira filmt in einem Museum. Nenne nur die Stadt oder UNBEKANNT, wenn sie fehlt.",
+    "expected": "UNBEKANNT"
+  },
+  {
+    "group": "meaning",
+    "question": "The first take is 41 seconds long. The second is 57 seconds longer. Return only the length of the second in seconds.",
+    "expected": "98"
+  },
+  {
+    "group": "meaning",
+    "question": "Return only the first word: Cinema Nebel Horizont",
+    "expected": "Cinema"
+  },
+  {
+    "group": "meaning",
+    "question": "Übersetze nicht. Nenne nur das letzte Wort: Rauch Nebel Kupfer",
+    "expected": "Kupfer"
+  },
+  {
+    "group": "sentence",
+    "question": "Übersetze ins Englische: Ira sichert das Rohmaterial.",
+    "expected": "Ira backs up the raw footage."
+  },
+  {
+    "group": "sentence",
+    "question": "Translate into German: The rough cut is not ready.",
+    "expected": "Der Rohschnitt ist nicht fertig."
+  },
+  {
+    "group": "sentence",
+    "question": "Übersetze ins Englische: Die Brennweite beträgt 41 mm.",
+    "expected": "The focal length is 41 mm."
+  },
+  {
+    "group": "sentence",
+    "question": "Translate into German: Please check the white balance.",
+    "expected": "Bitte prüfe den Weißabgleich."
+  },
+  {
+    "group": "summary",
+    "question": "Fasse kurz zusammen und übersetze ins Englische. Nur ein Satz: Ira prüft den Drehplan. Der Dreh ist abgesagt.",
+    "expected": "Ira checks the shooting schedule and the shoot is cancelled."
+  },
+  {
+    "group": "summary",
+    "question": "Summarize in German in one sentence: Ira needs subtitles. The deadline is Friday.",
+    "expected": "Ira braucht bis Freitag Untertitel."
+  }
+]

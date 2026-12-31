@@ -1,0 +1,4 @@
+chi available true status ok valid true exact true
+ka available true status ok valid true exact true
+ku available false status unavailable valid false exact false
+cancel cancelled empty true

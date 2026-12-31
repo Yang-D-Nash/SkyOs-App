@@ -1,0 +1,122 @@
+[
+  [
+    "Translate to English: Nora liefert nicht 13, sondern 18 Clips.",
+    "Nora delivers 18 clips instead of 13.",
+    "ok"
+  ],
+  [
+    "Translate to English: Nora liefert nicht 13, sondern 18 Clips.",
+    "Nora delivers 13 clips.",
+    "retry"
+  ],
+  [
+    "Übersetze ins Deutsche: Omar did not book room 72.",
+    "Omar hat Zimmer 72 gebucht.",
+    "retry"
+  ],
+  [
+    "Übersetze ins Deutsche: Omar did not book room 72.",
+    "Omar hat Zimmer 72 nicht gebucht.",
+    "ok"
+  ],
+  [
+    "Übersetze ins Deutsche: Omar did not book room 72.",
+    "Omar hat Zimmer 27 nicht gebucht.",
+    "retry"
+  ],
+  [
+    "Translate into English: Die Tonspur ist nicht stumm.",
+    "The audio track is muted.",
+    "retry"
+  ],
+  [
+    "Translate into English: Die Tonspur ist nicht stumm.",
+    "The audio track isn't muted.",
+    "ok"
+  ],
+  [
+    "Übersetze ins Deutsche: The shoot starts at 8 pm.",
+    "Der Dreh beginnt um 20 Uhr.",
+    "ok"
+  ],
+  [
+    "Übersetze ins Deutsche: The shoot starts at 8 pm.",
+    "Der Dreh beginnt um 8 Uhr.",
+    "retry"
+  ],
+  [
+    "Translate to English: Der Raumton fehlt.",
+    "Room tone.",
+    "retry"
+  ],
+  [
+    "Translate to English: Der Raumton fehlt.",
+    "Room tone is missing.",
+    "ok"
+  ],
+  [
+    "Übersetze ins Deutsche: We need a camera pan.",
+    "Kameraschwenk",
+    "retry"
+  ],
+  [
+    "Übersetze ins Deutsche: We need a camera pan.",
+    "Wir brauchen einen Kameraschwenk.",
+    "ok"
+  ],
+  [
+    "Translate to English: Die Kamera läuft.",
+    "The camera does not run.",
+    "retry"
+  ],
+  [
+    "Translate to German: A15 costs 9 euros.",
+    "A15 kostet 9 Euro.",
+    "ok"
+  ],
+  [
+    "Übersetze ins Englische:",
+    "",
+    "ask"
+  ],
+  [
+    "Translate: Welcome",
+    "",
+    "ask"
+  ],
+  [
+    "Drehort: Kiel; Drehort: Bonn",
+    "",
+    "ask"
+  ],
+  [
+    "Meeting point: Riga\nMeeting point: Lyon",
+    "",
+    "ask"
+  ],
+  [
+    "Room: 14; Room: 14",
+    "OK",
+    "ok"
+  ],
+  [
+    "Drehort: Kiel; Korrektur: Bonn",
+    "OK",
+    "ok"
+  ],
+  [
+    "Translate to English: Zimmer: 1; Zimmer: 2",
+    "Room: 1; Room: 2",
+    "ok"
+  ],
+  [
+    "Was ist ein Schnitt?",
+    "Schnitt",
+    "ok"
+  ],
+  [
+    "Translate to German: We don't have a key.",
+    "Wir haben einen Schlüssel.",
+    "retry"
+  ]
+]

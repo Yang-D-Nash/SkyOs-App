@@ -1,0 +1,24 @@
+[
+  {
+    "arch": "qwen3",
+    "file": "Qwen3-0.6B-Q4_K_M.gguf",
+    "sha256": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+    "size": 396705472
+  },
+  {
+    "arch": "qwen35",
+    "file": "Qwen3.5-0.8B-Q4_K_M.gguf",
+    "sha256": "bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517",
+    "size": 532517120,
+    "repo": "unsloth/Qwen3.5-0.8B-GGUF",
+    "revision": "6ab461498e2023f6e3c1baea90a8f0fe38ab64d0"
+  },
+  {
+    "arch": "lfm2",
+    "file": "LFM2-700M-Q4_K_M.gguf",
+    "sha256": "684e8406dc13321452b3f6aeca432776e2a6a7e1ad6c23f7887b8fe3efbe2efa",
+    "size": 468624320,
+    "repo": "LiquidAI/LFM2-700M-GGUF",
+    "revision": "fd39e80d7a5ac61494ffff577e61bbbfddbd0d02"
+  }
+]

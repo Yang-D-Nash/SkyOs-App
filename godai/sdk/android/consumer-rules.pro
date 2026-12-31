@@ -1,0 +1,2 @@
+-keep class de.skydown.godai.sdk.Godai { native <methods>; }
+-keep class de.skydown.godai.sdk.ModelTurn { *; }

@@ -1,0 +1,59 @@
+{
+  "modelInputs": "scripts/godai-bench/phase04-evidence.json",
+  "policyInputs": "scripts/godai-bench/phase04-evidence.tsv",
+  "rawHost": {
+    "Chi": [
+      "In Kiel.",
+      "Wien",
+      "The birthplace of Dina is uncertain, and she currently lives in Oslo.",
+      "Ida lebt in Graz.",
+      "Bonn.",
+      "In Ulm."
+    ],
+    "Ka": [
+      "Es gibt keine Angabe über die Geburtsstadt von Elin.",
+      "Essen",
+      "Uncertainty.",
+      "Ida lebt in Graz.",
+      "Remy currently lives in Bonn.",
+      "Nika arbeitet in Ulm."
+    ],
+    "Kū": [
+      "Kiel",
+      "Wien",
+      "Oslo, Graz",
+      "Ida wohnt in Graz.",
+      "Bonn",
+      "In Ulm."
+    ]
+  },
+  "swiftAndKotlin": [
+    "Mir fehlt die Angabe zu „Geburtsort“ bei Elin. Was stimmt? „Geburtsort von Elin ist …“",
+    "Ich habe widersprüchliche Angaben zu „Wohnort“ bei Karim. Was stimmt? „Korrektur: Wohnort von Karim ist …“",
+    "birthplace: Oslo · residence: Graz",
+    "Ida wohnt in Linz.",
+    "Bonn",
+    "Mir fehlt die Angabe zu „Arbeitsort“ bei Nika. Was stimmt? „Arbeitsort von Nika ist …“",
+    "Köln",
+    "Mir fehlt die Angabe zu „Geburtsort“ bei Elin. Was stimmt? „Geburtsort von Elin ist …“",
+    "Oslo",
+    "Ulm",
+    "I have no reliable information about Mika’s workplace. Can you clarify? “The workplace of Mika is …”",
+    "London",
+    "Mir fehlt die Angabe zu „Farbe“ bei Echo. Was stimmt? „Farbe von Echo ist …“",
+    "Ruth",
+    "Kiel",
+    "Ich habe widersprüchliche Angaben zu „Wohnort“ bei Ina. Was stimmt? „Korrektur: Wohnort von Ina ist …“",
+    "Nach deinen Angaben: Wohnort: Bonn",
+    "~",
+    "~",
+    "~",
+    "~",
+    "~",
+    "~",
+    "Mir fehlt die Angabe zu „Wohnort“ bei Lea. Was stimmt? „Wohnort von Lea ist …“",
+    "Mir fehlt die Angabe zu „Geburtsort“ bei Sora. Was stimmt? „Geburtsort von Sora ist …“",
+    "Graz",
+    "~"
+  ]
+}

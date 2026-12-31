@@ -1,0 +1,21 @@
+cmake_minimum_required(VERSION 3.16)
+project(GodaiSDK VERSION 1.0.0 LANGUAGES CXX)
+set(GODAI_SDK_VERSION "1.0.0-RC.1")
+add_library(godai_sdk STATIC src/session.cpp src/tools.cpp src/resolve.cpp src/gguf.cpp)
+add_library(Godai::SDK ALIAS godai_sdk)
+target_compile_features(godai_sdk PUBLIC cxx_std_17)
+target_include_directories(godai_sdk PUBLIC include PRIVATE vendor/rules vendor)
+# Keep the optional native symbol out of tool-only link steps.
+set_target_properties(godai_sdk PROPERTIES UNITY_BUILD OFF)
+
+# Local research only. Never fetch dependencies or run programs during a build.
+option(GODAI_SDK_RESEARCH "Expose local research executables" OFF)
+if(GODAI_SDK_RESEARCH)
+    add_executable(godai_resolve_cases EXCLUDE_FROM_ALL research/resolve_cases.cpp)
+    target_link_libraries(godai_resolve_cases PRIVATE Godai::SDK)
+    if(CMAKE_SYSTEM_NAME STREQUAL "Darwin" AND TARGET godai_native)
+        add_executable(godai_engine_mac EXCLUDE_FROM_ALL research/engine_mac.cpp)
+        target_include_directories(godai_engine_mac PRIVATE vendor)
+        target_link_libraries(godai_engine_mac PRIVATE Godai::SDK godai_native)
+    endif()
+endif()

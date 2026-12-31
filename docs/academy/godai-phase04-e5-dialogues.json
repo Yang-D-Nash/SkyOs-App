@@ -1,0 +1,107 @@
+{
+  "Chi": {
+    "before": [
+      "Lio lebt in der Stadt Essen.",
+      "Graz.",
+      "Meteor Verlag, Berlin.",
+      "Der Geburtsort von Vera ist Lima, und sie lebt jetzt in Lima.",
+      "Mira."
+    ],
+    "after": [
+      "Bern.",
+      "Linz.",
+      "Nord.",
+      "Die Geburtslocation von Vera ist Lima, und sie lebt jetzt in Bern.",
+      "Mira. Kiel"
+    ],
+    "noE5ChangedOnly": [
+      "Bern.",
+      "Der Verlag von Meteor ist Bremen."
+    ],
+    "followUp": [
+      "Blau.",
+      "Ida lebt in der Stadt Linz."
+    ],
+    "compact": [
+      "Bern.",
+      "Linz.",
+      "Nord.",
+      "Lima, Bern.",
+      "Mira. Kiel."
+    ],
+    "negativeBefore": [
+      "Lio lebt in Essen.",
+      "Köln."
+    ]
+  },
+  "Ka": {
+    "before": [
+      "Lio lebt momentan in seinem Heimatort, Essen.",
+      "Ida lebt derzeit in Graz.",
+      "Die Zentrale des Verlags von Meteor ist in München.",
+      "Die Quelle der Informationen ist nicht klar. Es wird nicht möglich, eine bestimmte Antwort zu geben.",
+      "Die Betreiberin von Orion ist Mira, die wohnt in der Stadt, in der sie betreibt."
+    ],
+    "after": [
+      "Bern",
+      "Ida lebt derzeit in Graz.",
+      "Der Verlag von Meteor ist Nord, und seine Zentrale ist in Bremen.",
+      "Die Quellen sind nicht verfügbar, daher kann ich die genauen Standorte nicht bestätigen.",
+      "Mira wohnt in Kiel."
+    ],
+    "noE5ChangedOnly": [
+      "Bern",
+      "Nord, Bremen."
+    ],
+    "followUp": [
+      "Der Geburtsort von Lio ist Essen, während er momentan in Bern lebt.",
+      "Ida lebt derzeit in Graz."
+    ],
+    "compact": [
+      "Bern",
+      "Ida lebt derzeit in Linz.",
+      "Nord ist der Verlag von Meteor. Die Zentrale von Nord ist Bremen.",
+      "Die Quellen sind nicht verfügbar, daher kann ich die genauen Informationen nicht bestätigen.",
+      "Die Betreiberin von Orion ist Mira, die wohnt in Kiel."
+    ],
+    "negativeBefore": [
+      "Lio lebt momentan in Essen.",
+      "Köln."
+    ]
+  },
+  "Kū": {
+    "before": [
+      "Ich weiß nicht, wo Lio momentan lebt.",
+      "Graz",
+      "Verlag der Zeitschrift *Meteor* ist der **Klett-Cotta-Verlag**, seine Zentrale liegt in **München**.",
+      "Lima",
+      "Die Betreiberin von Orion ist Mira und sie wohnt in der Stadt Taurus."
+    ],
+    "after": [
+      "Bern.",
+      "Linz",
+      "Nord, Bremen.",
+      "Lima",
+      "Orion wird von Mira betreibt und sie wohnt in Kiel."
+    ],
+    "noE5ChangedOnly": [
+      "Bern.",
+      "Nord, Bremen."
+    ],
+    "followUp": [
+      "Der Geburtsort von Lio ist Essen.",
+      "Ida lebt in Linz."
+    ],
+    "compact": [
+      "Bern.",
+      "Linz.",
+      "Nord, Bremen.",
+      "Lima.",
+      "Kiel."
+    ],
+    "negativeBefore": [
+      "Ich weiß nicht, wo Lio momentan lebt.",
+      "Berlin."
+    ]
+  }
+}

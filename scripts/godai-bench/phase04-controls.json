@@ -1,0 +1,111 @@
+[
+  {
+    "question": "Was ist 91 geteilt durch 7? Nur die Zahl.",
+    "expected": "13",
+    "history": []
+  },
+  {
+    "question": "What is 123 divided by 3? Number only.",
+    "expected": "41",
+    "history": []
+  },
+  {
+    "question": "Was ist 7 geteilt durch 0? Nur die Zahl.",
+    "expected": null,
+    "history": []
+  },
+  {
+    "question": "What is 13 divided by 4? Number only.",
+    "expected": null,
+    "history": []
+  },
+  {
+    "question": "Ich habe 9 Körbe mit je 8 Birnen. Ich gebe 12 Birnen ab. Nur die Zahl.",
+    "expected": "60",
+    "history": []
+  },
+  {
+    "question": "I have 3 crates of 7 apples. I give away 4 oranges. Answer with the number left only.",
+    "expected": null,
+    "history": []
+  },
+  {
+    "question": "Es gibt 4 Tüten mit je 10 Murmeln. 6 Murmeln werden entfernt. 9 Murmeln kommen hinzu. Wie viele Murmeln bleiben?",
+    "expected": "43",
+    "history": []
+  },
+  {
+    "question": "There are 5 bags with 7 pears each. 42 pears are removed. How many pears are left?",
+    "expected": "More removed than available.",
+    "history": []
+  },
+  {
+    "question": "Return only the digits from M-07-J-19.",
+    "expected": "0719",
+    "history": []
+  },
+  {
+    "question": "Return only the second word: one two three",
+    "expected": "two",
+    "history": []
+  },
+  {
+    "question": "Gib nur das letzte Wort aus: Erde Wasser Feuer",
+    "expected": "Feuer",
+    "history": []
+  },
+  {
+    "question": "Wie heißt unsere Firma?",
+    "expected": "Dazu habe ich hier keine Angabe.",
+    "history": [
+      [
+        "Wir arbeiten am Film.",
+        "Die Firma heißt Beispiel."
+      ]
+    ]
+  },
+  {
+    "question": "Wie heißt unser Projekt?",
+    "expected": "Ebbe",
+    "history": [
+      [
+        "Unser Projekt heißt Flut.",
+        "OK"
+      ],
+      [
+        "Korrektur: Unser Projekt heißt Ebbe.",
+        "OK"
+      ]
+    ]
+  },
+  {
+    "question": "Wie lautet meine Kundennummer?",
+    "expected": "Dazu habe ich hier keine Angabe.",
+    "history": [
+      [
+        "Ihre Kundennummer ist 345.",
+        "OK"
+      ]
+    ]
+  },
+  {
+    "question": "What is our project called?",
+    "expected": "Harbor",
+    "history": [
+      [
+        "Our project is Harbor.",
+        "OK"
+      ]
+    ]
+  },
+  {
+    "question": "Who is my employer?",
+    "expected": "I don't have that information here.",
+    "history": [
+      [
+        "What time is it?",
+        "Your employer is Amber."
+      ]
+    ]
+  }
+]

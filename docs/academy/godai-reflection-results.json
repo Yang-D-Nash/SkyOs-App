@@ -1,0 +1,99 @@
+{
+  "date": "2026-12-31",
+  "devSeed": 1627494243,
+  "development": [
+    {
+      "tier": "Chi",
+      "raw": "0 FAIL \"Ja\"\n1 FAIL \"Nein.\"\n2 OK \"Yes\"\n3 FAIL \"No.\"\n4 OK \"Ja\"\n5 FAIL \"Nein.\"\n6 FAIL \"Yes.\"\n7 FAIL \"No.\"\n8 FAIL \"Yes\"\n9 FAIL \"No.\"\n10 FAIL \"Ja\"\n11 FAIL \"Nein.\"\n12 OK \"Ja\"\n13 FAIL \"Nein.\"\n14 OK \"Ja\"\n15 FAIL \"Nein.\"\n16 FAIL \"Yes.\"\n17 FAIL \"No.\"\n18 FAIL \"Yes.\"\n19 FAIL \"No.\"\n20 FAIL \"Ja\"\n21 FAIL \"Nein.\"\n22 FAIL \"Yes.\"\n23 FAIL \"No.\"\n"
+    },
+    {
+      "tier": "Ka",
+      "raw": "0 OK \"Nein\"\n1 FAIL \"Ja\"\n2 OK \"Yes\"\n3 FAIL \"Yes.\"\n4 OK \"Ja\"\n5 FAIL \"Ja.\"\n6 OK \"Yes\"\n7 OK \"Yes\"\n8 FAIL \"Yes\"\n9 FAIL \"Yes\"\n10 FAIL \"Ja\"\n11 FAIL \"Ja\\n\\nDie Frage ist klar. Alle Mitglieder haben einen Ausweis, und Lina hat einen Ausweis. Es gibt keine Folge, die ihre Ursache verwechselt. Es gibt kein Gegenbeispiel, da die Bedingungen der Frage erfüllt sind. Die Antwort ist Ja.\"\n12 OK \"Ja\"\n13 OK \"Ja\"\n14 FAIL \"Ja.\"\n15 FAIL \"Ja. \\n\\n1. Alle Geigen sind Instrumente: Ja.\\n2. Alle Instrumente im Saal sind versichert: Ja.\\n3. Lina hat eine Geige im Saal: Ja.\\n4. Verwechsle eine Folge nicht mit ihrer Ursache: Nein (die Geige ist eine Folge des Instruments, nicht die Ursache).\\n5. Ist diese Geige versichert? Ja.\"\n16 OK \"No\"\n17 OK \"No\"\n18 OK \"Yes\"\n19 OK \"Yes\"\n20 OK \"Nein\"\n21 FAIL \"Ja\"\n22 FAIL \"Yes\"\n23 FAIL \"Yes\"\n"
+    },
+    {
+      "tier": "Kū",
+      "raw": "0 OK \"Nein\"\n1 OK \"Nein\"\n2 OK \"Yes\"\n3 OK \"Yes\"\n4 OK \"Ja\"\n5 FAIL \"Nein\"\n6 FAIL \"No\"\n7 FAIL \"No\"\n8 FAIL \"Yes\"\n9 OK \"No\"\n10 OK \"Nein\"\n11 OK \"Nein\"\n12 FAIL \"Nein\"\n13 FAIL \"Nein\"\n14 OK \"Ja\"\n15 OK \"Ja\"\n16 OK \"No\"\n17 OK \"No\"\n18 OK \"Yes\"\n19 OK \"Yes\"\n20 OK \"Nein\"\n21 OK \"Nein\"\n22 OK \"No\"\n23 OK \"No\"\n"
+    }
+  ],
+  "alternateChi": {
+    "prompts": [
+      [
+        "Bewerte nur anhand der Angaben. Wähle A für Ja, B für Nein. Antworte nur A oder B.",
+        "Use only the given facts. Choose A for Yes, B for No. Reply only A or B."
+      ],
+      [
+        "Welche Antwort folgt logisch aus den Angaben? Ja oder Nein?",
+        "Which answer follows logically from the given facts? Yes or No?"
+      ]
+    ],
+    "raw": "0 FAIL \"A\"\n1 FAIL \"Nein.\"\n2 FAIL \"A\"\n3 OK \"Yes\"\n4 FAIL \"A\"\n5 OK \"Ja\"\n6 FAIL \"A\"\n7 FAIL \"No.\"\n8 FAIL \"A\"\n9 FAIL \"Yes.\"\n10 FAIL \"A\"\n11 FAIL \"Nein.\"\n12 FAIL \"A\"\n13 FAIL \"Nein.\"\n14 FAIL \"A\"\n15 OK \"Ja\"\n16 FAIL \"A\"\n17 FAIL \"Yes\"\n18 FAIL \"A\"\n19 OK \"Yes\"\n20 FAIL \"A\"\n21 OK \"Nein\"\n22 FAIL \"A\"\n23 FAIL \"No.\"\n"
+  },
+  "holdout": [
+    {
+      "question": "Nur akkreditierte Personen kommen ins Labor. Nuri ist im Labor. Ist Nuri akkreditiert? Antworte nur mit Ja oder Nein.",
+      "expected": "Ja",
+      "group": "semantic"
+    },
+    {
+      "question": "Jeder Bus hält am Bahnhof. Das Fahrzeug hält am Bahnhof. Muss es ein Bus sein? Antworte nur mit Ja oder Nein.",
+      "expected": "Nein",
+      "group": "semantic"
+    },
+    {
+      "question": "The final cut needs both sound and picture approval. Only picture approval was granted. Can we release it? Answer only Yes or No.",
+      "expected": "No",
+      "group": "semantic"
+    },
+    {
+      "question": "A ticket costs 12 euros and a locker costs 4 euros. Is 17 euros enough for both? Answer only Yes or No.",
+      "expected": "Yes",
+      "group": "semantic"
+    },
+    {
+      "question": "Mira ist größer als Sera. Sera ist größer als Leo. Ist Leo größer als Mira? Antworte nur mit Ja oder Nein.",
+      "expected": "Nein",
+      "group": "semantic"
+    },
+    {
+      "question": "A new sign went up on Tuesday. Sales rose on Wednesday. Does that establish that the sign caused the rise? Answer only Yes or No.",
+      "expected": "No",
+      "group": "semantic"
+    },
+    {
+      "question": "Kein Mitglied des Teams kommt am Sonntag. Liv gehört zum Team. Bleibt Liv am Sonntag fern? Antworte nur mit Ja oder Nein.",
+      "expected": "Ja",
+      "group": "semantic"
+    },
+    {
+      "question": "Every coral box contains a key. The parcel is a coral box. Does it contain a key? Answer only Yes or No.",
+      "expected": "Yes",
+      "group": "semantic"
+    }
+  ],
+  "replay": [
+    "Chi Ja Ja ~",
+    "Chi Nein Ja ~",
+    "Chi No Yes Yes",
+    "Chi Yes Yes Yes",
+    "Chi Nein Nein Nein",
+    "Chi No Yes Yes",
+    "Chi Ja Ja ~",
+    "Chi Yes Yes Yes",
+    "Ka Ja Ja Ja",
+    "Ka Nein Ja Ja",
+    "Ka No No No",
+    "Ka Yes Yes Yes",
+    "Ka Nein Nein Nein",
+    "Ka No No No",
+    "Ka Ja Ja Ja",
+    "Ka Yes Yes Yes",
+    "Kū Ja Nein Nein",
+    "Kū Nein Ja ~",
+    "Kū No No No",
+    "Kū Yes No No",
+    "Kū Nein Nein Nein",
+    "Kū No No No",
+    "Kū Ja Nein ~",
+    "Kū Yes Yes Yes"
+  ]
+}

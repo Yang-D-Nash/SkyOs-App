@@ -1,0 +1,10 @@
+Test Case '-[GodaiSDKTests.Validation testBoundedFields]' passed (0.001 seconds).
+Test Case '-[GodaiSDKTests.Validation testFilmGrants]' passed (0.000 seconds).
+Test Case '-[GodaiSDKTests.Validation testInstructionsAndLimits]' passed (0.000 seconds).
+Test Case '-[GodaiSDKTests.Validation testIsolation]' passed (0.000 seconds).
+Test Case '-[GodaiSDKTests.Validation testLimits]' passed (0.000 seconds).
+Test Case '-[GodaiSDKTests.Validation testMissingWeightsAndCancellation]' passed (0.004 seconds).
+Test Case '-[GodaiSDKTests.Validation testRules]' passed (0.000 seconds).
+Test Case '-[GodaiSDKTests.Validation testStrictMiss]' passed (0.000 seconds).
+Test Case '-[GodaiSDKTests.Validation testStrictReference]' passed (0.000 seconds).
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.007 (0.008) seconds

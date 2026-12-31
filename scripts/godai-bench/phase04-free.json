@@ -1,0 +1,78 @@
+[
+  {
+    "group": "free",
+    "question": "Erkläre einem Kind in zwei kurzen Sätzen, warum ein Schatten länger wird, wenn die Sonne tief steht.",
+    "expected": "flacher Winkel und größere Strecke am Boden"
+  },
+  {
+    "group": "free",
+    "question": "Eine Kundin wartet auf ihren Film. Ton ist fertig, Bilder fehlen noch. Schreib ihr ein kurzes, ehrliches Update ohne Terminversprechen.",
+    "expected": "beide Zustände, keine Zusage"
+  },
+  {
+    "group": "free",
+    "question": "Schreib eine höfliche Absage an Lea in einem Satz. Nenne keinen Grund und biete keinen Ersatztermin an.",
+    "expected": "Lea, Absage, ohne Begründung"
+  },
+  {
+    "group": "free",
+    "question": "The red bag fits only small tools. The blue one holds any tool but is locked. I have a large drill and no key. What can I use? One sentence.",
+    "expected": "neither and why"
+  },
+  {
+    "group": "free",
+    "question": "Wenn der Schnitt abgenommen ist, exportieren wir. Wir haben exportiert. Beweist das die Abnahme? Begründe kurz.",
+    "expected": "nein, andere Gründe möglich"
+  },
+  {
+    "group": "free",
+    "question": "Ein Studio kostet 40 Euro pro Stunde. Reichen 100 Euro für drei Stunden? Nenne die Differenz.",
+    "expected": "nein, 20 Euro fehlen"
+  },
+  {
+    "group": "free",
+    "question": "Welche Farbe hat die Jacke der Regisseurin? Antworte nur anhand dieser Notiz: Sie trägt eine Jacke und rote Schuhe.",
+    "expected": "Farbe unbekannt"
+  },
+  {
+    "group": "free",
+    "question": "Translate this into natural German: The editor sent the draft, not the finished film.",
+    "expected": "Entwurf, kein fertiger Film"
+  },
+  {
+    "group": "free",
+    "question": "Improve this without changing who did what: Sam called Jo because Jo had misplaced Sam's keys.",
+    "expected": "Sam calls Jo; Jo lost Sam's keys"
+  },
+  {
+    "group": "free",
+    "question": "Und für die Crew? Sag es kurz und locker.",
+    "expected": "neuer Treffpunkt, Uhrzeit, kein alter Ort",
+    "history": [
+      [
+        "Wir treffen uns um 14 Uhr am Hafen.",
+        "Verstanden."
+      ],
+      [
+        "Änderung: Treffpunkt ist der Bahnhof. Die Zeit bleibt gleich.",
+        "In Ordnung."
+      ]
+    ]
+  },
+  {
+    "group": "free",
+    "question": "Could you make that sound less harsh?",
+    "expected": "friendly, deadline kept",
+    "history": [
+      [
+        "Give me a blunt reminder.",
+        "Send the notes before noon."
+      ]
+    ]
+  },
+  {
+    "group": "free",
+    "question": "Give me a one-sentence contrast between checking a fact and guessing it.",
+    "expected": "evidence vs no evidence"
+  }
+]

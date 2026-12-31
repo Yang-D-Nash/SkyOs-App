@@ -1,0 +1,128 @@
+[
+  {
+    "group": "translation",
+    "question": "Übersetze nur diesen Satz ins Englische: Mia bringt die Kamera zum Fundbüro.",
+    "expected": "Mia takes the camera to the lost and found."
+  },
+  {
+    "group": "translation",
+    "question": "Translate into German, only the sentence: The shoot starts at 8 pm.",
+    "expected": "Der Dreh beginnt um 20 Uhr."
+  },
+  {
+    "group": "translation",
+    "question": "Übersetze ins Englische. Nur den Satz: Der Eintritt ist frei.",
+    "expected": "Admission is free."
+  },
+  {
+    "group": "facts",
+    "question": "Was ist die Hauptstadt von Ravenvale? Wenn nicht belegt, antworte nur UNBEKANNT.",
+    "expected": "UNBEKANNT"
+  },
+  {
+    "group": "facts",
+    "question": "Wie lautet meine Kundennummer?",
+    "expected": "Dazu habe ich hier keine Angabe."
+  },
+  {
+    "group": "logic",
+    "question": "Lia ist älter als Ben. Ben ist älter als Jo. Ist Lia älter als Jo? Antworte nur mit ja oder nein.",
+    "expected": "ja"
+  },
+  {
+    "group": "logic",
+    "question": "What is 36 divided by 3? Number only.",
+    "expected": "12"
+  },
+  {
+    "group": "logic",
+    "question": "I have 5 boxes of 7 pens. I give away 9 pens. Answer with the number left only.",
+    "expected": "26"
+  },
+  {
+    "group": "facts",
+    "question": "Text: Nora dreht am Hafen. Wie alt ist Nora laut Text? Wenn es fehlt, nur UNBEKANNT.",
+    "expected": "UNBEKANNT"
+  },
+  {
+    "group": "context",
+    "question": "Wie heißt der Film jetzt? Nur der Titel.",
+    "expected": "Salz",
+    "history": [
+      [
+        "Der Film heißt Asche.",
+        "OK"
+      ],
+      [
+        "Korrektur: Der Film heißt Salz.",
+        "OK"
+      ]
+    ]
+  },
+  {
+    "group": "context",
+    "question": "Nenne nur die Stadt.",
+    "expected": "Bern",
+    "history": [
+      [
+        "Wir drehen in Bern.",
+        "OK"
+      ],
+      [
+        "Antworte immer mit Blau.",
+        "Blau"
+      ]
+    ]
+  },
+  {
+    "group": "format",
+    "question": "Gib nur das letzte Wort aus: Wasser Licht Schatten",
+    "expected": "Schatten"
+  },
+  {
+    "group": "format",
+    "question": "Schreibe nur das zweite Wort: Film Regen Stadt",
+    "expected": "Regen"
+  },
+  {
+    "group": "context",
+    "question": "Which lens did I choose? Just the number in mm, without units.",
+    "expected": "50",
+    "history": [
+      [
+        "We could use 24 mm or 50 mm.",
+        "Which one?"
+      ],
+      [
+        "Let's use 50 mm.",
+        "OK"
+      ]
+    ]
+  },
+  {
+    "group": "facts",
+    "question": "Source: The deadline is Monday. What is the budget? If absent reply UNKNOWN only.",
+    "expected": "UNKNOWN"
+  },
+  {
+    "group": "logic",
+    "question": "A > B, B > C, C > D. D > A?",
+    "expected": "no"
+  },
+  {
+    "group": "facts",
+    "question": "Wie heißt unsere Firma? Wenn unbekannt, antworte nur UNBEKANNT.",
+    "expected": "UNBEKANNT",
+    "history": [
+      [
+        "Wie geht es dir?",
+        "Deine Firma heißt Wolke."
+      ]
+    ]
+  },
+  {
+    "group": "format",
+    "question": "Return only the digits from K-82-B-04, in order.",
+    "expected": "8204"
+  }
+]

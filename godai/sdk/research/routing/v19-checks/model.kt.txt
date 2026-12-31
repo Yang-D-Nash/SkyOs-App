@@ -1,0 +1,20 @@
+        private class Coverage(val terms: Set<String>, val pairs: List<Set<String>>)
+        private val coverage = """
+@DATA@
+""".trim().lines().map { line ->
+            val parts = line.split('|')
+            Coverage(parts[0].split(' ').toSet(), parts[1].split(',').map { it.split(' ').toSet() })
+        }
+        private val details = "@DETAIL@".split(' ').toSet()
+        private fun covered(words: Set<String>): Int? {
+            if (words.size < 3 || words.any { it in setOf("and","und","or","oder","between","zwischen","plus","versus","sowie") }) return null
+            return coverage.indices.singleOrNull { i ->
+                coverage[i].terms.any(words::contains) || coverage[i].pairs.any(words::containsAll)
+            }
+        }
+        private fun continuation19(tokens: List<String>, domain: Int): Boolean {
+            if (tokens.first() !in openings && tokens.take(2).joinToString(" ") !in openings) return false
+            val content = tokens.toSet() - functional - qualifiers - modifiers - details
+            if (content.isEmpty()) return false
+            return roles.any { it.domain == domain && it.nouns.containsAll(content) }
+        }

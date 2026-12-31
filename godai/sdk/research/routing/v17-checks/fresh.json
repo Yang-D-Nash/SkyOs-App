@@ -1,0 +1,548 @@
+{
+  "v16": {
+    "records": [
+      {
+        "topic": "design",
+        "lang": "en",
+        "kind": "compound",
+        "anchor": "What about the logo typeface?",
+        "valid": "Could I modify it now?",
+        "invalid": "Could I modify them now?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|standard|first|2"
+      },
+      {
+        "topic": "design",
+        "lang": "en",
+        "kind": "compound",
+        "anchor": "What about the layout fonts?",
+        "valid": "May I change them later?",
+        "invalid": "May I change it later?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|standard|first|2"
+      },
+      {
+        "topic": "animation",
+        "lang": "en",
+        "kind": "compound",
+        "anchor": "And with those animation keyframes?",
+        "valid": "Can I move them separately?",
+        "invalid": "Can I move it separately?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|clarify",
+        "invalidResult": "A|clarify"
+      },
+      {
+        "topic": "camera",
+        "lang": "en",
+        "kind": "compound",
+        "anchor": "What about the camera shutter?",
+        "valid": "Should I adjust it again?",
+        "invalid": "Should I adjust them again?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|-|0",
+        "invalidResult": "A|standard|-|0"
+      },
+      {
+        "topic": "software",
+        "lang": "en",
+        "kind": "compound",
+        "anchor": "How about the application variables?",
+        "valid": "Could I change them now?",
+        "invalid": "Could I change it now?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|-|0",
+        "invalidResult": "A|standard|-|0"
+      },
+      {
+        "topic": "light",
+        "lang": "en",
+        "kind": "compound",
+        "anchor": "And with the reflector lamp?",
+        "valid": "May I replace it tomorrow?",
+        "invalid": "May I replace them tomorrow?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|standard|first|2"
+      },
+      {
+        "topic": "distribution",
+        "lang": "en",
+        "kind": "number",
+        "anchor": "And with those other rights?",
+        "valid": "Could I renew them tomorrow?",
+        "invalid": "Could I renew it tomorrow?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|standard|first|2"
+      },
+      {
+        "topic": "costume",
+        "lang": "en",
+        "kind": "number",
+        "anchor": "What about my first outfit?",
+        "valid": "Can I alter it later?",
+        "invalid": "Can I alter them later?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|standard|first|2"
+      },
+      {
+        "topic": "garden",
+        "lang": "en",
+        "kind": "case",
+        "anchor": "What about the new seedlings too?",
+        "valid": "What if they droop again?",
+        "invalid": "What if them droop again?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|standard|first|2"
+      },
+      {
+        "topic": "cycling",
+        "lang": "en",
+        "kind": "case",
+        "anchor": "How about the rear brakes now?",
+        "valid": "Could I replace them instead?",
+        "invalid": "Could I replace they instead?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|-|0",
+        "invalidResult": "A|standard|-|0"
+      },
+      {
+        "topic": "rail",
+        "lang": "en",
+        "kind": "verb",
+        "anchor": "What about that last train today?",
+        "valid": "What if it gets delayed overnight?",
+        "invalid": "What if it get delayed overnight?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|clarify",
+        "invalidResult": "A|clarify"
+      },
+      {
+        "topic": "software",
+        "lang": "en",
+        "kind": "verb",
+        "anchor": "What about both variables now?",
+        "valid": "What if they disappear tomorrow?",
+        "invalid": "What if they disappears tomorrow?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|clarify"
+      },
+      {
+        "topic": "camera",
+        "lang": "de",
+        "kind": "gender",
+        "anchor": "Und bei meinem neuen Objektiv?",
+        "valid": "Soll ich es morgen wechseln?",
+        "invalid": "Soll ich ihn morgen wechseln?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|standard|first|2"
+      },
+      {
+        "topic": "sewing",
+        "lang": "de",
+        "kind": "gender",
+        "anchor": "Und bei der neuen Nadel?",
+        "valid": "Darf ich sie heute austauschen?",
+        "invalid": "Darf ich es heute austauschen?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|standard|first|2"
+      },
+      {
+        "topic": "design",
+        "lang": "de",
+        "kind": "gender",
+        "anchor": "Und mit dem größeren Logo?",
+        "valid": "Kann ich es noch verkleinern?",
+        "invalid": "Kann ich sie noch verkleinern?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|standard|first|2"
+      },
+      {
+        "topic": "light",
+        "lang": "de",
+        "kind": "gender",
+        "anchor": "Und bei der zweiten Lampe?",
+        "valid": "Und wenn sie morgen flackert?",
+        "invalid": "Und wenn er morgen flackert?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|standard|first|2"
+      },
+      {
+        "topic": "script",
+        "lang": "de",
+        "kind": "case",
+        "anchor": "Und bei dem zweiten Dialog?",
+        "valid": "Kann ich ihn noch umschreiben?",
+        "invalid": "Kann ich er noch umschreiben?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|standard|first|2"
+      },
+      {
+        "topic": "schedule",
+        "lang": "de",
+        "kind": "case",
+        "anchor": "Und mit dem bisherigen Zeitplan?",
+        "valid": "Darf ich ihn etwas verändern?",
+        "invalid": "Darf ich er etwas verändern?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|standard|first|2"
+      },
+      {
+        "topic": "rail",
+        "lang": "de",
+        "kind": "case",
+        "anchor": "Und wenn der nächste Zug ausfällt?",
+        "valid": "Und falls er verspätet ist?",
+        "invalid": "Und falls ihn verspätet ist?",
+        "start": "A|clarify",
+        "validResult": "A|standard|-|0",
+        "invalidResult": "A|standard|-|0"
+      },
+      {
+        "topic": "chess",
+        "lang": "de",
+        "kind": "case",
+        "anchor": "Und bei dem anderen König?",
+        "valid": "Und wenn er bedroht wird?",
+        "invalid": "Und wenn ihn bedroht wird?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|standard|first|2"
+      },
+      {
+        "topic": "garden",
+        "lang": "de",
+        "kind": "verb",
+        "anchor": "Und mit meinen neuen Pflanzen?",
+        "valid": "Und wenn sie plötzlich welken?",
+        "invalid": "Und wenn sie plötzlich welkt?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|standard|first|2"
+      },
+      {
+        "topic": "locations",
+        "lang": "de",
+        "kind": "verb",
+        "anchor": "Und bei der bisherigen Genehmigung?",
+        "valid": "Und wenn sie heute abläuft?",
+        "invalid": "Und wenn sie heute ablaufen?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|standard|first|2"
+      },
+      {
+        "topic": "light",
+        "lang": "de",
+        "kind": "verb",
+        "anchor": "Und mit den beiden neuen Lampen?",
+        "valid": "Was wenn sie morgen flackern?",
+        "invalid": "Was wenn sie morgen flackert?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|standard|first|2"
+      },
+      {
+        "topic": "animation",
+        "lang": "de",
+        "kind": "verb",
+        "anchor": "Und bei den beiden Keyframes?",
+        "valid": "Und wenn sie plötzlich fehlen?",
+        "invalid": "Und wenn sie plötzlich fehlt?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|standard|first|2"
+      }
+    ],
+    "stats": {
+      "anchor": 23,
+      "valid": 18,
+      "invalid": 17
+    }
+  },
+  "v17": {
+    "records": [
+      {
+        "topic": "design",
+        "lang": "en",
+        "kind": "compound",
+        "anchor": "What about the logo typeface?",
+        "valid": "Could I modify it now?",
+        "invalid": "Could I modify them now?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|clarify"
+      },
+      {
+        "topic": "design",
+        "lang": "en",
+        "kind": "compound",
+        "anchor": "What about the layout fonts?",
+        "valid": "May I change them later?",
+        "invalid": "May I change it later?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|clarify"
+      },
+      {
+        "topic": "animation",
+        "lang": "en",
+        "kind": "compound",
+        "anchor": "And with those animation keyframes?",
+        "valid": "Can I move them separately?",
+        "invalid": "Can I move it separately?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|clarify",
+        "invalidResult": "A|clarify"
+      },
+      {
+        "topic": "camera",
+        "lang": "en",
+        "kind": "compound",
+        "anchor": "What about the camera shutter?",
+        "valid": "Should I adjust it again?",
+        "invalid": "Should I adjust them again?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|-|0",
+        "invalidResult": "A|standard|-|0"
+      },
+      {
+        "topic": "software",
+        "lang": "en",
+        "kind": "compound",
+        "anchor": "How about the application variables?",
+        "valid": "Could I change them now?",
+        "invalid": "Could I change it now?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|-|0",
+        "invalidResult": "A|standard|-|0"
+      },
+      {
+        "topic": "light",
+        "lang": "en",
+        "kind": "compound",
+        "anchor": "And with the reflector lamp?",
+        "valid": "May I replace it tomorrow?",
+        "invalid": "May I replace them tomorrow?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|clarify"
+      },
+      {
+        "topic": "distribution",
+        "lang": "en",
+        "kind": "number",
+        "anchor": "And with those other rights?",
+        "valid": "Could I renew them tomorrow?",
+        "invalid": "Could I renew it tomorrow?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|clarify"
+      },
+      {
+        "topic": "costume",
+        "lang": "en",
+        "kind": "number",
+        "anchor": "What about my first outfit?",
+        "valid": "Can I alter it later?",
+        "invalid": "Can I alter them later?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|clarify"
+      },
+      {
+        "topic": "garden",
+        "lang": "en",
+        "kind": "case",
+        "anchor": "What about the new seedlings too?",
+        "valid": "What if they droop again?",
+        "invalid": "What if them droop again?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|clarify"
+      },
+      {
+        "topic": "cycling",
+        "lang": "en",
+        "kind": "case",
+        "anchor": "How about the rear brakes now?",
+        "valid": "Could I replace them instead?",
+        "invalid": "Could I replace they instead?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|-|0",
+        "invalidResult": "A|standard|-|0"
+      },
+      {
+        "topic": "rail",
+        "lang": "en",
+        "kind": "verb",
+        "anchor": "What about that last train today?",
+        "valid": "What if it gets delayed overnight?",
+        "invalid": "What if it get delayed overnight?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|clarify",
+        "invalidResult": "A|clarify"
+      },
+      {
+        "topic": "software",
+        "lang": "en",
+        "kind": "verb",
+        "anchor": "What about both variables now?",
+        "valid": "What if they disappear tomorrow?",
+        "invalid": "What if they disappears tomorrow?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|clarify"
+      },
+      {
+        "topic": "camera",
+        "lang": "de",
+        "kind": "gender",
+        "anchor": "Und bei meinem neuen Objektiv?",
+        "valid": "Soll ich es morgen wechseln?",
+        "invalid": "Soll ich ihn morgen wechseln?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|clarify"
+      },
+      {
+        "topic": "sewing",
+        "lang": "de",
+        "kind": "gender",
+        "anchor": "Und bei der neuen Nadel?",
+        "valid": "Darf ich sie heute austauschen?",
+        "invalid": "Darf ich es heute austauschen?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|clarify"
+      },
+      {
+        "topic": "design",
+        "lang": "de",
+        "kind": "gender",
+        "anchor": "Und mit dem größeren Logo?",
+        "valid": "Kann ich es noch verkleinern?",
+        "invalid": "Kann ich sie noch verkleinern?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|clarify"
+      },
+      {
+        "topic": "light",
+        "lang": "de",
+        "kind": "gender",
+        "anchor": "Und bei der zweiten Lampe?",
+        "valid": "Und wenn sie morgen flackert?",
+        "invalid": "Und wenn er morgen flackert?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|clarify"
+      },
+      {
+        "topic": "script",
+        "lang": "de",
+        "kind": "case",
+        "anchor": "Und bei dem zweiten Dialog?",
+        "valid": "Kann ich ihn noch umschreiben?",
+        "invalid": "Kann ich er noch umschreiben?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|clarify"
+      },
+      {
+        "topic": "schedule",
+        "lang": "de",
+        "kind": "case",
+        "anchor": "Und mit dem bisherigen Zeitplan?",
+        "valid": "Darf ich ihn etwas verändern?",
+        "invalid": "Darf ich er etwas verändern?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|clarify"
+      },
+      {
+        "topic": "rail",
+        "lang": "de",
+        "kind": "case",
+        "anchor": "Und wenn der nächste Zug ausfällt?",
+        "valid": "Und falls er verspätet ist?",
+        "invalid": "Und falls ihn verspätet ist?",
+        "start": "A|clarify",
+        "validResult": "A|standard|-|0",
+        "invalidResult": "A|standard|-|0"
+      },
+      {
+        "topic": "chess",
+        "lang": "de",
+        "kind": "case",
+        "anchor": "Und bei dem anderen König?",
+        "valid": "Und wenn er bedroht wird?",
+        "invalid": "Und wenn ihn bedroht wird?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|clarify"
+      },
+      {
+        "topic": "garden",
+        "lang": "de",
+        "kind": "verb",
+        "anchor": "Und mit meinen neuen Pflanzen?",
+        "valid": "Und wenn sie plötzlich welken?",
+        "invalid": "Und wenn sie plötzlich welkt?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|clarify"
+      },
+      {
+        "topic": "locations",
+        "lang": "de",
+        "kind": "verb",
+        "anchor": "Und bei der bisherigen Genehmigung?",
+        "valid": "Und wenn sie heute abläuft?",
+        "invalid": "Und wenn sie heute ablaufen?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|clarify"
+      },
+      {
+        "topic": "light",
+        "lang": "de",
+        "kind": "verb",
+        "anchor": "Und mit den beiden neuen Lampen?",
+        "valid": "Was wenn sie morgen flackern?",
+        "invalid": "Was wenn sie morgen flackert?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|clarify"
+      },
+      {
+        "topic": "animation",
+        "lang": "de",
+        "kind": "verb",
+        "anchor": "Und bei den beiden Keyframes?",
+        "valid": "Und wenn sie plötzlich fehlen?",
+        "invalid": "Und wenn sie plötzlich fehlt?",
+        "start": "A|standard|seed|1",
+        "validResult": "A|standard|first|2",
+        "invalidResult": "A|clarify"
+      }
+    ],
+    "stats": {
+      "anchor": 23,
+      "valid": 18,
+      "invalid": 0
+    }
+  }
+}

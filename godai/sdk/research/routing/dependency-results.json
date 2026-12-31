@@ -1,0 +1,3248 @@
+[
+  {
+    "input": "0|suggest|a|Event: Dreh",
+    "expected": "event|Dreh|-|-|-",
+    "swift": "event|Dreh|-|-|-",
+    "kotlin": "event|Dreh|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Dreh|2028-02-28|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: Schnitt",
+    "expected": "event|Schnitt|-|-|-",
+    "swift": "event|Schnitt|-|-|-",
+    "kotlin": "event|Schnitt|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Schnitt|2028-03-02|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: Premiere",
+    "expected": "event|Premiere|-|-|-",
+    "swift": "event|Premiere|-|-|-",
+    "kotlin": "event|Premiere|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|2028-03-05|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|query|Was hängt von Dreh ab?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|delay|Dreh|2",
+    "expected": "2028-02-28 -> 2028-03-01 Dreh|session/user/dependency/scenario",
+    "swift": "2028-02-28 -> 2028-03-01 Dreh|session/user/dependency/scenario",
+    "kotlin": "2028-02-28 -> 2028-03-01 Dreh|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|depends|Dreh|Dreh|0",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|depends|Dreh|Nichts|1",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|depends|Dreh|Schnitt|-1",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|depends|Dreh|Schnitt|36501",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|depends|Dreh|Schnitt|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|DREH|schnitt|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|Dreh|Schnitt|3",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|depends|Schnitt|Premiere|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|Premiere|Dreh|0",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|depends|Schnitt|Dreh|0",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|query|Was hängt von Dreh ab?",
+    "expected": "Dreh -> Schnitt (+2d)~Schnitt -> Premiere (+2d)|session/user/dependency/downstream",
+    "swift": "Dreh -> Schnitt (+2d)~Schnitt -> Premiere (+2d)|session/user/dependency/downstream",
+    "kotlin": "Dreh -> Schnitt (+2d)~Schnitt -> Premiere (+2d)|session/user/dependency/downstream"
+  },
+  {
+    "input": "0|query|What depends on Dreh?",
+    "expected": "Dreh -> Schnitt (+2d)~Schnitt -> Premiere (+2d)|session/user/dependency/downstream",
+    "swift": "Dreh -> Schnitt (+2d)~Schnitt -> Premiere (+2d)|session/user/dependency/downstream",
+    "kotlin": "Dreh -> Schnitt (+2d)~Schnitt -> Premiere (+2d)|session/user/dependency/downstream"
+  },
+  {
+    "input": "0|query|Wovon hängt Premiere ab?",
+    "expected": "Dreh -> Schnitt (+2d)~Schnitt -> Premiere (+2d)|session/user/dependency/upstream",
+    "swift": "Dreh -> Schnitt (+2d)~Schnitt -> Premiere (+2d)|session/user/dependency/upstream",
+    "kotlin": "Dreh -> Schnitt (+2d)~Schnitt -> Premiere (+2d)|session/user/dependency/upstream"
+  },
+  {
+    "input": "0|query|What does Premiere depend on?",
+    "expected": "Dreh -> Schnitt (+2d)~Schnitt -> Premiere (+2d)|session/user/dependency/upstream",
+    "swift": "Dreh -> Schnitt (+2d)~Schnitt -> Premiere (+2d)|session/user/dependency/upstream",
+    "kotlin": "Dreh -> Schnitt (+2d)~Schnitt -> Premiere (+2d)|session/user/dependency/upstream"
+  },
+  {
+    "input": "0|query|What depends on Premiere?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "1|query|What depends on Dreh?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|route|What depends on Dreh?",
+    "expected": "standard",
+    "swift": "standard",
+    "kotlin": "standard"
+  },
+  {
+    "input": "0|query|#rule What depends on Dreh?",
+    "expected": "command",
+    "swift": "command",
+    "kotlin": "command"
+  },
+  {
+    "input": "0|query|Hauptstadt von Frankreich?",
+    "expected": "Paris",
+    "swift": "Paris",
+    "kotlin": "Paris"
+  },
+  {
+    "input": "0|query|Was ist 6 mal 7?",
+    "expected": "42",
+    "swift": "42",
+    "kotlin": "42"
+  },
+  {
+    "input": "0|query|Data: FPS=30",
+    "expected": "abstain",
+    "swift": "abstain",
+    "kotlin": "abstain"
+  },
+  {
+    "input": "0|query|  What if it rains?  ",
+    "expected": "standard",
+    "swift": "standard",
+    "kotlin": "standard"
+  },
+  {
+    "input": "0|query|What if Dreh is delayed by -1 days?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|query|Was passiert, wenn sich Dreh um 1 Tag verzögert?",
+    "expected": "2028-02-28 -> 2028-02-29 Dreh~2028-03-02 -> 2028-03-02 Schnitt~2028-03-05 -> 2028-03-05 Premiere|session/user/dependency/scenario",
+    "swift": "2028-02-28 -> 2028-02-29 Dreh~2028-03-02 -> 2028-03-02 Schnitt~2028-03-05 -> 2028-03-05 Premiere|session/user/dependency/scenario",
+    "kotlin": "2028-02-28 -> 2028-02-29 Dreh~2028-03-02 -> 2028-03-02 Schnitt~2028-03-05 -> 2028-03-05 Premiere|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|query|What if Dreh is delayed by 1 day?",
+    "expected": "2028-02-28 -> 2028-02-29 Dreh~2028-03-02 -> 2028-03-02 Schnitt~2028-03-05 -> 2028-03-05 Premiere|session/user/dependency/scenario",
+    "swift": "2028-02-28 -> 2028-02-29 Dreh~2028-03-02 -> 2028-03-02 Schnitt~2028-03-05 -> 2028-03-05 Premiere|session/user/dependency/scenario",
+    "kotlin": "2028-02-28 -> 2028-02-29 Dreh~2028-03-02 -> 2028-03-02 Schnitt~2028-03-05 -> 2028-03-05 Premiere|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|query|Was passiert, wenn sich Dreh um 3 Tage verzögert?",
+    "expected": "2028-02-28 -> 2028-03-02 Dreh~2028-03-02 -> 2028-03-04 Schnitt~2028-03-05 -> 2028-03-06 Premiere|session/user/dependency/scenario",
+    "swift": "2028-02-28 -> 2028-03-02 Dreh~2028-03-02 -> 2028-03-04 Schnitt~2028-03-05 -> 2028-03-06 Premiere|session/user/dependency/scenario",
+    "kotlin": "2028-02-28 -> 2028-03-02 Dreh~2028-03-02 -> 2028-03-04 Schnitt~2028-03-05 -> 2028-03-06 Premiere|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|query|What if Dreh is delayed by 3 days?",
+    "expected": "2028-02-28 -> 2028-03-02 Dreh~2028-03-02 -> 2028-03-04 Schnitt~2028-03-05 -> 2028-03-06 Premiere|session/user/dependency/scenario",
+    "swift": "2028-02-28 -> 2028-03-02 Dreh~2028-03-02 -> 2028-03-04 Schnitt~2028-03-05 -> 2028-03-06 Premiere|session/user/dependency/scenario",
+    "kotlin": "2028-02-28 -> 2028-03-02 Dreh~2028-03-02 -> 2028-03-04 Schnitt~2028-03-05 -> 2028-03-06 Premiere|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|Dreh|3",
+    "expected": "2028-02-28 -> 2028-03-02 Dreh~2028-03-02 -> 2028-03-04 Schnitt~2028-03-05 -> 2028-03-06 Premiere|session/user/dependency/scenario",
+    "swift": "2028-02-28 -> 2028-03-02 Dreh~2028-03-02 -> 2028-03-04 Schnitt~2028-03-05 -> 2028-03-06 Premiere|session/user/dependency/scenario",
+    "kotlin": "2028-02-28 -> 2028-03-02 Dreh~2028-03-02 -> 2028-03-04 Schnitt~2028-03-05 -> 2028-03-06 Premiere|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|route|Wann findet Premiere statt?|2028-02-28",
+    "expected": "2028-03-05|session/user/event/date",
+    "swift": "2028-03-05|session/user/event/date",
+    "kotlin": "2028-03-05|session/user/event/date"
+  },
+  {
+    "input": "0|route|When is Dreh?|2028-02-28",
+    "expected": "2028-02-28|session/user/event/date",
+    "swift": "2028-02-28|session/user/event/date",
+    "kotlin": "2028-02-28|session/user/event/date"
+  },
+  {
+    "input": "0|delay|Dreh|0",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|delay|Dreh|-1",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|delay|Dreh|36501",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|delay|Dreh|2147483647",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|suggest|a|Event: Extra",
+    "expected": "event|Extra|-|-|-",
+    "swift": "event|Extra|-|-|-",
+    "kotlin": "event|Extra|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|delay|Dreh|3",
+    "expected": "2028-02-28 -> 2028-03-02 Dreh~2028-03-02 -> 2028-03-04 Schnitt~2028-03-05 -> 2028-03-06 Premiere|session/user/dependency/scenario",
+    "swift": "2028-02-28 -> 2028-03-02 Dreh~2028-03-02 -> 2028-03-04 Schnitt~2028-03-05 -> 2028-03-06 Premiere|session/user/dependency/scenario",
+    "kotlin": "2028-02-28 -> 2028-03-02 Dreh~2028-03-02 -> 2028-03-04 Schnitt~2028-03-05 -> 2028-03-06 Premiere|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|depends|Extra|Premiere|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|delay|Dreh|3",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|date|Extra|2028-03-05|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|delay|Dreh|3",
+    "expected": "ambiguous",
+    "swift": "ambiguous",
+    "kotlin": "ambiguous"
+  },
+  {
+    "input": "0|remove|Extra",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Extra|2028-03-04|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|delay|Dreh|3",
+    "expected": "2028-02-28 -> 2028-03-02 Dreh~2028-03-02 -> 2028-03-04 Schnitt~2028-03-05 -> 2028-03-06 Premiere|session/user/dependency/scenario",
+    "swift": "2028-02-28 -> 2028-03-02 Dreh~2028-03-02 -> 2028-03-04 Schnitt~2028-03-05 -> 2028-03-06 Premiere|session/user/dependency/scenario",
+    "kotlin": "2028-02-28 -> 2028-03-02 Dreh~2028-03-02 -> 2028-03-04 Schnitt~2028-03-05 -> 2028-03-06 Premiere|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|drop|Extra|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|drop|Extra|Premiere",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|suggest|a|Person: Mia",
+    "expected": "person|Mia|-|-|-",
+    "swift": "person|Mia|-|-|-",
+    "kotlin": "person|Mia|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|Mia|Dreh|0",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|depends|Dreh|Mia|0",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|forget|Schnitt",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: Schnitt",
+    "expected": "event|Schnitt|-|-|-",
+    "swift": "event|Schnitt|-|-|-",
+    "kotlin": "event|Schnitt|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|query|Was hängt von Dreh ab?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|delay|Dreh|3",
+    "expected": "2028-02-28 -> 2028-03-02 Dreh|session/user/dependency/scenario",
+    "swift": "2028-02-28 -> 2028-03-02 Dreh|session/user/dependency/scenario",
+    "kotlin": "2028-02-28 -> 2028-03-02 Dreh|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|suggest|a|Event: Dreh",
+    "expected": "event|Dreh|-|-|-",
+    "swift": "event|Dreh|-|-|-",
+    "kotlin": "event|Dreh|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Dreh|9999-12-30|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: Ende",
+    "expected": "event|Ende|-|-|-",
+    "swift": "event|Ende|-|-|-",
+    "kotlin": "event|Ende|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Ende|9999-12-31|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|Dreh|Ende|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|delay|Dreh|1",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|delay|Ende|1",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|suggest|a|Event: E0",
+    "expected": "event|E0|-|-|-",
+    "swift": "event|E0|-|-|-",
+    "kotlin": "event|E0|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E1",
+    "expected": "event|E1|-|-|-",
+    "swift": "event|E1|-|-|-",
+    "kotlin": "event|E1|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E2",
+    "expected": "event|E2|-|-|-",
+    "swift": "event|E2|-|-|-",
+    "kotlin": "event|E2|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E3",
+    "expected": "event|E3|-|-|-",
+    "swift": "event|E3|-|-|-",
+    "kotlin": "event|E3|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E4",
+    "expected": "event|E4|-|-|-",
+    "swift": "event|E4|-|-|-",
+    "kotlin": "event|E4|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E5",
+    "expected": "event|E5|-|-|-",
+    "swift": "event|E5|-|-|-",
+    "kotlin": "event|E5|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E6",
+    "expected": "event|E6|-|-|-",
+    "swift": "event|E6|-|-|-",
+    "kotlin": "event|E6|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E7",
+    "expected": "event|E7|-|-|-",
+    "swift": "event|E7|-|-|-",
+    "kotlin": "event|E7|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E8",
+    "expected": "event|E8|-|-|-",
+    "swift": "event|E8|-|-|-",
+    "kotlin": "event|E8|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E1|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E2|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E3|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E4|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E5|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E6|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E7|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E8|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E2|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E3|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E4|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E5|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E6|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E7|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E8|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E3|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E4|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E5|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E6|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E7|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E8|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E4|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E5|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E6|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E7|E8|1",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|suggest|a|Mia attends E7",
+    "expected": "person|Mia|attends|event|E7",
+    "swift": "person|Mia|attends|event|E7",
+    "kotlin": "person|Mia|attends|event|E7"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|drop|E0|E1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Mia attends E7",
+    "expected": "person|Mia|attends|event|E7",
+    "swift": "person|Mia|attends|event|E7",
+    "kotlin": "person|Mia|attends|event|E7"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E7|E8|1",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|suggest|a|Event: E0",
+    "expected": "event|E0|-|-|-",
+    "swift": "event|E0|-|-|-",
+    "kotlin": "event|E0|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E0|2027-12-24|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E1",
+    "expected": "event|E1|-|-|-",
+    "swift": "event|E1|-|-|-",
+    "kotlin": "event|E1|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E1|2027-12-27|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E2",
+    "expected": "event|E2|-|-|-",
+    "swift": "event|E2|-|-|-",
+    "kotlin": "event|E2|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E2|2027-12-30|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E3",
+    "expected": "event|E3|-|-|-",
+    "swift": "event|E3|-|-|-",
+    "kotlin": "event|E3|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E3|2028-01-02|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E4",
+    "expected": "event|E4|-|-|-",
+    "swift": "event|E4|-|-|-",
+    "kotlin": "event|E4|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E4|2028-01-05|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E5",
+    "expected": "event|E5|-|-|-",
+    "swift": "event|E5|-|-|-",
+    "kotlin": "event|E5|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E5|2028-01-08|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E1|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E3|4",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E4|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E4|E5|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E3|3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E2|4",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|delay|E0|1",
+    "expected": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-30 E2~2028-01-02 -> 2028-01-02 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario",
+    "swift": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-30 E2~2028-01-02 -> 2028-01-02 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-30 E2~2028-01-02 -> 2028-01-02 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E0|7",
+    "expected": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2027-12-31 E1~2027-12-30 -> 2028-01-04 E2~2028-01-02 -> 2028-01-07 E3~2028-01-05 -> 2028-01-07 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario",
+    "swift": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2027-12-31 E1~2027-12-30 -> 2028-01-04 E2~2028-01-02 -> 2028-01-07 E3~2028-01-05 -> 2028-01-07 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2027-12-31 E1~2027-12-30 -> 2028-01-04 E2~2028-01-02 -> 2028-01-07 E3~2028-01-05 -> 2028-01-07 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E1|3",
+    "expected": "2027-12-27 -> 2027-12-30 E1~2028-01-02 -> 2028-01-03 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario",
+    "swift": "2027-12-27 -> 2027-12-30 E1~2028-01-02 -> 2028-01-03 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-27 -> 2027-12-30 E1~2028-01-02 -> 2028-01-03 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E2|20",
+    "expected": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-22 E3~2028-01-05 -> 2028-01-22 E4~2028-01-08 -> 2028-01-22 E5|session/user/dependency/scenario",
+    "swift": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-22 E3~2028-01-05 -> 2028-01-22 E4~2028-01-08 -> 2028-01-22 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-22 E3~2028-01-05 -> 2028-01-22 E4~2028-01-08 -> 2028-01-22 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E5|30",
+    "expected": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario",
+    "swift": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario",
+    "kotlin": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|route|When is E4?|2028-02-28",
+    "expected": "2028-01-05|session/user/event/date",
+    "swift": "2028-01-05|session/user/event/date",
+    "kotlin": "2028-01-05|session/user/event/date"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|suggest|a|Event: E0",
+    "expected": "event|E0|-|-|-",
+    "swift": "event|E0|-|-|-",
+    "kotlin": "event|E0|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E0|2027-12-24|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E1",
+    "expected": "event|E1|-|-|-",
+    "swift": "event|E1|-|-|-",
+    "kotlin": "event|E1|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E1|2027-12-27|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E2",
+    "expected": "event|E2|-|-|-",
+    "swift": "event|E2|-|-|-",
+    "kotlin": "event|E2|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E2|2027-12-30|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E3",
+    "expected": "event|E3|-|-|-",
+    "swift": "event|E3|-|-|-",
+    "kotlin": "event|E3|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E3|2028-01-02|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E4",
+    "expected": "event|E4|-|-|-",
+    "swift": "event|E4|-|-|-",
+    "kotlin": "event|E4|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E4|2028-01-05|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E5",
+    "expected": "event|E5|-|-|-",
+    "swift": "event|E5|-|-|-",
+    "kotlin": "event|E5|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E5|2028-01-08|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E4|3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E4|3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E4|E5|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E3|6",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E3|3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E1|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E4|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E5|9",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E5|9",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E2|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|delay|E0|1",
+    "expected": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-30 E2~2028-01-02 -> 2028-01-02 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario",
+    "swift": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-30 E2~2028-01-02 -> 2028-01-02 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-30 E2~2028-01-02 -> 2028-01-02 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E0|7",
+    "expected": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2027-12-31 E1~2027-12-30 -> 2028-01-01 E2~2028-01-02 -> 2028-01-06 E3~2028-01-05 -> 2028-01-09 E4~2028-01-08 -> 2028-01-11 E5|session/user/dependency/scenario",
+    "swift": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2027-12-31 E1~2027-12-30 -> 2028-01-01 E2~2028-01-02 -> 2028-01-06 E3~2028-01-05 -> 2028-01-09 E4~2028-01-08 -> 2028-01-11 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2027-12-31 E1~2027-12-30 -> 2028-01-01 E2~2028-01-02 -> 2028-01-06 E3~2028-01-05 -> 2028-01-09 E4~2028-01-08 -> 2028-01-11 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E1|3",
+    "expected": "2027-12-27 -> 2027-12-30 E1~2028-01-02 -> 2028-01-05 E3~2028-01-05 -> 2028-01-08 E4~2028-01-08 -> 2028-01-10 E5|session/user/dependency/scenario",
+    "swift": "2027-12-27 -> 2027-12-30 E1~2028-01-02 -> 2028-01-05 E3~2028-01-05 -> 2028-01-08 E4~2028-01-08 -> 2028-01-10 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-27 -> 2027-12-30 E1~2028-01-02 -> 2028-01-05 E3~2028-01-05 -> 2028-01-08 E4~2028-01-08 -> 2028-01-10 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E2|20",
+    "expected": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-22 E3~2028-01-05 -> 2028-01-25 E4~2028-01-08 -> 2028-01-28 E5|session/user/dependency/scenario",
+    "swift": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-22 E3~2028-01-05 -> 2028-01-25 E4~2028-01-08 -> 2028-01-28 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-22 E3~2028-01-05 -> 2028-01-25 E4~2028-01-08 -> 2028-01-28 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E5|30",
+    "expected": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario",
+    "swift": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario",
+    "kotlin": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|route|When is E4?|2028-02-28",
+    "expected": "2028-01-05|session/user/event/date",
+    "swift": "2028-01-05|session/user/event/date",
+    "kotlin": "2028-01-05|session/user/event/date"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|suggest|a|Event: E0",
+    "expected": "event|E0|-|-|-",
+    "swift": "event|E0|-|-|-",
+    "kotlin": "event|E0|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E0|2027-12-24|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E1",
+    "expected": "event|E1|-|-|-",
+    "swift": "event|E1|-|-|-",
+    "kotlin": "event|E1|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E1|2027-12-27|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E2",
+    "expected": "event|E2|-|-|-",
+    "swift": "event|E2|-|-|-",
+    "kotlin": "event|E2|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E2|2027-12-30|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E3",
+    "expected": "event|E3|-|-|-",
+    "swift": "event|E3|-|-|-",
+    "kotlin": "event|E3|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E3|2028-01-02|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E4",
+    "expected": "event|E4|-|-|-",
+    "swift": "event|E4|-|-|-",
+    "kotlin": "event|E4|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E4|2028-01-05|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E5",
+    "expected": "event|E5|-|-|-",
+    "swift": "event|E5|-|-|-",
+    "kotlin": "event|E5|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E5|2028-01-08|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E3|6",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E4|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E1|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E2|6",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E3|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E4|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E3|3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|delay|E0|1",
+    "expected": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-31 E2~2028-01-02 -> 2028-01-03 E3~2028-01-05 -> 2028-01-05 E4|session/user/dependency/scenario",
+    "swift": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-31 E2~2028-01-02 -> 2028-01-03 E3~2028-01-05 -> 2028-01-05 E4|session/user/dependency/scenario",
+    "kotlin": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-31 E2~2028-01-02 -> 2028-01-03 E3~2028-01-05 -> 2028-01-05 E4|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E0|7",
+    "expected": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2028-01-01 E1~2027-12-30 -> 2028-01-06 E2~2028-01-02 -> 2028-01-09 E3~2028-01-05 -> 2028-01-09 E4|session/user/dependency/scenario",
+    "swift": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2028-01-01 E1~2027-12-30 -> 2028-01-06 E2~2028-01-02 -> 2028-01-09 E3~2028-01-05 -> 2028-01-09 E4|session/user/dependency/scenario",
+    "kotlin": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2028-01-01 E1~2027-12-30 -> 2028-01-06 E2~2028-01-02 -> 2028-01-09 E3~2028-01-05 -> 2028-01-09 E4|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E1|3",
+    "expected": "2027-12-27 -> 2027-12-30 E1~2028-01-02 -> 2028-01-05 E3~2028-01-05 -> 2028-01-05 E4|session/user/dependency/scenario",
+    "swift": "2027-12-27 -> 2027-12-30 E1~2028-01-02 -> 2028-01-05 E3~2028-01-05 -> 2028-01-05 E4|session/user/dependency/scenario",
+    "kotlin": "2027-12-27 -> 2027-12-30 E1~2028-01-02 -> 2028-01-05 E3~2028-01-05 -> 2028-01-05 E4|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E2|20",
+    "expected": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-22 E3~2028-01-05 -> 2028-01-22 E4|session/user/dependency/scenario",
+    "swift": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-22 E3~2028-01-05 -> 2028-01-22 E4|session/user/dependency/scenario",
+    "kotlin": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-22 E3~2028-01-05 -> 2028-01-22 E4|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E5|30",
+    "expected": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario",
+    "swift": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario",
+    "kotlin": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|route|When is E4?|2028-02-28",
+    "expected": "2028-01-05|session/user/event/date",
+    "swift": "2028-01-05|session/user/event/date",
+    "kotlin": "2028-01-05|session/user/event/date"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|suggest|a|Event: E0",
+    "expected": "event|E0|-|-|-",
+    "swift": "event|E0|-|-|-",
+    "kotlin": "event|E0|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E0|2027-12-24|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E1",
+    "expected": "event|E1|-|-|-",
+    "swift": "event|E1|-|-|-",
+    "kotlin": "event|E1|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E1|2027-12-27|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E2",
+    "expected": "event|E2|-|-|-",
+    "swift": "event|E2|-|-|-",
+    "kotlin": "event|E2|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E2|2027-12-30|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E3",
+    "expected": "event|E3|-|-|-",
+    "swift": "event|E3|-|-|-",
+    "kotlin": "event|E3|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E3|2028-01-02|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E4",
+    "expected": "event|E4|-|-|-",
+    "swift": "event|E4|-|-|-",
+    "kotlin": "event|E4|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E4|2028-01-05|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E5",
+    "expected": "event|E5|-|-|-",
+    "swift": "event|E5|-|-|-",
+    "kotlin": "event|E5|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E5|2028-01-08|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E5|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E4|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E3|3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E5|5",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E4|8",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E3|6",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E3|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E5|5",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E4|E5|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E1|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E2|6",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|delay|E0|1",
+    "expected": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-31 E2~2028-01-02 -> 2028-01-03 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario",
+    "swift": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-31 E2~2028-01-02 -> 2028-01-03 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-31 E2~2028-01-02 -> 2028-01-03 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E0|7",
+    "expected": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2027-12-31 E1~2027-12-30 -> 2028-01-06 E2~2028-01-02 -> 2028-01-09 E3~2028-01-05 -> 2028-01-10 E4~2028-01-08 -> 2028-01-14 E5|session/user/dependency/scenario",
+    "swift": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2027-12-31 E1~2027-12-30 -> 2028-01-06 E2~2028-01-02 -> 2028-01-09 E3~2028-01-05 -> 2028-01-10 E4~2028-01-08 -> 2028-01-14 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2027-12-31 E1~2027-12-30 -> 2028-01-06 E2~2028-01-02 -> 2028-01-09 E3~2028-01-05 -> 2028-01-10 E4~2028-01-08 -> 2028-01-14 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E1|3",
+    "expected": "2027-12-27 -> 2027-12-30 E1~2028-01-02 -> 2028-01-05 E3~2028-01-05 -> 2028-01-07 E4~2028-01-08 -> 2028-01-10 E5|session/user/dependency/scenario",
+    "swift": "2027-12-27 -> 2027-12-30 E1~2028-01-02 -> 2028-01-05 E3~2028-01-05 -> 2028-01-07 E4~2028-01-08 -> 2028-01-10 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-27 -> 2027-12-30 E1~2028-01-02 -> 2028-01-05 E3~2028-01-05 -> 2028-01-07 E4~2028-01-08 -> 2028-01-10 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E2|20",
+    "expected": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-22 E3~2028-01-05 -> 2028-01-23 E4~2028-01-08 -> 2028-01-27 E5|session/user/dependency/scenario",
+    "swift": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-22 E3~2028-01-05 -> 2028-01-23 E4~2028-01-08 -> 2028-01-27 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-22 E3~2028-01-05 -> 2028-01-23 E4~2028-01-08 -> 2028-01-27 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E5|30",
+    "expected": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario",
+    "swift": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario",
+    "kotlin": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|route|When is E4?|2028-02-28",
+    "expected": "2028-01-05|session/user/event/date",
+    "swift": "2028-01-05|session/user/event/date",
+    "kotlin": "2028-01-05|session/user/event/date"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|suggest|a|Event: E0",
+    "expected": "event|E0|-|-|-",
+    "swift": "event|E0|-|-|-",
+    "kotlin": "event|E0|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E0|2027-12-24|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E1",
+    "expected": "event|E1|-|-|-",
+    "swift": "event|E1|-|-|-",
+    "kotlin": "event|E1|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E1|2027-12-27|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E2",
+    "expected": "event|E2|-|-|-",
+    "swift": "event|E2|-|-|-",
+    "kotlin": "event|E2|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E2|2027-12-30|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E3",
+    "expected": "event|E3|-|-|-",
+    "swift": "event|E3|-|-|-",
+    "kotlin": "event|E3|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E3|2028-01-02|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E4",
+    "expected": "event|E4|-|-|-",
+    "swift": "event|E4|-|-|-",
+    "kotlin": "event|E4|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E4|2028-01-05|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E5",
+    "expected": "event|E5|-|-|-",
+    "swift": "event|E5|-|-|-",
+    "kotlin": "event|E5|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E5|2028-01-08|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E2|6",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E3|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E4|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E3|6",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E1|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E2|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E5|6",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E4|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|delay|E0|1",
+    "expected": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-31 E2~2028-01-02 -> 2028-01-02 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario",
+    "swift": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-31 E2~2028-01-02 -> 2028-01-02 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-31 E2~2028-01-02 -> 2028-01-02 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E0|7",
+    "expected": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2028-01-02 E1~2027-12-30 -> 2028-01-06 E2~2028-01-02 -> 2028-01-08 E3~2028-01-05 -> 2028-01-08 E4~2028-01-08 -> 2028-01-14 E5|session/user/dependency/scenario",
+    "swift": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2028-01-02 E1~2027-12-30 -> 2028-01-06 E2~2028-01-02 -> 2028-01-08 E3~2028-01-05 -> 2028-01-08 E4~2028-01-08 -> 2028-01-14 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2028-01-02 E1~2027-12-30 -> 2028-01-06 E2~2028-01-02 -> 2028-01-08 E3~2028-01-05 -> 2028-01-08 E4~2028-01-08 -> 2028-01-14 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E1|3",
+    "expected": "2027-12-27 -> 2027-12-30 E1~2027-12-30 -> 2027-12-30 E2~2028-01-02 -> 2028-01-05 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-11 E5|session/user/dependency/scenario",
+    "swift": "2027-12-27 -> 2027-12-30 E1~2027-12-30 -> 2027-12-30 E2~2028-01-02 -> 2028-01-05 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-11 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-27 -> 2027-12-30 E1~2027-12-30 -> 2027-12-30 E2~2028-01-02 -> 2028-01-05 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-11 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E2|20",
+    "expected": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-21 E3~2028-01-05 -> 2028-01-21 E4~2028-01-08 -> 2028-01-27 E5|session/user/dependency/scenario",
+    "swift": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-21 E3~2028-01-05 -> 2028-01-21 E4~2028-01-08 -> 2028-01-27 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-21 E3~2028-01-05 -> 2028-01-21 E4~2028-01-08 -> 2028-01-27 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E5|30",
+    "expected": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario",
+    "swift": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario",
+    "kotlin": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|route|When is E4?|2028-02-28",
+    "expected": "2028-01-05|session/user/event/date",
+    "swift": "2028-01-05|session/user/event/date",
+    "kotlin": "2028-01-05|session/user/event/date"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|suggest|a|Event: E0",
+    "expected": "event|E0|-|-|-",
+    "swift": "event|E0|-|-|-",
+    "kotlin": "event|E0|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E0|2027-12-24|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E1",
+    "expected": "event|E1|-|-|-",
+    "swift": "event|E1|-|-|-",
+    "kotlin": "event|E1|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E1|2027-12-27|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E2",
+    "expected": "event|E2|-|-|-",
+    "swift": "event|E2|-|-|-",
+    "kotlin": "event|E2|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E2|2027-12-30|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E3",
+    "expected": "event|E3|-|-|-",
+    "swift": "event|E3|-|-|-",
+    "kotlin": "event|E3|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E3|2028-01-02|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E4",
+    "expected": "event|E4|-|-|-",
+    "swift": "event|E4|-|-|-",
+    "kotlin": "event|E4|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E4|2028-01-05|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E5",
+    "expected": "event|E5|-|-|-",
+    "swift": "event|E5|-|-|-",
+    "kotlin": "event|E5|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E5|2028-01-08|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E5|9",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E1|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E4|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E4|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E3|6",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E2|6",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E3|3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E4|8",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E5|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|delay|E0|1",
+    "expected": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-31 E2~2028-01-02 -> 2028-01-03 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-09 E5|session/user/dependency/scenario",
+    "swift": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-31 E2~2028-01-02 -> 2028-01-03 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-09 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-31 E2~2028-01-02 -> 2028-01-03 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-09 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E0|7",
+    "expected": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2028-01-01 E1~2027-12-30 -> 2028-01-06 E2~2028-01-02 -> 2028-01-09 E3~2028-01-05 -> 2028-01-09 E4~2028-01-08 -> 2028-01-15 E5|session/user/dependency/scenario",
+    "swift": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2028-01-01 E1~2027-12-30 -> 2028-01-06 E2~2028-01-02 -> 2028-01-09 E3~2028-01-05 -> 2028-01-09 E4~2028-01-08 -> 2028-01-15 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2028-01-01 E1~2027-12-30 -> 2028-01-06 E2~2028-01-02 -> 2028-01-09 E3~2028-01-05 -> 2028-01-09 E4~2028-01-08 -> 2028-01-15 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E1|3",
+    "expected": "2027-12-27 -> 2027-12-30 E1~2028-01-02 -> 2028-01-05 E3~2028-01-05 -> 2028-01-07 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario",
+    "swift": "2027-12-27 -> 2027-12-30 E1~2028-01-02 -> 2028-01-05 E3~2028-01-05 -> 2028-01-07 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-27 -> 2027-12-30 E1~2028-01-02 -> 2028-01-05 E3~2028-01-05 -> 2028-01-07 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E2|20",
+    "expected": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-22 E3~2028-01-05 -> 2028-01-22 E4~2028-01-08 -> 2028-01-28 E5|session/user/dependency/scenario",
+    "swift": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-22 E3~2028-01-05 -> 2028-01-22 E4~2028-01-08 -> 2028-01-28 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-22 E3~2028-01-05 -> 2028-01-22 E4~2028-01-08 -> 2028-01-28 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E5|30",
+    "expected": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario",
+    "swift": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario",
+    "kotlin": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|route|When is E4?|2028-02-28",
+    "expected": "2028-01-05|session/user/event/date",
+    "swift": "2028-01-05|session/user/event/date",
+    "kotlin": "2028-01-05|session/user/event/date"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|suggest|a|Event: E0",
+    "expected": "event|E0|-|-|-",
+    "swift": "event|E0|-|-|-",
+    "kotlin": "event|E0|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E0|2027-12-24|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E1",
+    "expected": "event|E1|-|-|-",
+    "swift": "event|E1|-|-|-",
+    "kotlin": "event|E1|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E1|2027-12-27|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E2",
+    "expected": "event|E2|-|-|-",
+    "swift": "event|E2|-|-|-",
+    "kotlin": "event|E2|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E2|2027-12-30|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E3",
+    "expected": "event|E3|-|-|-",
+    "swift": "event|E3|-|-|-",
+    "kotlin": "event|E3|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E3|2028-01-02|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E4",
+    "expected": "event|E4|-|-|-",
+    "swift": "event|E4|-|-|-",
+    "kotlin": "event|E4|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E4|2028-01-05|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E5",
+    "expected": "event|E5|-|-|-",
+    "swift": "event|E5|-|-|-",
+    "kotlin": "event|E5|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E5|2028-01-08|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E4|11",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E2|3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E3|6",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E5|6",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E3|3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E4|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E4|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E1|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E2|6",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|delay|E0|1",
+    "expected": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-31 E2~2028-01-02 -> 2028-01-03 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario",
+    "swift": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-31 E2~2028-01-02 -> 2028-01-03 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-31 E2~2028-01-02 -> 2028-01-03 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E0|7",
+    "expected": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2028-01-01 E1~2027-12-30 -> 2028-01-06 E2~2028-01-02 -> 2028-01-09 E3~2028-01-05 -> 2028-01-11 E4~2028-01-08 -> 2028-01-12 E5|session/user/dependency/scenario",
+    "swift": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2028-01-01 E1~2027-12-30 -> 2028-01-06 E2~2028-01-02 -> 2028-01-09 E3~2028-01-05 -> 2028-01-11 E4~2028-01-08 -> 2028-01-12 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2028-01-01 E1~2027-12-30 -> 2028-01-06 E2~2028-01-02 -> 2028-01-09 E3~2028-01-05 -> 2028-01-11 E4~2028-01-08 -> 2028-01-12 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E1|3",
+    "expected": "2027-12-27 -> 2027-12-30 E1~2027-12-30 -> 2028-01-02 E2~2028-01-02 -> 2028-01-05 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario",
+    "swift": "2027-12-27 -> 2027-12-30 E1~2027-12-30 -> 2028-01-02 E2~2028-01-02 -> 2028-01-05 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-27 -> 2027-12-30 E1~2027-12-30 -> 2028-01-02 E2~2028-01-02 -> 2028-01-05 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E2|20",
+    "expected": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-22 E3~2028-01-05 -> 2028-01-22 E4~2028-01-08 -> 2028-01-25 E5|session/user/dependency/scenario",
+    "swift": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-22 E3~2028-01-05 -> 2028-01-22 E4~2028-01-08 -> 2028-01-25 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-22 E3~2028-01-05 -> 2028-01-22 E4~2028-01-08 -> 2028-01-25 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E5|30",
+    "expected": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario",
+    "swift": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario",
+    "kotlin": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|route|When is E4?|2028-02-28",
+    "expected": "2028-01-05|session/user/event/date",
+    "swift": "2028-01-05|session/user/event/date",
+    "kotlin": "2028-01-05|session/user/event/date"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|suggest|a|Event: E0",
+    "expected": "event|E0|-|-|-",
+    "swift": "event|E0|-|-|-",
+    "kotlin": "event|E0|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E0|2027-12-24|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E1",
+    "expected": "event|E1|-|-|-",
+    "swift": "event|E1|-|-|-",
+    "kotlin": "event|E1|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E1|2027-12-27|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E2",
+    "expected": "event|E2|-|-|-",
+    "swift": "event|E2|-|-|-",
+    "kotlin": "event|E2|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E2|2027-12-30|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E3",
+    "expected": "event|E3|-|-|-",
+    "swift": "event|E3|-|-|-",
+    "kotlin": "event|E3|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E3|2028-01-02|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E4",
+    "expected": "event|E4|-|-|-",
+    "swift": "event|E4|-|-|-",
+    "kotlin": "event|E4|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E4|2028-01-05|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E5",
+    "expected": "event|E5|-|-|-",
+    "swift": "event|E5|-|-|-",
+    "kotlin": "event|E5|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E5|2028-01-08|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E4|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E4|5",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E3|6",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E5|7",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E1|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E5|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E3|9",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E2|6",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E3|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E5|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E5|11",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|delay|E0|1",
+    "expected": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-31 E2~2028-01-02 -> 2028-01-03 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario",
+    "swift": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-31 E2~2028-01-02 -> 2028-01-03 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-31 E2~2028-01-02 -> 2028-01-03 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E0|7",
+    "expected": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2028-01-01 E1~2027-12-30 -> 2028-01-06 E2~2028-01-02 -> 2028-01-09 E3~2028-01-05 -> 2028-01-09 E4~2028-01-08 -> 2028-01-13 E5|session/user/dependency/scenario",
+    "swift": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2028-01-01 E1~2027-12-30 -> 2028-01-06 E2~2028-01-02 -> 2028-01-09 E3~2028-01-05 -> 2028-01-09 E4~2028-01-08 -> 2028-01-13 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2028-01-01 E1~2027-12-30 -> 2028-01-06 E2~2028-01-02 -> 2028-01-09 E3~2028-01-05 -> 2028-01-09 E4~2028-01-08 -> 2028-01-13 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E1|3",
+    "expected": "2027-12-27 -> 2027-12-30 E1~2028-01-02 -> 2028-01-05 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario",
+    "swift": "2027-12-27 -> 2027-12-30 E1~2028-01-02 -> 2028-01-05 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-27 -> 2027-12-30 E1~2028-01-02 -> 2028-01-05 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E2|20",
+    "expected": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-19 E3~2028-01-05 -> 2028-01-19 E4~2028-01-08 -> 2028-01-26 E5|session/user/dependency/scenario",
+    "swift": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-19 E3~2028-01-05 -> 2028-01-19 E4~2028-01-08 -> 2028-01-26 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-19 E3~2028-01-05 -> 2028-01-19 E4~2028-01-08 -> 2028-01-26 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E5|30",
+    "expected": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario",
+    "swift": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario",
+    "kotlin": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|route|When is E4?|2028-02-28",
+    "expected": "2028-01-05|session/user/event/date",
+    "swift": "2028-01-05|session/user/event/date",
+    "kotlin": "2028-01-05|session/user/event/date"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|suggest|a|Event: E0",
+    "expected": "event|E0|-|-|-",
+    "swift": "event|E0|-|-|-",
+    "kotlin": "event|E0|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E0|2027-12-24|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E1",
+    "expected": "event|E1|-|-|-",
+    "swift": "event|E1|-|-|-",
+    "kotlin": "event|E1|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E1|2027-12-27|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E2",
+    "expected": "event|E2|-|-|-",
+    "swift": "event|E2|-|-|-",
+    "kotlin": "event|E2|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E2|2027-12-30|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E3",
+    "expected": "event|E3|-|-|-",
+    "swift": "event|E3|-|-|-",
+    "kotlin": "event|E3|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E3|2028-01-02|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E4",
+    "expected": "event|E4|-|-|-",
+    "swift": "event|E4|-|-|-",
+    "kotlin": "event|E4|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E4|2028-01-05|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E5",
+    "expected": "event|E5|-|-|-",
+    "swift": "event|E5|-|-|-",
+    "kotlin": "event|E5|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E5|2028-01-08|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E4|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E1|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E3|3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E2|6",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E5|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E3|6",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E5|5",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E3|6",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E5|3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|delay|E0|1",
+    "expected": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-31 E2~2028-01-02 -> 2028-01-03 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario",
+    "swift": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-31 E2~2028-01-02 -> 2028-01-03 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-31 E2~2028-01-02 -> 2028-01-03 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E0|7",
+    "expected": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2028-01-01 E1~2027-12-30 -> 2028-01-06 E2~2028-01-02 -> 2028-01-09 E3~2028-01-05 -> 2028-01-11 E4~2028-01-08 -> 2028-01-11 E5|session/user/dependency/scenario",
+    "swift": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2028-01-01 E1~2027-12-30 -> 2028-01-06 E2~2028-01-02 -> 2028-01-09 E3~2028-01-05 -> 2028-01-11 E4~2028-01-08 -> 2028-01-11 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2028-01-01 E1~2027-12-30 -> 2028-01-06 E2~2028-01-02 -> 2028-01-09 E3~2028-01-05 -> 2028-01-11 E4~2028-01-08 -> 2028-01-11 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E1|3",
+    "expected": "2027-12-27 -> 2027-12-30 E1~2028-01-02 -> 2028-01-05 E3~2028-01-05 -> 2028-01-07 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario",
+    "swift": "2027-12-27 -> 2027-12-30 E1~2028-01-02 -> 2028-01-05 E3~2028-01-05 -> 2028-01-07 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-27 -> 2027-12-30 E1~2028-01-02 -> 2028-01-05 E3~2028-01-05 -> 2028-01-07 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E2|20",
+    "expected": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-22 E3~2028-01-05 -> 2028-01-24 E4~2028-01-08 -> 2028-01-24 E5|session/user/dependency/scenario",
+    "swift": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-22 E3~2028-01-05 -> 2028-01-24 E4~2028-01-08 -> 2028-01-24 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-22 E3~2028-01-05 -> 2028-01-24 E4~2028-01-08 -> 2028-01-24 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E5|30",
+    "expected": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario",
+    "swift": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario",
+    "kotlin": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|route|When is E4?|2028-02-28",
+    "expected": "2028-01-05|session/user/event/date",
+    "swift": "2028-01-05|session/user/event/date",
+    "kotlin": "2028-01-05|session/user/event/date"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|suggest|a|Event: E0",
+    "expected": "event|E0|-|-|-",
+    "swift": "event|E0|-|-|-",
+    "kotlin": "event|E0|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E0|2027-12-24|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E1",
+    "expected": "event|E1|-|-|-",
+    "swift": "event|E1|-|-|-",
+    "kotlin": "event|E1|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E1|2027-12-27|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E2",
+    "expected": "event|E2|-|-|-",
+    "swift": "event|E2|-|-|-",
+    "kotlin": "event|E2|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E2|2027-12-30|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E3",
+    "expected": "event|E3|-|-|-",
+    "swift": "event|E3|-|-|-",
+    "kotlin": "event|E3|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E3|2028-01-02|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E4",
+    "expected": "event|E4|-|-|-",
+    "swift": "event|E4|-|-|-",
+    "kotlin": "event|E4|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E4|2028-01-05|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E5",
+    "expected": "event|E5|-|-|-",
+    "swift": "event|E5|-|-|-",
+    "kotlin": "event|E5|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E5|2028-01-08|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E3|5",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E3|6",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E4|E5|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E4|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E3|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E5|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E5|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E1|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E4|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E2|6",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E5|9",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E4|3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|delay|E0|1",
+    "expected": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-31 E2~2028-01-02 -> 2028-01-02 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario",
+    "swift": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-31 E2~2028-01-02 -> 2028-01-02 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-31 E2~2028-01-02 -> 2028-01-02 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E0|7",
+    "expected": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2028-01-02 E1~2027-12-30 -> 2028-01-06 E2~2028-01-02 -> 2028-01-08 E3~2028-01-05 -> 2028-01-09 E4~2028-01-08 -> 2028-01-10 E5|session/user/dependency/scenario",
+    "swift": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2028-01-02 E1~2027-12-30 -> 2028-01-06 E2~2028-01-02 -> 2028-01-08 E3~2028-01-05 -> 2028-01-09 E4~2028-01-08 -> 2028-01-10 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2028-01-02 E1~2027-12-30 -> 2028-01-06 E2~2028-01-02 -> 2028-01-08 E3~2028-01-05 -> 2028-01-09 E4~2028-01-08 -> 2028-01-10 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E1|3",
+    "expected": "2027-12-27 -> 2027-12-30 E1~2028-01-02 -> 2028-01-05 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario",
+    "swift": "2027-12-27 -> 2027-12-30 E1~2028-01-02 -> 2028-01-05 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-27 -> 2027-12-30 E1~2028-01-02 -> 2028-01-05 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E2|20",
+    "expected": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-21 E3~2028-01-05 -> 2028-01-22 E4~2028-01-08 -> 2028-01-23 E5|session/user/dependency/scenario",
+    "swift": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-21 E3~2028-01-05 -> 2028-01-22 E4~2028-01-08 -> 2028-01-23 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-21 E3~2028-01-05 -> 2028-01-22 E4~2028-01-08 -> 2028-01-23 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E5|30",
+    "expected": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario",
+    "swift": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario",
+    "kotlin": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|route|When is E4?|2028-02-28",
+    "expected": "2028-01-05|session/user/event/date",
+    "swift": "2028-01-05|session/user/event/date",
+    "kotlin": "2028-01-05|session/user/event/date"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|suggest|a|Event: E0",
+    "expected": "event|E0|-|-|-",
+    "swift": "event|E0|-|-|-",
+    "kotlin": "event|E0|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E0|2027-12-24|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E1",
+    "expected": "event|E1|-|-|-",
+    "swift": "event|E1|-|-|-",
+    "kotlin": "event|E1|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E1|2027-12-27|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E2",
+    "expected": "event|E2|-|-|-",
+    "swift": "event|E2|-|-|-",
+    "kotlin": "event|E2|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E2|2027-12-30|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E3",
+    "expected": "event|E3|-|-|-",
+    "swift": "event|E3|-|-|-",
+    "kotlin": "event|E3|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E3|2028-01-02|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E4",
+    "expected": "event|E4|-|-|-",
+    "swift": "event|E4|-|-|-",
+    "kotlin": "event|E4|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E4|2028-01-05|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E5",
+    "expected": "event|E5|-|-|-",
+    "swift": "event|E5|-|-|-",
+    "kotlin": "event|E5|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E5|2028-01-08|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E4|6",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E5|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E5|10",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E3|4",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E3|3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E4|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E1|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E5|3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E2|3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E3|9",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|delay|E0|1",
+    "expected": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-30 E2~2028-01-02 -> 2028-01-03 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario",
+    "swift": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-30 E2~2028-01-02 -> 2028-01-03 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-30 E2~2028-01-02 -> 2028-01-03 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-08 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E0|7",
+    "expected": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2028-01-01 E1~2027-12-30 -> 2028-01-03 E2~2028-01-02 -> 2028-01-09 E3~2028-01-05 -> 2028-01-09 E4~2028-01-08 -> 2028-01-11 E5|session/user/dependency/scenario",
+    "swift": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2028-01-01 E1~2027-12-30 -> 2028-01-03 E2~2028-01-02 -> 2028-01-09 E3~2028-01-05 -> 2028-01-09 E4~2028-01-08 -> 2028-01-11 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2028-01-01 E1~2027-12-30 -> 2028-01-03 E2~2028-01-02 -> 2028-01-09 E3~2028-01-05 -> 2028-01-09 E4~2028-01-08 -> 2028-01-11 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E1|3",
+    "expected": "2027-12-27 -> 2027-12-30 E1~2028-01-02 -> 2028-01-03 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-09 E5|session/user/dependency/scenario",
+    "swift": "2027-12-27 -> 2027-12-30 E1~2028-01-02 -> 2028-01-03 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-09 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-27 -> 2027-12-30 E1~2028-01-02 -> 2028-01-03 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-09 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E2|20",
+    "expected": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-22 E3~2028-01-05 -> 2028-01-25 E4~2028-01-08 -> 2028-01-23 E5|session/user/dependency/scenario",
+    "swift": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-22 E3~2028-01-05 -> 2028-01-25 E4~2028-01-08 -> 2028-01-23 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-22 E3~2028-01-05 -> 2028-01-25 E4~2028-01-08 -> 2028-01-23 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E5|30",
+    "expected": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario",
+    "swift": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario",
+    "kotlin": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|route|When is E4?|2028-02-28",
+    "expected": "2028-01-05|session/user/event/date",
+    "swift": "2028-01-05|session/user/event/date",
+    "kotlin": "2028-01-05|session/user/event/date"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|suggest|a|Event: E0",
+    "expected": "event|E0|-|-|-",
+    "swift": "event|E0|-|-|-",
+    "kotlin": "event|E0|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E0|2027-12-24|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E1",
+    "expected": "event|E1|-|-|-",
+    "swift": "event|E1|-|-|-",
+    "kotlin": "event|E1|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E1|2027-12-27|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E2",
+    "expected": "event|E2|-|-|-",
+    "swift": "event|E2|-|-|-",
+    "kotlin": "event|E2|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E2|2027-12-30|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E3",
+    "expected": "event|E3|-|-|-",
+    "swift": "event|E3|-|-|-",
+    "kotlin": "event|E3|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E3|2028-01-02|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E4",
+    "expected": "event|E4|-|-|-",
+    "swift": "event|E4|-|-|-",
+    "kotlin": "event|E4|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E4|2028-01-05|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E5",
+    "expected": "event|E5|-|-|-",
+    "swift": "event|E5|-|-|-",
+    "kotlin": "event|E5|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E5|2028-01-08|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E5|6",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E3|6",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E4|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E3|3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E1|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E2|6",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E4|4",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E5|4",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|delay|E0|1",
+    "expected": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-31 E2~2028-01-02 -> 2028-01-03 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-09 E5|session/user/dependency/scenario",
+    "swift": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-31 E2~2028-01-02 -> 2028-01-03 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-09 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-24 -> 2027-12-25 E0~2027-12-27 -> 2027-12-27 E1~2027-12-30 -> 2027-12-31 E2~2028-01-02 -> 2028-01-03 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-09 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E0|7",
+    "expected": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2028-01-01 E1~2027-12-30 -> 2028-01-06 E2~2028-01-02 -> 2028-01-09 E3~2028-01-05 -> 2028-01-10 E4~2028-01-08 -> 2028-01-15 E5|session/user/dependency/scenario",
+    "swift": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2028-01-01 E1~2027-12-30 -> 2028-01-06 E2~2028-01-02 -> 2028-01-09 E3~2028-01-05 -> 2028-01-10 E4~2028-01-08 -> 2028-01-15 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-24 -> 2027-12-31 E0~2027-12-27 -> 2028-01-01 E1~2027-12-30 -> 2028-01-06 E2~2028-01-02 -> 2028-01-09 E3~2028-01-05 -> 2028-01-10 E4~2028-01-08 -> 2028-01-15 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E1|3",
+    "expected": "2027-12-27 -> 2027-12-30 E1~2028-01-02 -> 2028-01-05 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-11 E5|session/user/dependency/scenario",
+    "swift": "2027-12-27 -> 2027-12-30 E1~2028-01-02 -> 2028-01-05 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-11 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-27 -> 2027-12-30 E1~2028-01-02 -> 2028-01-05 E3~2028-01-05 -> 2028-01-05 E4~2028-01-08 -> 2028-01-11 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E2|20",
+    "expected": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-22 E3~2028-01-05 -> 2028-01-23 E4~2028-01-08 -> 2028-01-28 E5|session/user/dependency/scenario",
+    "swift": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-22 E3~2028-01-05 -> 2028-01-23 E4~2028-01-08 -> 2028-01-28 E5|session/user/dependency/scenario",
+    "kotlin": "2027-12-30 -> 2028-01-19 E2~2028-01-02 -> 2028-01-22 E3~2028-01-05 -> 2028-01-23 E4~2028-01-08 -> 2028-01-28 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|delay|E5|30",
+    "expected": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario",
+    "swift": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario",
+    "kotlin": "2028-01-08 -> 2028-02-07 E5|session/user/dependency/scenario"
+  },
+  {
+    "input": "0|route|When is E4?|2028-02-28",
+    "expected": "2028-01-05|session/user/event/date",
+    "swift": "2028-01-05|session/user/event/date",
+    "kotlin": "2028-01-05|session/user/event/date"
+  },
+  {
+    "input": "0|close",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|delay|E0|2",
+    "expected": "closed",
+    "swift": "closed",
+    "kotlin": "closed"
+  },
+  {
+    "input": "0|query|What depends on E0?",
+    "expected": "closed",
+    "swift": "closed",
+    "kotlin": "closed"
+  },
+  {
+    "input": "0|depends|E0|E1|1",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|drop|E0|E1",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  }
+]

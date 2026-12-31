@@ -1,0 +1,31 @@
+        private class Relation(val domain: Int, val nouns: Set<String>, val predicates: Set<String>)
+        private val relations = """
+@ROWS@
+""".trim().lines().map {
+            val parts = it.split('|')
+            Relation(parts[0].toInt(), parts[1].split(' ').toSet(), parts[2].split(' ').toSet())
+        }
+        private val modifiers = "@MOD@".split(' ').toSet()
+        private val pointers = "er sie es ihn das die it they them that those".split(' ').toSet()
+        private fun aspect(item: Request): Int? {
+            if (!item.resolvedByContext) return null
+            val original = (item.work.turn.decision as? GodaiRouter.Decision.Standard)?.original ?: return null
+            val words = java.text.Normalizer.normalize(original.lowercase(), java.text.Normalizer.Form.NFC)
+                .split(Regex("[^\\p{L}]+")).toSet()
+            return relations.indices.singleOrNull { relations[it].nouns.any(words::contains) }
+        }
+        private fun relates(tokens: List<String>, domain: Int, previous: Int?): Boolean {
+            val words = tokens.toSet()
+            val opening = tokens.take(2).joinToString(" ")
+            if (tokens.first() !in openings && opening !in openings &&
+                opening !in listOf("was passiert","wie wäre","geht das","würde das","kann ich","should i","can i","would it","what happens","could i")) return false
+            val content = words - functional - qualifiers - modifiers
+            val ids = relations.indices.filter { relations[it].nouns.any(words::contains) }
+            if (ids.size > 1) return false
+            val id = ids.firstOrNull() ?: previous ?: return false
+            val row = relations[id]
+            if (row.domain != domain || !(row.nouns + row.predicates).containsAll(content)) return false
+            val predicate = row.predicates.any(words::contains)
+            if (ids.isEmpty()) return predicate && pointers.any(words::contains)
+            return predicate || opening !in listOf("kann ich","should i","can i","could i")
+        }

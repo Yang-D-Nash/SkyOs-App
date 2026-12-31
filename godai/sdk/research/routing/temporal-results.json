@@ -1,0 +1,1298 @@
+[
+  {
+    "input": "0|date|Premiere|morgen|2028-02-28",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|route|Next event|2028-02-28",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|suggest|a|Event: Premiere",
+    "expected": "event|Premiere|-|-|-",
+    "swift": "event|Premiere|-|-|-",
+    "kotlin": "event|Premiere|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Person: Mia",
+    "expected": "person|Mia|-|-|-",
+    "swift": "person|Mia|-|-|-",
+    "kotlin": "person|Mia|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Mia|heute|2028-02-28",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|route|Wann findet Premiere statt?|2028-02-28",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|date|Premiere|2027-02-29|2028-02-28",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|date|Premiere|2028-02-30|2028-02-28",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|date|Premiere|1900-02-29|2028-02-28",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|date|Premiere|2100-02-29|2028-02-28",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|date|Premiere|1599-12-31|2028-02-28",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|date|Premiere|2028-13-01|2028-02-28",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|date|Premiere|2028-00-01|2028-02-28",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|date|Premiere|2028-09-31|2028-02-28",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|date|Premiere|2028-01-00|2028-02-28",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|date|Premiere|2028-2-1|2028-02-28",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|date|Premiere|31.12.2028|2028-02-28",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|date|Premiere|2028-04-31|2028-02-28",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|date|Premiere|2028-12-32|2028-02-28",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|date|Premiere|0000-01-01|2028-02-28",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|date|Premiere|now|2028-02-28",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|date|Premiere|tomorrow.|2028-02-28",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|date|Premiere||2028-02-28",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|date|Premiere| 2028-02-28|2028-02-28",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|date|Premiere|morgen|bad",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|date|Premiere|morgen|9999-12-31",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|date|Premiere|gestern|1600-01-01",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|date|Premiere|morgen|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|2028-02-29|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|2028-03-01|2028-02-28",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|route|Wann findet Premiere statt?|2028-02-28",
+    "expected": "2028-02-29|session/user/event/date",
+    "swift": "2028-02-29|session/user/event/date",
+    "kotlin": "2028-02-29|session/user/event/date"
+  },
+  {
+    "input": "0|route|When is Premiere?|2030-10-10",
+    "expected": "2028-02-29|session/user/event/date",
+    "swift": "2028-02-29|session/user/event/date",
+    "kotlin": "2028-02-29|session/user/event/date"
+  },
+  {
+    "input": "0|route|When is Premiere?",
+    "expected": "standard",
+    "swift": "standard",
+    "kotlin": "standard"
+  },
+  {
+    "input": "0|route|Zeitstatus von Premiere?|2028-02-28",
+    "expected": "zukünftig|session/user/event/status",
+    "swift": "zukünftig|session/user/event/status",
+    "kotlin": "zukünftig|session/user/event/status"
+  },
+  {
+    "input": "0|route|Event status of Premiere|2028-02-29",
+    "expected": "today|session/user/event/status",
+    "swift": "today|session/user/event/status",
+    "kotlin": "today|session/user/event/status"
+  },
+  {
+    "input": "0|route|Event status of Premiere|2028-03-01",
+    "expected": "past|session/user/event/status",
+    "swift": "past|session/user/event/status",
+    "kotlin": "past|session/user/event/status"
+  },
+  {
+    "input": "0|route|Zeitstatus von Premiere|2028-02-29",
+    "expected": "heute|session/user/event/status",
+    "swift": "heute|session/user/event/status",
+    "kotlin": "heute|session/user/event/status"
+  },
+  {
+    "input": "0|route|Zeitstatus von Premiere|2028-03-01",
+    "expected": "vergangen|session/user/event/status",
+    "swift": "vergangen|session/user/event/status",
+    "kotlin": "vergangen|session/user/event/status"
+  },
+  {
+    "input": "0|route|Wie viele Tage bis Premiere?|2028-02-28",
+    "expected": "1|session/user/event/days",
+    "swift": "1|session/user/event/days",
+    "kotlin": "1|session/user/event/days"
+  },
+  {
+    "input": "0|route|How many days until Premiere?|2028-02-29",
+    "expected": "0|session/user/event/days",
+    "swift": "0|session/user/event/days",
+    "kotlin": "0|session/user/event/days"
+  },
+  {
+    "input": "0|route|How many days until Premiere?|2028-03-01",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|route|Nächstes Ereignis|2028-02-28",
+    "expected": "Premiere|session/user/event/next",
+    "swift": "Premiere|session/user/event/next",
+    "kotlin": "Premiere|session/user/event/next"
+  },
+  {
+    "input": "0|route|Next event|2028-02-29",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|route|When is Premiere?|x",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "1|route|When is Premiere?|2028-02-28",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|suggest|a|Event: Workshop",
+    "expected": "event|Workshop|-|-|-",
+    "swift": "event|Workshop|-|-|-",
+    "kotlin": "event|Workshop|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Event timeline|2028-02-28",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|route|Next event|2028-02-28",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|suggest|a|Mia attends Premiere",
+    "expected": "person|Mia|attends|event|Premiere",
+    "swift": "person|Mia|attends|event|Premiere",
+    "kotlin": "person|Mia|attends|event|Premiere"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Which event does Mia attend next?|2028-02-28",
+    "expected": "Premiere|session/user/event/attends/next",
+    "swift": "Premiere|session/user/event/attends/next",
+    "kotlin": "Premiere|session/user/event/attends/next"
+  },
+  {
+    "input": "0|suggest|a|Mia besucht Workshop",
+    "expected": "person|Mia|attends|event|Workshop",
+    "swift": "person|Mia|attends|event|Workshop",
+    "kotlin": "person|Mia|attends|event|Workshop"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Welches Ereignis besucht Mia als nächstes?|2028-02-28",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|date|Workshop|2028-03-01|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Welches Ereignis besucht Mia als nächstes?|2028-02-28",
+    "expected": "Premiere|session/user/event/attends/next",
+    "swift": "Premiere|session/user/event/attends/next",
+    "kotlin": "Premiere|session/user/event/attends/next"
+  },
+  {
+    "input": "0|route|Which event does Mia attend next?|2028-02-29",
+    "expected": "Workshop|session/user/event/attends/next",
+    "swift": "Workshop|session/user/event/attends/next",
+    "kotlin": "Workshop|session/user/event/attends/next"
+  },
+  {
+    "input": "0|route|Wie viele Tage bis Workshop?|2028-02-28",
+    "expected": "2|session/user/event/days",
+    "swift": "2|session/user/event/days",
+    "kotlin": "2|session/user/event/days"
+  },
+  {
+    "input": "0|route|Was kommt zuerst: Workshop oder Premiere?|2028-02-28",
+    "expected": "Premiere|session/user/event/first",
+    "swift": "Premiere|session/user/event/first",
+    "kotlin": "Premiere|session/user/event/first"
+  },
+  {
+    "input": "0|route|Which comes first: Premiere or Workshop?|2028-02-28",
+    "expected": "Premiere|session/user/event/first",
+    "swift": "Premiere|session/user/event/first",
+    "kotlin": "Premiere|session/user/event/first"
+  },
+  {
+    "input": "0|route|Which comes first: Premiere or Unknown?|2028-02-28",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|suggest|a|Event: Casting",
+    "expected": "event|Casting|-|-|-",
+    "swift": "event|Casting|-|-|-",
+    "kotlin": "event|Casting|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Casting|gestern|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Was findet gestern statt?|2028-02-28",
+    "expected": "Casting|session/user/event/relative",
+    "swift": "Casting|session/user/event/relative",
+    "kotlin": "Casting|session/user/event/relative"
+  },
+  {
+    "input": "0|route|What happened yesterday?|2028-02-28",
+    "expected": "Casting|session/user/event/relative",
+    "swift": "Casting|session/user/event/relative",
+    "kotlin": "Casting|session/user/event/relative"
+  },
+  {
+    "input": "0|route|What happens if I change the ending?|2028-02-28",
+    "expected": "standard",
+    "swift": "standard",
+    "kotlin": "standard"
+  },
+  {
+    "input": "0|route|What happens in this scene?|2028-02-28",
+    "expected": "standard",
+    "swift": "standard",
+    "kotlin": "standard"
+  },
+  {
+    "input": "0|route|Was findet im Film statt?|2028-02-28",
+    "expected": "standard",
+    "swift": "standard",
+    "kotlin": "standard"
+  },
+  {
+    "input": "0|route|Was findet morgen statt?|2028-02-28",
+    "expected": "Premiere|session/user/event/relative",
+    "swift": "Premiere|session/user/event/relative",
+    "kotlin": "Premiere|session/user/event/relative"
+  },
+  {
+    "input": "0|route|How many days until Workshop?|2028-02-28",
+    "expected": "2|session/user/event/days",
+    "swift": "2|session/user/event/days",
+    "kotlin": "2|session/user/event/days"
+  },
+  {
+    "input": "0|route|Event status of Workshop|2028-02-28",
+    "expected": "future|session/user/event/status",
+    "swift": "future|session/user/event/status",
+    "kotlin": "future|session/user/event/status"
+  },
+  {
+    "input": "0|route|Which event does Tom attend next?|2028-02-28",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|route|What happens tomorrow?|2028-02-28",
+    "expected": "Premiere|session/user/event/relative",
+    "swift": "Premiere|session/user/event/relative",
+    "kotlin": "Premiere|session/user/event/relative"
+  },
+  {
+    "input": "0|route|What happens today?|2028-02-28",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|route|Was findet heute statt?|2028-02-29",
+    "expected": "Premiere|session/user/event/relative",
+    "swift": "Premiere|session/user/event/relative",
+    "kotlin": "Premiere|session/user/event/relative"
+  },
+  {
+    "input": "0|route|Ereignisse chronologisch|2028-02-28",
+    "expected": "2028-02-27 Casting~2028-02-29 Premiere~2028-03-01 Workshop|session/user/event/timeline",
+    "swift": "2028-02-27 Casting~2028-02-29 Premiere~2028-03-01 Workshop|session/user/event/timeline",
+    "kotlin": "2028-02-27 Casting~2028-02-29 Premiere~2028-03-01 Workshop|session/user/event/timeline"
+  },
+  {
+    "input": "0|remove|Casting",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|remove|Casting",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|date|Casting|tomorrow|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|What happens tomorrow?|2028-02-28",
+    "expected": "ambiguous",
+    "swift": "ambiguous",
+    "kotlin": "ambiguous"
+  },
+  {
+    "input": "0|route|Which comes first: Casting or Premiere?|2028-02-28",
+    "expected": "ambiguous",
+    "swift": "ambiguous",
+    "kotlin": "ambiguous"
+  },
+  {
+    "input": "0|route|Next event|2028-02-28",
+    "expected": "ambiguous",
+    "swift": "ambiguous",
+    "kotlin": "ambiguous"
+  },
+  {
+    "input": "0|route|Event timeline|2028-02-28",
+    "expected": "2028-02-29 Casting~2028-02-29 Premiere~2028-03-01 Workshop|session/user/event/timeline",
+    "swift": "2028-02-29 Casting~2028-02-29 Premiere~2028-03-01 Workshop|session/user/event/timeline",
+    "kotlin": "2028-02-29 Casting~2028-02-29 Premiere~2028-03-01 Workshop|session/user/event/timeline"
+  },
+  {
+    "input": "0|route|Which event does Mia attend next?|2028-02-28",
+    "expected": "Premiere|session/user/event/attends/next",
+    "swift": "Premiere|session/user/event/attends/next",
+    "kotlin": "Premiere|session/user/event/attends/next"
+  },
+  {
+    "input": "0|forget|Casting",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: Casting",
+    "expected": "event|Casting|-|-|-",
+    "swift": "event|Casting|-|-|-",
+    "kotlin": "event|Casting|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Casting?|2028-02-28",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|route|Was ist 6 mal 7?|2028-02-28",
+    "expected": "42",
+    "swift": "42",
+    "kotlin": "42"
+  },
+  {
+    "input": "0|route|Was ist die Hauptstadt von Frankreich?|2028-02-28",
+    "expected": "Paris",
+    "swift": "Paris",
+    "kotlin": "Paris"
+  },
+  {
+    "input": "0|route|#fact When is Casting?|2028-02-28",
+    "expected": "command",
+    "swift": "command",
+    "kotlin": "command"
+  },
+  {
+    "input": "0|route|Daten: Test=1|2028-02-28",
+    "expected": "abstain",
+    "swift": "abstain",
+    "kotlin": "abstain"
+  },
+  {
+    "input": "0|route|  Write a scene about events.  |2028-02-28",
+    "expected": "standard",
+    "swift": "standard",
+    "kotlin": "standard"
+  },
+  {
+    "input": "0|route|Who attends Premiere?|2028-02-28",
+    "expected": "Mia|session/user/participant",
+    "swift": "Mia|session/user/participant",
+    "kotlin": "Mia|session/user/participant"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|suggest|a|Event: Premiere",
+    "expected": "event|Premiere|-|-|-",
+    "swift": "event|Premiere|-|-|-",
+    "kotlin": "event|Premiere|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|2028-02-28",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|date|Premiere|yesterday|1600-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|1600-02-28",
+    "expected": "1600-02-27|session/user/event/date",
+    "swift": "1600-02-27|session/user/event/date",
+    "kotlin": "1600-02-27|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|heute|1600-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|1600-02-28",
+    "expected": "1600-02-28|session/user/event/date",
+    "swift": "1600-02-28|session/user/event/date",
+    "kotlin": "1600-02-28|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|tomorrow|1600-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|1600-02-28",
+    "expected": "1600-02-29|session/user/event/date",
+    "swift": "1600-02-29|session/user/event/date",
+    "kotlin": "1600-02-29|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|yesterday|1700-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|1700-02-28",
+    "expected": "1700-02-27|session/user/event/date",
+    "swift": "1700-02-27|session/user/event/date",
+    "kotlin": "1700-02-27|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|heute|1700-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|1700-02-28",
+    "expected": "1700-02-28|session/user/event/date",
+    "swift": "1700-02-28|session/user/event/date",
+    "kotlin": "1700-02-28|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|tomorrow|1700-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|1700-02-28",
+    "expected": "1700-03-01|session/user/event/date",
+    "swift": "1700-03-01|session/user/event/date",
+    "kotlin": "1700-03-01|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|yesterday|1900-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|1900-02-28",
+    "expected": "1900-02-27|session/user/event/date",
+    "swift": "1900-02-27|session/user/event/date",
+    "kotlin": "1900-02-27|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|heute|1900-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|1900-02-28",
+    "expected": "1900-02-28|session/user/event/date",
+    "swift": "1900-02-28|session/user/event/date",
+    "kotlin": "1900-02-28|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|tomorrow|1900-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|1900-02-28",
+    "expected": "1900-03-01|session/user/event/date",
+    "swift": "1900-03-01|session/user/event/date",
+    "kotlin": "1900-03-01|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|yesterday|1999-12-31",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|1999-12-31",
+    "expected": "1999-12-30|session/user/event/date",
+    "swift": "1999-12-30|session/user/event/date",
+    "kotlin": "1999-12-30|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|heute|1999-12-31",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|1999-12-31",
+    "expected": "1999-12-31|session/user/event/date",
+    "swift": "1999-12-31|session/user/event/date",
+    "kotlin": "1999-12-31|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|tomorrow|1999-12-31",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|1999-12-31",
+    "expected": "2000-01-01|session/user/event/date",
+    "swift": "2000-01-01|session/user/event/date",
+    "kotlin": "2000-01-01|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|yesterday|2000-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|2000-02-28",
+    "expected": "2000-02-27|session/user/event/date",
+    "swift": "2000-02-27|session/user/event/date",
+    "kotlin": "2000-02-27|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|heute|2000-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|2000-02-28",
+    "expected": "2000-02-28|session/user/event/date",
+    "swift": "2000-02-28|session/user/event/date",
+    "kotlin": "2000-02-28|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|tomorrow|2000-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|2000-02-28",
+    "expected": "2000-02-29|session/user/event/date",
+    "swift": "2000-02-29|session/user/event/date",
+    "kotlin": "2000-02-29|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|yesterday|2024-02-29",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|2024-02-29",
+    "expected": "2024-02-28|session/user/event/date",
+    "swift": "2024-02-28|session/user/event/date",
+    "kotlin": "2024-02-28|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|heute|2024-02-29",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|2024-02-29",
+    "expected": "2024-02-29|session/user/event/date",
+    "swift": "2024-02-29|session/user/event/date",
+    "kotlin": "2024-02-29|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|tomorrow|2024-02-29",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|2024-02-29",
+    "expected": "2024-03-01|session/user/event/date",
+    "swift": "2024-03-01|session/user/event/date",
+    "kotlin": "2024-03-01|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|yesterday|2026-03-29",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|2026-03-29",
+    "expected": "2026-03-28|session/user/event/date",
+    "swift": "2026-03-28|session/user/event/date",
+    "kotlin": "2026-03-28|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|heute|2026-03-29",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|2026-03-29",
+    "expected": "2026-03-29|session/user/event/date",
+    "swift": "2026-03-29|session/user/event/date",
+    "kotlin": "2026-03-29|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|tomorrow|2026-03-29",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|2026-03-29",
+    "expected": "2026-03-30|session/user/event/date",
+    "swift": "2026-03-30|session/user/event/date",
+    "kotlin": "2026-03-30|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|yesterday|2026-10-25",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|2026-10-25",
+    "expected": "2026-10-24|session/user/event/date",
+    "swift": "2026-10-24|session/user/event/date",
+    "kotlin": "2026-10-24|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|heute|2026-10-25",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|2026-10-25",
+    "expected": "2026-10-25|session/user/event/date",
+    "swift": "2026-10-25|session/user/event/date",
+    "kotlin": "2026-10-25|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|tomorrow|2026-10-25",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|2026-10-25",
+    "expected": "2026-10-26|session/user/event/date",
+    "swift": "2026-10-26|session/user/event/date",
+    "kotlin": "2026-10-26|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|yesterday|2026-12-31",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|2026-12-31",
+    "expected": "2026-12-30|session/user/event/date",
+    "swift": "2026-12-30|session/user/event/date",
+    "kotlin": "2026-12-30|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|heute|2026-12-31",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|2026-12-31",
+    "expected": "2026-12-31|session/user/event/date",
+    "swift": "2026-12-31|session/user/event/date",
+    "kotlin": "2026-12-31|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|tomorrow|2026-12-31",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|2026-12-31",
+    "expected": "2027-01-01|session/user/event/date",
+    "swift": "2027-01-01|session/user/event/date",
+    "kotlin": "2027-01-01|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|yesterday|2100-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|2100-02-28",
+    "expected": "2100-02-27|session/user/event/date",
+    "swift": "2100-02-27|session/user/event/date",
+    "kotlin": "2100-02-27|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|heute|2100-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|2100-02-28",
+    "expected": "2100-02-28|session/user/event/date",
+    "swift": "2100-02-28|session/user/event/date",
+    "kotlin": "2100-02-28|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|tomorrow|2100-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|2100-02-28",
+    "expected": "2100-03-01|session/user/event/date",
+    "swift": "2100-03-01|session/user/event/date",
+    "kotlin": "2100-03-01|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|yesterday|2400-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|2400-02-28",
+    "expected": "2400-02-27|session/user/event/date",
+    "swift": "2400-02-27|session/user/event/date",
+    "kotlin": "2400-02-27|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|heute|2400-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|2400-02-28",
+    "expected": "2400-02-28|session/user/event/date",
+    "swift": "2400-02-28|session/user/event/date",
+    "kotlin": "2400-02-28|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|tomorrow|2400-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|2400-02-28",
+    "expected": "2400-02-29|session/user/event/date",
+    "swift": "2400-02-29|session/user/event/date",
+    "kotlin": "2400-02-29|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|yesterday|9999-12-30",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|9999-12-30",
+    "expected": "9999-12-29|session/user/event/date",
+    "swift": "9999-12-29|session/user/event/date",
+    "kotlin": "9999-12-29|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|heute|9999-12-30",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|9999-12-30",
+    "expected": "9999-12-30|session/user/event/date",
+    "swift": "9999-12-30|session/user/event/date",
+    "kotlin": "9999-12-30|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|tomorrow|9999-12-30",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|When is Premiere?|9999-12-30",
+    "expected": "9999-12-31|session/user/event/date",
+    "swift": "9999-12-31|session/user/event/date",
+    "kotlin": "9999-12-31|session/user/event/date"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|9999-12-31|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|How many days until Premiere?|1600-01-01",
+    "expected": "3068036|session/user/event/days",
+    "swift": "3068036|session/user/event/days",
+    "kotlin": "3068036|session/user/event/days"
+  },
+  {
+    "input": "0|close",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|route|When is Premiere?|2028-02-28",
+    "expected": "closed",
+    "swift": "closed",
+    "kotlin": "closed"
+  },
+  {
+    "input": "0|date|Premiere|today|2028-02-28",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|remove|Premiere",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  }
+]

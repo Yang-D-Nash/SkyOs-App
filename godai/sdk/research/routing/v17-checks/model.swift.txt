@@ -1,0 +1,71 @@
+    private static let forms: [String:Int] = [
+@FORMS@
+    ]
+@SETS@
+    private static func tokens17(_ text: String) -> [String] {
+        text.lowercased().precomposedStringWithCanonicalMapping.split { !$0.isLetter }.map(String.init)
+    }
+    private static func agreement(_ item: Request) -> Int {
+        guard item.resolvedByContext, case .standard(let original) = item.work.turn.decision else { return 0 }
+        let words = tokens17(original)
+        let indices = words.indices.filter { forms[words[$0]] != nil }
+        guard let last = indices.last, let head = forms[words[last]] else { return 0 }
+        if indices.count == 1 { return head }
+        // In a contiguous English noun phrase the final noun controls number.
+        guard indices.count == 2, indices[0] + 1 == last,
+              let modifier = forms[words[indices[0]]], (modifier & 48) == 16,
+              (head & 48) != 0 else { return 0 }
+        return head & 48
+    }
+
+    // Only veto a proposed reference in a recognised clause. Never create a link.
+    private static func mismatch(_ text: String, _ mask: Int) -> Bool {
+        guard mask != 0, text.utf8.count <= 160 else { return false }
+        let w = tokens17(text)
+        guard w.count >= 4, !w.contains(where: { forms[$0] != nil }) else { return false }
+        let de = mask & 15
+        let en = mask & 48
+        if de != 0 {
+            let object = deModal.contains(w[0]) && w[1] == "ich"
+            let subject = w.firstIndex(where: { $0 == "wenn" || $0 == "falls" })
+            if object || subject != nil {
+                let i = object ? 2 : (subject ?? 0) + 1
+                guard i < w.count - 1 else { return false }
+                let allowed: Int
+                switch w[i] {
+                case "er": allowed = object ? 0 : 1
+                case "ihn": allowed = object ? 1 : 0
+                case "sie": allowed = 10
+                case "es": allowed = 4
+                default: return false
+                }
+                var possible = de & allowed
+                if !object, let verb = w.last {
+                    if deSingular.contains(verb) { possible &= 7 }
+                    if dePlural.contains(verb) { possible &= 8 }
+                }
+                return possible == 0
+            }
+        }
+        if en != 0 {
+            let object = enModal.contains(w[0]) && (w[1] == "i" || w[1] == "we")
+            let subject = w.firstIndex(of: "if")
+            guard object || subject != nil else { return false }
+            let i = object ? 3 : (subject ?? 0) + 1
+            guard i < w.count else { return false }
+            let allowed: Int
+            switch w[i] {
+            case "it": allowed = 16
+            case "they": allowed = object ? 0 : 32
+            case "them": allowed = object ? 32 : 0
+            default: return false
+            }
+            var possible = en & allowed
+            if !object && i + 1 < w.count {
+                if enSingular.contains(w[i+1]) { possible &= 16 }
+                if enPlural.contains(w[i+1]) { possible &= 32 }
+            }
+            return possible == 0
+        }
+        return false
+    }

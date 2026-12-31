@@ -1,0 +1,12 @@
+en|Could I replace it tomorrow?|camera|And with the older lens now?|sewing|What about the second needle?|rail|And with the other train too?
+de|Kann ich sie später verschieben?|directing|Und bei der nächsten Probe?|animation|Und bei diesen Keyframes?|cooking|Und mit der neuen Suppe?
+en|Could I extend it now?|locations|What about my other permit?|distribution|And for the first license?|chess|What about the other king?
+de|Soll ich es vorher ändern?|design|Und bei unserem Logo?|costume|Und bei dem neuen Kostüm?|weather|Und bei dem Gewitter heute?
+en|What if it suddenly breaks?|ceramics|And with that other bowl?|sewing|What about the thin needle?|study|How about the revision material?
+de|Kann ich sie morgen wiederholen?|languages|Und bei meinen Vokabeln?|study|Und bei den beiden Lernkarten?|hiking|Und mit dem neuen Rucksack?
+en|Could I resize it now?|design|What about a smaller logo too?|vfx|And with my own mask?|rail|What about the second departure?
+de|Und falls sie abläuft?|distribution|Und bei meiner Lizenz?|locations|Und mit der bisherigen Drehgenehmigung?|light|Und bei der kleinen Lampe?
+en|What if it flickers again?|light|How about the other lamp?|vfx|And with the new greenscreen?|baking|What about the yeast instead?
+de|Muss ich sie dann ersetzen?|woodwork|Und mit der alten Säge?|cycling|Und bei meiner Kette?|script|Und bei der letzten Szene?
+en|Could I move it tomorrow?|edit|How about the second track?|animation|What about that first keyframe?|music|And with a new melody?
+de|Und wenn er sich verspätet?|rail|Und beim späteren Zug?|schedule|Und bei meinem Zeitplan?|garden|Und beim neuen Kompost?

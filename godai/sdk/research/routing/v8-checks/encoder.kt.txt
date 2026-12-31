@@ -1,0 +1,48 @@
+        private fun groups(raw: String) = raw.split(',').filter { it.isNotEmpty() }.map { it.split(' ').toSet() }
+        private val otherSenses = groups("@REJECT@")
+        private class Domain(val vector: List<Double>, val strong: Set<String>, val weak: Set<String>,
+                             val pairs: List<Set<String>>)
+        private val domains by lazy {
+            """
+@DATA@
+""".trim().lines().map { line ->
+                val f = line.split('|')
+                Domain(checkNotNull(GodaiLocalEmbedding.encode(f[0])), f[1].split(' ').toSet(),
+                    f[2].split(' ').toSet(), groups(f[3]))
+            }
+        }
+        private class Evidence(val vector: List<Double>? = null, val conflict: Boolean = false)
+        fun encode(text: String): List<Double>? = resolve(text).vector?.toList()
+
+        private fun resolve(text: String): Evidence {
+            if (text.length > 384 || text.encodeToByteArray().size > 384 || '\u0000' in text) return Evidence()
+            if (link(text) is Link.Cue) return Evidence()
+            var line = java.text.Normalizer.normalize(text.lowercase(), java.text.Normalizer.Form.NFC).trim()
+            if (line.any { it in "#„“\"" }) return Evidence()
+            val question = '?' in line
+            line = line.trimEnd('!', '?', '.')
+            if ('?' in line) return Evidence(conflict = true)
+            val words = line.split(Regex("[^\\p{L}]+")).filter { it.isNotEmpty() }.toSet()
+            if (otherSenses.any { words.containsAll(it) }) return Evidence(conflict = true)
+            val joined = domains.any { domain -> words.any { it in domain.strong } } && words.any { it in setOf("und","and","or","oder","versus","between","zwischen") }
+            var best = 0
+            var second = 0
+            var winner: List<Double>? = null
+            for (domain in domains) {
+                val pair = domain.pairs.any { words.containsAll(it) }
+                val strong = words.intersect(domain.strong).size
+                val weak = words.intersect(domain.weak)
+                val competing = joined && weak.any { it in setOf("train","zug","running","audio") }
+                val score = maxOf(if (pair || competing) 3 else 0, 3 * strong + weak.size)
+                if (score > best) {
+                    second = best
+                    best = score
+                    winner = domain.vector
+                } else second = maxOf(second, score)
+            }
+            if (second >= 3 || (best >= 3 && second >= best - 1)) return Evidence(conflict = true)
+            if (words.any { it in excluded }) return Evidence()
+            if (best < 3 && "zug" in words) return Evidence(conflict = true)
+            if (question && words.size >= 3 && best >= 3) return Evidence(winner)
+            return Evidence(GodaiLocalEmbedding.encode(if (question) line + "?" else text))
+        }

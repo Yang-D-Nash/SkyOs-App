@@ -1,0 +1,44 @@
+    // No answer text is inspected. A fresh completed turn and a unique profile must agree.
+    private var recentKey: String?
+    private static let hints = """
+@HINTS@
+""".split(separator: "\n").map { Set($0.split(separator: " ").map(String.init)) }
+    private static let fillers = Set("@FILL@".split(separator: " ").map(String.init))
+
+    private func canResolve(_ text: String, _ confidence: Confidence, _ link: Link) -> Bool {
+        guard case .none = link, text.utf8.count <= 160, let key = topics.current?.lowercased(),
+              recentKey == key, let frame = frames[key], let profile = profiles[key],
+              frame.depth < 2, Self.similarity(frame.vector,profile) >= 0.80 else { return false }
+        let line = text.lowercased().precomposedStringWithCanonicalMapping
+            .split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
+        guard line.last == "?", line.dropLast().allSatisfy({ $0.isLetter || $0 == " " }) else { return false }
+        let tokens = line.dropLast().split(separator: " ").map(String.init)
+        guard (3...16).contains(tokens.count) else { return false }
+        let explicit = ["und bei ", "und mit ", "und für ", "und wenn ", "what about ", "and with ",
+                        "and for ", "how about ", "gilt das ", "does that "].contains { line.hasPrefix($0) }
+        guard explicit || confidence == .weak || confidence == .ambiguous || confidence == .unscored else { return false }
+        let raw = Self.candidate(text)
+        guard !raw.conflict else { return false }
+        let matches = Self.domains.indices.filter { i in
+            Self.similarity(Self.domains[i].vector,profile) >= 0.80 &&
+            Self.similarity(Self.domains[i].vector,frame.vector) >= 0.80
+        }
+        guard matches.count == 1, let i = matches.first else { return false }
+        if let v = raw.vector, Self.similarity(v,Self.domains[i].vector) < 0.80 { return false }
+        let words = Set(tokens)
+        guard words.isDisjoint(with: Self.excluded),
+              !Self.domains.indices.contains(where: { $0 != i && !words.isDisjoint(with: Self.domains[$0].strong) })
+            else { return false }
+        let domain = Self.domains[i]
+        let cues = domain.strong.union(domain.weak).union(Self.hints[i])
+        let content = words.subtracting(Self.fillers)
+        guard content.isSubset(of: cues), content.count >= (explicit ? 1 : 2) else { return false }
+        let joins = tokens.indices.filter { tokens[$0] == "and" || tokens[$0] == "und" }.filter { $0 > 0 }
+        if joins.count > 1 { return false }
+        if let j = joins.first {
+            guard tokens[..<j].contains(where: content.contains),
+                  tokens[(j+1)...].contains(where: content.contains) else { return false }
+        }
+        return true
+    }
+

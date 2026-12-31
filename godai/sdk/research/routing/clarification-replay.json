@@ -1,0 +1,278 @@
+[
+  {
+    "input": "Entwirf eine Reisefigur.",
+    "previous": "creative",
+    "gold": "creative",
+    "result": "standard|creative|"
+  },
+  {
+    "input": "Erfinde einen Witz über Regen.",
+    "previous": "creative",
+    "gold": "creative",
+    "result": "standard|creative|"
+  },
+  {
+    "input": "Draft a short invitation.",
+    "previous": "creative",
+    "gold": "creative",
+    "result": "standard|creative|"
+  },
+  {
+    "input": "Please compose a bedtime story.",
+    "previous": "creative",
+    "gold": "creative",
+    "result": "standard|creative|"
+  },
+  {
+    "input": "Schreib einen Monolog.",
+    "previous": "creative",
+    "gold": "creative",
+    "result": "standard|creative|"
+  },
+  {
+    "input": "Brainstorm names for a garden.",
+    "previous": "creative",
+    "gold": "creative",
+    "result": "standard|creative|"
+  },
+  {
+    "input": "Help me write a toast.",
+    "previous": "creative",
+    "gold": "creative",
+    "result": "standard|creative|"
+  },
+  {
+    "input": "Gib mir Ideen für ein Hörspiel.",
+    "previous": "creative",
+    "gold": "creative",
+    "result": "standard|creative|"
+  },
+  {
+    "input": "Ein Haiku bitte.",
+    "previous": "unknown",
+    "gold": "creative",
+    "result": "standard|unknown|"
+  },
+  {
+    "input": "Could you make up a fable?",
+    "previous": "unknown",
+    "gold": "creative",
+    "result": "standard|unknown|"
+  },
+  {
+    "input": "Bitte fasse die Notizen zusammen.",
+    "previous": "summary",
+    "gold": "summary",
+    "result": "standard|summary|"
+  },
+  {
+    "input": "Fasse das Protokoll zusammen!",
+    "previous": "summary",
+    "gold": "summary",
+    "result": "standard|summary|"
+  },
+  {
+    "input": "Summarise this chapter.",
+    "previous": "summary",
+    "gold": "summary",
+    "result": "standard|summary|"
+  },
+  {
+    "input": "Give me a summary of the meeting.",
+    "previous": "summary",
+    "gold": "summary",
+    "result": "standard|summary|"
+  },
+  {
+    "input": "Could you summarize the following memo?",
+    "previous": "summary",
+    "gold": "summary",
+    "result": "standard|summary|"
+  },
+  {
+    "input": "Zusammenfassung: Der Zug fällt aus.",
+    "previous": "summary",
+    "gold": "summary",
+    "result": "standard|summary|"
+  },
+  {
+    "input": "Write a concise summary of this letter.",
+    "previous": "creative",
+    "gold": "summary",
+    "result": "selected|summary"
+  },
+  {
+    "input": "Schreibe eine Kurzfassung der Rede.",
+    "previous": "creative",
+    "gold": "summary",
+    "result": "selected|summary"
+  },
+  {
+    "input": "Bitte kürze dieses Dokument auf zwei Sätze.",
+    "previous": "unknown",
+    "gold": "summary",
+    "result": "standard|unknown|"
+  },
+  {
+    "input": "Can you translate this line?",
+    "previous": "translation",
+    "gold": "translation",
+    "result": "standard|translation|"
+  },
+  {
+    "input": "Bitte übersetze die Nachricht.",
+    "previous": "translation",
+    "gold": "translation",
+    "result": "standard|translation|"
+  },
+  {
+    "input": "Übersetze: Schönen Abend!",
+    "previous": "translation",
+    "gold": "translation",
+    "result": "standard|translation|"
+  },
+  {
+    "input": "Translate: Where is the library?",
+    "previous": "translation",
+    "gold": "translation",
+    "result": "standard|translation|"
+  },
+  {
+    "input": "UEBERSETZE das Rezept.",
+    "previous": "translation",
+    "gold": "translation",
+    "result": "standard|translation|"
+  },
+  {
+    "input": "Could you please translate the poem into French?",
+    "previous": "translation",
+    "gold": "translation",
+    "result": "standard|translation|"
+  },
+  {
+    "input": "Write the English translation of this sign.",
+    "previous": "creative",
+    "gold": "translation",
+    "result": "selected|translation"
+  },
+  {
+    "input": "Wie sagt man Baum auf Italienisch?",
+    "previous": "unknown",
+    "gold": "translation",
+    "result": "standard|unknown|"
+  },
+  {
+    "input": "Wie funktioniert ein Kompass?",
+    "previous": "explanation",
+    "gold": "explanation",
+    "result": "standard|explanation|"
+  },
+  {
+    "input": "Warum gibt es Ebbe?",
+    "previous": "explanation",
+    "gold": "explanation",
+    "result": "standard|explanation|"
+  },
+  {
+    "input": "Was bedeutet Perspektive?",
+    "previous": "explanation",
+    "gold": "explanation",
+    "result": "standard|explanation|"
+  },
+  {
+    "input": "Erklär mir die Gezeiten.",
+    "previous": "explanation",
+    "gold": "explanation",
+    "result": "standard|explanation|"
+  },
+  {
+    "input": "How does a battery work?",
+    "previous": "explanation",
+    "gold": "explanation",
+    "result": "standard|explanation|"
+  },
+  {
+    "input": "Explain the water cycle.",
+    "previous": "explanation",
+    "gold": "explanation",
+    "result": "standard|explanation|"
+  },
+  {
+    "input": "Why do leaves change color?",
+    "previous": "explanation",
+    "gold": "explanation",
+    "result": "standard|explanation|"
+  },
+  {
+    "input": "What does orbit mean?",
+    "previous": "explanation",
+    "gold": "explanation",
+    "result": "standard|explanation|"
+  },
+  {
+    "input": "Could you clarify this word?",
+    "previous": "unknown",
+    "gold": "explanation",
+    "result": "standard|unknown|"
+  },
+  {
+    "input": "What does 9 plus 11 equal?",
+    "previous": "explanation",
+    "gold": "calculation",
+    "result": "selected|calculation"
+  },
+  {
+    "input": "Compute 4 + 8.",
+    "previous": "calculation",
+    "gold": "calculation",
+    "result": "standard|calculation|"
+  },
+  {
+    "input": "Draft is a word with multiple meanings.",
+    "previous": "creative",
+    "gold": "unknown",
+    "result": "mention|first|Are you referring to the word or asking for the task?|Just the word,Write"
+  },
+  {
+    "input": "Translate was the old label.",
+    "previous": "translation",
+    "gold": "unknown",
+    "result": "mention|first|Are you referring to the word or asking for the task?|Just the word,Translate"
+  },
+  {
+    "input": "Summarize appears twice in this menu.",
+    "previous": "summary",
+    "gold": "unknown",
+    "result": "mention|first|Are you referring to the word or asking for the task?|Just the word,Summarize"
+  },
+  {
+    "input": "Hallo Welt!",
+    "previous": "unknown",
+    "gold": "unknown",
+    "result": "standard|unknown|"
+  },
+  {
+    "input": "Hauptstadt von Italien?",
+    "previous": "fact",
+    "gold": "fact",
+    "result": "fact|Rom"
+  },
+  {
+    "input": "What is the capital of Ravenvale?",
+    "previous": "fact",
+    "gold": "fact",
+    "result": "abstain"
+  },
+  {
+    "input": "#rule Berechne 1 mal 2",
+    "previous": "command",
+    "gold": "command",
+    "result": "command"
+  },
+  {
+    "input": "Write a joke and translate it.",
+    "previous": "creative",
+    "gold": "multiple",
+    "result": "standard|creative|creative,translation"
+  }
+]

@@ -1,0 +1,64 @@
+garden|de|Welche Stauden eignen sich für unseren Nordbalkon?
+rail|de|An welchem Gleis fährt der Zug nach Aachen ab?
+study|en|Should I make flashcards for my upcoming exams?
+music|en|How do I practise faster arpeggios without tensing up?
+script|de|Kann mein Drehbuch mit einer Rückblende beginnen?
+camera|en|Which lens will make the room look wider?
+edit|en|Why does the audio drift out of sync after I split a clip?
+baking|de|Darf ich den Teig über Nacht kalt stellen?
+space|de|Wie groß erscheint Jupiter in einem kleinen Teleskop?
+cycling|en|Why does my chain come off when shifting downhill?
+ocean|en|Which part of the pier stays underwater all afternoon?
+ceramics|de|Wie verhindere ich Sprünge in der Keramik beim Abkühlen?
+sound|en|Can a different microphone reduce the background hum?
+light|de|Wie verhindere ich doppelte Schatten beim Ausleuchten?
+weather|en|Will the forecast change if the wind shifts?
+sewing|de|Welche Nadel ist für feine Seide geeignet?
+directing|de|Wie vermittelt die Regie den Schauspielern den gewünschten Rhythmus?
+casting|en|Is it customary to send a thank-you note after an audition?
+locations|en|Who can approve a night shoot in a rented courtyard?
+schedule|de|Kann ich die Außenaufnahmen im Drehplan vorziehen?
+costume|en|Where does wardrobe store the backup outfit?
+animation|de|Wie oft sollte eine animierte Figur pro Minute blinzeln?
+vfx|en|How can I hide a green fringe on curly hair?
+distribution|de|Wer koordiniert den Kinostart in den Nachbarländern?
+software|de|Woran erkenne ich einen Fehler in der inneren Schleife?
+design|en|How much contrast should I use between two fonts?
+cooking|de|Wie würze ich die Suppe ohne Salz?
+running|en|How do I choose running shoes for longer distances?
+hiking|de|Welche Ausrüstung brauche ich für eine mehrtägige Wanderung?
+languages|en|How can I remember irregular verbs more easily?
+woodwork|en|What tools do I need to start woodworking at home?
+chess|de|Darf der Springer mit einem Zug über zwei Figuren springen?
+outside|en|How do I train a dog to fetch?
+outside|de|Woher kommt der starke Zug im Kamin?
+outside|en|Which metal is best for casting miniature coins?
+outside|de|Was bedeutet das Wort Zug im übertragenen Sinn?
+outside|en|Does casting a spell consume mana?
+outside|de|Warum zieht es am Fenster trotz neuer Dichtung?
+outside|en|What is the best time to train a rescue cat?
+outside|de|Wie lange dauert der Umzug in eine andere Stadt?
+outside|en|How do I balance my bank account?
+outside|de|Wie reinige ich die Bank vor dem Haus?
+outside|en|What is the role of the board of directors?
+outside|de|Woher kommt der Ausdruck auf dem Holzweg?
+outside|en|Can I use a fork to mash bananas?
+outside|de|Was hilft gegen einen kalten Luftzug im Flur?
+outside|en|How do I prevent rust on a garden gate?
+outside|de|Warum hat die Königin eine Krone?
+mixed|de|Wie verbinde ich Schach und Gartenarbeit im Ferienprogramm?
+mixed|en|Can I use a telescope and a camera together?
+mixed|de|Was ist wichtiger für den Drehort und die Garderobe?
+mixed|en|Should I spend my weekend coding or gardening?
+mixed|de|Kann ich Fahrrad und Klavier im selben Raum lagern?
+mixed|en|Can I bring my bicycle aboard the train?
+mixed|de|Wer plant Casting und Kostüme gemeinsam?
+mixed|en|Could I study grammar and programming side by side?
+mixed|de|Wie teile ich die Zeit zwischen Laufen und Schach auf?
+mixed|en|Can I practise piano and chess in alternating sessions?
+mixed|de|Kannst du Wetter und Wanderung zusammen besprechen?
+mixed|en|How can I combine woodworking with pottery?
+mixed|de|Gibt es einen Kurs für Drehbuch und Regie?
+mixed|en|How do I coordinate lighting and sound for this scene?
+mixed|de|Wie plane ich eine Prüfung und einen Drehtag in derselben Woche?
+mixed|en|How should I split my savings between a bike and a telescope?

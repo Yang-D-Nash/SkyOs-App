@@ -1,0 +1,40 @@
+garden|Welche Pflanzen gedeihen im schattigen Garten?|Warum hängen die Blätter trotz feuchter Erde schlaff herunter?|How should I protect my garden seedlings from frost?|Could the pot be too shallow for these roots?
+rail|Welcher Zug hält am Berliner Hauptbahnhof?|Wo steige ich nach dem Gleiswechsel jetzt ein?|Can I bring a stroller aboard the night train?|Will they honor my seat reservation on the replacement service?
+study|Wie gliedere ich den Lernstoff für die mündliche Prüfung?|Was hilft mir gegen einen Blackout vor dem Professor?|Can I take practice exams before the semester ends?|Would reviewing my lecture notes backwards help recall?
+music|Wie spiele ich Oktaven am Klavier lockerer?|Warum klingen meine Akkorde mit dem rechten Pedal so verwaschen?|How can I practise piano with a metronome?|Should my wrist move when I play a trill?
+script|Wie kürze ich die Dialoge im Drehbuch?|Wie zeige ich die Angst der Hauptfigur ohne einen einzigen Satz?|Does my screenplay need a new opening scene?|Can the villain reveal his motive through subtext alone?
+camera|Welche Blende passt zum neuen Objektiv?|Wieso ist der Hintergrund bei niedriger Brennweite kaum unscharf?|How do I lock focus on this camera lens?|Why are faces near the edge of the frame stretched?
+edit|Wie schneide ich den Film im Takt?|Wo setze ich die Überblendung zwischen den beiden Clips?|Can I trim several clips on the timeline together?|Would keeping the reaction shot longer ruin the pacing?
+baking|Wie lange soll der Hefeteig vor dem Backen ruhen?|Warum fällt mein Brot nach dem Aufgehen zusammen?|Should I knead bread dough again after proofing?|What keeps the crust from cracking in the oven?
+space|Welche Planeten sehe ich heute mit meinem Teleskop?|Weshalb flackert der helle Punkt neben dem Mond kaum?|Can a small telescope resolve Saturn's rings?|When will the red planet appear above the horizon?
+cycling|Wie spanne ich die Kette am Fahrrad nach?|Wieso springt beim Treten der Gang am Berg raus?|How do I align my bike saddle?|Why does the rear wheel rub when I pedal uphill?
+ocean|Wann kommen am Meer die höchsten Wellen?|Wieso verschwindet der Sandstreifen bei Vollmond ganz?|How do tides affect ocean currents near shore?|Why is the pier underwater again by noon?
+ceramics|Wie glasiere ich eine Vase aus Keramik?|Warum reißt der Ton beim Trocknen am Rand?|Can I fire a ceramic bowl twice?|How do I stop the rim wobbling on the wheel?
+sound|Wie richte ich das Mikrofon für eine Sprachaufnahme aus?|Woher kommt das Brummen in den leisen Passagen?|Which microphone works for recording whispers?|Why do I hear a pop on every P?
+light|Wie platziere ich die Scheinwerfer für weiches Licht?|Wie bekomme ich den harten Schatten unter der Nase weg?|Should I diffuse the key light with a softbox?|What makes one cheek so much darker on set?
+weather|Wann hört der Regen laut Wetterbericht auf?|Kündigt der fallende Luftdruck ein Gewitter an?|Will the weather forecast show overnight frost?|Do these dark clouds mean a storm is close?
+sewing|Welche Nadel brauche ich zum Nähen von Jeansstoff?|Warum zieht sich der Saum nach jedem Stich zusammen?|Can I sew stretch fabric with a straight stitch?|Why does the thread bunch up underneath the hem?
+directing|Wie führt die Regie Schauspieler durch lange Szenen?|Wie bringe ich beide Darsteller dazu, sich natürlicher zu bewegen?|How should a director stage a crowd scene?|How do I get a quieter performance on the next take?
+casting|Wie besetze ich die Nebenrolle beim Casting?|Wen laden wir nach dem Vorsprechen zur zweiten Runde ein?|How do we cast twins for the lead role?|Can an audition tape replace the first callback?
+locations|Welche Drehorte eignen sich für eine Verfolgung?|Wer erlaubt uns Aufnahmen im verlassenen Schwimmbad?|Can we scout film locations at dusk?|Does the owner allow a crew inside the old factory?
+schedule|Wie verteile ich die Szenen im Drehplan?|Schaffen wir vor der Mittagspause noch zwei Einstellungen?|How do I shorten our shooting schedule by a day?|Can we fit another take in before we wrap tonight?
+costume|Wie organisiert die Garderobe die Kostüme am Set?|Wie bleibt der Mantel der Hauptfigur in jeder Szene gleich schmutzig?|How should wardrobe label each actor's costume?|Will the hero need a spare jacket for continuity?
+animation|Wie setze ich Keyframes für eine flüssige Animation?|Warum wirkt der hüpfende Ball beim Landen so steif?|How do I animate a convincing walk cycle?|Should I add more inbetweens before the jump?
+vfx|Wie simuliere ich Rauch für visuelle Effekte?|Wie entferne ich das grüne Leuchten an den Haaren?|Which VFX tools simulate falling debris?|Can we erase the safety wires in post?
+distribution|Wie finde ich einen Verleih für den Kinostart?|Wer bringt unseren fertigen Streifen in die Programmkinos?|How do film distributors negotiate theatrical release dates?|Can independent theaters book our feature directly?
+software|Wie teste ich eine Funktion im Quellcode?|Wieso stürzt die Schleife bei einer leeren Liste ab?|Can I debug this program without an IDE?|Why does my compiler reject the last argument?
+design|Welche Schrift passt zur Farbpalette meines Logos?|Wie mache ich die Überschrift auf dem Plakat besser lesbar?|How do I choose fonts for a brand design?|Would more whitespace make this layout feel calmer?
+cooking|Welche Zutaten brauche ich zum Kochen einer Kürbissuppe?|Wie rette ich die versalzene Soße vor dem Servieren?|Can I cook lentils with the other ingredients?|What keeps the onions from sticking to the pan?
+running|Wie verbessere ich beim Laufen meine Kondition?|Warum werde ich auf dem letzten Kilometer immer langsamer?|How should runners pace a half marathon?|Can shorter strides help me finish a 5K faster?
+hiking|Welche Wanderwege führen über die Berge?|Wie weit ist es von der Hütte bis zum Gipfelkreuz?|Which hiking boots suit rocky trails?|Do we turn back at the ridge or climb to the summit?
+languages|Wie übe ich die Grammatik einer neuen Sprache?|Weshalb steht das Verb im Nebensatz ganz hinten?|How can I learn Spanish grammar through conversation?|When should I use the past perfect here?
+woodwork|Wie fixiere ich Holz an der Werkbank?|Wie bekomme ich die Splitter vom frisch gesägten Brett weg?|Which woodworking plane suits oak boards?|Should I sand along the grain before staining?
+chess|Wie übe ich Schach mit nur wenigen Figuren auf dem Brett?|Darf der König nach einem Schachgebot noch rochieren?|How can I defend my queen in chess?|Can the knight fork both rooks from here?
+outside|Wie sortiere ich Briefmarken nach Jahrgang?|Was fressen junge Igel im Herbst?|Can a landlord keep a pet deposit?|Where do migrating geese sleep?
+outside|Warum glänzt poliertes Silber?|Wie falte ich einen Papierkranich?|How are postal codes assigned?|Why do cats purr in their sleep?
+outside|Welche Münzen sammelt mein Großvater?|Wann wurde der Reißverschluss erfunden?|How do bees choose a queen?|Can I recycle a broken mirror?
+outside|Wo beantrage ich einen Reisepass?|Wie entsteht ein Fingerabdruck?|What causes volcanic eruptions?|How does a mechanical clock keep time?
+mixed|Wie kombiniere ich Schach und Klavier im Unterricht?|Kann ich im Zug mein Fahrrad reparieren?|Can I practise piano while baking bread?|Should we discuss gardening or chess first?
+mixed|Wie plane ich eine Wanderung und eine Zugfahrt?|Wie erkläre ich Grammatik mit Schachzügen?|Can we cover both sewing and bike maintenance?|How do I divide time between running and coding?
+mixed|Welche Kamera und welches Mikrofon soll ich kaufen?|Wie übe ich Klavier und lerne für Prüfungen?|Can you compare pottery and woodworking classes?|Should I start with casting or costume design?
+mixed|Wie kombiniere ich Animation und visuelle Effekte?|Wie plane ich Drehorte und Kostüme zusammen?|Can we review the screenplay and shooting schedule?|How do tides and weather affect each other?

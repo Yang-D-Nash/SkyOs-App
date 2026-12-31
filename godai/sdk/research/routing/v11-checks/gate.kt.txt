@@ -1,0 +1,30 @@
+        /** Ordinal evidence for a topic decision. This is not a probability. */
+        fun confidence(text: String): Confidence = assessment(text).second
+        private fun resolve(text: String): Evidence = assessment(text).first
+
+        private fun assessment(text: String): Pair<Evidence,Confidence> {
+            val raw = candidate(text)
+            if (raw.conflict) return raw to Confidence.AMBIGUOUS
+            val vector = raw.vector ?: return raw to Confidence.UNSCORED
+            if ('?' !in text) return raw to Confidence.UNSCORED
+            val matches = domains.map { similarity(vector,it.vector) }
+            val index = matches.indices.maxBy { matches[it] }
+            if (matches[index] < .80 || matches.indices.any { it != index && matches[index]-matches[it] < .10 })
+                return Evidence(conflict = true) to Confidence.WEAK
+            val domain = domains[index]
+            val words = java.text.Normalizer.normalize(text.lowercase(),java.text.Normalizer.Form.NFC)
+                .split(Regex("[^a-zäöüß]+")).filter { it.isNotEmpty() }.toSet()
+            val hits = words.count { it in domain.strong || it in domain.weak }
+            val anchor = hits >= 3 || words.any { it in domain.strong } || domain.pairs.any { words.containsAll(it) }
+            val scores = learnedScores(text)
+            val own = scores[index]
+            val reject = scores[32]
+            val other = (0 until 32).filter { it != index }.maxOf { scores[it] }
+            if (words.any { it in setOf("und","and","both","plus","sowie","versus") } &&
+                other >= @rival@ && (own-other < @gap@ || hits < 2))
+                return Evidence(conflict = true) to Confidence.AMBIGUOUS
+            if (reject >= maxOf(100,own) || (!anchor && (own < @floor@ || own <= other+reject)))
+                return Evidence(conflict = true) to Confidence.WEAK
+            return raw to if (own >= 370 && own-maxOf(other,reject) >= 290) Confidence.STRONG else Confidence.SUPPORTED
+        }
+

@@ -1,0 +1,32 @@
+garden|compost gardening garten gießwasser gärtnern pflanzen pflanzenerde repotting seedlings stauden sämlinge umtopfen|blätter erde feucht frost pot roots schattig shade shallow soil topf watering wilted wurzeln
+rail|bahnhof bahnsteig gleiswechsel hauptbahnhof railcard railway regionalbahn zug zugfahrt|cancelled carriage departure einstieg gleis replacement reservation seat service sitzplatz station steige ticket train umsteigen verspätung
+study|coursework exams klausur lectures lernstoff prüfung prüfungen semester studying vorlesung|blackout exam grades lecture lernen notes practice professor recall review stoff
+music|akkorde chords klavier metronome music musik oktaven piano tonleiter trill|finger handgelenk keys melody pedal play scales spielen tasten tempo wrist
+script|dialoge dialogue drehbuch drehbuchautor screenplay scriptwriting subtext|angst antagonist character handlung hauptfigur motive plot protagonist reveal satz scene villain
+camera|aperture brennweite camera exposures kamera lens objektiv schärfentiefe|blende distortion edge faces focus frame hintergrund schärfe stretched unscharf zoom
+edit|cutaway filmschnitt schnittprogramm timeline videospuren überblendung|clips cut editing film footage pacing reaction schneide schnitte shot transition trim
+baking|backen bread brot dough hefeteig proofing teig yeast|aufgehen backofen bake cracking crust flour fällt hefe kruste oven rise
+space|astronomy mond planeten saturn sternbilder telescope teleskop|flackert horizon kreist moon orbit planet punkt red rings stars sterne
+cycling|bicycle bike cycling derailleur fahrrad fahrradkette ritzel schaltung|berg brakes chain gang kette pedal rear saddle springt treten uphill wheel
+ocean|ebbe flut gezeiten meer ocean sandbank sandstreifen seashore tides|beach currents pier shore strand tide underwater verschwindet vollmond waves wellen
+ceramics|ceramic clay glasiere glasieren keramik kiln pottery töpfern töpferscheibe|bowl firing glaze potter rand reißt rim ton trocknen vase wheel wobbling
+sound|audio brummen microphone mikrofon nachhall sprachaufnahme tonspur|hear hiss höre leisen noise passagen pop recording sound störgeräusche voice whispers
+light|ausleuchtung backlight lighting scheinwerfer softbox|cheek darker diffuse gesicht hart licht light nase schatten set shadow
+weather|forecast gewitter luftdruck regen thunderstorm weather wetter wetterbericht|clouds frost nass overnight rain storm sturm wind wolken
+sewing|jeansstoff nadel nähen nähmaschine saum sew sewing stitches|fabric faden hem naht needle stich stitch stoff thread underneath
+directing|darsteller directing director inszenieren regie rehearsal|actors bewegen natürlicher performance quieter scene schauspieler stage szene take
+casting|audition auditions besetze callback casting nebenrolle vorsprechen|actor auswahl cast einladen lead role rolle runde tape twins
+locations|drehgenehmigung drehort drehorte locations motivsuche scouting|aufnahmen building crew erlaubt factory filming genehmigung inside owner schwimmbad scout verlassenen
+schedule|callsheet disposition drehplan drehtag scheduling|day einstellungen mittagspause schaffen schedule shooting szenen take tonight wrap
+costume|costume costumes garderobe kostüm kostüme wardrobe|continuity hauptfigur hero jacket kleidung mantel outfit schmutzig spare szene
+animation|animate animation animieren inbetweens keyframe keyframes|ball bewegung bouncing cycle frames hüpfende jump landen steif walk
+vfx|compositing effekte greenscreen trackingpunkte vfx|debris effects erase grüne haaren leuchten post rauch simulate simulation simuliere wires
+distribution|cinemas distributors filmverleih kinostart programmkinos theatrical verleih|book bringen distribution feature film kino premiere release streifen theaters
+software|coding compiler debug debugger ide programmierung quellcode|argument code crash funktion leeren liste loop program schleife stürzt
+design|farbpalette fonts layout schrift typografie typography whitespace überschrift|brand design farbe font lesbar logo plakat poster spacing
+cooking|cook cooking kochen kürbissuppe lentils onions soße zutaten|ingredients pan pfanne retten sauce servieren soup sticking suppe versalzene
+running|kondition lauftraining marathon runners strides|faster finish kilometer langsamer laufen letzten pace race run running
+hiking|gipfelkreuz hiking summit trails wanderung wanderwege|aufstieg berge boots climb gipfel hütte ridge rocky trail
+languages|grammar grammatik nebensatz spanish tenses vokabeln|conversation language past perfect perfekt satz sprache tense verb
+woodwork|holzbrett lumber sawdust sperrholz werkbank woodworking|boards brett gesägten grain holz oak plane sand splitter staining sägen
+chess|checkmate chess knight rochieren rooks schach schachgebot schachzüge schachzügen|board brett figuren fork king könig pawn queen springer

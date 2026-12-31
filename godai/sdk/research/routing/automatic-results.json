@@ -1,0 +1,674 @@
+[
+  {
+    "input": "0|auto|de|Wie passen Melodie und Rhythmus zusammen?|w",
+    "expected": "-|select",
+    "swift": "-|select",
+    "kotlin": "-|select"
+  },
+  {
+    "input": "0|auto|de|Neues Thema: Musik|w",
+    "expected": "Musik|switch|Musik",
+    "swift": "Musik|switch|Musik",
+    "kotlin": "Musik|switch|Musik"
+  },
+  {
+    "input": "0|auto|de|Neues Thema: Drehbuch|w",
+    "expected": "Drehbuch|switch|Drehbuch",
+    "swift": "Drehbuch|switch|Drehbuch",
+    "kotlin": "Drehbuch|switch|Drehbuch"
+  },
+  {
+    "input": "0|auto|de|Neues Thema: Kamera|w",
+    "expected": "Kamera|switch|Kamera",
+    "swift": "Kamera|switch|Kamera",
+    "kotlin": "Kamera|switch|Kamera"
+  },
+  {
+    "input": "0|auto|de|Neues Thema: Schnitt|w",
+    "expected": "Schnitt|switch|Schnitt",
+    "swift": "Schnitt|switch|Schnitt",
+    "kotlin": "Schnitt|switch|Schnitt"
+  },
+  {
+    "input": "0|begin|de|Wie passen Melodie und Rhythmus zusammen?|w",
+    "expected": "Schnitt|unknown|Wie passen Melodie und Rhythmus zusammen?",
+    "swift": "Schnitt|unknown|Wie passen Melodie und Rhythmus zusammen?",
+    "kotlin": "Schnitt|unknown|Wie passen Melodie und Rhythmus zusammen?"
+  },
+  {
+    "input": "0|begin|de|What about the camera?|w",
+    "expected": "Schnitt|unknown|What about the camera?",
+    "swift": "Schnitt|unknown|What about the camera?",
+    "kotlin": "Schnitt|unknown|What about the camera?"
+  },
+  {
+    "input": "0|auto|de|Wie passen Melodie und Rhythmus zusammen?|w",
+    "expected": "Musik|unknown|Wie passen Melodie und Rhythmus zusammen?",
+    "swift": "Musik|unknown|Wie passen Melodie und Rhythmus zusammen?",
+    "kotlin": "Musik|unknown|Wie passen Melodie und Rhythmus zusammen?"
+  },
+  {
+    "input": "0|finish|w|Musik",
+    "expected": "Musik|true",
+    "swift": "Musik|true",
+    "kotlin": "Musik|true"
+  },
+  {
+    "input": "0|auto|de|How can we improve dialogue and plot?|w",
+    "expected": "Drehbuch|unknown|How can we improve dialogue and plot?",
+    "swift": "Drehbuch|unknown|How can we improve dialogue and plot?",
+    "kotlin": "Drehbuch|unknown|How can we improve dialogue and plot?"
+  },
+  {
+    "input": "0|finish|w|Drehbuch",
+    "expected": "Drehbuch|true",
+    "swift": "Drehbuch|true",
+    "kotlin": "Drehbuch|true"
+  },
+  {
+    "input": "0|auto|de|Welche Blende passt zur Brennweite?|w",
+    "expected": "Kamera|unknown|Welche Blende passt zur Brennweite?",
+    "swift": "Kamera|unknown|Welche Blende passt zur Brennweite?",
+    "kotlin": "Kamera|unknown|Welche Blende passt zur Brennweite?"
+  },
+  {
+    "input": "0|finish|w|Kamera",
+    "expected": "Kamera|true",
+    "swift": "Kamera|true",
+    "kotlin": "Kamera|true"
+  },
+  {
+    "input": "0|auto|de|Check the timeline and transitions.|w",
+    "expected": "Schnitt|unknown|Check the timeline and transitions.",
+    "swift": "Schnitt|unknown|Check the timeline and transitions.",
+    "kotlin": "Schnitt|unknown|Check the timeline and transitions."
+  },
+  {
+    "input": "0|finish|w|Schnitt",
+    "expected": "Schnitt|true",
+    "swift": "Schnitt|true",
+    "kotlin": "Schnitt|true"
+  },
+  {
+    "input": "0|auto|de|Wie läuft die Musik?|w",
+    "expected": "Musik|unknown|Wie läuft die Musik?",
+    "swift": "Musik|unknown|Wie läuft die Musik?",
+    "kotlin": "Musik|unknown|Wie läuft die Musik?"
+  },
+  {
+    "input": "0|finish|w|Musik",
+    "expected": "Musik|true",
+    "swift": "Musik|true",
+    "kotlin": "Musik|true"
+  },
+  {
+    "input": "0|auto|de|Wie steht es um unser Drehbuch?|w",
+    "expected": "Drehbuch|unknown|Wie steht es um unser Drehbuch?",
+    "swift": "Drehbuch|unknown|Wie steht es um unser Drehbuch?",
+    "kotlin": "Drehbuch|unknown|Wie steht es um unser Drehbuch?"
+  },
+  {
+    "input": "0|finish|w|Drehbuch",
+    "expected": "Drehbuch|true",
+    "swift": "Drehbuch|true",
+    "kotlin": "Drehbuch|true"
+  },
+  {
+    "input": "0|auto|de|What about the camera?|w",
+    "expected": "Kamera|unknown|What about the camera?",
+    "swift": "Kamera|unknown|What about the camera?",
+    "kotlin": "Kamera|unknown|What about the camera?"
+  },
+  {
+    "input": "0|finish|w|Kamera",
+    "expected": "Kamera|true",
+    "swift": "Kamera|true",
+    "kotlin": "Kamera|true"
+  },
+  {
+    "input": "0|auto|de|Wie geht es weiter mit dem Schnitt?|w",
+    "expected": "Schnitt|unknown|Wie geht es weiter mit dem Schnitt?",
+    "swift": "Schnitt|unknown|Wie geht es weiter mit dem Schnitt?",
+    "kotlin": "Schnitt|unknown|Wie geht es weiter mit dem Schnitt?"
+  },
+  {
+    "input": "0|finish|w|Schnitt",
+    "expected": "Schnitt|true",
+    "swift": "Schnitt|true",
+    "kotlin": "Schnitt|true"
+  },
+  {
+    "input": "0|auto|de|  Bitte   prüfe  die  MUSIK!  |w",
+    "expected": "Musik|unknown|  Bitte   prüfe  die  MUSIK!  ",
+    "swift": "Musik|unknown|  Bitte   prüfe  die  MUSIK!  ",
+    "kotlin": "Musik|unknown|  Bitte   prüfe  die  MUSIK!  "
+  },
+  {
+    "input": "0|finish|w|Musik",
+    "expected": "Musik|true",
+    "swift": "Musik|true",
+    "kotlin": "Musik|true"
+  },
+  {
+    "input": "0|auto|de|How about our screenplay?|w",
+    "expected": "Drehbuch|unknown|How about our screenplay?",
+    "swift": "Drehbuch|unknown|How about our screenplay?",
+    "kotlin": "Drehbuch|unknown|How about our screenplay?"
+  },
+  {
+    "input": "0|finish|w|Drehbuch",
+    "expected": "Drehbuch|true",
+    "swift": "Drehbuch|true",
+    "kotlin": "Drehbuch|true"
+  },
+  {
+    "input": "0|auto|de|Which lens and aperture should we use?|w",
+    "expected": "Kamera|unknown|Which lens and aperture should we use?",
+    "swift": "Kamera|unknown|Which lens and aperture should we use?",
+    "kotlin": "Kamera|unknown|Which lens and aperture should we use?"
+  },
+  {
+    "input": "0|finish|w|Kamera",
+    "expected": "Kamera|true",
+    "swift": "Kamera|true",
+    "kotlin": "Kamera|true"
+  },
+  {
+    "input": "0|auto|de|Wie wirken die Übergänge in der Timeline?|w",
+    "expected": "Schnitt|unknown|Wie wirken die Übergänge in der Timeline?",
+    "swift": "Schnitt|unknown|Wie wirken die Übergänge in der Timeline?",
+    "kotlin": "Schnitt|unknown|Wie wirken die Übergänge in der Timeline?"
+  },
+  {
+    "input": "0|finish|w|Schnitt",
+    "expected": "Schnitt|true",
+    "swift": "Schnitt|true",
+    "kotlin": "Schnitt|true"
+  },
+  {
+    "input": "0|auto|de|How do the chords fit the melody?|w",
+    "expected": "Musik|explanation|How do the chords fit the melody?",
+    "swift": "Musik|explanation|How do the chords fit the melody?",
+    "kotlin": "Musik|explanation|How do the chords fit the melody?"
+  },
+  {
+    "input": "0|finish|w|Musik",
+    "expected": "Musik|true",
+    "swift": "Musik|true",
+    "kotlin": "Musik|true"
+  },
+  {
+    "input": "0|auto|de|Wie wirken die Dialoge in der Szene?|w",
+    "expected": "Drehbuch|unknown|Wie wirken die Dialoge in der Szene?",
+    "swift": "Drehbuch|unknown|Wie wirken die Dialoge in der Szene?",
+    "kotlin": "Drehbuch|unknown|Wie wirken die Dialoge in der Szene?"
+  },
+  {
+    "input": "0|finish|w|Drehbuch",
+    "expected": "Drehbuch|true",
+    "swift": "Drehbuch|true",
+    "kotlin": "Drehbuch|true"
+  },
+  {
+    "input": "0|auto|de|Please check the camera.|w",
+    "expected": "Kamera|unknown|Please check the camera.",
+    "swift": "Kamera|unknown|Please check the camera.",
+    "kotlin": "Kamera|unknown|Please check the camera."
+  },
+  {
+    "input": "0|finish|w|Kamera",
+    "expected": "Kamera|true",
+    "swift": "Kamera|true",
+    "kotlin": "Kamera|true"
+  },
+  {
+    "input": "0|auto|de|Was ist mit der Montage?|w",
+    "expected": "Schnitt|unknown|Was ist mit der Montage?",
+    "swift": "Schnitt|unknown|Was ist mit der Montage?",
+    "kotlin": "Schnitt|unknown|Was ist mit der Montage?"
+  },
+  {
+    "input": "0|finish|w|Schnitt",
+    "expected": "Schnitt|true",
+    "swift": "Schnitt|true",
+    "kotlin": "Schnitt|true"
+  },
+  {
+    "input": "0|auto|de|Was gibt es Neues bei der Filmmusik?|w",
+    "expected": "Musik|unknown|Was gibt es Neues bei der Filmmusik?",
+    "swift": "Musik|unknown|Was gibt es Neues bei der Filmmusik?",
+    "kotlin": "Musik|unknown|Was gibt es Neues bei der Filmmusik?"
+  },
+  {
+    "input": "0|finish|w|Musik",
+    "expected": "Musik|true",
+    "swift": "Musik|true",
+    "kotlin": "Musik|true"
+  },
+  {
+    "input": "0|auto|de|What about the script?|w",
+    "expected": "Drehbuch|unknown|What about the script?",
+    "swift": "Drehbuch|unknown|What about the script?",
+    "kotlin": "Drehbuch|unknown|What about the script?"
+  },
+  {
+    "input": "0|finish|w|Drehbuch",
+    "expected": "Drehbuch|true",
+    "swift": "Drehbuch|true",
+    "kotlin": "Drehbuch|true"
+  },
+  {
+    "input": "0|auto|de|Wie passen Belichtung und Verschlusszeit zusammen?|w",
+    "expected": "Kamera|unknown|Wie passen Belichtung und Verschlusszeit zusammen?",
+    "swift": "Kamera|unknown|Wie passen Belichtung und Verschlusszeit zusammen?",
+    "kotlin": "Kamera|unknown|Wie passen Belichtung und Verschlusszeit zusammen?"
+  },
+  {
+    "input": "0|finish|w|Kamera",
+    "expected": "Kamera|true",
+    "swift": "Kamera|true",
+    "kotlin": "Kamera|true"
+  },
+  {
+    "input": "0|auto|de|Welche Schnitte braucht die Rohfassung?|w",
+    "expected": "Schnitt|unknown|Welche Schnitte braucht die Rohfassung?",
+    "swift": "Schnitt|unknown|Welche Schnitte braucht die Rohfassung?",
+    "kotlin": "Schnitt|unknown|Welche Schnitte braucht die Rohfassung?"
+  },
+  {
+    "input": "0|finish|w|Schnitt",
+    "expected": "Schnitt|true",
+    "swift": "Schnitt|true",
+    "kotlin": "Schnitt|true"
+  },
+  {
+    "input": "0|list",
+    "expected": "Schnitt|Schnitt,Kamera,Drehbuch,Musik",
+    "swift": "Schnitt|Schnitt,Kamera,Drehbuch,Musik",
+    "kotlin": "Schnitt|Schnitt,Kamera,Drehbuch,Musik"
+  },
+  {
+    "input": "0|auto|de|Wie passt die Melodie?|w",
+    "expected": "Schnitt|unknown|Wie passt die Melodie?",
+    "swift": "Schnitt|unknown|Wie passt die Melodie?",
+    "kotlin": "Schnitt|unknown|Wie passt die Melodie?"
+  },
+  {
+    "input": "0|auto|de|Wie klingt die Melodie Melodie?|w",
+    "expected": "Schnitt|unknown|Wie klingt die Melodie Melodie?",
+    "swift": "Schnitt|unknown|Wie klingt die Melodie Melodie?",
+    "kotlin": "Schnitt|unknown|Wie klingt die Melodie Melodie?"
+  },
+  {
+    "input": "0|auto|de|Wie passen Melodie und Rhythmus nicht zusammen?|w",
+    "expected": "Schnitt|unknown|Wie passen Melodie und Rhythmus nicht zusammen?",
+    "swift": "Schnitt|unknown|Wie passen Melodie und Rhythmus nicht zusammen?",
+    "kotlin": "Schnitt|unknown|Wie passen Melodie und Rhythmus nicht zusammen?"
+  },
+  {
+    "input": "0|auto|de|Wie passen Melodie oder Rhythmus zusammen?|w",
+    "expected": "Schnitt|unknown|Wie passen Melodie oder Rhythmus zusammen?",
+    "swift": "Schnitt|unknown|Wie passen Melodie oder Rhythmus zusammen?",
+    "kotlin": "Schnitt|unknown|Wie passen Melodie oder Rhythmus zusammen?"
+  },
+  {
+    "input": "0|auto|de|Wie passen „Melodie und Rhythmus“ zusammen?|w",
+    "expected": "Schnitt|unknown|Wie passen „Melodie und Rhythmus“ zusammen?",
+    "swift": "Schnitt|unknown|Wie passen „Melodie und Rhythmus“ zusammen?",
+    "kotlin": "Schnitt|unknown|Wie passen „Melodie und Rhythmus“ zusammen?"
+  },
+  {
+    "input": "0|auto|de|How do we mention melody and chords?|w",
+    "expected": "Schnitt|explanation|How do we mention melody and chords?",
+    "swift": "Schnitt|explanation|How do we mention melody and chords?",
+    "kotlin": "Schnitt|explanation|How do we mention melody and chords?"
+  },
+  {
+    "input": "0|auto|de|How does the melody fit the rhythm of the scene?|w",
+    "expected": "Schnitt|explanation|How does the melody fit the rhythm of the scene?",
+    "swift": "Schnitt|explanation|How does the melody fit the rhythm of the scene?",
+    "kotlin": "Schnitt|explanation|How does the melody fit the rhythm of the scene?"
+  },
+  {
+    "input": "0|auto|de|Wie passen Rhythmus und Melodie zum Schnitt?|w",
+    "expected": "Schnitt|unknown|Wie passen Rhythmus und Melodie zum Schnitt?",
+    "swift": "Schnitt|unknown|Wie passen Rhythmus und Melodie zum Schnitt?",
+    "kotlin": "Schnitt|unknown|Wie passen Rhythmus und Melodie zum Schnitt?"
+  },
+  {
+    "input": "0|auto|de|Wie passen Meldung und Akkordestapel zusammen?|w",
+    "expected": "Schnitt|unknown|Wie passen Meldung und Akkordestapel zusammen?",
+    "swift": "Schnitt|unknown|Wie passen Meldung und Akkordestapel zusammen?",
+    "kotlin": "Schnitt|unknown|Wie passen Meldung und Akkordestapel zusammen?"
+  },
+  {
+    "input": "0|auto|de|How about the camera bag?|w",
+    "expected": "Schnitt|unknown|How about the camera bag?",
+    "swift": "Schnitt|unknown|How about the camera bag?",
+    "kotlin": "Schnitt|unknown|How about the camera bag?"
+  },
+  {
+    "input": "0|auto|de|How about camera equipment?|w",
+    "expected": "Schnitt|unknown|How about camera equipment?",
+    "swift": "Schnitt|unknown|How about camera equipment?",
+    "kotlin": "Schnitt|unknown|How about camera equipment?"
+  },
+  {
+    "input": "0|auto|de|Wie läuft die Musikschule?|w",
+    "expected": "Schnitt|unknown|Wie läuft die Musikschule?",
+    "swift": "Schnitt|unknown|Wie läuft die Musikschule?",
+    "kotlin": "Schnitt|unknown|Wie läuft die Musikschule?"
+  },
+  {
+    "input": "0|auto|de|Wie läuft der unbekannte Film?|w",
+    "expected": "Schnitt|unknown|Wie läuft der unbekannte Film?",
+    "swift": "Schnitt|unknown|Wie läuft der unbekannte Film?",
+    "kotlin": "Schnitt|unknown|Wie läuft der unbekannte Film?"
+  },
+  {
+    "input": "0|auto|de|Wie läuft die Musik? Wie läuft das Drehbuch?|w",
+    "expected": "Schnitt|unknown|Wie läuft die Musik? Wie läuft das Drehbuch?",
+    "swift": "Schnitt|unknown|Wie läuft die Musik? Wie läuft das Drehbuch?",
+    "kotlin": "Schnitt|unknown|Wie läuft die Musik? Wie läuft das Drehbuch?"
+  },
+  {
+    "input": "0|auto|de|Was ist mit der Musik und dem Drehbuch?|w",
+    "expected": "Schnitt|unknown|Was ist mit der Musik und dem Drehbuch?",
+    "swift": "Schnitt|unknown|Was ist mit der Musik und dem Drehbuch?",
+    "kotlin": "Schnitt|unknown|Was ist mit der Musik und dem Drehbuch?"
+  },
+  {
+    "input": "0|auto|de|Wie passen Melodie und Rhythmus xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx?|w",
+    "expected": "Schnitt|unknown|Wie passen Melodie und Rhythmus xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx?",
+    "swift": "Schnitt|unknown|Wie passen Melodie und Rhythmus xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx?",
+    "kotlin": "Schnitt|unknown|Wie passen Melodie und Rhythmus xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx?"
+  },
+  {
+    "input": "0|auto|de|Write a poem about music.|w",
+    "expected": "Schnitt|creative|Write a poem about music.",
+    "swift": "Schnitt|creative|Write a poem about music.",
+    "kotlin": "Schnitt|creative|Write a poem about music."
+  },
+  {
+    "input": "0|auto|de|Translate: How do melody and chords fit?|w",
+    "expected": "Schnitt|translation|Translate: How do melody and chords fit?",
+    "swift": "Schnitt|translation|Translate: How do melody and chords fit?",
+    "kotlin": "Schnitt|translation|Translate: How do melody and chords fit?"
+  },
+  {
+    "input": "0|auto|de|Edit this text.|p",
+    "expected": "Schnitt|ask",
+    "swift": "Schnitt|ask",
+    "kotlin": "Schnitt|ask"
+  },
+  {
+    "input": "0|auto|de|Wie passen Melodie und Rhythmus zusammen?|a",
+    "expected": "Musik|unknown|Wie passen Melodie und Rhythmus zusammen?",
+    "swift": "Musik|unknown|Wie passen Melodie und Rhythmus zusammen?",
+    "kotlin": "Musik|unknown|Wie passen Melodie und Rhythmus zusammen?"
+  },
+  {
+    "input": "0|reply|p|1|x",
+    "expected": "Musik|stale",
+    "swift": "Musik|stale",
+    "kotlin": "Musik|stale"
+  },
+  {
+    "input": "0|auto|de|What about the script?|b",
+    "expected": "Drehbuch|unknown|What about the script?",
+    "swift": "Drehbuch|unknown|What about the script?",
+    "kotlin": "Drehbuch|unknown|What about the script?"
+  },
+  {
+    "input": "0|finish|a|late",
+    "expected": "Drehbuch|false",
+    "swift": "Drehbuch|false",
+    "kotlin": "Drehbuch|false"
+  },
+  {
+    "input": "0|finish|b|Szene",
+    "expected": "Drehbuch|true",
+    "swift": "Drehbuch|true",
+    "kotlin": "Drehbuch|true"
+  },
+  {
+    "input": "0|auto|de|Wie passen Melodie und Rhythmus zusammen?|w",
+    "expected": "Musik|unknown|Wie passen Melodie und Rhythmus zusammen?",
+    "swift": "Musik|unknown|Wie passen Melodie und Rhythmus zusammen?",
+    "kotlin": "Musik|unknown|Wie passen Melodie und Rhythmus zusammen?"
+  },
+  {
+    "input": "0|finish|w|Takt",
+    "expected": "Musik|true",
+    "swift": "Musik|true",
+    "kotlin": "Musik|true"
+  },
+  {
+    "input": "0|auto|de|Explain that.|w",
+    "expected": "Musik|ref|Takt|",
+    "swift": "Musik|ref|Takt|",
+    "kotlin": "Musik|ref|Takt|"
+  },
+  {
+    "input": "0|finish|w|Takt",
+    "expected": "Musik|true",
+    "swift": "Musik|true",
+    "kotlin": "Musik|true"
+  },
+  {
+    "input": "0|auto|de|Previous topic|w",
+    "expected": "Drehbuch|switch|Drehbuch",
+    "swift": "Drehbuch|switch|Drehbuch",
+    "kotlin": "Drehbuch|switch|Drehbuch"
+  },
+  {
+    "input": "0|auto|de|Erkläre das.|w",
+    "expected": "Drehbuch|ref|Szene|",
+    "swift": "Drehbuch|ref|Szene|",
+    "kotlin": "Drehbuch|ref|Szene|"
+  },
+  {
+    "input": "0|finish|w|Mehr",
+    "expected": "Drehbuch|true",
+    "swift": "Drehbuch|true",
+    "kotlin": "Drehbuch|true"
+  },
+  {
+    "input": "0|auto|de|Wie passen Dialog und Szene zu Melodie und Rhythmus?|w",
+    "expected": "-|select",
+    "swift": "-|select",
+    "kotlin": "-|select"
+  },
+  {
+    "input": "0|auto|de|Erkläre das.|w",
+    "expected": "-|select",
+    "swift": "-|select",
+    "kotlin": "-|select"
+  },
+  {
+    "input": "0|auto|de|Wie passen Melodie und Rhythmus zusammen?|w",
+    "expected": "Musik|unknown|Wie passen Melodie und Rhythmus zusammen?",
+    "swift": "Musik|unknown|Wie passen Melodie und Rhythmus zusammen?",
+    "kotlin": "Musik|unknown|Wie passen Melodie und Rhythmus zusammen?"
+  },
+  {
+    "input": "0|finish|w|Neu",
+    "expected": "Musik|true",
+    "swift": "Musik|true",
+    "kotlin": "Musik|true"
+  },
+  {
+    "input": "0|auto|de|#fact Wie läuft das Drehbuch?|w",
+    "expected": "Musik|command",
+    "swift": "Musik|command",
+    "kotlin": "Musik|command"
+  },
+  {
+    "input": "0|auto|de|#rule What about the camera?|w",
+    "expected": "Musik|command",
+    "swift": "Musik|command",
+    "kotlin": "Musik|command"
+  },
+  {
+    "input": "0|auto|de|Hauptstadt von Ravenvale?|w",
+    "expected": "Musik|abstain",
+    "swift": "Musik|abstain",
+    "kotlin": "Musik|abstain"
+  },
+  {
+    "input": "0|auto|de|Was ist 6 mal 7?|w",
+    "expected": "Musik|rule|42",
+    "swift": "Musik|rule|42",
+    "kotlin": "Musik|rule|42"
+  },
+  {
+    "input": "0|auto|de|Hauptstadt von Frankreich?|w",
+    "expected": "Musik|fact|Paris",
+    "swift": "Musik|fact|Paris",
+    "kotlin": "Musik|fact|Paris"
+  },
+  {
+    "input": "0|auto|de|New topic: Licht|w",
+    "expected": "-|full",
+    "swift": "-|full",
+    "kotlin": "-|full"
+  },
+  {
+    "input": "0|auto|de|Back to Kamera|w",
+    "expected": "Kamera|switch|Kamera",
+    "swift": "Kamera|switch|Kamera",
+    "kotlin": "Kamera|switch|Kamera"
+  },
+  {
+    "input": "0|forget|Musik",
+    "expected": "Kamera|true",
+    "swift": "Kamera|true",
+    "kotlin": "Kamera|true"
+  },
+  {
+    "input": "0|auto|de|Wie passen Melodie und Rhythmus zusammen?|w",
+    "expected": "Kamera|unknown|Wie passen Melodie und Rhythmus zusammen?",
+    "swift": "Kamera|unknown|Wie passen Melodie und Rhythmus zusammen?",
+    "kotlin": "Kamera|unknown|Wie passen Melodie und Rhythmus zusammen?"
+  },
+  {
+    "input": "0|list",
+    "expected": "Kamera|Kamera,Drehbuch,Schnitt",
+    "swift": "Kamera|Kamera,Drehbuch,Schnitt",
+    "kotlin": "Kamera|Kamera,Drehbuch,Schnitt"
+  },
+  {
+    "input": "0|auto|de|Neues Thema: Bühne 2|w",
+    "expected": "Bühne 2|switch|Bühne 2",
+    "swift": "Bühne 2|switch|Bühne 2",
+    "kotlin": "Bühne 2|switch|Bühne 2"
+  },
+  {
+    "input": "0|auto|de|How about editing?|w",
+    "expected": "Schnitt|unknown|How about editing?",
+    "swift": "Schnitt|unknown|How about editing?",
+    "kotlin": "Schnitt|unknown|How about editing?"
+  },
+  {
+    "input": "0|auto|de|Wie läuft Bühne 2?|w",
+    "expected": "Bühne 2|unknown|Wie läuft Bühne 2?",
+    "swift": "Bühne 2|unknown|Wie läuft Bühne 2?",
+    "kotlin": "Bühne 2|unknown|Wie läuft Bühne 2?"
+  },
+  {
+    "input": "0|clear",
+    "expected": "-|ok",
+    "swift": "-|ok",
+    "kotlin": "-|ok"
+  },
+  {
+    "input": "0|auto|de|Neues Thema: Music|w",
+    "expected": "Music|switch|Music",
+    "swift": "Music|switch|Music",
+    "kotlin": "Music|switch|Music"
+  },
+  {
+    "input": "0|auto|de|Neues Thema: Soundtrack|w",
+    "expected": "Soundtrack|switch|Soundtrack",
+    "swift": "Soundtrack|switch|Soundtrack",
+    "kotlin": "Soundtrack|switch|Soundtrack"
+  },
+  {
+    "input": "0|auto|de|Wie passen Melodie und Rhythmus zusammen?|w",
+    "expected": "-|select",
+    "swift": "-|select",
+    "kotlin": "-|select"
+  },
+  {
+    "input": "0|auto|de|Previous topic|w",
+    "expected": "Soundtrack|switch|Soundtrack",
+    "swift": "Soundtrack|switch|Soundtrack",
+    "kotlin": "Soundtrack|switch|Soundtrack"
+  },
+  {
+    "input": "0|forget|Music",
+    "expected": "Soundtrack|true",
+    "swift": "Soundtrack|true",
+    "kotlin": "Soundtrack|true"
+  },
+  {
+    "input": "0|auto|de|Neues Thema: Script|w",
+    "expected": "Script|switch|Script",
+    "swift": "Script|switch|Script",
+    "kotlin": "Script|switch|Script"
+  },
+  {
+    "input": "0|auto|de|Wie passen Melodie und Rhythmus zusammen?|w",
+    "expected": "Soundtrack|unknown|Wie passen Melodie und Rhythmus zusammen?",
+    "swift": "Soundtrack|unknown|Wie passen Melodie und Rhythmus zusammen?",
+    "kotlin": "Soundtrack|unknown|Wie passen Melodie und Rhythmus zusammen?"
+  },
+  {
+    "input": "1|auto|de|Neues Thema: Music|w",
+    "expected": "Music|switch|Music",
+    "swift": "Music|switch|Music",
+    "kotlin": "Music|switch|Music"
+  },
+  {
+    "input": "1|auto|de|Neues Thema: Camera|w",
+    "expected": "Camera|switch|Camera",
+    "swift": "Camera|switch|Camera",
+    "kotlin": "Camera|switch|Camera"
+  },
+  {
+    "input": "1|auto|de|Wie passen Melodie und Rhythmus zusammen?|w",
+    "expected": "Music|unknown|Wie passen Melodie und Rhythmus zusammen?",
+    "swift": "Music|unknown|Wie passen Melodie und Rhythmus zusammen?",
+    "kotlin": "Music|unknown|Wie passen Melodie und Rhythmus zusammen?"
+  },
+  {
+    "input": "0|close",
+    "expected": "-|ok",
+    "swift": "-|ok",
+    "kotlin": "-|ok"
+  },
+  {
+    "input": "0|auto|de|Wie passen Melodie und Rhythmus zusammen?|w",
+    "expected": "-|closed",
+    "swift": "-|closed",
+    "kotlin": "-|closed"
+  },
+  {
+    "input": "0|clear",
+    "expected": "-|ok",
+    "swift": "-|ok",
+    "kotlin": "-|ok"
+  },
+  {
+    "input": "0|auto|de|New topic: X|w",
+    "expected": "-|closed",
+    "swift": "-|closed",
+    "kotlin": "-|closed"
+  },
+  {
+    "input": "1|auto|de|What about the camera?|w",
+    "expected": "Camera|unknown|What about the camera?",
+    "swift": "Camera|unknown|What about the camera?",
+    "kotlin": "Camera|unknown|What about the camera?"
+  }
+]

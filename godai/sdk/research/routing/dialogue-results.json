@@ -1,0 +1,890 @@
+[
+  {
+    "input": "0|clear",
+    "expected": "idle|ok",
+    "swift": "idle|ok",
+    "kotlin": "idle|ok"
+  },
+  {
+    "input": "0|begin|de|Erkläre das.|w",
+    "expected": "idle|abstain",
+    "swift": "idle|abstain",
+    "kotlin": "idle|abstain"
+  },
+  {
+    "input": "0|begin|de|Bearbeite diesen Text.|p",
+    "expected": "asking|ask",
+    "swift": "asking|ask",
+    "kotlin": "asking|ask"
+  },
+  {
+    "input": "0|reply|p|?|q",
+    "expected": "asking|retry",
+    "swift": "asking|retry",
+    "kotlin": "asking|retry"
+  },
+  {
+    "input": "0|reply|p|1|old",
+    "expected": "asking|stale",
+    "swift": "asking|stale",
+    "kotlin": "asking|stale"
+  },
+  {
+    "input": "0|reply|q|2|w",
+    "expected": "awaiting|translation|Bearbeite diesen Text.",
+    "swift": "awaiting|translation|Bearbeite diesen Text.",
+    "kotlin": "awaiting|translation|Bearbeite diesen Text."
+  },
+  {
+    "input": "0|reply|q|1|old",
+    "expected": "awaiting|stale",
+    "swift": "awaiting|stale",
+    "kotlin": "awaiting|stale"
+  },
+  {
+    "input": "0|finish|w|Ergebnis 🌙",
+    "expected": "idle|true",
+    "swift": "idle|true",
+    "kotlin": "idle|true"
+  },
+  {
+    "input": "0|finish|w|late",
+    "expected": "idle|false",
+    "swift": "idle|false",
+    "kotlin": "idle|false"
+  },
+  {
+    "input": "0|begin|de|Erkläre das.|w",
+    "expected": "awaiting|ref|Ergebnis 🌙|",
+    "swift": "awaiting|ref|Ergebnis 🌙|",
+    "kotlin": "awaiting|ref|Ergebnis 🌙|"
+  },
+  {
+    "input": "0|finish|w|Details",
+    "expected": "idle|true",
+    "swift": "idle|true",
+    "kotlin": "idle|true"
+  },
+  {
+    "input": "0|begin|de|Explain the second last answer|w",
+    "expected": "awaiting|ref|Ergebnis 🌙|",
+    "swift": "awaiting|ref|Ergebnis 🌙|",
+    "kotlin": "awaiting|ref|Ergebnis 🌙|"
+  },
+  {
+    "input": "0|finish|w|Other",
+    "expected": "idle|true",
+    "swift": "idle|true",
+    "kotlin": "idle|true"
+  },
+  {
+    "input": "0|begin|de|Bearbeite diesen Text.|p",
+    "expected": "asking|ask",
+    "swift": "asking|ask",
+    "kotlin": "asking|ask"
+  },
+  {
+    "input": "0|reply|p|cancel|x",
+    "expected": "idle|cancelled",
+    "swift": "idle|cancelled",
+    "kotlin": "idle|cancelled"
+  },
+  {
+    "input": "0|begin|de|Erkläre das.|w",
+    "expected": "awaiting|ref|Other|",
+    "swift": "awaiting|ref|Other|",
+    "kotlin": "awaiting|ref|Other|"
+  },
+  {
+    "input": "0|cancel|w",
+    "expected": "idle|true",
+    "swift": "idle|true",
+    "kotlin": "idle|true"
+  },
+  {
+    "input": "0|cancel|w",
+    "expected": "idle|false",
+    "swift": "idle|false",
+    "kotlin": "idle|false"
+  },
+  {
+    "input": "0|begin|de|Erkläre das.|w",
+    "expected": "idle|abstain",
+    "swift": "idle|abstain",
+    "kotlin": "idle|abstain"
+  },
+  {
+    "input": "0|begin|de|Bearbeite diesen Text.|p",
+    "expected": "asking|ask",
+    "swift": "asking|ask",
+    "kotlin": "asking|ask"
+  },
+  {
+    "input": "0|reply|p|?|q",
+    "expected": "asking|retry",
+    "swift": "asking|retry",
+    "kotlin": "asking|retry"
+  },
+  {
+    "input": "0|reply|q|?|x",
+    "expected": "idle|cancelled",
+    "swift": "idle|cancelled",
+    "kotlin": "idle|cancelled"
+  },
+  {
+    "input": "0|clear",
+    "expected": "idle|ok",
+    "swift": "idle|ok",
+    "kotlin": "idle|ok"
+  },
+  {
+    "input": "0|begin|de|Explain that.|w",
+    "expected": "idle|abstain",
+    "swift": "idle|abstain",
+    "kotlin": "idle|abstain"
+  },
+  {
+    "input": "0|begin|en|Translate or summarize this.|p",
+    "expected": "asking|ask",
+    "swift": "asking|ask",
+    "kotlin": "asking|ask"
+  },
+  {
+    "input": "0|reply|p|?|q",
+    "expected": "asking|retry",
+    "swift": "asking|retry",
+    "kotlin": "asking|retry"
+  },
+  {
+    "input": "0|reply|p|1|old",
+    "expected": "asking|stale",
+    "swift": "asking|stale",
+    "kotlin": "asking|stale"
+  },
+  {
+    "input": "0|reply|q|Summarize|w",
+    "expected": "awaiting|summary|Translate or summarize this.",
+    "swift": "awaiting|summary|Translate or summarize this.",
+    "kotlin": "awaiting|summary|Translate or summarize this."
+  },
+  {
+    "input": "0|reply|q|1|old",
+    "expected": "awaiting|stale",
+    "swift": "awaiting|stale",
+    "kotlin": "awaiting|stale"
+  },
+  {
+    "input": "0|finish|w|Ergebnis 🌙",
+    "expected": "idle|true",
+    "swift": "idle|true",
+    "kotlin": "idle|true"
+  },
+  {
+    "input": "0|finish|w|late",
+    "expected": "idle|false",
+    "swift": "idle|false",
+    "kotlin": "idle|false"
+  },
+  {
+    "input": "0|begin|de|Explain that.|w",
+    "expected": "awaiting|ref|Ergebnis 🌙|",
+    "swift": "awaiting|ref|Ergebnis 🌙|",
+    "kotlin": "awaiting|ref|Ergebnis 🌙|"
+  },
+  {
+    "input": "0|finish|w|Details",
+    "expected": "idle|true",
+    "swift": "idle|true",
+    "kotlin": "idle|true"
+  },
+  {
+    "input": "0|begin|de|Explain the second last answer|w",
+    "expected": "awaiting|ref|Ergebnis 🌙|",
+    "swift": "awaiting|ref|Ergebnis 🌙|",
+    "kotlin": "awaiting|ref|Ergebnis 🌙|"
+  },
+  {
+    "input": "0|finish|w|Other",
+    "expected": "idle|true",
+    "swift": "idle|true",
+    "kotlin": "idle|true"
+  },
+  {
+    "input": "0|begin|en|Translate or summarize this.|p",
+    "expected": "asking|ask",
+    "swift": "asking|ask",
+    "kotlin": "asking|ask"
+  },
+  {
+    "input": "0|reply|p|cancel|x",
+    "expected": "idle|cancelled",
+    "swift": "idle|cancelled",
+    "kotlin": "idle|cancelled"
+  },
+  {
+    "input": "0|begin|de|Explain that.|w",
+    "expected": "awaiting|ref|Other|",
+    "swift": "awaiting|ref|Other|",
+    "kotlin": "awaiting|ref|Other|"
+  },
+  {
+    "input": "0|cancel|w",
+    "expected": "idle|true",
+    "swift": "idle|true",
+    "kotlin": "idle|true"
+  },
+  {
+    "input": "0|cancel|w",
+    "expected": "idle|false",
+    "swift": "idle|false",
+    "kotlin": "idle|false"
+  },
+  {
+    "input": "0|begin|de|Explain that.|w",
+    "expected": "idle|abstain",
+    "swift": "idle|abstain",
+    "kotlin": "idle|abstain"
+  },
+  {
+    "input": "0|begin|en|Translate or summarize this.|p",
+    "expected": "asking|ask",
+    "swift": "asking|ask",
+    "kotlin": "asking|ask"
+  },
+  {
+    "input": "0|reply|p|?|q",
+    "expected": "asking|retry",
+    "swift": "asking|retry",
+    "kotlin": "asking|retry"
+  },
+  {
+    "input": "0|reply|q|?|x",
+    "expected": "idle|cancelled",
+    "swift": "idle|cancelled",
+    "kotlin": "idle|cancelled"
+  },
+  {
+    "input": "0|begin|de|Hauptstadt von Frankreich?|w",
+    "expected": "awaiting|fact|Paris",
+    "swift": "awaiting|fact|Paris",
+    "kotlin": "awaiting|fact|Paris"
+  },
+  {
+    "input": "0|finish|w",
+    "expected": "idle|true",
+    "swift": "idle|true",
+    "kotlin": "idle|true"
+  },
+  {
+    "input": "0|begin|de|Und von Italien?|w",
+    "expected": "awaiting|fact|Rom",
+    "swift": "awaiting|fact|Rom",
+    "kotlin": "awaiting|fact|Rom"
+  },
+  {
+    "input": "0|finish|w",
+    "expected": "idle|true",
+    "swift": "idle|true",
+    "kotlin": "idle|true"
+  },
+  {
+    "input": "0|begin|de|Explain that.|w",
+    "expected": "awaiting|ref|Rom|native/reference.hpp",
+    "swift": "awaiting|ref|Rom|native/reference.hpp",
+    "kotlin": "awaiting|ref|Rom|native/reference.hpp"
+  },
+  {
+    "input": "0|finish|w|Italy",
+    "expected": "idle|true",
+    "swift": "idle|true",
+    "kotlin": "idle|true"
+  },
+  {
+    "input": "0|begin|de|Was ist 6 mal 7?|w",
+    "expected": "awaiting|rule|42",
+    "swift": "awaiting|rule|42",
+    "kotlin": "awaiting|rule|42"
+  },
+  {
+    "input": "0|finish|w|fake",
+    "expected": "idle|false",
+    "swift": "idle|false",
+    "kotlin": "idle|false"
+  },
+  {
+    "input": "0|begin|de|Explain that.|w",
+    "expected": "idle|abstain",
+    "swift": "idle|abstain",
+    "kotlin": "idle|abstain"
+  },
+  {
+    "input": "0|begin|de|Was ist 6 mal 7?|w",
+    "expected": "awaiting|rule|42",
+    "swift": "awaiting|rule|42",
+    "kotlin": "awaiting|rule|42"
+  },
+  {
+    "input": "0|finish|w",
+    "expected": "idle|true",
+    "swift": "idle|true",
+    "kotlin": "idle|true"
+  },
+  {
+    "input": "0|begin|de|Hauptstadt von Frankreich?|w",
+    "expected": "awaiting|fact|Paris",
+    "swift": "awaiting|fact|Paris",
+    "kotlin": "awaiting|fact|Paris"
+  },
+  {
+    "input": "0|finish|w|Fake",
+    "expected": "idle|false",
+    "swift": "idle|false",
+    "kotlin": "idle|false"
+  },
+  {
+    "input": "0|begin|de|Und von Italien?|w",
+    "expected": "idle|abstain",
+    "swift": "idle|abstain",
+    "kotlin": "idle|abstain"
+  },
+  {
+    "input": "0|begin|de|Hauptstadt von Ravenvale?|w",
+    "expected": "idle|abstain",
+    "swift": "idle|abstain",
+    "kotlin": "idle|abstain"
+  },
+  {
+    "input": "0|begin|de||w",
+    "expected": "idle|abstain",
+    "swift": "idle|abstain",
+    "kotlin": "idle|abstain"
+  },
+  {
+    "input": "0|begin|de|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|w",
+    "expected": "idle|abstain",
+    "swift": "idle|abstain",
+    "kotlin": "idle|abstain"
+  },
+  {
+    "input": "0|begin|de|Write a scene and translate it.|w",
+    "expected": "awaiting|creative,translation|Write a scene and translate it.",
+    "swift": "awaiting|creative,translation|Write a scene and translate it.",
+    "kotlin": "awaiting|creative,translation|Write a scene and translate it."
+  },
+  {
+    "input": "0|finish|w|Reply",
+    "expected": "idle|true",
+    "swift": "idle|true",
+    "kotlin": "idle|true"
+  },
+  {
+    "input": "0|begin|de|Schreibe eine Kurzfassung der Rede.|w",
+    "expected": "awaiting|summary|Schreibe eine Kurzfassung der Rede.",
+    "swift": "awaiting|summary|Schreibe eine Kurzfassung der Rede.",
+    "kotlin": "awaiting|summary|Schreibe eine Kurzfassung der Rede."
+  },
+  {
+    "input": "0|finish|w|Reply",
+    "expected": "idle|true",
+    "swift": "idle|true",
+    "kotlin": "idle|true"
+  },
+  {
+    "input": "0|begin|de|  Hello!  |w",
+    "expected": "awaiting|unknown|  Hello!  ",
+    "swift": "awaiting|unknown|  Hello!  ",
+    "kotlin": "awaiting|unknown|  Hello!  "
+  },
+  {
+    "input": "0|finish|w|Reply",
+    "expected": "idle|true",
+    "swift": "idle|true",
+    "kotlin": "idle|true"
+  },
+  {
+    "input": "0|begin|de|Write a poem.|old",
+    "expected": "awaiting|creative|Write a poem.",
+    "swift": "awaiting|creative|Write a poem.",
+    "kotlin": "awaiting|creative|Write a poem."
+  },
+  {
+    "input": "0|begin|de|Edit this text.|p",
+    "expected": "asking|ask",
+    "swift": "asking|ask",
+    "kotlin": "asking|ask"
+  },
+  {
+    "input": "0|finish|old|Late",
+    "expected": "asking|false",
+    "swift": "asking|false",
+    "kotlin": "asking|false"
+  },
+  {
+    "input": "1|begin|de|Edit this text.|q",
+    "expected": "asking|ask",
+    "swift": "asking|ask",
+    "kotlin": "asking|ask"
+  },
+  {
+    "input": "1|reply|p|1|x",
+    "expected": "asking|stale",
+    "swift": "asking|stale",
+    "kotlin": "asking|stale"
+  },
+  {
+    "input": "1|reply|q|1|other",
+    "expected": "awaiting|summary|Edit this text.",
+    "swift": "awaiting|summary|Edit this text.",
+    "kotlin": "awaiting|summary|Edit this text."
+  },
+  {
+    "input": "0|finish|other|Foreign",
+    "expected": "asking|false",
+    "swift": "asking|false",
+    "kotlin": "asking|false"
+  },
+  {
+    "input": "0|begin|de|#fact hello|w",
+    "expected": "idle|command",
+    "swift": "idle|command",
+    "kotlin": "idle|command"
+  },
+  {
+    "input": "0|reply|p|1|x",
+    "expected": "idle|stale",
+    "swift": "idle|stale",
+    "kotlin": "idle|stale"
+  },
+  {
+    "input": "1|finish|other|Private",
+    "expected": "idle|true",
+    "swift": "idle|true",
+    "kotlin": "idle|true"
+  },
+  {
+    "input": "0|begin|de|Explain that.|w",
+    "expected": "idle|abstain",
+    "swift": "idle|abstain",
+    "kotlin": "idle|abstain"
+  },
+  {
+    "input": "1|begin|de|Explain that.|w",
+    "expected": "awaiting|ref|Private|",
+    "swift": "awaiting|ref|Private|",
+    "kotlin": "awaiting|ref|Private|"
+  },
+  {
+    "input": "1|clear",
+    "expected": "idle|ok",
+    "swift": "idle|ok",
+    "kotlin": "idle|ok"
+  },
+  {
+    "input": "1|finish|w|Late",
+    "expected": "idle|false",
+    "swift": "idle|false",
+    "kotlin": "idle|false"
+  },
+  {
+    "input": "1|begin|de|Explain that.|w",
+    "expected": "idle|abstain",
+    "swift": "idle|abstain",
+    "kotlin": "idle|abstain"
+  },
+  {
+    "input": "0|begin|de|Edit this text.|p",
+    "expected": "asking|ask",
+    "swift": "asking|ask",
+    "kotlin": "asking|ask"
+  },
+  {
+    "input": "0|clear",
+    "expected": "idle|ok",
+    "swift": "idle|ok",
+    "kotlin": "idle|ok"
+  },
+  {
+    "input": "0|reply|p|1|x",
+    "expected": "idle|stale",
+    "swift": "idle|stale",
+    "kotlin": "idle|stale"
+  },
+  {
+    "input": "0|begin|de|Write a poem.|a",
+    "expected": "awaiting|creative|Write a poem.",
+    "swift": "awaiting|creative|Write a poem.",
+    "kotlin": "awaiting|creative|Write a poem."
+  },
+  {
+    "input": "0|begin|de|Write a poem.|b",
+    "expected": "awaiting|creative|Write a poem.",
+    "swift": "awaiting|creative|Write a poem.",
+    "kotlin": "awaiting|creative|Write a poem."
+  },
+  {
+    "input": "0|cancel|a",
+    "expected": "awaiting|false",
+    "swift": "awaiting|false",
+    "kotlin": "awaiting|false"
+  },
+  {
+    "input": "0|finish|a|Late",
+    "expected": "awaiting|false",
+    "swift": "awaiting|false",
+    "kotlin": "awaiting|false"
+  },
+  {
+    "input": "0|finish|b|Fresh",
+    "expected": "idle|true",
+    "swift": "idle|true",
+    "kotlin": "idle|true"
+  },
+  {
+    "input": "0|begin|de|Explain that.|w",
+    "expected": "awaiting|ref|Fresh|",
+    "swift": "awaiting|ref|Fresh|",
+    "kotlin": "awaiting|ref|Fresh|"
+  },
+  {
+    "input": "0|finish|w|Next",
+    "expected": "idle|true",
+    "swift": "idle|true",
+    "kotlin": "idle|true"
+  },
+  {
+    "input": "0|begin|de|Write a poem.|w",
+    "expected": "awaiting|creative|Write a poem.",
+    "swift": "awaiting|creative|Write a poem.",
+    "kotlin": "awaiting|creative|Write a poem."
+  },
+  {
+    "input": "0|finish|w",
+    "expected": "idle|false",
+    "swift": "idle|false",
+    "kotlin": "idle|false"
+  },
+  {
+    "input": "0|finish|w|again",
+    "expected": "idle|false",
+    "swift": "idle|false",
+    "kotlin": "idle|false"
+  },
+  {
+    "input": "0|begin|de|Explain that.|w",
+    "expected": "idle|abstain",
+    "swift": "idle|abstain",
+    "kotlin": "idle|abstain"
+  },
+  {
+    "input": "0|begin|de|Write a poem.|w",
+    "expected": "awaiting|creative|Write a poem.",
+    "swift": "awaiting|creative|Write a poem.",
+    "kotlin": "awaiting|creative|Write a poem."
+  },
+  {
+    "input": "0|finish|w|",
+    "expected": "idle|false",
+    "swift": "idle|false",
+    "kotlin": "idle|false"
+  },
+  {
+    "input": "0|finish|w|again",
+    "expected": "idle|false",
+    "swift": "idle|false",
+    "kotlin": "idle|false"
+  },
+  {
+    "input": "0|begin|de|Explain that.|w",
+    "expected": "idle|abstain",
+    "swift": "idle|abstain",
+    "kotlin": "idle|abstain"
+  },
+  {
+    "input": "0|begin|de|Write a poem.|w",
+    "expected": "awaiting|creative|Write a poem.",
+    "swift": "awaiting|creative|Write a poem.",
+    "kotlin": "awaiting|creative|Write a poem."
+  },
+  {
+    "input": "0|finish|w|   ",
+    "expected": "idle|false",
+    "swift": "idle|false",
+    "kotlin": "idle|false"
+  },
+  {
+    "input": "0|finish|w|again",
+    "expected": "idle|false",
+    "swift": "idle|false",
+    "kotlin": "idle|false"
+  },
+  {
+    "input": "0|begin|de|Explain that.|w",
+    "expected": "idle|abstain",
+    "swift": "idle|abstain",
+    "kotlin": "idle|abstain"
+  },
+  {
+    "input": "0|begin|de|Write a poem.|w",
+    "expected": "awaiting|creative|Write a poem.",
+    "swift": "awaiting|creative|Write a poem.",
+    "kotlin": "awaiting|creative|Write a poem."
+  },
+  {
+    "input": "0|finish|w|üüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüü",
+    "expected": "idle|false",
+    "swift": "idle|false",
+    "kotlin": "idle|false"
+  },
+  {
+    "input": "0|finish|w|again",
+    "expected": "idle|false",
+    "swift": "idle|false",
+    "kotlin": "idle|false"
+  },
+  {
+    "input": "0|begin|de|Explain that.|w",
+    "expected": "idle|abstain",
+    "swift": "idle|abstain",
+    "kotlin": "idle|abstain"
+  },
+  {
+    "input": "0|clear",
+    "expected": "idle|ok",
+    "swift": "idle|ok",
+    "kotlin": "idle|ok"
+  },
+  {
+    "input": "0|begin|de|Write a poem.|w",
+    "expected": "awaiting|creative|Write a poem.",
+    "swift": "awaiting|creative|Write a poem.",
+    "kotlin": "awaiting|creative|Write a poem."
+  },
+  {
+    "input": "0|race|w",
+    "expected": "idle|1",
+    "swift": "idle|1",
+    "kotlin": "idle|1"
+  },
+  {
+    "input": "0|begin|de|Explain that.|w",
+    "expected": "awaiting|ref|once|",
+    "swift": "awaiting|ref|once|",
+    "kotlin": "awaiting|ref|once|"
+  },
+  {
+    "input": "0|finish|w|again",
+    "expected": "idle|true",
+    "swift": "idle|true",
+    "kotlin": "idle|true"
+  },
+  {
+    "input": "0|begin|de|Explain the answer 3 turns ago|w",
+    "expected": "idle|abstain",
+    "swift": "idle|abstain",
+    "kotlin": "idle|abstain"
+  },
+  {
+    "input": "0|clear",
+    "expected": "idle|ok",
+    "swift": "idle|ok",
+    "kotlin": "idle|ok"
+  },
+  {
+    "input": "0|begin|de|Write a poem.|w",
+    "expected": "awaiting|creative|Write a poem.",
+    "swift": "awaiting|creative|Write a poem.",
+    "kotlin": "awaiting|creative|Write a poem."
+  },
+  {
+    "input": "0|finish|w|0",
+    "expected": "idle|true",
+    "swift": "idle|true",
+    "kotlin": "idle|true"
+  },
+  {
+    "input": "0|begin|de|Write a poem.|w",
+    "expected": "awaiting|creative|Write a poem.",
+    "swift": "awaiting|creative|Write a poem.",
+    "kotlin": "awaiting|creative|Write a poem."
+  },
+  {
+    "input": "0|finish|w|1",
+    "expected": "idle|true",
+    "swift": "idle|true",
+    "kotlin": "idle|true"
+  },
+  {
+    "input": "0|begin|de|Write a poem.|w",
+    "expected": "awaiting|creative|Write a poem.",
+    "swift": "awaiting|creative|Write a poem.",
+    "kotlin": "awaiting|creative|Write a poem."
+  },
+  {
+    "input": "0|finish|w|2",
+    "expected": "idle|true",
+    "swift": "idle|true",
+    "kotlin": "idle|true"
+  },
+  {
+    "input": "0|begin|de|Write a poem.|w",
+    "expected": "awaiting|creative|Write a poem.",
+    "swift": "awaiting|creative|Write a poem.",
+    "kotlin": "awaiting|creative|Write a poem."
+  },
+  {
+    "input": "0|finish|w|3",
+    "expected": "idle|true",
+    "swift": "idle|true",
+    "kotlin": "idle|true"
+  },
+  {
+    "input": "0|begin|de|Write a poem.|w",
+    "expected": "awaiting|creative|Write a poem.",
+    "swift": "awaiting|creative|Write a poem.",
+    "kotlin": "awaiting|creative|Write a poem."
+  },
+  {
+    "input": "0|finish|w|4",
+    "expected": "idle|true",
+    "swift": "idle|true",
+    "kotlin": "idle|true"
+  },
+  {
+    "input": "0|begin|de|Write a poem.|w",
+    "expected": "awaiting|creative|Write a poem.",
+    "swift": "awaiting|creative|Write a poem.",
+    "kotlin": "awaiting|creative|Write a poem."
+  },
+  {
+    "input": "0|finish|w|5",
+    "expected": "idle|true",
+    "swift": "idle|true",
+    "kotlin": "idle|true"
+  },
+  {
+    "input": "0|begin|de|Write a poem.|w",
+    "expected": "awaiting|creative|Write a poem.",
+    "swift": "awaiting|creative|Write a poem.",
+    "kotlin": "awaiting|creative|Write a poem."
+  },
+  {
+    "input": "0|finish|w|6",
+    "expected": "idle|true",
+    "swift": "idle|true",
+    "kotlin": "idle|true"
+  },
+  {
+    "input": "0|begin|de|Write a poem.|w",
+    "expected": "awaiting|creative|Write a poem.",
+    "swift": "awaiting|creative|Write a poem.",
+    "kotlin": "awaiting|creative|Write a poem."
+  },
+  {
+    "input": "0|finish|w|7",
+    "expected": "idle|true",
+    "swift": "idle|true",
+    "kotlin": "idle|true"
+  },
+  {
+    "input": "0|begin|de|Write a poem.|w",
+    "expected": "awaiting|creative|Write a poem.",
+    "swift": "awaiting|creative|Write a poem.",
+    "kotlin": "awaiting|creative|Write a poem."
+  },
+  {
+    "input": "0|finish|w|8",
+    "expected": "idle|true",
+    "swift": "idle|true",
+    "kotlin": "idle|true"
+  },
+  {
+    "input": "0|begin|de|Write a poem.|w",
+    "expected": "awaiting|creative|Write a poem.",
+    "swift": "awaiting|creative|Write a poem.",
+    "kotlin": "awaiting|creative|Write a poem."
+  },
+  {
+    "input": "0|finish|w|9",
+    "expected": "idle|true",
+    "swift": "idle|true",
+    "kotlin": "idle|true"
+  },
+  {
+    "input": "0|begin|de|Explain the answer 8 turns ago|w",
+    "expected": "awaiting|ref|2|",
+    "swift": "awaiting|ref|2|",
+    "kotlin": "awaiting|ref|2|"
+  },
+  {
+    "input": "0|finish|w|more",
+    "expected": "idle|true",
+    "swift": "idle|true",
+    "kotlin": "idle|true"
+  },
+  {
+    "input": "0|begin|de|Explain the answer 9 turns ago|w",
+    "expected": "idle|abstain",
+    "swift": "idle|abstain",
+    "kotlin": "idle|abstain"
+  },
+  {
+    "input": "0|begin|de|Write a poem.|w",
+    "expected": "awaiting|creative|Write a poem.",
+    "swift": "awaiting|creative|Write a poem.",
+    "kotlin": "awaiting|creative|Write a poem."
+  },
+  {
+    "input": "0|close",
+    "expected": "closed|ok",
+    "swift": "closed|ok",
+    "kotlin": "closed|ok"
+  },
+  {
+    "input": "0|finish|w|Late",
+    "expected": "closed|false",
+    "swift": "closed|false",
+    "kotlin": "closed|false"
+  },
+  {
+    "input": "0|cancel|w",
+    "expected": "closed|false",
+    "swift": "closed|false",
+    "kotlin": "closed|false"
+  },
+  {
+    "input": "0|clear",
+    "expected": "closed|ok",
+    "swift": "closed|ok",
+    "kotlin": "closed|ok"
+  },
+  {
+    "input": "0|begin|de|Write a poem.|w",
+    "expected": "closed|closed",
+    "swift": "closed|closed",
+    "kotlin": "closed|closed"
+  },
+  {
+    "input": "0|close",
+    "expected": "closed|ok",
+    "swift": "closed|ok",
+    "kotlin": "closed|ok"
+  },
+  {
+    "input": "1|begin|de|Edit this text.|p",
+    "expected": "asking|ask",
+    "swift": "asking|ask",
+    "kotlin": "asking|ask"
+  },
+  {
+    "input": "1|close",
+    "expected": "closed|ok",
+    "swift": "closed|ok",
+    "kotlin": "closed|ok"
+  },
+  {
+    "input": "1|reply|p|1|x",
+    "expected": "closed|closed",
+    "swift": "closed|closed",
+    "kotlin": "closed|closed"
+  }
+]

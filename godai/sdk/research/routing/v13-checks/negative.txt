@@ -1,0 +1,32 @@
+garden|de|Und bei den Setzlingen und dem Zug?
+rail|en|What about the platform for online classes?
+study|de|Wie sieht es bei meiner Steuererklärung aus?
+music|en|What about my apartment keys?
+script|de|Wie sieht's mit den Figuren auf dem Schachbrett aus?
+camera|en|And with the lenses in my glasses?
+edit|de|Was ist denn mit dem Clip am Rucksack?
+baking|en|What about the starter in my car?
+space|de|Bei den Sternen auf der Flagge, geht das auch?
+cycling|en|How about the wheels on that stroller?
+ocean|de|Wie ist das mit den Wellen im Haar?
+ceramics|en|What about my bowl of cereal?
+sound|de|Wie sieht es beim Mikro und der Beleuchtung aus?
+light|en|How about the lights on my bicycle?
+weather|de|Klappt das auch mit meiner Kreditkarte?
+sewing|en|And for the thread in my inbox?
+directing|de|Und mit den Proben im Labor?
+casting|en|What about casting a bronze statue?
+locations|de|Wie sieht es mit der Genehmigung fürs Parken aus?
+schedule|en|What about the schedules for the buses?
+costume|de|Wie steht es mit der Garderobe und dem Drehort?
+animation|en|Does this work with the frames of my glasses?
+vfx|de|Und bei den Effekten auf den Aktienkurs?
+distribution|en|And with the release of a new app?
+software|de|Bei den Funktionen der Waschmaschine, geht das auch?
+design|en|What about the spacing between train stations?
+cooking|de|Wie sieht es mit der Suppe und dem Drehplan aus?
+running|en|How about the pace of inflation?
+hiking|de|Und bei den Gipfeln der internationalen Politik?
+languages|en|Does that work with the language of music?
+woodwork|de|Und bei den Brettern und meinem Fahrrad?
+chess|en|What about the kings in the history book?

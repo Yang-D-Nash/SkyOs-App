@@ -1,0 +1,4 @@
+missing|Worauf bezieht sich deine Frage?|What are you referring to?
+ambiguous|Welches Thema möchtest du zuerst besprechen?|Which topic would you like to discuss first?
+mismatch|Wie hängt das mit dem bisherigen Thema zusammen?|How does that relate to the current topic?
+limit|Kannst du dein Anliegen noch einmal mit dem Thema formulieren?|Could you restate your question and include the topic?

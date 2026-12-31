@@ -1,0 +1,25 @@
+    private struct Coverage {
+        let terms: Set<String>
+        let pairs: [Set<String>]
+    }
+    private static let coverage: [Coverage] = """
+@DATA@
+""".split(separator: "\n").map { line in
+        let parts = line.components(separatedBy: "|")
+        return Coverage(terms: Set(parts[0].components(separatedBy: " ")),
+            pairs: parts[1].components(separatedBy: ",").map { Set($0.components(separatedBy: " ")) })
+    }
+    private static let details = Set("@DETAIL@".components(separatedBy: " "))
+    private static func covered(_ words: Set<String>) -> Int? {
+        guard words.count >= 3, words.isDisjoint(with: ["and","und","or","oder","between","zwischen","plus","versus","sowie"]) else { return nil }
+        let matches = coverage.indices.filter { i in
+            !words.isDisjoint(with: coverage[i].terms) || coverage[i].pairs.contains { $0.isSubset(of: words) }
+        }
+        return matches.count == 1 ? matches.first : nil
+    }
+    private static func continuation19(_ tokens: [String], _ domain: Int) -> Bool {
+        guard openings.contains(tokens[0]) || openings.contains(tokens.prefix(2).joined(separator: " ")) else { return false }
+        let content = Set(tokens).subtracting(functional).subtracting(qualifiers).subtracting(modifiers).subtracting(details)
+        guard !content.isEmpty else { return false }
+        return roles.contains { $0.domain == domain && content.isSubset(of: $0.nouns) }
+    }

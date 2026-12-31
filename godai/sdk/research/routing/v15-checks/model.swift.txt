@@ -1,0 +1,33 @@
+    private struct Relation {
+        let domain: Int
+        let nouns, predicates: Set<String>
+    }
+    private static let relations: [Relation] = """
+@ROWS@
+""".split(separator: "\n").map { line in
+        let parts = line.split(separator: "|")
+        return Relation(domain: Int(parts[0])!, nouns: Set(parts[1].split(separator: " ").map(String.init)),
+                        predicates: Set(parts[2].split(separator: " ").map(String.init)))
+    }
+    private static let modifiers = Set("@MOD@".components(separatedBy: " "))
+    private static let pointers = Set("er sie es ihn das die it they them that those".components(separatedBy: " "))
+    private static func aspect(_ item: Request) -> Int? {
+        guard item.resolvedByContext, case .standard(let original) = item.work.turn.decision else { return nil }
+        let words = Set(original.lowercased().precomposedStringWithCanonicalMapping.split { !$0.isLetter }.map(String.init))
+        let ids = relations.indices.filter { !relations[$0].nouns.isDisjoint(with: words) }
+        return ids.count == 1 ? ids[0] : nil
+    }
+    private static func relates(_ tokens: [String], _ domain: Int, _ previous: Int?) -> Bool {
+        let words = Set(tokens)
+        let opening = tokens.prefix(2).joined(separator: " ")
+        guard openings.contains(tokens[0]) || openings.contains(opening) ||
+            ["was passiert","wie wäre","geht das","würde das","kann ich","should i","can i","would it","what happens","could i"].contains(opening) else { return false }
+        let content = words.subtracting(functional).subtracting(qualifiers).subtracting(modifiers)
+        let ids = relations.indices.filter { !relations[$0].nouns.isDisjoint(with: words) }
+        guard ids.count <= 1, let id = ids.first ?? previous else { return false }
+        let row = relations[id]
+        guard row.domain == domain, content.isSubset(of: row.nouns.union(row.predicates)) else { return false }
+        let predicate = !words.isDisjoint(with: row.predicates)
+        if ids.isEmpty { return predicate && !words.isDisjoint(with: pointers) }
+        return predicate || !["kann ich","should i","can i","could i"].contains(opening)
+    }

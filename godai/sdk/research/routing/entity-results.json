@@ -1,0 +1,1382 @@
+[
+  {
+    "input": "0|suggest|a|Person: Mia",
+    "expected": "person|Mia|-|-|-",
+    "swift": "person|Mia|-|-|-",
+    "kotlin": "person|Mia|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Ort: Köln",
+    "expected": "place|Köln|-|-|-",
+    "swift": "place|Köln|-|-|-",
+    "kotlin": "place|Köln|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Place: Berlin",
+    "expected": "place|Berlin|-|-|-",
+    "swift": "place|Berlin|-|-|-",
+    "kotlin": "place|Berlin|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Organisation: Nova Studio",
+    "expected": "organization|Nova Studio|-|-|-",
+    "swift": "organization|Nova Studio|-|-|-",
+    "kotlin": "organization|Nova Studio|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Organization: Nova Studio",
+    "expected": "organization|Nova Studio|-|-|-",
+    "swift": "organization|Nova Studio|-|-|-",
+    "kotlin": "organization|Nova Studio|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Gegenstand: Kamera",
+    "expected": "object|Kamera|-|-|-",
+    "swift": "object|Kamera|-|-|-",
+    "kotlin": "object|Kamera|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Object: Lens",
+    "expected": "object|Lens|-|-|-",
+    "swift": "object|Lens|-|-|-",
+    "kotlin": "object|Lens|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Ereignis: Premiere",
+    "expected": "event|Premiere|-|-|-",
+    "swift": "event|Premiere|-|-|-",
+    "kotlin": "event|Premiere|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: Workshop",
+    "expected": "event|Workshop|-|-|-",
+    "swift": "event|Workshop|-|-|-",
+    "kotlin": "event|Workshop|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Mia arbeitet nicht bei Nova",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "0|suggest|a|Mia works at A and B",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "0|suggest|a|Mia owns a or b",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "0|suggest|a|#fact Mia owns Lens",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "0|suggest|a|Mia owns Lens?",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "0|suggest|a|Mia owns Lens; Nova",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "0|suggest|a|Mia owns Mia",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "0|suggest|a|Mia owns Lens and owns Camera",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "0|suggest|a|Mia owns #test",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "0|suggest|a|Mia works at Nova works at A",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "0|suggest|a|Mia owns A. Explain it",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "0|suggest|a|x\u0000y",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "0|suggest|a|Person: üüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüü",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "0|suggest|a|Ort: ",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "0|suggest|a|Unbekannt: Mia",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "0|suggest|a|Mia visits Köln",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "0|suggest|a|Mia besitzt X\tY",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "0|suggest|a|Mia besitzt X und Y",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "0|suggest|a|   ",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "0|suggest|a|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "0|route|Wo arbeitet Mia?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|suggest|a|Mia arbeitet bei Nova Studio.",
+    "expected": "person|Mia|employer|organization|Nova Studio",
+    "swift": "person|Mia|employer|organization|Nova Studio",
+    "kotlin": "person|Mia|employer|organization|Nova Studio"
+  },
+  {
+    "input": "0|route|Wo arbeitet Mia?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "1|confirm|a",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|route|Wo arbeitet Mia?",
+    "expected": "Nova Studio|session/user/employer",
+    "swift": "Nova Studio|session/user/employer",
+    "kotlin": "Nova Studio|session/user/employer"
+  },
+  {
+    "input": "0|route|Where does Mia work?",
+    "expected": "Nova Studio|session/user/employer",
+    "swift": "Nova Studio|session/user/employer",
+    "kotlin": "Nova Studio|session/user/employer"
+  },
+  {
+    "input": "1|route|Wo arbeitet Mia?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|route|Where is the employer of Mia based?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|suggest|a|Nova Studio hat seinen Sitz in Köln.",
+    "expected": "organization|Nova Studio|base|place|Köln",
+    "swift": "organization|Nova Studio|base|place|Köln",
+    "kotlin": "organization|Nova Studio|base|place|Köln"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Wo hat der Arbeitgeber von Mia seinen Sitz?",
+    "expected": "Köln|session/user/employer/base",
+    "swift": "Köln|session/user/employer/base",
+    "kotlin": "Köln|session/user/employer/base"
+  },
+  {
+    "input": "0|route|Where is the employer of Mia based?",
+    "expected": "Köln|session/user/employer/base",
+    "swift": "Köln|session/user/employer/base",
+    "kotlin": "Köln|session/user/employer/base"
+  },
+  {
+    "input": "0|route|Wo hat Nova Studio seinen Sitz?",
+    "expected": "Köln|session/user/base",
+    "swift": "Köln|session/user/base",
+    "kotlin": "Köln|session/user/base"
+  },
+  {
+    "input": "0|route|Where is Nova Studio based?",
+    "expected": "Köln|session/user/base",
+    "swift": "Köln|session/user/base",
+    "kotlin": "Köln|session/user/base"
+  },
+  {
+    "input": "0|route|Wer arbeitet bei Nova Studio?",
+    "expected": "Mia|session/user/employee",
+    "swift": "Mia|session/user/employee",
+    "kotlin": "Mia|session/user/employee"
+  },
+  {
+    "input": "0|suggest|a|Mia besitzt Kamera.",
+    "expected": "person|Mia|owns|object|Kamera",
+    "swift": "person|Mia|owns|object|Kamera",
+    "kotlin": "person|Mia|owns|object|Kamera"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Was besitzt Mia?",
+    "expected": "Kamera|session/user/owns",
+    "swift": "Kamera|session/user/owns",
+    "kotlin": "Kamera|session/user/owns"
+  },
+  {
+    "input": "0|route|Wem gehört Kamera?",
+    "expected": "Mia|session/user/owner",
+    "swift": "Mia|session/user/owner",
+    "kotlin": "Mia|session/user/owner"
+  },
+  {
+    "input": "0|route|Who owns Kamera?",
+    "expected": "Mia|session/user/owner",
+    "swift": "Mia|session/user/owner",
+    "kotlin": "Mia|session/user/owner"
+  },
+  {
+    "input": "0|suggest|a|Mia besucht Premiere.",
+    "expected": "person|Mia|attends|event|Premiere",
+    "swift": "person|Mia|attends|event|Premiere",
+    "kotlin": "person|Mia|attends|event|Premiere"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Premiere findet in Berlin statt.",
+    "expected": "event|Premiere|venue|place|Berlin",
+    "swift": "event|Premiere|venue|place|Berlin",
+    "kotlin": "event|Premiere|venue|place|Berlin"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Wo findet Premiere statt?",
+    "expected": "Berlin|session/user/venue",
+    "swift": "Berlin|session/user/venue",
+    "kotlin": "Berlin|session/user/venue"
+  },
+  {
+    "input": "0|route|Wer besucht Premiere?",
+    "expected": "Mia|session/user/participant",
+    "swift": "Mia|session/user/participant",
+    "kotlin": "Mia|session/user/participant"
+  },
+  {
+    "input": "0|route|Who attends Premiere?",
+    "expected": "Mia|session/user/participant",
+    "swift": "Mia|session/user/participant",
+    "kotlin": "Mia|session/user/participant"
+  },
+  {
+    "input": "0|route|Which event does Mia attend?",
+    "expected": "Premiere|session/user/attends",
+    "swift": "Premiere|session/user/attends",
+    "kotlin": "Premiere|session/user/attends"
+  },
+  {
+    "input": "0|route|Wo findet das Ereignis statt, das Mia besucht?",
+    "expected": "Berlin|session/user/attends/venue",
+    "swift": "Berlin|session/user/attends/venue",
+    "kotlin": "Berlin|session/user/attends/venue"
+  },
+  {
+    "input": "0|route|Where is the event attended by Mia held?",
+    "expected": "Berlin|session/user/attends/venue",
+    "swift": "Berlin|session/user/attends/venue",
+    "kotlin": "Berlin|session/user/attends/venue"
+  },
+  {
+    "input": "0|suggest|a|Mia owns Berlin",
+    "expected": "person|Mia|owns|object|Berlin",
+    "swift": "person|Mia|owns|object|Berlin",
+    "kotlin": "person|Mia|owns|object|Berlin"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|suggest|a|Place: Mia",
+    "expected": "place|Mia|-|-|-",
+    "swift": "place|Mia|-|-|-",
+    "kotlin": "place|Mia|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|suggest|a|Mia works for Nova Studio",
+    "expected": "person|Mia|employer|organization|Nova Studio",
+    "swift": "person|Mia|employer|organization|Nova Studio",
+    "kotlin": "person|Mia|employer|organization|Nova Studio"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Wo arbeitet Mia?",
+    "expected": "Nova Studio|session/user/employer",
+    "swift": "Nova Studio|session/user/employer",
+    "kotlin": "Nova Studio|session/user/employer"
+  },
+  {
+    "input": "0|suggest|a|Mia works at B",
+    "expected": "person|Mia|employer|organization|B",
+    "swift": "person|Mia|employer|organization|B",
+    "kotlin": "person|Mia|employer|organization|B"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Wo arbeitet Mia?",
+    "expected": "ambiguous",
+    "swift": "ambiguous",
+    "kotlin": "ambiguous"
+  },
+  {
+    "input": "0|route|Where is the employer of Mia based?",
+    "expected": "ambiguous",
+    "swift": "ambiguous",
+    "kotlin": "ambiguous"
+  },
+  {
+    "input": "0|unlink|Mia works for B",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|unlink|Mia works for B",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|route|Wo arbeitet Mia?",
+    "expected": "Nova Studio|session/user/employer",
+    "swift": "Nova Studio|session/user/employer",
+    "kotlin": "Nova Studio|session/user/employer"
+  },
+  {
+    "input": "0|suggest|a|Tom works at Nova Studio",
+    "expected": "person|Tom|employer|organization|Nova Studio",
+    "swift": "person|Tom|employer|organization|Nova Studio",
+    "kotlin": "person|Tom|employer|organization|Nova Studio"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Who works at Nova Studio?",
+    "expected": "ambiguous",
+    "swift": "ambiguous",
+    "kotlin": "ambiguous"
+  },
+  {
+    "input": "0|forget|Nova Studio",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|forget|Nova Studio",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|route|Wo arbeitet Mia?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|route|Where does Tom work?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|suggest|a|Nova Studio is based in Berlin",
+    "expected": "organization|Nova Studio|base|place|Berlin",
+    "swift": "organization|Nova Studio|base|place|Berlin",
+    "kotlin": "organization|Nova Studio|base|place|Berlin"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Wo arbeitet Mia?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|route|What does Mia own?",
+    "expected": "Kamera|session/user/owns",
+    "swift": "Kamera|session/user/owns",
+    "kotlin": "Kamera|session/user/owns"
+  },
+  {
+    "input": "0|suggest|a|Mia attends Workshop",
+    "expected": "person|Mia|attends|event|Workshop",
+    "swift": "person|Mia|attends|event|Workshop",
+    "kotlin": "person|Mia|attends|event|Workshop"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Which event does Mia attend?",
+    "expected": "ambiguous",
+    "swift": "ambiguous",
+    "kotlin": "ambiguous"
+  },
+  {
+    "input": "0|unlink|Mia besucht Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Workshop takes place in Köln",
+    "expected": "event|Workshop|venue|place|Köln",
+    "swift": "event|Workshop|venue|place|Köln",
+    "kotlin": "event|Workshop|venue|place|Köln"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Where is the event attended by Mia held?",
+    "expected": "Köln|session/user/attends/venue",
+    "swift": "Köln|session/user/attends/venue",
+    "kotlin": "Köln|session/user/attends/venue"
+  },
+  {
+    "input": "0|suggest|old|Mia arbeitet bei Nova Studio.",
+    "expected": "person|Mia|employer|organization|Nova Studio",
+    "swift": "person|Mia|employer|organization|Nova Studio",
+    "kotlin": "person|Mia|employer|organization|Nova Studio"
+  },
+  {
+    "input": "0|suggest|a|Mia arbeitet bei Nova Studio.",
+    "expected": "person|Mia|employer|organization|Nova Studio",
+    "swift": "person|Mia|employer|organization|Nova Studio",
+    "kotlin": "person|Mia|employer|organization|Nova Studio"
+  },
+  {
+    "input": "0|confirm|old",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|route|Was besitzt Mia?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|route|#fact Where does Mia work?",
+    "expected": "command",
+    "swift": "command",
+    "kotlin": "command"
+  },
+  {
+    "input": "0|route|  Schreib über Mia.  ",
+    "expected": "standard",
+    "swift": "standard",
+    "kotlin": "standard"
+  },
+  {
+    "input": "0|route|Was ist die Hauptstadt von Frankreich?",
+    "expected": "Paris",
+    "swift": "Paris",
+    "kotlin": "Paris"
+  },
+  {
+    "input": "0|route|Hauptstadt von Ravenvale?",
+    "expected": "abstain",
+    "swift": "abstain",
+    "kotlin": "abstain"
+  },
+  {
+    "input": "0|route|Was ist 6 mal 7?",
+    "expected": "42",
+    "swift": "42",
+    "kotlin": "42"
+  },
+  {
+    "input": "0|route|Daten: Mia=Nova",
+    "expected": "abstain",
+    "swift": "abstain",
+    "kotlin": "abstain"
+  },
+  {
+    "input": "0|route|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "expected": "abstain",
+    "swift": "abstain",
+    "kotlin": "abstain"
+  },
+  {
+    "input": "0|suggest|a|Person: P0",
+    "expected": "person|P0|-|-|-",
+    "swift": "person|P0|-|-|-",
+    "kotlin": "person|P0|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Person: P1",
+    "expected": "person|P1|-|-|-",
+    "swift": "person|P1|-|-|-",
+    "kotlin": "person|P1|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Person: P2",
+    "expected": "person|P2|-|-|-",
+    "swift": "person|P2|-|-|-",
+    "kotlin": "person|P2|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Person: P3",
+    "expected": "person|P3|-|-|-",
+    "swift": "person|P3|-|-|-",
+    "kotlin": "person|P3|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Person: P4",
+    "expected": "person|P4|-|-|-",
+    "swift": "person|P4|-|-|-",
+    "kotlin": "person|P4|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Person: P5",
+    "expected": "person|P5|-|-|-",
+    "swift": "person|P5|-|-|-",
+    "kotlin": "person|P5|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Person: P6",
+    "expected": "person|P6|-|-|-",
+    "swift": "person|P6|-|-|-",
+    "kotlin": "person|P6|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Person: P7",
+    "expected": "person|P7|-|-|-",
+    "swift": "person|P7|-|-|-",
+    "kotlin": "person|P7|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Person: P8",
+    "expected": "person|P8|-|-|-",
+    "swift": "person|P8|-|-|-",
+    "kotlin": "person|P8|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Person: P9",
+    "expected": "person|P9|-|-|-",
+    "swift": "person|P9|-|-|-",
+    "kotlin": "person|P9|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Person: P10",
+    "expected": "person|P10|-|-|-",
+    "swift": "person|P10|-|-|-",
+    "kotlin": "person|P10|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Person: P11",
+    "expected": "person|P11|-|-|-",
+    "swift": "person|P11|-|-|-",
+    "kotlin": "person|P11|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Person: P12",
+    "expected": "person|P12|-|-|-",
+    "swift": "person|P12|-|-|-",
+    "kotlin": "person|P12|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Person: P13",
+    "expected": "person|P13|-|-|-",
+    "swift": "person|P13|-|-|-",
+    "kotlin": "person|P13|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Person: P14",
+    "expected": "person|P14|-|-|-",
+    "swift": "person|P14|-|-|-",
+    "kotlin": "person|P14|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Person: P15",
+    "expected": "person|P15|-|-|-",
+    "swift": "person|P15|-|-|-",
+    "kotlin": "person|P15|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|P0 owns Z",
+    "expected": "person|P0|owns|object|Z",
+    "swift": "person|P0|owns|object|Z",
+    "kotlin": "person|P0|owns|object|Z"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|forget|Z",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|suggest|a|Ort: 0aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "expected": "place|0aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|-|-|-",
+    "swift": "place|0aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|-|-|-",
+    "kotlin": "place|0aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Ort: 1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "expected": "place|1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|-|-|-",
+    "swift": "place|1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|-|-|-",
+    "kotlin": "place|1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Ort: 2aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "expected": "place|2aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|-|-|-",
+    "swift": "place|2aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|-|-|-",
+    "kotlin": "place|2aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Ort: 3aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "expected": "place|3aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|-|-|-",
+    "swift": "place|3aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|-|-|-",
+    "kotlin": "place|3aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Ort: 4aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "expected": "place|4aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|-|-|-",
+    "swift": "place|4aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|-|-|-",
+    "kotlin": "place|4aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Ort: 5aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "expected": "place|5aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|-|-|-",
+    "swift": "place|5aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|-|-|-",
+    "kotlin": "place|5aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Person: X",
+    "expected": "person|X|-|-|-",
+    "swift": "person|X|-|-|-",
+    "kotlin": "person|X|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|suggest|a|P0 owns L0",
+    "expected": "person|P0|owns|object|L0",
+    "swift": "person|P0|owns|object|L0",
+    "kotlin": "person|P0|owns|object|L0"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|P0 owns L1",
+    "expected": "person|P0|owns|object|L1",
+    "swift": "person|P0|owns|object|L1",
+    "kotlin": "person|P0|owns|object|L1"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|P0 owns L2",
+    "expected": "person|P0|owns|object|L2",
+    "swift": "person|P0|owns|object|L2",
+    "kotlin": "person|P0|owns|object|L2"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|P0 owns L3",
+    "expected": "person|P0|owns|object|L3",
+    "swift": "person|P0|owns|object|L3",
+    "kotlin": "person|P0|owns|object|L3"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|P0 owns L4",
+    "expected": "person|P0|owns|object|L4",
+    "swift": "person|P0|owns|object|L4",
+    "kotlin": "person|P0|owns|object|L4"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|P1 owns L0",
+    "expected": "person|P1|owns|object|L0",
+    "swift": "person|P1|owns|object|L0",
+    "kotlin": "person|P1|owns|object|L0"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|P1 owns L1",
+    "expected": "person|P1|owns|object|L1",
+    "swift": "person|P1|owns|object|L1",
+    "kotlin": "person|P1|owns|object|L1"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|P1 owns L2",
+    "expected": "person|P1|owns|object|L2",
+    "swift": "person|P1|owns|object|L2",
+    "kotlin": "person|P1|owns|object|L2"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|P1 owns L3",
+    "expected": "person|P1|owns|object|L3",
+    "swift": "person|P1|owns|object|L3",
+    "kotlin": "person|P1|owns|object|L3"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|P1 owns L4",
+    "expected": "person|P1|owns|object|L4",
+    "swift": "person|P1|owns|object|L4",
+    "kotlin": "person|P1|owns|object|L4"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|P2 owns L0",
+    "expected": "person|P2|owns|object|L0",
+    "swift": "person|P2|owns|object|L0",
+    "kotlin": "person|P2|owns|object|L0"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|P2 owns L1",
+    "expected": "person|P2|owns|object|L1",
+    "swift": "person|P2|owns|object|L1",
+    "kotlin": "person|P2|owns|object|L1"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|P2 owns L2",
+    "expected": "person|P2|owns|object|L2",
+    "swift": "person|P2|owns|object|L2",
+    "kotlin": "person|P2|owns|object|L2"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|P2 owns L3",
+    "expected": "person|P2|owns|object|L3",
+    "swift": "person|P2|owns|object|L3",
+    "kotlin": "person|P2|owns|object|L3"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|P2 owns L4",
+    "expected": "person|P2|owns|object|L4",
+    "swift": "person|P2|owns|object|L4",
+    "kotlin": "person|P2|owns|object|L4"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|P3 owns L0",
+    "expected": "person|P3|owns|object|L0",
+    "swift": "person|P3|owns|object|L0",
+    "kotlin": "person|P3|owns|object|L0"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|P3 owns L1",
+    "expected": "person|P3|owns|object|L1",
+    "swift": "person|P3|owns|object|L1",
+    "kotlin": "person|P3|owns|object|L1"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|P3 owns L2",
+    "expected": "person|P3|owns|object|L2",
+    "swift": "person|P3|owns|object|L2",
+    "kotlin": "person|P3|owns|object|L2"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|P3 owns L3",
+    "expected": "person|P3|owns|object|L3",
+    "swift": "person|P3|owns|object|L3",
+    "kotlin": "person|P3|owns|object|L3"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|P3 owns L4",
+    "expected": "person|P3|owns|object|L4",
+    "swift": "person|P3|owns|object|L4",
+    "kotlin": "person|P3|owns|object|L4"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|P4 owns L0",
+    "expected": "person|P4|owns|object|L0",
+    "swift": "person|P4|owns|object|L0",
+    "kotlin": "person|P4|owns|object|L0"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|P4 owns L1",
+    "expected": "person|P4|owns|object|L1",
+    "swift": "person|P4|owns|object|L1",
+    "kotlin": "person|P4|owns|object|L1"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|P4 owns L2",
+    "expected": "person|P4|owns|object|L2",
+    "swift": "person|P4|owns|object|L2",
+    "kotlin": "person|P4|owns|object|L2"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|P4 owns L3",
+    "expected": "person|P4|owns|object|L3",
+    "swift": "person|P4|owns|object|L3",
+    "kotlin": "person|P4|owns|object|L3"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|P4 owns L4",
+    "expected": "person|P4|owns|object|L4",
+    "swift": "person|P4|owns|object|L4",
+    "kotlin": "person|P4|owns|object|L4"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|suggest|a|P0 owns L0",
+    "expected": "person|P0|owns|object|L0",
+    "swift": "person|P0|owns|object|L0",
+    "kotlin": "person|P0|owns|object|L0"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|unlink|P0 owns L0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|P4 owns L4",
+    "expected": "person|P4|owns|object|L4",
+    "swift": "person|P4|owns|object|L4",
+    "kotlin": "person|P4|owns|object|L4"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Mia arbeitet bei Nova Studio.",
+    "expected": "person|Mia|employer|organization|Nova Studio",
+    "swift": "person|Mia|employer|organization|Nova Studio",
+    "kotlin": "person|Mia|employer|organization|Nova Studio"
+  },
+  {
+    "input": "0|close",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|route|Wo arbeitet Mia?",
+    "expected": "closed",
+    "swift": "closed",
+    "kotlin": "closed"
+  },
+  {
+    "input": "0|suggest|a|Mia arbeitet bei Nova Studio.",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "1|suggest|a|Mia arbeitet bei Nova Studio.",
+    "expected": "person|Mia|employer|organization|Nova Studio",
+    "swift": "person|Mia|employer|organization|Nova Studio",
+    "kotlin": "person|Mia|employer|organization|Nova Studio"
+  },
+  {
+    "input": "1|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "1|route|Wo arbeitet Mia?",
+    "expected": "Nova Studio|session/user/employer",
+    "swift": "Nova Studio|session/user/employer",
+    "kotlin": "Nova Studio|session/user/employer"
+  }
+]

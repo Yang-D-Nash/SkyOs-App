@@ -1,0 +1,12 @@
+sound|en|What about my other microphone today|May I reposition it again tonight|And should I replace [it/them] tomorrow|Could we move it again afterwards|Should I boil it first today
+directing|en|And with the second rehearsal today|Can we postpone it again tomorrow|Could we then reschedule [it/them] together|And should we repeat it later|Can we prune it again today
+running|en|How about those longer intervals now|Should I shorten them slightly today|Can we repeat [them/it] daily|And may I extend them later|Could we transplant them separately
+locations|en|What about my new permit now|May I renew it immediately today|And could I extend [it/them] later|Should I renew it again early|May we boil it together
+software|en|And for those other variables today|Can I change them manually first|Should we modify [them/it] again tomorrow|Could I then adjust them individually|Can we rehearse them slowly today
+music|en|What about the last two chords here|Should we practise them slowly first|May I then play [them/it] separately|And could we repeat them tomorrow|Could we plant them outside now
+light|de|Und bei der anderen Lampe heute|Darf ich sie zunächst versetzen|Soll ich [sie/ihn] anschließend ersetzen|Und kann ich sie morgen verschieben|Darf ich sie danach verlängern
+schedule|de|Wie wäre es mit dem neuen Drehplan heute|Sollte ich ihn jetzt anpassen|Und darf ich [ihn/sie] morgen ändern|Kann ich ihn dann erneut überarbeiten|Darf ich ihn vorsichtig kochen
+distribution|de|Und mit der zweiten Lizenz heute|Muss ich sie jetzt schon erneuern|Könnte ich [sie/ihn] morgen verlängern|Und darf ich sie später erneuern|Soll ich sie morgen einkürzen
+sewing|de|Was ist mit der anderen Nadel heute|Muss ich sie jetzt ersetzen|Und soll ich [sie/ihn] später wechseln|Kann ich sie dann vorsichtig austauschen|Kann ich sie danach üben
+hiking|de|Und bei der nächsten Wanderung morgen|Soll ich sie zuerst verkürzen|Darf ich [sie/es] dann verschieben|Und könnte ich sie wieder verlängern|Darf ich sie jetzt transponieren
+chess|de|Und mit dem zweiten Läufer heute|Darf ich ihn jetzt bewegen|Kann ich [ihn/es] danach versetzen|Und darf ich ihn erneut bewegen|Sollte ich ihn danach einkürzen

@@ -1,0 +1,35 @@
+    private static let incidental = Set("@ADV@".components(separatedBy: " "))
+    private static let canonical: [String:String] = [
+@MAP@
+    ]
+    // Use the head of an adjacent English compound only inside the confirmed domain.
+    private static func focus(_ original: String) -> Set<String> {
+        let w = tokens17(original)
+        let idx = w.indices.filter { forms[w[$0]] != nil }
+        if idx.count == 2, idx[1] == idx[0] + 1,
+           let a = forms[w[idx[0]]], let b = forms[w[idx[1]]],
+           (a & 48) == 16, (b & 48) != 0 { return [w[idx[1]]] }
+        return Set(w)
+    }
+
+    private static func implied(_ tokens: [String], _ domain: Int, _ frame: Frame) -> Bool {
+        guard frame.depth == 1, frame.agreement != 0, let id = frame.role,
+              roles[id].domain == domain else { return false }
+        let w = tokens.filter { !incidental.contains($0) }
+        guard w.count == 4, tokens.count - w.count <= 3,
+              !mismatch(w.joined(separator: " "), frame.agreement) else { return false }
+        let en = (frame.agreement & 48) != 0
+        let de = (frame.agreement & 15) != 0
+        let action: String
+        if en && enModal.contains(w[0]) && ["i","we"].contains(w[1]) && ["it","them"].contains(w[3]) {
+            action = w[2]
+        } else if de && deModal.contains(w[0]) && w[1] == "ich" && ["ihn","sie","es"].contains(w[2]) {
+            action = w[3]
+        } else if en && w[0] == "what" && w[1] == "if" && ["it","they"].contains(w[2]) {
+            action = w[3]
+        } else if de && ["und","was"].contains(w[0]) && ["wenn","falls"].contains(w[1]) && ["er","sie","es"].contains(w[2]) {
+            action = w[3]
+        } else { return false }
+        let predicates = roles[id].predicates
+        return predicates.contains(action) || predicates.contains(canonical[action] ?? action)
+    }

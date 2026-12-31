@@ -1,0 +1,1130 @@
+[
+  {
+    "input": "0|begin|a|en|Write a concise summary of this letter.",
+    "expected": "selected|summary",
+    "swift": "selected|summary",
+    "kotlin": "selected|summary"
+  },
+  {
+    "input": "0|begin|a|en|Schreibe eine Kurzfassung der Rede.",
+    "expected": "selected|summary",
+    "swift": "selected|summary",
+    "kotlin": "selected|summary"
+  },
+  {
+    "input": "0|begin|a|en|Bitte verfasse eine kurze Zusammenfassung des Films.",
+    "expected": "selected|summary",
+    "swift": "selected|summary",
+    "kotlin": "selected|summary"
+  },
+  {
+    "input": "0|begin|a|en|  Draft a brief summary of the meeting.  ",
+    "expected": "selected|summary",
+    "swift": "selected|summary",
+    "kotlin": "selected|summary"
+  },
+  {
+    "input": "0|begin|a|en|Write the summary of the chapter.",
+    "expected": "selected|summary",
+    "swift": "selected|summary",
+    "kotlin": "selected|summary"
+  },
+  {
+    "input": "0|begin|a|en|Write the English translation of this sign.",
+    "expected": "selected|translation",
+    "swift": "selected|translation",
+    "kotlin": "selected|translation"
+  },
+  {
+    "input": "0|begin|a|en|Schreib die deutsche Übersetzung des Dialogs.",
+    "expected": "selected|translation",
+    "swift": "selected|translation",
+    "kotlin": "selected|translation"
+  },
+  {
+    "input": "0|begin|a|en|Please write a Spanish translation of the note.",
+    "expected": "selected|translation",
+    "swift": "selected|translation",
+    "kotlin": "selected|translation"
+  },
+  {
+    "input": "0|begin|a|en|Draft a translation of the poem.",
+    "expected": "selected|translation",
+    "swift": "selected|translation",
+    "kotlin": "selected|translation"
+  },
+  {
+    "input": "0|begin|a|en|What does 9 plus 11 equal?",
+    "expected": "selected|calculation",
+    "swift": "selected|calculation",
+    "kotlin": "selected|calculation"
+  },
+  {
+    "input": "0|begin|a|en|What does 3 minus 2 equal?",
+    "expected": "selected|calculation",
+    "swift": "selected|calculation",
+    "kotlin": "selected|calculation"
+  },
+  {
+    "input": "0|begin|a|en| What does 10 divided by 5 equal?",
+    "expected": "selected|calculation",
+    "swift": "selected|calculation",
+    "kotlin": "selected|calculation"
+  },
+  {
+    "input": "0|begin|a|en|WHAT DOES  11\tTIMES 2 EQUAL?",
+    "expected": "selected|calculation",
+    "swift": "selected|calculation",
+    "kotlin": "selected|calculation"
+  },
+  {
+    "input": "0|begin|a|en|Draft is a word with multiple meanings.",
+    "expected": "mention|first|Are you referring to the word or asking for the task?|Just the word,Write",
+    "swift": "mention|first|Are you referring to the word or asking for the task?|Just the word,Write",
+    "kotlin": "mention|first|Are you referring to the word or asking for the task?|Just the word,Write"
+  },
+  {
+    "input": "0|reply|b|a|1",
+    "expected": "cancelled",
+    "swift": "cancelled",
+    "kotlin": "cancelled"
+  },
+  {
+    "input": "0|reply|b|a|1",
+    "expected": "stale",
+    "swift": "stale",
+    "kotlin": "stale"
+  },
+  {
+    "input": "0|begin|a|en|Draft is a word with multiple meanings.",
+    "expected": "mention|first|Are you referring to the word or asking for the task?|Just the word,Write",
+    "swift": "mention|first|Are you referring to the word or asking for the task?|Just the word,Write",
+    "kotlin": "mention|first|Are you referring to the word or asking for the task?|Just the word,Write"
+  },
+  {
+    "input": "0|reply|b|a|just the word",
+    "expected": "cancelled",
+    "swift": "cancelled",
+    "kotlin": "cancelled"
+  },
+  {
+    "input": "0|reply|b|a|just the word",
+    "expected": "stale",
+    "swift": "stale",
+    "kotlin": "stale"
+  },
+  {
+    "input": "0|begin|a|en|Draft is a word with multiple meanings.",
+    "expected": "mention|first|Are you referring to the word or asking for the task?|Just the word,Write",
+    "swift": "mention|first|Are you referring to the word or asking for the task?|Just the word,Write",
+    "kotlin": "mention|first|Are you referring to the word or asking for the task?|Just the word,Write"
+  },
+  {
+    "input": "0|reply|b|a|2",
+    "expected": "selected|creative",
+    "swift": "selected|creative",
+    "kotlin": "selected|creative"
+  },
+  {
+    "input": "0|reply|b|a|2",
+    "expected": "stale",
+    "swift": "stale",
+    "kotlin": "stale"
+  },
+  {
+    "input": "0|begin|a|en|Draft is a word with multiple meanings.",
+    "expected": "mention|first|Are you referring to the word or asking for the task?|Just the word,Write",
+    "swift": "mention|first|Are you referring to the word or asking for the task?|Just the word,Write",
+    "kotlin": "mention|first|Are you referring to the word or asking for the task?|Just the word,Write"
+  },
+  {
+    "input": "0|reply|b|a|Write",
+    "expected": "selected|creative",
+    "swift": "selected|creative",
+    "kotlin": "selected|creative"
+  },
+  {
+    "input": "0|reply|b|a|Write",
+    "expected": "stale",
+    "swift": "stale",
+    "kotlin": "stale"
+  },
+  {
+    "input": "0|begin|a|en|Translate was the old label.",
+    "expected": "mention|first|Are you referring to the word or asking for the task?|Just the word,Translate",
+    "swift": "mention|first|Are you referring to the word or asking for the task?|Just the word,Translate",
+    "kotlin": "mention|first|Are you referring to the word or asking for the task?|Just the word,Translate"
+  },
+  {
+    "input": "0|reply|b|a|1",
+    "expected": "cancelled",
+    "swift": "cancelled",
+    "kotlin": "cancelled"
+  },
+  {
+    "input": "0|reply|b|a|1",
+    "expected": "stale",
+    "swift": "stale",
+    "kotlin": "stale"
+  },
+  {
+    "input": "0|begin|a|en|Translate was the old label.",
+    "expected": "mention|first|Are you referring to the word or asking for the task?|Just the word,Translate",
+    "swift": "mention|first|Are you referring to the word or asking for the task?|Just the word,Translate",
+    "kotlin": "mention|first|Are you referring to the word or asking for the task?|Just the word,Translate"
+  },
+  {
+    "input": "0|reply|b|a|just the word",
+    "expected": "cancelled",
+    "swift": "cancelled",
+    "kotlin": "cancelled"
+  },
+  {
+    "input": "0|reply|b|a|just the word",
+    "expected": "stale",
+    "swift": "stale",
+    "kotlin": "stale"
+  },
+  {
+    "input": "0|begin|a|en|Translate was the old label.",
+    "expected": "mention|first|Are you referring to the word or asking for the task?|Just the word,Translate",
+    "swift": "mention|first|Are you referring to the word or asking for the task?|Just the word,Translate",
+    "kotlin": "mention|first|Are you referring to the word or asking for the task?|Just the word,Translate"
+  },
+  {
+    "input": "0|reply|b|a|2",
+    "expected": "selected|translation",
+    "swift": "selected|translation",
+    "kotlin": "selected|translation"
+  },
+  {
+    "input": "0|reply|b|a|2",
+    "expected": "stale",
+    "swift": "stale",
+    "kotlin": "stale"
+  },
+  {
+    "input": "0|begin|a|en|Translate was the old label.",
+    "expected": "mention|first|Are you referring to the word or asking for the task?|Just the word,Translate",
+    "swift": "mention|first|Are you referring to the word or asking for the task?|Just the word,Translate",
+    "kotlin": "mention|first|Are you referring to the word or asking for the task?|Just the word,Translate"
+  },
+  {
+    "input": "0|reply|b|a|Translate",
+    "expected": "selected|translation",
+    "swift": "selected|translation",
+    "kotlin": "selected|translation"
+  },
+  {
+    "input": "0|reply|b|a|Translate",
+    "expected": "stale",
+    "swift": "stale",
+    "kotlin": "stale"
+  },
+  {
+    "input": "0|begin|a|en|Summarize appears twice in this menu.",
+    "expected": "mention|first|Are you referring to the word or asking for the task?|Just the word,Summarize",
+    "swift": "mention|first|Are you referring to the word or asking for the task?|Just the word,Summarize",
+    "kotlin": "mention|first|Are you referring to the word or asking for the task?|Just the word,Summarize"
+  },
+  {
+    "input": "0|reply|b|a|1",
+    "expected": "cancelled",
+    "swift": "cancelled",
+    "kotlin": "cancelled"
+  },
+  {
+    "input": "0|reply|b|a|1",
+    "expected": "stale",
+    "swift": "stale",
+    "kotlin": "stale"
+  },
+  {
+    "input": "0|begin|a|en|Summarize appears twice in this menu.",
+    "expected": "mention|first|Are you referring to the word or asking for the task?|Just the word,Summarize",
+    "swift": "mention|first|Are you referring to the word or asking for the task?|Just the word,Summarize",
+    "kotlin": "mention|first|Are you referring to the word or asking for the task?|Just the word,Summarize"
+  },
+  {
+    "input": "0|reply|b|a|just the word",
+    "expected": "cancelled",
+    "swift": "cancelled",
+    "kotlin": "cancelled"
+  },
+  {
+    "input": "0|reply|b|a|just the word",
+    "expected": "stale",
+    "swift": "stale",
+    "kotlin": "stale"
+  },
+  {
+    "input": "0|begin|a|en|Summarize appears twice in this menu.",
+    "expected": "mention|first|Are you referring to the word or asking for the task?|Just the word,Summarize",
+    "swift": "mention|first|Are you referring to the word or asking for the task?|Just the word,Summarize",
+    "kotlin": "mention|first|Are you referring to the word or asking for the task?|Just the word,Summarize"
+  },
+  {
+    "input": "0|reply|b|a|2",
+    "expected": "selected|summary",
+    "swift": "selected|summary",
+    "kotlin": "selected|summary"
+  },
+  {
+    "input": "0|reply|b|a|2",
+    "expected": "stale",
+    "swift": "stale",
+    "kotlin": "stale"
+  },
+  {
+    "input": "0|begin|a|en|Summarize appears twice in this menu.",
+    "expected": "mention|first|Are you referring to the word or asking for the task?|Just the word,Summarize",
+    "swift": "mention|first|Are you referring to the word or asking for the task?|Just the word,Summarize",
+    "kotlin": "mention|first|Are you referring to the word or asking for the task?|Just the word,Summarize"
+  },
+  {
+    "input": "0|reply|b|a|Summarize",
+    "expected": "selected|summary",
+    "swift": "selected|summary",
+    "kotlin": "selected|summary"
+  },
+  {
+    "input": "0|reply|b|a|Summarize",
+    "expected": "stale",
+    "swift": "stale",
+    "kotlin": "stale"
+  },
+  {
+    "input": "0|begin|a|en|Explain means to clarify.",
+    "expected": "mention|first|Are you referring to the word or asking for the task?|Just the word,Explain",
+    "swift": "mention|first|Are you referring to the word or asking for the task?|Just the word,Explain",
+    "kotlin": "mention|first|Are you referring to the word or asking for the task?|Just the word,Explain"
+  },
+  {
+    "input": "0|reply|b|a|1",
+    "expected": "cancelled",
+    "swift": "cancelled",
+    "kotlin": "cancelled"
+  },
+  {
+    "input": "0|reply|b|a|1",
+    "expected": "stale",
+    "swift": "stale",
+    "kotlin": "stale"
+  },
+  {
+    "input": "0|begin|a|en|Explain means to clarify.",
+    "expected": "mention|first|Are you referring to the word or asking for the task?|Just the word,Explain",
+    "swift": "mention|first|Are you referring to the word or asking for the task?|Just the word,Explain",
+    "kotlin": "mention|first|Are you referring to the word or asking for the task?|Just the word,Explain"
+  },
+  {
+    "input": "0|reply|b|a|just the word",
+    "expected": "cancelled",
+    "swift": "cancelled",
+    "kotlin": "cancelled"
+  },
+  {
+    "input": "0|reply|b|a|just the word",
+    "expected": "stale",
+    "swift": "stale",
+    "kotlin": "stale"
+  },
+  {
+    "input": "0|begin|a|en|Explain means to clarify.",
+    "expected": "mention|first|Are you referring to the word or asking for the task?|Just the word,Explain",
+    "swift": "mention|first|Are you referring to the word or asking for the task?|Just the word,Explain",
+    "kotlin": "mention|first|Are you referring to the word or asking for the task?|Just the word,Explain"
+  },
+  {
+    "input": "0|reply|b|a|2",
+    "expected": "selected|explanation",
+    "swift": "selected|explanation",
+    "kotlin": "selected|explanation"
+  },
+  {
+    "input": "0|reply|b|a|2",
+    "expected": "stale",
+    "swift": "stale",
+    "kotlin": "stale"
+  },
+  {
+    "input": "0|begin|a|en|Explain means to clarify.",
+    "expected": "mention|first|Are you referring to the word or asking for the task?|Just the word,Explain",
+    "swift": "mention|first|Are you referring to the word or asking for the task?|Just the word,Explain",
+    "kotlin": "mention|first|Are you referring to the word or asking for the task?|Just the word,Explain"
+  },
+  {
+    "input": "0|reply|b|a|Explain",
+    "expected": "selected|explanation",
+    "swift": "selected|explanation",
+    "kotlin": "selected|explanation"
+  },
+  {
+    "input": "0|reply|b|a|Explain",
+    "expected": "stale",
+    "swift": "stale",
+    "kotlin": "stale"
+  },
+  {
+    "input": "0|begin|a|en|Translate or summarize this.",
+    "expected": "alternatives|first|Which task would you like?|Translate,Summarize",
+    "swift": "alternatives|first|Which task would you like?|Translate,Summarize",
+    "kotlin": "alternatives|first|Which task would you like?|Translate,Summarize"
+  },
+  {
+    "input": "0|reply|b|a|1",
+    "expected": "selected|translation",
+    "swift": "selected|translation",
+    "kotlin": "selected|translation"
+  },
+  {
+    "input": "0|begin|a|en|Translate or summarize this.",
+    "expected": "alternatives|first|Which task would you like?|Translate,Summarize",
+    "swift": "alternatives|first|Which task would you like?|Translate,Summarize",
+    "kotlin": "alternatives|first|Which task would you like?|Translate,Summarize"
+  },
+  {
+    "input": "0|reply|b|a|2",
+    "expected": "selected|summary",
+    "swift": "selected|summary",
+    "kotlin": "selected|summary"
+  },
+  {
+    "input": "0|begin|a|en|Translate or summarize this.",
+    "expected": "alternatives|first|Which task would you like?|Translate,Summarize",
+    "swift": "alternatives|first|Which task would you like?|Translate,Summarize",
+    "kotlin": "alternatives|first|Which task would you like?|Translate,Summarize"
+  },
+  {
+    "input": "0|reply|b|a|Translate",
+    "expected": "selected|translation",
+    "swift": "selected|translation",
+    "kotlin": "selected|translation"
+  },
+  {
+    "input": "0|begin|a|en|Translate or summarize this.",
+    "expected": "alternatives|first|Which task would you like?|Translate,Summarize",
+    "swift": "alternatives|first|Which task would you like?|Translate,Summarize",
+    "kotlin": "alternatives|first|Which task would you like?|Translate,Summarize"
+  },
+  {
+    "input": "0|reply|b|a|Summarize",
+    "expected": "selected|summary",
+    "swift": "selected|summary",
+    "kotlin": "selected|summary"
+  },
+  {
+    "input": "0|begin|a|de|  Bitte fasse das zusammen oder übersetze es.  ",
+    "expected": "alternatives|first|Welche Aufgabe möchtest du?|Zusammenfassen,Übersetzen",
+    "swift": "alternatives|first|Welche Aufgabe möchtest du?|Zusammenfassen,Übersetzen",
+    "kotlin": "alternatives|first|Welche Aufgabe möchtest du?|Zusammenfassen,Übersetzen"
+  },
+  {
+    "input": "0|reply|b|a|1",
+    "expected": "selected|summary",
+    "swift": "selected|summary",
+    "kotlin": "selected|summary"
+  },
+  {
+    "input": "0|begin|a|de|  Bitte fasse das zusammen oder übersetze es.  ",
+    "expected": "alternatives|first|Welche Aufgabe möchtest du?|Zusammenfassen,Übersetzen",
+    "swift": "alternatives|first|Welche Aufgabe möchtest du?|Zusammenfassen,Übersetzen",
+    "kotlin": "alternatives|first|Welche Aufgabe möchtest du?|Zusammenfassen,Übersetzen"
+  },
+  {
+    "input": "0|reply|b|a|2",
+    "expected": "selected|translation",
+    "swift": "selected|translation",
+    "kotlin": "selected|translation"
+  },
+  {
+    "input": "0|begin|a|de|  Bitte fasse das zusammen oder übersetze es.  ",
+    "expected": "alternatives|first|Welche Aufgabe möchtest du?|Zusammenfassen,Übersetzen",
+    "swift": "alternatives|first|Welche Aufgabe möchtest du?|Zusammenfassen,Übersetzen",
+    "kotlin": "alternatives|first|Welche Aufgabe möchtest du?|Zusammenfassen,Übersetzen"
+  },
+  {
+    "input": "0|reply|b|a|Zusammenfassen",
+    "expected": "selected|summary",
+    "swift": "selected|summary",
+    "kotlin": "selected|summary"
+  },
+  {
+    "input": "0|begin|a|de|  Bitte fasse das zusammen oder übersetze es.  ",
+    "expected": "alternatives|first|Welche Aufgabe möchtest du?|Zusammenfassen,Übersetzen",
+    "swift": "alternatives|first|Welche Aufgabe möchtest du?|Zusammenfassen,Übersetzen",
+    "kotlin": "alternatives|first|Welche Aufgabe möchtest du?|Zusammenfassen,Übersetzen"
+  },
+  {
+    "input": "0|reply|b|a|Übersetzen",
+    "expected": "selected|translation",
+    "swift": "selected|translation",
+    "kotlin": "selected|translation"
+  },
+  {
+    "input": "0|begin|a|en|Write a poem or explain the idea?",
+    "expected": "alternatives|first|Which task would you like?|Write,Explain",
+    "swift": "alternatives|first|Which task would you like?|Write,Explain",
+    "kotlin": "alternatives|first|Which task would you like?|Write,Explain"
+  },
+  {
+    "input": "0|reply|b|a|1",
+    "expected": "selected|creative",
+    "swift": "selected|creative",
+    "kotlin": "selected|creative"
+  },
+  {
+    "input": "0|begin|a|en|Write a poem or explain the idea?",
+    "expected": "alternatives|first|Which task would you like?|Write,Explain",
+    "swift": "alternatives|first|Which task would you like?|Write,Explain",
+    "kotlin": "alternatives|first|Which task would you like?|Write,Explain"
+  },
+  {
+    "input": "0|reply|b|a|2",
+    "expected": "selected|explanation",
+    "swift": "selected|explanation",
+    "kotlin": "selected|explanation"
+  },
+  {
+    "input": "0|begin|a|en|Write a poem or explain the idea?",
+    "expected": "alternatives|first|Which task would you like?|Write,Explain",
+    "swift": "alternatives|first|Which task would you like?|Write,Explain",
+    "kotlin": "alternatives|first|Which task would you like?|Write,Explain"
+  },
+  {
+    "input": "0|reply|b|a|Write",
+    "expected": "selected|creative",
+    "swift": "selected|creative",
+    "kotlin": "selected|creative"
+  },
+  {
+    "input": "0|begin|a|en|Write a poem or explain the idea?",
+    "expected": "alternatives|first|Which task would you like?|Write,Explain",
+    "swift": "alternatives|first|Which task would you like?|Write,Explain",
+    "kotlin": "alternatives|first|Which task would you like?|Write,Explain"
+  },
+  {
+    "input": "0|reply|b|a|Explain",
+    "expected": "selected|explanation",
+    "swift": "selected|explanation",
+    "kotlin": "selected|explanation"
+  },
+  {
+    "input": "0|begin|a|de|Erkläre oder berechne das.",
+    "expected": "alternatives|first|Welche Aufgabe möchtest du?|Erklären,Berechnen",
+    "swift": "alternatives|first|Welche Aufgabe möchtest du?|Erklären,Berechnen",
+    "kotlin": "alternatives|first|Welche Aufgabe möchtest du?|Erklären,Berechnen"
+  },
+  {
+    "input": "0|reply|b|a|1",
+    "expected": "selected|explanation",
+    "swift": "selected|explanation",
+    "kotlin": "selected|explanation"
+  },
+  {
+    "input": "0|begin|a|de|Erkläre oder berechne das.",
+    "expected": "alternatives|first|Welche Aufgabe möchtest du?|Erklären,Berechnen",
+    "swift": "alternatives|first|Welche Aufgabe möchtest du?|Erklären,Berechnen",
+    "kotlin": "alternatives|first|Welche Aufgabe möchtest du?|Erklären,Berechnen"
+  },
+  {
+    "input": "0|reply|b|a|2",
+    "expected": "selected|calculation",
+    "swift": "selected|calculation",
+    "kotlin": "selected|calculation"
+  },
+  {
+    "input": "0|begin|a|de|Erkläre oder berechne das.",
+    "expected": "alternatives|first|Welche Aufgabe möchtest du?|Erklären,Berechnen",
+    "swift": "alternatives|first|Welche Aufgabe möchtest du?|Erklären,Berechnen",
+    "kotlin": "alternatives|first|Welche Aufgabe möchtest du?|Erklären,Berechnen"
+  },
+  {
+    "input": "0|reply|b|a|Erklären",
+    "expected": "selected|explanation",
+    "swift": "selected|explanation",
+    "kotlin": "selected|explanation"
+  },
+  {
+    "input": "0|begin|a|de|Erkläre oder berechne das.",
+    "expected": "alternatives|first|Welche Aufgabe möchtest du?|Erklären,Berechnen",
+    "swift": "alternatives|first|Welche Aufgabe möchtest du?|Erklären,Berechnen",
+    "kotlin": "alternatives|first|Welche Aufgabe möchtest du?|Erklären,Berechnen"
+  },
+  {
+    "input": "0|reply|b|a|Berechnen",
+    "expected": "selected|calculation",
+    "swift": "selected|calculation",
+    "kotlin": "selected|calculation"
+  },
+  {
+    "input": "0|begin|a|en|Could you explain or translate this?",
+    "expected": "alternatives|first|Which task would you like?|Explain,Translate",
+    "swift": "alternatives|first|Which task would you like?|Explain,Translate",
+    "kotlin": "alternatives|first|Which task would you like?|Explain,Translate"
+  },
+  {
+    "input": "0|reply|b|a|1",
+    "expected": "selected|explanation",
+    "swift": "selected|explanation",
+    "kotlin": "selected|explanation"
+  },
+  {
+    "input": "0|begin|a|en|Could you explain or translate this?",
+    "expected": "alternatives|first|Which task would you like?|Explain,Translate",
+    "swift": "alternatives|first|Which task would you like?|Explain,Translate",
+    "kotlin": "alternatives|first|Which task would you like?|Explain,Translate"
+  },
+  {
+    "input": "0|reply|b|a|2",
+    "expected": "selected|translation",
+    "swift": "selected|translation",
+    "kotlin": "selected|translation"
+  },
+  {
+    "input": "0|begin|a|en|Could you explain or translate this?",
+    "expected": "alternatives|first|Which task would you like?|Explain,Translate",
+    "swift": "alternatives|first|Which task would you like?|Explain,Translate",
+    "kotlin": "alternatives|first|Which task would you like?|Explain,Translate"
+  },
+  {
+    "input": "0|reply|b|a|Explain",
+    "expected": "selected|explanation",
+    "swift": "selected|explanation",
+    "kotlin": "selected|explanation"
+  },
+  {
+    "input": "0|begin|a|en|Could you explain or translate this?",
+    "expected": "alternatives|first|Which task would you like?|Explain,Translate",
+    "swift": "alternatives|first|Which task would you like?|Explain,Translate",
+    "kotlin": "alternatives|first|Which task would you like?|Explain,Translate"
+  },
+  {
+    "input": "0|reply|b|a|Translate",
+    "expected": "selected|translation",
+    "swift": "selected|translation",
+    "kotlin": "selected|translation"
+  },
+  {
+    "input": "0|begin|a|de|Bearbeite diesen Text.",
+    "expected": "vague|first|Was soll ich mit dem Text machen?|Zusammenfassen,Übersetzen,Erklären",
+    "swift": "vague|first|Was soll ich mit dem Text machen?|Zusammenfassen,Übersetzen,Erklären",
+    "kotlin": "vague|first|Was soll ich mit dem Text machen?|Zusammenfassen,Übersetzen,Erklären"
+  },
+  {
+    "input": "0|reply|b|a|1",
+    "expected": "selected|summary",
+    "swift": "selected|summary",
+    "kotlin": "selected|summary"
+  },
+  {
+    "input": "0|begin|a|de|Bearbeite diesen Text.",
+    "expected": "vague|first|Was soll ich mit dem Text machen?|Zusammenfassen,Übersetzen,Erklären",
+    "swift": "vague|first|Was soll ich mit dem Text machen?|Zusammenfassen,Übersetzen,Erklären",
+    "kotlin": "vague|first|Was soll ich mit dem Text machen?|Zusammenfassen,Übersetzen,Erklären"
+  },
+  {
+    "input": "0|reply|b|a|3",
+    "expected": "selected|explanation",
+    "swift": "selected|explanation",
+    "kotlin": "selected|explanation"
+  },
+  {
+    "input": "0|begin|a|de|Bearbeite diesen Text.",
+    "expected": "vague|first|Was soll ich mit dem Text machen?|Zusammenfassen,Übersetzen,Erklären",
+    "swift": "vague|first|Was soll ich mit dem Text machen?|Zusammenfassen,Übersetzen,Erklären",
+    "kotlin": "vague|first|Was soll ich mit dem Text machen?|Zusammenfassen,Übersetzen,Erklären"
+  },
+  {
+    "input": "0|reply|b|a|ÜBERSETZEN!",
+    "expected": "selected|translation",
+    "swift": "selected|translation",
+    "kotlin": "selected|translation"
+  },
+  {
+    "input": "0|begin|a|de|Bearbeite diesen Text.",
+    "expected": "vague|first|Was soll ich mit dem Text machen?|Zusammenfassen,Übersetzen,Erklären",
+    "swift": "vague|first|Was soll ich mit dem Text machen?|Zusammenfassen,Übersetzen,Erklären",
+    "kotlin": "vague|first|Was soll ich mit dem Text machen?|Zusammenfassen,Übersetzen,Erklären"
+  },
+  {
+    "input": "0|reply|b|a|Erklärung",
+    "expected": "selected|explanation",
+    "swift": "selected|explanation",
+    "kotlin": "selected|explanation"
+  },
+  {
+    "input": "0|begin|a|en|Edit this text.",
+    "expected": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "swift": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "kotlin": "vague|first|What should I do with the text?|Summarize,Translate,Explain"
+  },
+  {
+    "input": "0|reply|b|a|Cancel",
+    "expected": "cancelled",
+    "swift": "cancelled",
+    "kotlin": "cancelled"
+  },
+  {
+    "input": "0|begin|a|en|Edit this text.",
+    "expected": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "swift": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "kotlin": "vague|first|What should I do with the text?|Summarize,Translate,Explain"
+  },
+  {
+    "input": "0|reply|b|a|Nein",
+    "expected": "cancelled",
+    "swift": "cancelled",
+    "kotlin": "cancelled"
+  },
+  {
+    "input": "0|begin|a|en|Edit this text.",
+    "expected": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "swift": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "kotlin": "vague|first|What should I do with the text?|Summarize,Translate,Explain"
+  },
+  {
+    "input": "0|reply|b|a|neither",
+    "expected": "cancelled",
+    "swift": "cancelled",
+    "kotlin": "cancelled"
+  },
+  {
+    "input": "0|begin|a|en|Edit this text.",
+    "expected": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "swift": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "kotlin": "vague|first|What should I do with the text?|Summarize,Translate,Explain"
+  },
+  {
+    "input": "0|reply|b|a|No",
+    "expected": "cancelled",
+    "swift": "cancelled",
+    "kotlin": "cancelled"
+  },
+  {
+    "input": "0|begin|a|en|Edit this text.",
+    "expected": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "swift": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "kotlin": "vague|first|What should I do with the text?|Summarize,Translate,Explain"
+  },
+  {
+    "input": "0|reply|b|a|weder noch",
+    "expected": "cancelled",
+    "swift": "cancelled",
+    "kotlin": "cancelled"
+  },
+  {
+    "input": "0|begin|a|en|Edit this text.",
+    "expected": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "swift": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "kotlin": "vague|first|What should I do with the text?|Summarize,Translate,Explain"
+  },
+  {
+    "input": "0|reply|b|a|keine davon",
+    "expected": "cancelled",
+    "swift": "cancelled",
+    "kotlin": "cancelled"
+  },
+  {
+    "input": "0|begin|a|en|Edit this text.",
+    "expected": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "swift": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "kotlin": "vague|first|What should I do with the text?|Summarize,Translate,Explain"
+  },
+  {
+    "input": "0|reply|b|a|keins davon",
+    "expected": "cancelled",
+    "swift": "cancelled",
+    "kotlin": "cancelled"
+  },
+  {
+    "input": "0|begin|a|en|Edit this text.",
+    "expected": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "swift": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "kotlin": "vague|first|What should I do with the text?|Summarize,Translate,Explain"
+  },
+  {
+    "input": "0|reply|b|a|none",
+    "expected": "cancelled",
+    "swift": "cancelled",
+    "kotlin": "cancelled"
+  },
+  {
+    "input": "0|begin|a|en|Edit this text.",
+    "expected": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "swift": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "kotlin": "vague|first|What should I do with the text?|Summarize,Translate,Explain"
+  },
+  {
+    "input": "0|reply|b|a|none of these",
+    "expected": "cancelled",
+    "swift": "cancelled",
+    "kotlin": "cancelled"
+  },
+  {
+    "input": "0|begin|a|en|Edit this text.",
+    "expected": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "swift": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "kotlin": "vague|first|What should I do with the text?|Summarize,Translate,Explain"
+  },
+  {
+    "input": "0|reply|b|a|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "expected": "cancelled",
+    "swift": "cancelled",
+    "kotlin": "cancelled"
+  },
+  {
+    "input": "0|begin|a|en|Edit this text.",
+    "expected": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "swift": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "kotlin": "vague|first|What should I do with the text?|Summarize,Translate,Explain"
+  },
+  {
+    "input": "0|reply|b|a|a\u0000b",
+    "expected": "cancelled",
+    "swift": "cancelled",
+    "kotlin": "cancelled"
+  },
+  {
+    "input": "0|begin|a|de|Bitte bearbeite das.",
+    "expected": "vague|first|Was soll ich mit dem Text machen?|Zusammenfassen,Übersetzen,Erklären",
+    "swift": "vague|first|Was soll ich mit dem Text machen?|Zusammenfassen,Übersetzen,Erklären",
+    "kotlin": "vague|first|Was soll ich mit dem Text machen?|Zusammenfassen,Übersetzen,Erklären"
+  },
+  {
+    "input": "0|reply|b|a|ja",
+    "expected": "vague|retry|Bitte wähle eine Nummer oder brich ab.|Zusammenfassen,Übersetzen,Erklären",
+    "swift": "vague|retry|Bitte wähle eine Nummer oder brich ab.|Zusammenfassen,Übersetzen,Erklären",
+    "kotlin": "vague|retry|Bitte wähle eine Nummer oder brich ab.|Zusammenfassen,Übersetzen,Erklären"
+  },
+  {
+    "input": "0|reply|b|a|1",
+    "expected": "stale",
+    "swift": "stale",
+    "kotlin": "stale"
+  },
+  {
+    "input": "0|reply|b|b|3",
+    "expected": "selected|explanation",
+    "swift": "selected|explanation",
+    "kotlin": "selected|explanation"
+  },
+  {
+    "input": "0|begin|a|de|Überarbeite den Text!",
+    "expected": "vague|first|Was soll ich mit dem Text machen?|Zusammenfassen,Übersetzen,Erklären",
+    "swift": "vague|first|Was soll ich mit dem Text machen?|Zusammenfassen,Übersetzen,Erklären",
+    "kotlin": "vague|first|Was soll ich mit dem Text machen?|Zusammenfassen,Übersetzen,Erklären"
+  },
+  {
+    "input": "0|reply|b|a|4",
+    "expected": "vague|retry|Bitte wähle eine Nummer oder brich ab.|Zusammenfassen,Übersetzen,Erklären",
+    "swift": "vague|retry|Bitte wähle eine Nummer oder brich ab.|Zusammenfassen,Übersetzen,Erklären",
+    "kotlin": "vague|retry|Bitte wähle eine Nummer oder brich ab.|Zusammenfassen,Übersetzen,Erklären"
+  },
+  {
+    "input": "0|reply|b|b|whatever",
+    "expected": "cancelled",
+    "swift": "cancelled",
+    "kotlin": "cancelled"
+  },
+  {
+    "input": "0|reply|b|b|1",
+    "expected": "stale",
+    "swift": "stale",
+    "kotlin": "stale"
+  },
+  {
+    "input": "0|begin|a|de|Bearbeite das.",
+    "expected": "vague|first|Was soll ich mit dem Text machen?|Zusammenfassen,Übersetzen,Erklären",
+    "swift": "vague|first|Was soll ich mit dem Text machen?|Zusammenfassen,Übersetzen,Erklären",
+    "kotlin": "vague|first|Was soll ich mit dem Text machen?|Zusammenfassen,Übersetzen,Erklären"
+  },
+  {
+    "input": "0|reply|b|a|#fact secret",
+    "expected": "vague|retry|Bitte wähle eine Nummer oder brich ab.|Zusammenfassen,Übersetzen,Erklären",
+    "swift": "vague|retry|Bitte wähle eine Nummer oder brich ab.|Zusammenfassen,Übersetzen,Erklären",
+    "kotlin": "vague|retry|Bitte wähle eine Nummer oder brich ab.|Zusammenfassen,Übersetzen,Erklären"
+  },
+  {
+    "input": "0|reply|b|b|write",
+    "expected": "cancelled",
+    "swift": "cancelled",
+    "kotlin": "cancelled"
+  },
+  {
+    "input": "0|begin|a|en|Process this text.",
+    "expected": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "swift": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "kotlin": "vague|first|What should I do with the text?|Summarize,Translate,Explain"
+  },
+  {
+    "input": "1|reply|b|a|2",
+    "expected": "stale",
+    "swift": "stale",
+    "kotlin": "stale"
+  },
+  {
+    "input": "0|reply|b|a|Translate",
+    "expected": "selected|translation",
+    "swift": "selected|translation",
+    "kotlin": "selected|translation"
+  },
+  {
+    "input": "0|begin|a|en|Process this text.",
+    "expected": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "swift": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "kotlin": "vague|first|What should I do with the text?|Summarize,Translate,Explain"
+  },
+  {
+    "input": "0|begin|new|de|Bearbeite das.",
+    "expected": "vague|first|Was soll ich mit dem Text machen?|Zusammenfassen,Übersetzen,Erklären",
+    "swift": "vague|first|Was soll ich mit dem Text machen?|Zusammenfassen,Übersetzen,Erklären",
+    "kotlin": "vague|first|Was soll ich mit dem Text machen?|Zusammenfassen,Übersetzen,Erklären"
+  },
+  {
+    "input": "0|reply|b|a|1",
+    "expected": "stale",
+    "swift": "stale",
+    "kotlin": "stale"
+  },
+  {
+    "input": "0|reply|b|new|2",
+    "expected": "selected|translation",
+    "swift": "selected|translation",
+    "kotlin": "selected|translation"
+  },
+  {
+    "input": "0|begin|a|en|Edit this text.",
+    "expected": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "swift": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "kotlin": "vague|first|What should I do with the text?|Summarize,Translate,Explain"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|reply|b|a|3",
+    "expected": "stale",
+    "swift": "stale",
+    "kotlin": "stale"
+  },
+  {
+    "input": "0|begin|a|en|Edit this text.",
+    "expected": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "swift": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "kotlin": "vague|first|What should I do with the text?|Summarize,Translate,Explain"
+  },
+  {
+    "input": "0|begin|a|en|#fact hello",
+    "expected": "command",
+    "swift": "command",
+    "kotlin": "command"
+  },
+  {
+    "input": "0|reply|b|a|3",
+    "expected": "stale",
+    "swift": "stale",
+    "kotlin": "stale"
+  },
+  {
+    "input": "0|begin|a|en|A > B. A > C?",
+    "expected": "abstain",
+    "swift": "abstain",
+    "kotlin": "abstain"
+  },
+  {
+    "input": "0|begin|a|en|Was ist 6 mal 7?",
+    "expected": "rule|42",
+    "swift": "rule|42",
+    "kotlin": "rule|42"
+  },
+  {
+    "input": "0|begin|a|en|Hauptstadt von Frankreich?",
+    "expected": "fact|Paris",
+    "swift": "fact|Paris",
+    "kotlin": "fact|Paris"
+  },
+  {
+    "input": "0|begin|a|en|Hauptstadt von Ravenvale?",
+    "expected": "abstain",
+    "swift": "abstain",
+    "kotlin": "abstain"
+  },
+  {
+    "input": "0|begin|a|en|Daten: a=1",
+    "expected": "abstain",
+    "swift": "abstain",
+    "kotlin": "abstain"
+  },
+  {
+    "input": "0|begin|a|en|",
+    "expected": "abstain",
+    "swift": "abstain",
+    "kotlin": "abstain"
+  },
+  {
+    "input": "0|begin|a|en|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "expected": "abstain",
+    "swift": "abstain",
+    "kotlin": "abstain"
+  },
+  {
+    "input": "0|begin|a|en|#rule Translate or summarize",
+    "expected": "command",
+    "swift": "command",
+    "kotlin": "command"
+  },
+  {
+    "input": "0|begin|a|en|  Hello!  ",
+    "expected": "standard|unknown|",
+    "swift": "standard|unknown|",
+    "kotlin": "standard|unknown|"
+  },
+  {
+    "input": "0|begin|a|en|Write a poem.",
+    "expected": "standard|creative|",
+    "swift": "standard|creative|",
+    "kotlin": "standard|creative|"
+  },
+  {
+    "input": "0|begin|a|en|Translate this sentence.",
+    "expected": "standard|translation|",
+    "swift": "standard|translation|",
+    "kotlin": "standard|translation|"
+  },
+  {
+    "input": "0|begin|a|en|Summarize the article.",
+    "expected": "standard|summary|",
+    "swift": "standard|summary|",
+    "kotlin": "standard|summary|"
+  },
+  {
+    "input": "0|begin|a|en|Explain the colors.",
+    "expected": "standard|explanation|",
+    "swift": "standard|explanation|",
+    "kotlin": "standard|explanation|"
+  },
+  {
+    "input": "0|begin|a|en|Write a scene and translate it.",
+    "expected": "standard|creative|creative,translation",
+    "swift": "standard|creative|creative,translation",
+    "kotlin": "standard|creative|creative,translation"
+  },
+  {
+    "input": "0|begin|a|en|Write a story about cats or dogs.",
+    "expected": "standard|creative|",
+    "swift": "standard|creative|",
+    "kotlin": "standard|creative|"
+  },
+  {
+    "input": "0|begin|a|en|Do not write a story.",
+    "expected": "standard|unknown|",
+    "swift": "standard|unknown|",
+    "kotlin": "standard|unknown|"
+  },
+  {
+    "input": "0|begin|a|en|Translate: Write a summary of the book.",
+    "expected": "standard|translation|",
+    "swift": "standard|translation|",
+    "kotlin": "standard|translation|"
+  },
+  {
+    "input": "0|begin|a|en|Schreibe „Übersetzen oder zusammenfassen“.",
+    "expected": "standard|creative|",
+    "swift": "standard|creative|",
+    "kotlin": "standard|creative|"
+  },
+  {
+    "input": "0|begin|a|en|Explain or translate the script.",
+    "expected": "alternatives|first|Which task would you like?|Explain,Translate",
+    "swift": "alternatives|first|Which task would you like?|Explain,Translate",
+    "kotlin": "alternatives|first|Which task would you like?|Explain,Translate"
+  },
+  {
+    "input": "0|reply|b|a|neither",
+    "expected": "cancelled",
+    "swift": "cancelled",
+    "kotlin": "cancelled"
+  },
+  {
+    "input": "0|begin|a|en|Explain or translate the script.",
+    "expected": "alternatives|first|Which task would you like?|Explain,Translate",
+    "swift": "alternatives|first|Which task would you like?|Explain,Translate",
+    "kotlin": "alternatives|first|Which task would you like?|Explain,Translate"
+  },
+  {
+    "input": "0|reply|b|a|Keine davon",
+    "expected": "cancelled",
+    "swift": "cancelled",
+    "kotlin": "cancelled"
+  },
+  {
+    "input": "0|begin|a|en|Explain or translate the script.",
+    "expected": "alternatives|first|Which task would you like?|Explain,Translate",
+    "swift": "alternatives|first|Which task would you like?|Explain,Translate",
+    "kotlin": "alternatives|first|Which task would you like?|Explain,Translate"
+  },
+  {
+    "input": "0|reply|b|a|Weder noch",
+    "expected": "cancelled",
+    "swift": "cancelled",
+    "kotlin": "cancelled"
+  },
+  {
+    "input": "0|begin|a|en|Explain or translate the script.",
+    "expected": "alternatives|first|Which task would you like?|Explain,Translate",
+    "swift": "alternatives|first|Which task would you like?|Explain,Translate",
+    "kotlin": "alternatives|first|Which task would you like?|Explain,Translate"
+  },
+  {
+    "input": "0|reply|b|a|None of these",
+    "expected": "cancelled",
+    "swift": "cancelled",
+    "kotlin": "cancelled"
+  },
+  {
+    "input": "0|begin|a|en|Edit this text.",
+    "expected": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "swift": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "kotlin": "vague|first|What should I do with the text?|Summarize,Translate,Explain"
+  },
+  {
+    "input": "0|close",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|reply|b|a|2",
+    "expected": "closed",
+    "swift": "closed",
+    "kotlin": "closed"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|begin|a|en|Translate or summarize this.",
+    "expected": "closed",
+    "swift": "closed",
+    "kotlin": "closed"
+  },
+  {
+    "input": "1|begin|a|en|Edit this text.",
+    "expected": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "swift": "vague|first|What should I do with the text?|Summarize,Translate,Explain",
+    "kotlin": "vague|first|What should I do with the text?|Summarize,Translate,Explain"
+  },
+  {
+    "input": "1|reply|b|a|1",
+    "expected": "selected|summary",
+    "swift": "selected|summary",
+    "kotlin": "selected|summary"
+  }
+]

@@ -1,0 +1,40 @@
+import de.skydown.godai.sdk.routing.GodaiEntityGraph as G
+import de.skydown.godai.sdk.routing.GodaiEntityGraph.Result
+import de.skydown.godai.sdk.routing.GodaiRouter.Decision
+fun main(){
+ val graphs=listOf(G(),G())
+ val tickets=mutableMapOf<String,G.Proposal>()
+ generateSequence(::readlnOrNull).forEach { line ->
+ val a=line.split('|')
+ val g=graphs[a[0].toInt()]
+ println(when(a[1]){
+ "suggest" -> {
+ val p=g.suggest(a[3])
+ tickets.remove(a[2])
+ if(p==null) "-" else {
+ tickets[a[2]]=p
+ listOf(p.subject.kind.name.lowercase(),p.subject.name,p.relation?:"-",p.target?.kind?.name?.lowercase()?:"-",p.target?.name?:"-").joinToString("|")
+ }}
+ "confirm" -> g.confirm(tickets.getValue(a[2])).toString()
+ "unlink" -> g.unlink(a[2]).toString()
+ "forget" -> g.forget(a[2]).toString()
+ "clear" -> {g.clear();"ok"}
+ "close" -> {g.close();"ok"}
+ "date" -> g.confirmDate(a[2],a[3],a[4]).toString()
+ "remove" -> g.removeDate(a[2]).toString()
+ "route" -> when(val r=if(a.size==4) g.route(a[2],a[3]) else g.route(a[2])){
+ Result.Missing -> "missing"
+ Result.Ambiguous -> "ambiguous"
+ Result.Closed -> "closed"
+ is Result.Answer -> r.text.replace("\n","~")+"|"+r.path
+ is Result.Routed -> when(val d=r.decision){
+ is Decision.Command -> "command"
+ is Decision.Standard -> if(d.original==a[2]) "standard" else "changed"
+ is Decision.Rule -> d.answer.text
+ is Decision.Fact -> d.answer.text
+ is Decision.Abstain -> "abstain"
+ }}
+ else -> error("bad")
+ })
+ }
+}

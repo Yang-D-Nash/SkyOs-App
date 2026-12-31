@@ -1,0 +1,13 @@
+(womit|wie|wo) (fange|beginne) ich (dabei|damit)( am besten)? an
+(wie|wo) (soll|kann|könnte) ich (damit|dabei) (anfangen|beginnen|weitermachen)
+was (käme|kommt|folgt|passiert) (im anschluss daran|danach|als nächstes)( damit)?
+(wie|woran) (würde|könnte|kann) ich (das|es)( rechtzeitig| frühzeitig)? (erkennen|merken|vermeiden|prüfen)
+was (kann|könnte|würde) (dabei|da|dann) (schiefgehen|passieren|helfen)
+(kannst|könntest) du( mir)? (das|es)( bitte)?( an einem beispiel| genauer| nochmal| einfacher)? (zeigen|erklären|beschreiben)
+(geht|ginge|klappt|funktioniert) das( auch)?( mit weniger aufwand| einfacher| schneller| anders| ohne hilfe)
+(where|how) (would|should|could|can|do) i (begin|start|continue) with (that|it|this)
+where (do|should|can|would) i go from (there|here)
+(what|which step) (might|could|can|would) (go wrong|happen|come next) with (it|that|this)
+how (would|could|can|do|should) i (spot|recognize|check|avoid|prevent|fix|change) (that|it|this)( in time| early| sooner)?
+(could|can|would) you (walk me through|explain|show me|clarify) (that|it|this)( part| again| in detail| more simply)?
+(could|can|would|should) i do (it|that|this)( with less effort| faster| differently| another way)( too)?

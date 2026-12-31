@@ -1,0 +1,20 @@
+(kannst|könntest|würdest) du (mir )?(das|es)( mir)?( bitte)?( noch einmal| nochmal| genauer| einfacher| anders| kurz| schritt für schritt| anhand eines beispiels| an einem beispiel)? (erklären|zeigen|vormachen|beschreiben|zusammenfassen|verdeutlichen)
+(kannst|könntest|würdest) du mir (dafür|dazu) (ein|noch ein|ein konkretes|ein anderes) beispiel (geben|zeigen|nennen)
+(hast du|gibt es) (dazu|dafür) (noch )?(einen tipp|einen trick|eine alternative|ein beispiel|eine einfachere möglichkeit)
+wie (kann|könnte|soll) ich (das|es)( selbst| am besten| einfach| schnell)? (testen|prüfen|überprüfen|vereinfachen|wiederholen|verbessern|vermeiden|erkennen|umsetzen)
+wie lässt sich (das|es)( am besten| einfach)? (testen|prüfen|überprüfen|verbessern|vereinfachen|vermeiden)
+(was|worauf) (muss|müsste|soll|sollte|kann) ich (dabei|dazu)( noch| besonders)? (beachten|achten|wissen)
+wie oft (soll|sollte|kann|muss) ich (das|es) (machen|wiederholen|üben|prüfen)
+was (wäre|ist) (dabei|daran) (besonders |am meisten )?(wichtig|schwierig|problematisch)
+wie viel (zeit|aufwand|arbeit) (steckt dahinter|brauche ich dafür|kostet das)
+(würde|könnte) das( auch)? (alleine|schneller|einfacher|anders|ohne hilfe) (gehen|klappen|funktionieren)
+(can|could|would) you (please )?(explain|show|summarize|simplify|clarify|repeat|demonstrate) (that|this|it)( to me)?( again| more simply| in detail| step by step| with an example| in simpler terms| another way)?
+(can|could|would) you (give|show) me (an|another|a simple|a concrete|a practical) example (of|for) (that|this|it)
+(can|could|would) you break (that|this|it) down( for me| into steps)?
+how (can|could|should|do|would) i (check|verify|test|improve|simplify|avoid|repeat|fix|prevent|change|shorten) (this|that|it)( myself| safely| a little| quickly| on my own)?
+how (often|long) (would|does|should|will) (it|this|that)( normally| usually| roughly)? (take|last|need repeating)
+(is there|do you have) (a trick|an alternative|a shortcut|a simpler way|an example|another option) (to|for|of) (that|this|it)
+what (makes|would make) (this|that|it)( so| more)? (hard|difficult|easier|better|different)
+(is|would) (this|that|it) (worth the effort|hard to do on my own|possible without help|easy to repeat)
+(can|could|should) i (do|try|repeat|test) (that|it|this) (another way|on my own|again|differently|myself)
+what (if|happens if) i (leave|left|skip|skipped) (that|it|this)( out)?

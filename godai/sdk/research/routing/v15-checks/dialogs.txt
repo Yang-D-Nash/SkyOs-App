@@ -1,0 +1,32 @@
+garden|Und bei meinen jungen Pflanzen?|Was passiert wenn sie welken?|How about the roots underneath?|What if they start to rot?
+rail|Und mit dem nächsten Anschlusszug?|Und wenn er später ausfällt?|What about the second train tonight?|What happens if it gets cancelled?
+study|Geht das auch mit eigenen Lernkarten?|Soll ich sie morgen wiederholen?|And with those revision notes?|Can I review them later?
+music|Und mit den beiden Akkorden?|Kann ich sie so transponieren?|How about the last chorus too?|Could I transpose it again?
+script|Und bei der anderen Hauptfigur?|Was passiert wenn sie verschwindet?|What about the opening scene instead?|Could I rewrite it later?
+camera|Wie wäre es mit einem anderen Objektiv?|Und falls es beschlägt?|And with the older lens?|What if it gets blurry?
+edit|Und auf meiner dritten Videospur?|Kann ich sie dann sperren?|How about those two tracks?|Could I move them together?
+baking|Und bei dem frischen Teig?|Und wenn er noch klebt?|Does that work with less yeast too?|What if it never rises?
+space|Gilt das für beide Monde?|Und wenn sie sich drehen?|And for the smaller planet?|What if it rotates more slowly?
+cycling|Und mit einem neuen Hinterrad?|Was passiert wenn es schleift?|How about the front brakes?|What if they squeak?
+ocean|Und bei stärkerer Flut?|Und wenn sie noch steigt?|And for the other coral reef?|What happens if it bleaches?
+ceramics|Und bei der zweiten Glasur?|Und falls sie reißt?|What about the wet clay now?|What if it dries overnight?
+sound|Klappt das beim zweiten Mikrofon?|Und wenn es wieder rauscht?|And with my own microphone?|What if it distorts again?
+light|Und bei der anderen Lampe?|Was passiert wenn sie flackert?|How about another reflector too?|What if it is too harsh?
+weather|Und bei starkem Wind am Abend?|Und wenn er zunimmt?|What about the fog tonight?|What if it clears later?
+sewing|Geht das mit einer anderen Nadel?|Und falls sie bricht?|And with heavier thread?|What happens if it snaps?
+directing|Und vor der zweiten Probe?|Kann ich sie später wiederholen?|What about the other actors?|What if they improvise?
+casting|Und bei einem weiteren Bewerber?|Und wenn er absagt?|And for the second audition?|Can I reschedule it?
+locations|Und mit der neuen Drehgenehmigung?|Was passiert wenn sie abläuft?|How about the other permit?|What if it expires tonight?
+schedule|Und beim dritten Drehtag?|Kann ich ihn verschieben?|And with the new schedule?|What if it slips again?
+costume|Wie wäre es mit dem alten Kostüm?|Und wenn es nicht passt?|What about the second costume?|Could I alter it now?
+animation|Und mit den letzten Schlüsselbildern?|Und wenn sie fehlen?|And with fewer frames too?|Can I move them later?
+vfx|Und bei der zweiten Maske?|Was passiert wenn sie verrutscht?|How about the other mask?|What if it drifts?
+distribution|Gilt das bei einer anderen Lizenz?|Und falls sie abläuft?|What about the streaming rights then?|Can I renew them?
+software|Und in der zweiten Schleife?|Und wenn sie wieder hängt?|What about that other function?|What if it fails again?
+design|Und bei einem kleineren Logo?|Kann ich es später skalieren?|And with a larger font?|Could I change it later?
+cooking|Und mit einer anderen Soße?|Und wenn sie gerinnt?|How about that second sauce?|What if it splits again?
+running|Und beim nächsten Marathon im Herbst?|Kann ich dabei langsamer laufen?|What about my usual pace?|Should I reduce it now?
+hiking|Und bei einem größeren Rucksack?|Und wenn er zu schwer ist?|What about the next trail?|What if it gets too steep?
+languages|Und bei den neuen Verben?|Kann ich sie so üben?|And with my pronunciation too?|Can I practise it again?
+woodwork|Gilt das auch beim neuen Sägeblatt?|Und wenn es stumpf wird?|What about a smaller blade?|What if it gets dull?
+chess|Und bei meinem zweiten Springer?|Und wenn er gefesselt ist?|How about the other bishop?|What if it gets captured?

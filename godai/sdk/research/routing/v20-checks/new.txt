@@ -1,0 +1,32 @@
+garden|Wer frisst mir nachts Löcher in den Salat|Why are my potted herbs drooping despite regular watering|Wodurch entstehen Löcher im Käse|Can I use a garden hose to fill a pool
+rail|Reichen acht Minuten für den Umstieg mit zwei Koffern|Can I catch my connection if the first service arrives late|Was ist ein Anschluss beim Telefon|Why did the service charge change on my bill
+study|Wie bleibt das Gelernte bis nächste Woche im Gedächtnis|Why do I forget facts right after cramming|Wie erweitere ich den Speicher meines Telefons|What is a memory foam pillow made of
+music|Wie schaffe ich es mit beiden Händen im Takt zu bleiben|Why do my fingers fall behind the beat when I speed up|Was bedeutet ein taktvolles Auftreten|Can a watch run fast with loose hands
+script|Wie bleibt das Ende meiner Geschichte trotz früher Hinweise überraschend|Would revealing the motive earlier spoil the ending|Wie lässt sich die Geschichte einer Stadt erforschen|What is the ending balance on a receipt
+camera|Wie kann ich beim Zoomen das Gesicht scharf halten|How do I keep the foreground blurred when the subject moves|Warum ist der Text auf meiner Brille so unscharf|How do I change the background of a document
+edit|Wie schneide ich die Pause mitten aus meiner Aufnahme heraus|Can I trim the beginning without losing sync with the voice|Wie lange dauert eine Pause beim Handball|Can I trim the edge of a paper map
+baking|Weshalb ist die Mitte meiner Muffins noch roh|What stops a loaf rising after a second proof|Was liegt in der Mitte eines Atoms|How does a proof of purchase work
+space|Wie lange ist Licht von der Erde bis zum Mond unterwegs|How can distant stars be visible from Earth|Wie entsteht das Licht einer Glühbirne|What do the stars mean on a hotel sign
+cycling|Warum wackelt mein Lenker nur bergab bei höherem Tempo|Is my chain slipping because I shift gears too late|Was hilft gegen einen wackelnden Tisch|What makes an automatic car shift gears
+ocean|Wie überstehen Muscheln die Zeit ohne Wasser bei Ebbe|Why do crabs hide in wet sand when the water retreats|Wie reinige ich Muscheln aus einer Sammlung|How does wet sand hold a castle together
+ceramics|Wann kann ich den Henkel an die noch feuchte Tasse setzen|Will the handle pull away as my mug dries|Wie entferne ich Kaffeeflecken aus meiner Tasse|Can I glue a broken handle back on a suitcase
+sound|Warum höre ich die Aufnahme nur links im Kopfhörer|How can I stop a faint hiss between spoken words|Welche Seite eines Briefumschlags gehört nach oben|Why does my radiator hiss when it heats up
+light|Wie helle ich die Wange auf ohne die ganze Wand anzustrahlen|Can I soften the shadow on her cheek with reflected light|Wie bekomme ich Flecken von einer weißen Wand|Why does the shadow of a tree move throughout the day
+weather|Wann klart die Sicht nach einer nebligen Nacht wieder auf|Why does the valley stay misty long after sunrise|Wie funktioniert eine beschlagfreie Taucherbrille|How does mist from a humidifier spread
+sewing|Wie mache ich den Bund meiner Jeans etwas enger|Can I tighten the waist of my jeans without moving the zipper|Wie entsteht das Blau einer Jeans|Why do suitcase zippers break at the corners
+directing|Wie bekomme ich eine natürlichere Gestik von den beiden Darstellern|How do I get a quieter delivery from the lead actor|Welche Gestik wirkt beim Bewerbungsgespräch freundlich|How can I change my parcel delivery time
+casting|Wie finde ich überzeugende Nachwuchsdarsteller für eine Nebenrolle|How do I shortlist applicants for a supporting role in my short|Wie wähle ich Bewerber für eine Lehrstelle aus|How do I apply for a supporting role in a charity
+locations|Wessen Erlaubnis brauche ich um in einer Werkhalle zu drehen|Can we film inside a factory with just the owner's permission|Wer darf eine Werkhalle vermieten|Where can I buy film for an instant camera
+schedule|Wie viele Aufbauten passen in sechs Stunden Tageslicht|Can we fit our remaining shots in before daylight fades|Wie viele Stunden Tageslicht hat der Polarkreis|How many shots are allowed in a penalty shootout
+costume|Wie lässt sich das Alter einer Figur an der Kleidung zeigen|Can I age the lead actor's jacket without damaging it|Wie entferne ich einen Fleck aus der Jacke|How do I choose a wardrobe for a narrow hallway
+animation|Warum rutschen die Füße beim gezeichneten Gang über den Boden|How do I stop the feet sliding in a walk loop|Warum rutschen Schuhe auf glattem Boden|How do I walk on a slippery floor
+vfx|Wie füge ich einen Drachen realistisch in den Himmel über der Stadt ein|How do I match a digital creature's shadow to the street|Wie befestige ich die Schnur an meinem Drachen|Why does my shadow look longer in the evening
+distribution|Wie bekomme ich meine Doku in kleine unabhängige Kinos|How do I reach buyers for an independent documentary|Wie reserviere ich gute Plätze im Kino|How does a warehouse organise distribution of groceries
+software|Warum überspringt die Schleife bei jedem Durchlauf ein Element|Why is the last value missing from my array|Was bedeutet die Schleife an einem Geschenk|How do I calculate the missing value in a triangle
+design|Wie lenke ich den Blick zuerst auf den Titel des Plakats|Should I increase the spacing around the caption at the bottom|Wie finde ich den Titel eines alten Romans|How do I replace the bottom of a broken drawer
+cooking|Wie rühre ich die Klümpchen aus einer zu dicken Soße|How can I get my gravy smooth after adding flour|Warum wird Kleister beim Rühren klumpig|What makes a polished stone feel smooth
+running|Wie spare ich beim Rennen genug Kraft für den Endspurt|How can I save energy for the uphill part of my last mile|Wie spare ich Strom im Haushalt|What is the quickest car in a drag race
+hiking|Wie erreiche ich vor der Dunkelheit vom Grat aus die Hütte|Is there enough daylight to descend to the valley before dark|Wann beginnt die astronomische Dunkelheit|How does a valley form over time
+languages|Wie merke ich mir das Geschlecht von fremden Wörtern|How can I remember which nouns take feminine articles|Wie findet man einen Artikel in einer Zeitung|How many articles are in a magazine
+woodwork|Wie schleife ich eine raue Brettkante ohne Splitter glatt|Should I smooth the edge of this board along the grain|Wie glätte ich geknicktes Papier|How does a grain of sand turn into glass
+chess|Darf ich noch rochieren wenn der König vorher bedroht war|Can the rook cross a threatened square when I castle|Warum hatten Burgen hohe Türme|When is a castle open for guided tours

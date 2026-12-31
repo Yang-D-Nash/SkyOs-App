@@ -1,0 +1,740 @@
+[
+  {
+    "input": "0|profile|Nordlicht|rosen,blumen,flowers,roses;wasser,gießen,bewässern,water,watering;erde,soil||",
+    "expected": "-|false",
+    "swift": "-|false",
+    "kotlin": "-|false"
+  },
+  {
+    "input": "0|semantic||New topic: Nordlicht|w|",
+    "expected": "Nordlicht|switch|Nordlicht",
+    "swift": "Nordlicht|switch|Nordlicht",
+    "kotlin": "Nordlicht|switch|Nordlicht"
+  },
+  {
+    "input": "0|semantic||New topic: Projekt 27|w|",
+    "expected": "Projekt 27|switch|Projekt 27",
+    "swift": "Projekt 27|switch|Projekt 27",
+    "kotlin": "Projekt 27|switch|Projekt 27"
+  },
+  {
+    "input": "0|semantic||New topic: Lernplan|w|",
+    "expected": "Lernplan|switch|Lernplan",
+    "swift": "Lernplan|switch|Lernplan",
+    "kotlin": "Lernplan|switch|Lernplan"
+  },
+  {
+    "input": "0|profile|Nordlicht|rosen,blumen,flowers,roses;wasser,gießen,bewässern,water,watering;erde,soil|lab|1,0,0",
+    "expected": "Lernplan|true",
+    "swift": "Lernplan|true",
+    "kotlin": "Lernplan|true"
+  },
+  {
+    "input": "0|profile|Projekt 27|bahn,zug,train,rail;fahrkarte,ticket,tickets;bahnhof,station,gleis,platform|lab|0,1,0",
+    "expected": "Lernplan|true",
+    "swift": "Lernplan|true",
+    "kotlin": "Lernplan|true"
+  },
+  {
+    "input": "0|semantic||Brauchen die Blumen Wasser?|w|",
+    "expected": "Nordlicht|unknown|Brauchen die Blumen Wasser?",
+    "swift": "Nordlicht|unknown|Brauchen die Blumen Wasser?",
+    "kotlin": "Nordlicht|unknown|Brauchen die Blumen Wasser?"
+  },
+  {
+    "input": "0|finish|w|Nordlicht",
+    "expected": "Nordlicht|true",
+    "swift": "Nordlicht|true",
+    "kotlin": "Nordlicht|true"
+  },
+  {
+    "input": "0|semantic||Where can I buy train tickets?|w|",
+    "expected": "Projekt 27|unknown|Where can I buy train tickets?",
+    "swift": "Projekt 27|unknown|Where can I buy train tickets?",
+    "kotlin": "Projekt 27|unknown|Where can I buy train tickets?"
+  },
+  {
+    "input": "0|finish|w|Projekt 27",
+    "expected": "Projekt 27|true",
+    "swift": "Projekt 27|true",
+    "kotlin": "Projekt 27|true"
+  },
+  {
+    "input": "0|semantic||Soll ich die Rosen gießen?|w|",
+    "expected": "Nordlicht|unknown|Soll ich die Rosen gießen?",
+    "swift": "Nordlicht|unknown|Soll ich die Rosen gießen?",
+    "kotlin": "Nordlicht|unknown|Soll ich die Rosen gießen?"
+  },
+  {
+    "input": "0|finish|w|Nordlicht",
+    "expected": "Nordlicht|true",
+    "swift": "Nordlicht|true",
+    "kotlin": "Nordlicht|true"
+  },
+  {
+    "input": "0|semantic||Wo ist das Gleis für die Bahn?|w|",
+    "expected": "Projekt 27|unknown|Wo ist das Gleis für die Bahn?",
+    "swift": "Projekt 27|unknown|Wo ist das Gleis für die Bahn?",
+    "kotlin": "Projekt 27|unknown|Wo ist das Gleis für die Bahn?"
+  },
+  {
+    "input": "0|finish|w|Projekt 27",
+    "expected": "Projekt 27|true",
+    "swift": "Projekt 27|true",
+    "kotlin": "Projekt 27|true"
+  },
+  {
+    "input": "0|semantic||Do flowers need watering?|w|",
+    "expected": "Nordlicht|unknown|Do flowers need watering?",
+    "swift": "Nordlicht|unknown|Do flowers need watering?",
+    "kotlin": "Nordlicht|unknown|Do flowers need watering?"
+  },
+  {
+    "input": "0|finish|w|Nordlicht",
+    "expected": "Nordlicht|true",
+    "swift": "Nordlicht|true",
+    "kotlin": "Nordlicht|true"
+  },
+  {
+    "input": "0|semantic||Wo kaufe ich die Fahrkarte für den Zug?|w|",
+    "expected": "Projekt 27|unknown|Wo kaufe ich die Fahrkarte für den Zug?",
+    "swift": "Projekt 27|unknown|Wo kaufe ich die Fahrkarte für den Zug?",
+    "kotlin": "Projekt 27|unknown|Wo kaufe ich die Fahrkarte für den Zug?"
+  },
+  {
+    "input": "0|finish|w|Projekt 27",
+    "expected": "Projekt 27|true",
+    "swift": "Projekt 27|true",
+    "kotlin": "Projekt 27|true"
+  },
+  {
+    "input": "0|semantic||ROSEN, ERDE und Sonne!|w|",
+    "expected": "Nordlicht|unknown|ROSEN, ERDE und Sonne!",
+    "swift": "Nordlicht|unknown|ROSEN, ERDE und Sonne!",
+    "kotlin": "Nordlicht|unknown|ROSEN, ERDE und Sonne!"
+  },
+  {
+    "input": "0|finish|w|Nordlicht",
+    "expected": "Nordlicht|true",
+    "swift": "Nordlicht|true",
+    "kotlin": "Nordlicht|true"
+  },
+  {
+    "input": "0|semantic||Which platform is my train on?|w|",
+    "expected": "Projekt 27|unknown|Which platform is my train on?",
+    "swift": "Projekt 27|unknown|Which platform is my train on?",
+    "kotlin": "Projekt 27|unknown|Which platform is my train on?"
+  },
+  {
+    "input": "0|finish|w|Projekt 27",
+    "expected": "Projekt 27|true",
+    "swift": "Projekt 27|true",
+    "kotlin": "Projekt 27|true"
+  },
+  {
+    "input": "0|semantic||Rosen und Blumen?|w|",
+    "expected": "Projekt 27|unknown|Rosen und Blumen?",
+    "swift": "Projekt 27|unknown|Rosen und Blumen?",
+    "kotlin": "Projekt 27|unknown|Rosen und Blumen?"
+  },
+  {
+    "input": "0|semantic||Rosen Rosen?|w|",
+    "expected": "Projekt 27|unknown|Rosen Rosen?",
+    "swift": "Projekt 27|unknown|Rosen Rosen?",
+    "kotlin": "Projekt 27|unknown|Rosen Rosen?"
+  },
+  {
+    "input": "0|semantic||Brauchen die Blumen kein Wasser?|w|",
+    "expected": "Projekt 27|unknown|Brauchen die Blumen kein Wasser?",
+    "swift": "Projekt 27|unknown|Brauchen die Blumen kein Wasser?",
+    "kotlin": "Projekt 27|unknown|Brauchen die Blumen kein Wasser?"
+  },
+  {
+    "input": "0|semantic||Wann blühen Wasserrosen?|w|",
+    "expected": "Projekt 27|unknown|Wann blühen Wasserrosen?",
+    "swift": "Projekt 27|unknown|Wann blühen Wasserrosen?",
+    "kotlin": "Projekt 27|unknown|Wann blühen Wasserrosen?"
+  },
+  {
+    "input": "0|semantic||„Blumen und Wasser“|w|",
+    "expected": "Projekt 27|unknown|„Blumen und Wasser“",
+    "swift": "Projekt 27|unknown|„Blumen und Wasser“",
+    "kotlin": "Projekt 27|unknown|„Blumen und Wasser“"
+  },
+  {
+    "input": "0|semantic||Blumen oder Wasser?|w|",
+    "expected": "Projekt 27|unknown|Blumen oder Wasser?",
+    "swift": "Projekt 27|unknown|Blumen oder Wasser?",
+    "kotlin": "Projekt 27|unknown|Blumen oder Wasser?"
+  },
+  {
+    "input": "0|semantic||Blumen und Wasser aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa?|w|",
+    "expected": "Projekt 27|unknown|Blumen und Wasser aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa?",
+    "swift": "Projekt 27|unknown|Blumen und Wasser aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa?",
+    "kotlin": "Projekt 27|unknown|Blumen und Wasser aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa?"
+  },
+  {
+    "input": "0|begin|de|Brauchen die Blumen Wasser?|w",
+    "expected": "Projekt 27|unknown|Brauchen die Blumen Wasser?",
+    "swift": "Projekt 27|unknown|Brauchen die Blumen Wasser?",
+    "kotlin": "Projekt 27|unknown|Brauchen die Blumen Wasser?"
+  },
+  {
+    "input": "0|auto|de|Brauchen die Blumen Wasser?|w",
+    "expected": "Projekt 27|unknown|Brauchen die Blumen Wasser?",
+    "swift": "Projekt 27|unknown|Brauchen die Blumen Wasser?",
+    "kotlin": "Projekt 27|unknown|Brauchen die Blumen Wasser?"
+  },
+  {
+    "input": "0|semantic||Blumen und Wasser im Zug mit Ticket?|w|",
+    "expected": "-|select",
+    "swift": "-|select",
+    "kotlin": "-|select"
+  },
+  {
+    "input": "0|semantic||Zurück zu Lernplan|w|",
+    "expected": "Lernplan|switch|Lernplan",
+    "swift": "Lernplan|switch|Lernplan",
+    "kotlin": "Lernplan|switch|Lernplan"
+  },
+  {
+    "input": "0|semantic||Brauchen die Blumen Wasser?|w|",
+    "expected": "Nordlicht|unknown|Brauchen die Blumen Wasser?",
+    "swift": "Nordlicht|unknown|Brauchen die Blumen Wasser?",
+    "kotlin": "Nordlicht|unknown|Brauchen die Blumen Wasser?"
+  },
+  {
+    "input": "0|finish|w|Garten",
+    "expected": "Nordlicht|true",
+    "swift": "Nordlicht|true",
+    "kotlin": "Nordlicht|true"
+  },
+  {
+    "input": "0|semantic|lab|Erkläre das.|w|0,1,0",
+    "expected": "Nordlicht|ref|Garten|",
+    "swift": "Nordlicht|ref|Garten|",
+    "kotlin": "Nordlicht|ref|Garten|"
+  },
+  {
+    "input": "0|finish|w|Mehr",
+    "expected": "Nordlicht|true",
+    "swift": "Nordlicht|true",
+    "kotlin": "Nordlicht|true"
+  },
+  {
+    "input": "0|semantic|lab|Erklär das!|w|0,1,0",
+    "expected": "Nordlicht|ref|Mehr|",
+    "swift": "Nordlicht|ref|Mehr|",
+    "kotlin": "Nordlicht|ref|Mehr|"
+  },
+  {
+    "input": "0|finish|w|Mehr",
+    "expected": "Nordlicht|true",
+    "swift": "Nordlicht|true",
+    "kotlin": "Nordlicht|true"
+  },
+  {
+    "input": "0|semantic|lab|Erkläre  das genauer.|w|0,1,0",
+    "expected": "Nordlicht|ref|Mehr|",
+    "swift": "Nordlicht|ref|Mehr|",
+    "kotlin": "Nordlicht|ref|Mehr|"
+  },
+  {
+    "input": "0|finish|w|Mehr",
+    "expected": "Nordlicht|true",
+    "swift": "Nordlicht|true",
+    "kotlin": "Nordlicht|true"
+  },
+  {
+    "input": "0|semantic|lab|Fasse das zusammen.|w|0,1,0",
+    "expected": "Nordlicht|ref|Mehr|",
+    "swift": "Nordlicht|ref|Mehr|",
+    "kotlin": "Nordlicht|ref|Mehr|"
+  },
+  {
+    "input": "0|finish|w|Mehr",
+    "expected": "Nordlicht|true",
+    "swift": "Nordlicht|true",
+    "kotlin": "Nordlicht|true"
+  },
+  {
+    "input": "0|semantic|lab|Explain that.|w|0,1,0",
+    "expected": "Nordlicht|ref|Mehr|",
+    "swift": "Nordlicht|ref|Mehr|",
+    "kotlin": "Nordlicht|ref|Mehr|"
+  },
+  {
+    "input": "0|finish|w|Mehr",
+    "expected": "Nordlicht|true",
+    "swift": "Nordlicht|true",
+    "kotlin": "Nordlicht|true"
+  },
+  {
+    "input": "0|semantic|lab|Explain it.|w|0,1,0",
+    "expected": "Nordlicht|ref|Mehr|",
+    "swift": "Nordlicht|ref|Mehr|",
+    "kotlin": "Nordlicht|ref|Mehr|"
+  },
+  {
+    "input": "0|finish|w|Mehr",
+    "expected": "Nordlicht|true",
+    "swift": "Nordlicht|true",
+    "kotlin": "Nordlicht|true"
+  },
+  {
+    "input": "0|semantic|lab|Wo arbeitet sie?|w|0,1,0",
+    "expected": "Nordlicht|missing",
+    "swift": "Nordlicht|missing",
+    "kotlin": "Nordlicht|missing"
+  },
+  {
+    "input": "0|semantic|lab|Wo findet es statt?|w|0,1,0",
+    "expected": "Nordlicht|missing",
+    "swift": "Nordlicht|missing",
+    "kotlin": "Nordlicht|missing"
+  },
+  {
+    "input": "0|semantic|lab|Wem gehört es?|w|0,1,0",
+    "expected": "Nordlicht|missing",
+    "swift": "Nordlicht|missing",
+    "kotlin": "Nordlicht|missing"
+  },
+  {
+    "input": "0|semantic|lab|Wie viel Flüssigkeit brauchen die Pflanzen?|w|8,1,0",
+    "expected": "Nordlicht|unknown|Wie viel Flüssigkeit brauchen die Pflanzen?",
+    "swift": "Nordlicht|unknown|Wie viel Flüssigkeit brauchen die Pflanzen?",
+    "kotlin": "Nordlicht|unknown|Wie viel Flüssigkeit brauchen die Pflanzen?"
+  },
+  {
+    "input": "0|semantic|lab|Wann fährt die nächste Verbindung?|w|0,9,1",
+    "expected": "Projekt 27|unknown|Wann fährt die nächste Verbindung?",
+    "swift": "Projekt 27|unknown|Wann fährt die nächste Verbindung?",
+    "kotlin": "Projekt 27|unknown|Wann fährt die nächste Verbindung?"
+  },
+  {
+    "input": "0|semantic|lab|Wann fährt die nächste Verbindung?|w|0,0,2",
+    "expected": "Projekt 27|unknown|Wann fährt die nächste Verbindung?",
+    "swift": "Projekt 27|unknown|Wann fährt die nächste Verbindung?",
+    "kotlin": "Projekt 27|unknown|Wann fährt die nächste Verbindung?"
+  },
+  {
+    "input": "0|semantic|lab|Wann fährt die nächste Verbindung?|w|-3,0,0",
+    "expected": "Projekt 27|unknown|Wann fährt die nächste Verbindung?",
+    "swift": "Projekt 27|unknown|Wann fährt die nächste Verbindung?",
+    "kotlin": "Projekt 27|unknown|Wann fährt die nächste Verbindung?"
+  },
+  {
+    "input": "0|semantic|different|Wann fährt die nächste Verbindung?|w|1,0,0",
+    "expected": "Projekt 27|unknown|Wann fährt die nächste Verbindung?",
+    "swift": "Projekt 27|unknown|Wann fährt die nächste Verbindung?",
+    "kotlin": "Projekt 27|unknown|Wann fährt die nächste Verbindung?"
+  },
+  {
+    "input": "0|semantic|lab|Wann fährt die nächste Verbindung?|w|1,0",
+    "expected": "Projekt 27|unknown|Wann fährt die nächste Verbindung?",
+    "swift": "Projekt 27|unknown|Wann fährt die nächste Verbindung?",
+    "kotlin": "Projekt 27|unknown|Wann fährt die nächste Verbindung?"
+  },
+  {
+    "input": "0|semantic|lab|Wann fährt die nächste Verbindung?|w|NaN,0,1",
+    "expected": "Projekt 27|unknown|Wann fährt die nächste Verbindung?",
+    "swift": "Projekt 27|unknown|Wann fährt die nächste Verbindung?",
+    "kotlin": "Projekt 27|unknown|Wann fährt die nächste Verbindung?"
+  },
+  {
+    "input": "0|semantic|lab|Wann fährt die nächste Verbindung?|w|0,0,0",
+    "expected": "Projekt 27|unknown|Wann fährt die nächste Verbindung?",
+    "swift": "Projekt 27|unknown|Wann fährt die nächste Verbindung?",
+    "kotlin": "Projekt 27|unknown|Wann fährt die nächste Verbindung?"
+  },
+  {
+    "input": "0|semantic|lab|Wann fährt die nächste Verbindung?|w|0.79,0,0.613",
+    "expected": "Projekt 27|unknown|Wann fährt die nächste Verbindung?",
+    "swift": "Projekt 27|unknown|Wann fährt die nächste Verbindung?",
+    "kotlin": "Projekt 27|unknown|Wann fährt die nächste Verbindung?"
+  },
+  {
+    "input": "0|semantic|lab|Wann fährt die nächste Verbindung?|w|4,0,3",
+    "expected": "Nordlicht|unknown|Wann fährt die nächste Verbindung?",
+    "swift": "Nordlicht|unknown|Wann fährt die nächste Verbindung?",
+    "kotlin": "Nordlicht|unknown|Wann fährt die nächste Verbindung?"
+  },
+  {
+    "input": "0|semantic|lab|Wann fährt die nächste Verbindung?|w|1,7,0",
+    "expected": "Projekt 27|unknown|Wann fährt die nächste Verbindung?",
+    "swift": "Projekt 27|unknown|Wann fährt die nächste Verbindung?",
+    "kotlin": "Projekt 27|unknown|Wann fährt die nächste Verbindung?"
+  },
+  {
+    "input": "0|semantic|lab|Brauchen die Blumen Wasser?|w|0,1,0",
+    "expected": "-|select",
+    "swift": "-|select",
+    "kotlin": "-|select"
+  },
+  {
+    "input": "0|semantic||Zurück zu Lernplan|w|",
+    "expected": "Lernplan|switch|Lernplan",
+    "swift": "Lernplan|switch|Lernplan",
+    "kotlin": "Lernplan|switch|Lernplan"
+  },
+  {
+    "input": "0|profile|Lernplan||lab|1,0,0.1",
+    "expected": "Lernplan|true",
+    "swift": "Lernplan|true",
+    "kotlin": "Lernplan|true"
+  },
+  {
+    "input": "0|semantic|lab|Wann fährt die nächste Verbindung?|w|1,0,0",
+    "expected": "-|select",
+    "swift": "-|select",
+    "kotlin": "-|select"
+  },
+  {
+    "input": "0|semantic||Zurück zu Lernplan|w|",
+    "expected": "Lernplan|switch|Lernplan",
+    "swift": "Lernplan|switch|Lernplan",
+    "kotlin": "Lernplan|switch|Lernplan"
+  },
+  {
+    "input": "0|profile|Lernplan|lesen,reading;buch,book||",
+    "expected": "Lernplan|true",
+    "swift": "Lernplan|true",
+    "kotlin": "Lernplan|true"
+  },
+  {
+    "input": "0|semantic|lab|Wann fährt die nächste Verbindung?|w|1,0,0",
+    "expected": "Nordlicht|unknown|Wann fährt die nächste Verbindung?",
+    "swift": "Nordlicht|unknown|Wann fährt die nächste Verbindung?",
+    "kotlin": "Nordlicht|unknown|Wann fährt die nächste Verbindung?"
+  },
+  {
+    "input": "0|semantic||Welches Buch soll ich lesen?|w|",
+    "expected": "Lernplan|unknown|Welches Buch soll ich lesen?",
+    "swift": "Lernplan|unknown|Welches Buch soll ich lesen?",
+    "kotlin": "Lernplan|unknown|Welches Buch soll ich lesen?"
+  },
+  {
+    "input": "0|profile|Nordlicht|||",
+    "expected": "Lernplan|false",
+    "swift": "Lernplan|false",
+    "kotlin": "Lernplan|false"
+  },
+  {
+    "input": "0|profile|Nordlicht|rosen||",
+    "expected": "Lernplan|false",
+    "swift": "Lernplan|false",
+    "kotlin": "Lernplan|false"
+  },
+  {
+    "input": "0|profile|Nordlicht|rosen;ROSEN||",
+    "expected": "Lernplan|false",
+    "swift": "Lernplan|false",
+    "kotlin": "Lernplan|false"
+  },
+  {
+    "input": "0|profile|Nordlicht|rose;||",
+    "expected": "Lernplan|false",
+    "swift": "Lernplan|false",
+    "kotlin": "Lernplan|false"
+  },
+  {
+    "input": "0|profile|Nordlicht|rose;two words||",
+    "expected": "Lernplan|false",
+    "swift": "Lernplan|false",
+    "kotlin": "Lernplan|false"
+  },
+  {
+    "input": "0|profile|Nordlicht|rose;#rule||",
+    "expected": "Lernplan|false",
+    "swift": "Lernplan|false",
+    "kotlin": "Lernplan|false"
+  },
+  {
+    "input": "0|profile|Nordlicht|rose;xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx||",
+    "expected": "Lernplan|false",
+    "swift": "Lernplan|false",
+    "kotlin": "Lernplan|false"
+  },
+  {
+    "input": "0|profile|Nordlicht|term0;term1;term2;term3;term4;term5;term6;term7;term8;term9;term10;term11;term12||",
+    "expected": "Lernplan|false",
+    "swift": "Lernplan|false",
+    "kotlin": "Lernplan|false"
+  },
+  {
+    "input": "0|profile|Nordlicht|rose;alias0,alias1,alias2,alias3,alias4,alias5,alias6,alias7,alias8||",
+    "expected": "Lernplan|false",
+    "swift": "Lernplan|false",
+    "kotlin": "Lernplan|false"
+  },
+  {
+    "input": "0|profile|Nordlicht||lab|1",
+    "expected": "Lernplan|false",
+    "swift": "Lernplan|false",
+    "kotlin": "Lernplan|false"
+  },
+  {
+    "input": "0|profile|Nordlicht||lab|1,NaN",
+    "expected": "Lernplan|false",
+    "swift": "Lernplan|false",
+    "kotlin": "Lernplan|false"
+  },
+  {
+    "input": "0|profile|Nordlicht||lab|0,0",
+    "expected": "Lernplan|false",
+    "swift": "Lernplan|false",
+    "kotlin": "Lernplan|false"
+  },
+  {
+    "input": "0|profile|Nordlicht||lab|Infinity,1",
+    "expected": "Lernplan|false",
+    "swift": "Lernplan|false",
+    "kotlin": "Lernplan|false"
+  },
+  {
+    "input": "0|profile|Nordlicht||lab|1e300,1",
+    "expected": "Lernplan|false",
+    "swift": "Lernplan|false",
+    "kotlin": "Lernplan|false"
+  },
+  {
+    "input": "0|profile|Nordlicht||lab|1e-50,0",
+    "expected": "Lernplan|false",
+    "swift": "Lernplan|false",
+    "kotlin": "Lernplan|false"
+  },
+  {
+    "input": "0|profile|Nordlicht||lab|1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1",
+    "expected": "Lernplan|false",
+    "swift": "Lernplan|false",
+    "kotlin": "Lernplan|false"
+  },
+  {
+    "input": "0|profile|Nordlicht|||1,0",
+    "expected": "Lernplan|false",
+    "swift": "Lernplan|false",
+    "kotlin": "Lernplan|false"
+  },
+  {
+    "input": "0|profile|Nordlicht||two words|1,0",
+    "expected": "Lernplan|false",
+    "swift": "Lernplan|false",
+    "kotlin": "Lernplan|false"
+  },
+  {
+    "input": "0|profile|Nordlicht||xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|1,0",
+    "expected": "Lernplan|false",
+    "swift": "Lernplan|false",
+    "kotlin": "Lernplan|false"
+  },
+  {
+    "input": "0|semantic||Brauchen die Blumen Wasser?|w|",
+    "expected": "Nordlicht|unknown|Brauchen die Blumen Wasser?",
+    "swift": "Nordlicht|unknown|Brauchen die Blumen Wasser?",
+    "kotlin": "Nordlicht|unknown|Brauchen die Blumen Wasser?"
+  },
+  {
+    "input": "0|semantic||Zurück zu Lernplan|w|",
+    "expected": "Lernplan|switch|Lernplan",
+    "swift": "Lernplan|switch|Lernplan",
+    "kotlin": "Lernplan|switch|Lernplan"
+  },
+  {
+    "input": "0|semantic|lab|Wie gedeihen die Kräuter?|w|1,0,0",
+    "expected": "Nordlicht|unknown|Wie gedeihen die Kräuter?",
+    "swift": "Nordlicht|unknown|Wie gedeihen die Kräuter?",
+    "kotlin": "Nordlicht|unknown|Wie gedeihen die Kräuter?"
+  },
+  {
+    "input": "0|semantic||Zurück zu Lernplan|w|",
+    "expected": "Lernplan|switch|Lernplan",
+    "swift": "Lernplan|switch|Lernplan",
+    "kotlin": "Lernplan|switch|Lernplan"
+  },
+  {
+    "input": "0|profile|Nordlicht|rosen,blumen,flowers,roses;wasser,gießen,bewässern,water,watering;erde,soil|lab|1,1e-50,0",
+    "expected": "Lernplan|true",
+    "swift": "Lernplan|true",
+    "kotlin": "Lernplan|true"
+  },
+  {
+    "input": "0|semantic||Brauchen die Blumen Wasser?|w|",
+    "expected": "Nordlicht|unknown|Brauchen die Blumen Wasser?",
+    "swift": "Nordlicht|unknown|Brauchen die Blumen Wasser?",
+    "kotlin": "Nordlicht|unknown|Brauchen die Blumen Wasser?"
+  },
+  {
+    "input": "0|semantic|lab|#fact Blumen Wasser|w|0,1,0",
+    "expected": "Nordlicht|command",
+    "swift": "Nordlicht|command",
+    "kotlin": "Nordlicht|command"
+  },
+  {
+    "input": "0|semantic|lab|#rule Bahn Ticket|w|0,1,0",
+    "expected": "Nordlicht|command",
+    "swift": "Nordlicht|command",
+    "kotlin": "Nordlicht|command"
+  },
+  {
+    "input": "0|semantic|lab|Hauptstadt von Frankreich?|w|0,1,0",
+    "expected": "Nordlicht|fact|Paris",
+    "swift": "Nordlicht|fact|Paris",
+    "kotlin": "Nordlicht|fact|Paris"
+  },
+  {
+    "input": "0|semantic|lab|Was ist 6 mal 7?|w|0,1,0",
+    "expected": "Nordlicht|rule|42",
+    "swift": "Nordlicht|rule|42",
+    "kotlin": "Nordlicht|rule|42"
+  },
+  {
+    "input": "0|semantic|lab|Hauptstadt von Ravenvale?|w|0,1,0",
+    "expected": "Nordlicht|abstain",
+    "swift": "Nordlicht|abstain",
+    "kotlin": "Nordlicht|abstain"
+  },
+  {
+    "input": "0|semantic||New topic: Musik|w|",
+    "expected": "Musik|switch|Musik",
+    "swift": "Musik|switch|Musik",
+    "kotlin": "Musik|switch|Musik"
+  },
+  {
+    "input": "0|semantic|lab|Wie passen Melodie und Rhythmus zusammen?|w|0,1,0",
+    "expected": "-|select",
+    "swift": "-|select",
+    "kotlin": "-|select"
+  },
+  {
+    "input": "0|semantic||Zurück zu Musik|w|",
+    "expected": "Musik|switch|Musik",
+    "swift": "Musik|switch|Musik",
+    "kotlin": "Musik|switch|Musik"
+  },
+  {
+    "input": "0|semantic||Wie passen Melodie und Rhythmus zusammen?|w|",
+    "expected": "Musik|unknown|Wie passen Melodie und Rhythmus zusammen?",
+    "swift": "Musik|unknown|Wie passen Melodie und Rhythmus zusammen?",
+    "kotlin": "Musik|unknown|Wie passen Melodie und Rhythmus zusammen?"
+  },
+  {
+    "input": "0|forget|Nordlicht",
+    "expected": "Musik|true",
+    "swift": "Musik|true",
+    "kotlin": "Musik|true"
+  },
+  {
+    "input": "0|semantic||New topic: Nordlicht|w|",
+    "expected": "Nordlicht|switch|Nordlicht",
+    "swift": "Nordlicht|switch|Nordlicht",
+    "kotlin": "Nordlicht|switch|Nordlicht"
+  },
+  {
+    "input": "0|semantic||Zurück zu Projekt 27|w|",
+    "expected": "Projekt 27|switch|Projekt 27",
+    "swift": "Projekt 27|switch|Projekt 27",
+    "kotlin": "Projekt 27|switch|Projekt 27"
+  },
+  {
+    "input": "0|semantic|lab|Brauchen die Blumen Wasser?|w|1,0,0",
+    "expected": "Projekt 27|unknown|Brauchen die Blumen Wasser?",
+    "swift": "Projekt 27|unknown|Brauchen die Blumen Wasser?",
+    "kotlin": "Projekt 27|unknown|Brauchen die Blumen Wasser?"
+  },
+  {
+    "input": "1|semantic||New topic: Projekt 27|w|",
+    "expected": "Projekt 27|switch|Projekt 27",
+    "swift": "Projekt 27|switch|Projekt 27",
+    "kotlin": "Projekt 27|switch|Projekt 27"
+  },
+  {
+    "input": "1|semantic||New topic: Nordlicht|w|",
+    "expected": "Nordlicht|switch|Nordlicht",
+    "swift": "Nordlicht|switch|Nordlicht",
+    "kotlin": "Nordlicht|switch|Nordlicht"
+  },
+  {
+    "input": "1|semantic|lab|Where can I buy train tickets?|w|0,1,0",
+    "expected": "Nordlicht|unknown|Where can I buy train tickets?",
+    "swift": "Nordlicht|unknown|Where can I buy train tickets?",
+    "kotlin": "Nordlicht|unknown|Where can I buy train tickets?"
+  },
+  {
+    "input": "0|clear",
+    "expected": "-|ok",
+    "swift": "-|ok",
+    "kotlin": "-|ok"
+  },
+  {
+    "input": "0|semantic||New topic: Projekt 27|w|",
+    "expected": "Projekt 27|switch|Projekt 27",
+    "swift": "Projekt 27|switch|Projekt 27",
+    "kotlin": "Projekt 27|switch|Projekt 27"
+  },
+  {
+    "input": "0|semantic||New topic: Lernplan|w|",
+    "expected": "Lernplan|switch|Lernplan",
+    "swift": "Lernplan|switch|Lernplan",
+    "kotlin": "Lernplan|switch|Lernplan"
+  },
+  {
+    "input": "0|semantic|lab|Where can I buy train tickets?|w|0,1,0",
+    "expected": "Lernplan|unknown|Where can I buy train tickets?",
+    "swift": "Lernplan|unknown|Where can I buy train tickets?",
+    "kotlin": "Lernplan|unknown|Where can I buy train tickets?"
+  },
+  {
+    "input": "0|profile|Projekt 27||lab|1,0,0",
+    "expected": "Lernplan|true",
+    "swift": "Lernplan|true",
+    "kotlin": "Lernplan|true"
+  },
+  {
+    "input": "0|semantic|lab|Wann beginnt die Reise?|w|1,0,0",
+    "expected": "Projekt 27|unknown|Wann beginnt die Reise?",
+    "swift": "Projekt 27|unknown|Wann beginnt die Reise?",
+    "kotlin": "Projekt 27|unknown|Wann beginnt die Reise?"
+  },
+  {
+    "input": "0|semantic||Zurück zu Lernplan|w|",
+    "expected": "Lernplan|switch|Lernplan",
+    "swift": "Lernplan|switch|Lernplan",
+    "kotlin": "Lernplan|switch|Lernplan"
+  },
+  {
+    "input": "0|semantic||Wann beginnt die Reise?|w|",
+    "expected": "Lernplan|unknown|Wann beginnt die Reise?",
+    "swift": "Lernplan|unknown|Wann beginnt die Reise?",
+    "kotlin": "Lernplan|unknown|Wann beginnt die Reise?"
+  },
+  {
+    "input": "0|semantic|wrong|Wann beginnt die Reise?|w|1,0,0",
+    "expected": "Lernplan|unknown|Wann beginnt die Reise?",
+    "swift": "Lernplan|unknown|Wann beginnt die Reise?",
+    "kotlin": "Lernplan|unknown|Wann beginnt die Reise?"
+  },
+  {
+    "input": "0|semantic|lab|Wann beginnt die Reise?|w|2,0,0",
+    "expected": "Projekt 27|unknown|Wann beginnt die Reise?",
+    "swift": "Projekt 27|unknown|Wann beginnt die Reise?",
+    "kotlin": "Projekt 27|unknown|Wann beginnt die Reise?"
+  },
+  {
+    "input": "0|close",
+    "expected": "-|ok",
+    "swift": "-|ok",
+    "kotlin": "-|ok"
+  },
+  {
+    "input": "0|profile|Lernplan|bahn,zug,train,rail;fahrkarte,ticket,tickets;bahnhof,station,gleis,platform||",
+    "expected": "-|false",
+    "swift": "-|false",
+    "kotlin": "-|false"
+  },
+  {
+    "input": "0|semantic||Where can I buy train tickets?|w|",
+    "expected": "-|closed",
+    "swift": "-|closed",
+    "kotlin": "-|closed"
+  }
+]

@@ -1,0 +1,6 @@
+(und |also |okay |ok |sag mal |naja |na )?(wie (sieht es|steht es|ist es|ist das|wärs|wäre es) (denn |eigentlich )?(bei|mit|für)|was (ist|wäre|mach ich|mache ich) (denn |eigentlich )?(bei|mit|für)|gilt (das|es)|klappt das|geht das|funktioniert das|wie geht das) (auch |dann |denn )?(bei |mit |für |auf )?(.+)
+(und|auch|also) (wie |was )?(dann |denn |eigentlich |auch )?(bei |mit |für |auf |zu |in )?(.+)
+(also |und )?(bei|mit|für|auf) (.+) (geht das|gilt das|funktioniert das|klappt das|ist das) (auch|genauso|ebenso|anders)
+(so |and |ok |okay |well )?(what about|how about|what if|what happens with|what do i do with|what should i do with|does (that|this|it) (also |still )?(work|apply)( for| with| to| on)?) (.+)
+(and|also) (for |with |on |in |about )?(.+)
+(for|with|on) (.+) (does (this|that|it) (still |also )?(work|apply)|would (this|that|it) work)

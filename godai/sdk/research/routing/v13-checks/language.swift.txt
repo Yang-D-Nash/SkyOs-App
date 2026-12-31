@@ -1,0 +1,57 @@
+    private static let vocabulary = """
+@LEX@
+""".split(separator: "\n").map { Set($0.split(separator: " ").map(String.init)) }
+    private static let phrase = try! NSRegularExpression(pattern: "@PAT@")
+    private static let functional = Set("@FUNC@".split(separator: " ").map(String.init))
+    private static let qualifiers = Set("@QUAL@".split(separator: " ").map(String.init))
+    private static let actions = Set("@ACT@".split(separator: " ").map(String.init))
+    private static let generic = Set("@GEN@".split(separator: " ").map(String.init))
+
+    private func linguistic(_ text: String, _ confidence: Confidence, _ link: Link) -> Bool {
+        guard text.utf8.count <= 160, let key = topics.current?.lowercased(), recentKey == key,
+              let frame = frames[key], frame.depth < 2, let profile = profiles[key] else { return false }
+        switch link {
+        case .none: break
+        case .cue(let word):
+            if Self.contextWord(word) != nil { return false }
+        default: return false
+        }
+        var line = text.lowercased().precomposedStringWithCanonicalMapping
+            .replacingOccurrences(of: "’", with: "'")
+            .split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
+        guard line.hasSuffix("?") else { return false }
+        line.removeLast()
+        line = line.replacingOccurrences(of: ", ", with: " ")
+        let tokens = line.split(separator: " ").flatMap { Self.expand(String($0)) }
+        guard (3...16).contains(tokens.count), tokens.allSatisfy({ $0.allSatisfy { $0.isLetter } }) else { return false }
+        let normalized = tokens.joined(separator: " ")
+        let explicit = Self.phrase.firstMatch(in: normalized, range: NSRange(normalized.startIndex..., in: normalized)) != nil
+        let words = Set(tokens)
+        guard words.isDisjoint(with: Self.excluded),
+              !tokens.dropFirst().contains(where: { $0 == "and" || $0 == "und" }) else { return false }
+        let raw = Self.candidate(text)
+        guard !raw.conflict else { return false }
+        let matching = Self.domains.indices.filter { i in
+            Self.similarity(Self.domains[i].vector,profile) >= 0.80 &&
+            Self.similarity(Self.domains[i].vector,frame.vector) >= 0.80
+        }
+        guard matching.count == 1, let i = matching.first else { return false }
+        if let v = raw.vector, Self.similarity(v,Self.domains[i].vector) < 0.80 { return false }
+        if !explicit && (confidence == .strong || confidence == .supported || words.isDisjoint(with: Self.actions)) {
+            return false
+        }
+        var content = words.subtracting(Self.functional).subtracting(Self.qualifiers)
+        if !explicit { content.subtract(Self.actions) }
+        guard !content.isEmpty, content.isSubset(of: Self.vocabulary[i]),
+              !content.isSubset(of: Self.generic) else { return false }
+        if !explicit && content.count < 2 && !Self.hints[i].contains(content.first!) { return false }
+        return !Self.vocabulary.indices.contains { $0 != i && content.isSubset(of: Self.vocabulary[$0]) }
+    }
+
+    private static func expand(_ token: String) -> [String] {
+        switch token {
+@EXP@
+        default: return [token]
+        }
+    }
+

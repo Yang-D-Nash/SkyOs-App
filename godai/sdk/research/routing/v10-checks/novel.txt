@@ -1,0 +1,48 @@
+garden|Wie bekomme ich die welken Blätter meiner Topfpflanze wieder kräftig?|Should I move my drooping seedlings to a cooler windowsill?
+rail|Was passiert bei verpasstem Anschluss mit meiner Platzreservierung?|Can a delayed departure invalidate a reserved seat?
+study|Wie bereite ich mich auf mehrere Klausuren gleichzeitig vor?|Can spacing out my revision improve recall during exams?
+music|Wieso stolpere ich mit links bei schnellen Akkordwechseln?|How can I play broken chords without lifting my wrist too high?
+script|Wie gestalte ich den Wendepunkt meiner Geschichte überraschender?|Should the protagonist admit the truth before the final scene?
+camera|Warum wird nur das vordere Auge im Porträt scharf?|Which focal length makes distant objects look closer?
+edit|Wie entferne ich eine Pause zwischen zwei Videoclips?|How do I trim footage without creating tiny gaps?
+baking|Wie verhindere ich eine zähe Kruste bei meinen Brötchen?|Why does the middle of my loaf stay sticky after cooling?
+space|Wie beobachte ich die Milchstraße trotz heller Straßenlaternen?|Can I identify a distant galaxy with ordinary binoculars?
+cycling|Was kann ich gegen ein schleifendes Hinterrad tun?|Should the chain make a clicking noise in higher gears?
+ocean|Weshalb ist die Sandbank nur zweimal täglich sichtbar?|What pulls the water away from the beach each afternoon?
+ceramics|Wie befestige ich einen Henkel an einer noch feuchten Tasse?|How can I stop a clay mug from cracking near the handle?
+sound|Wie lässt sich das Hintergrundrauschen meiner Stimme verringern?|Why does my recorded voice sound muffled through headphones?
+light|Wie verringere ich die Spiegelung auf der Stirn beim Dreh?|How can I soften bright highlights on one side of a face?
+weather|Woran erkenne ich einen bevorstehenden Regenschauer?|Will the clouds clear before our outdoor lunch?
+sewing|Warum verzieht sich der Stoff entlang meiner Naht?|How do I keep the thread from snapping halfway down a seam?
+directing|Wie motiviere ich die Darsteller zu einer glaubhaften Reaktion?|What can help the actors deliver a more natural performance?
+casting|Welche Unterlagen sollten Bewerber zum Vorsprechen mitbringen?|Should we invite a second group of applicants for the same role?
+locations|Wo beantrage ich eine Genehmigung für Aufnahmen auf Privatgelände?|Is filming inside an abandoned warehouse usually allowed?
+schedule|Wie verschiebe ich den Drehbeginn ohne die Mittagspause zu kürzen?|How early does the crew have to arrive before shooting starts?
+costume|Wie dokumentiere ich die Kleidung jeder Figur für Anschlussfehler?|Is an identical spare outfit needed for every scene?
+animation|Wie erzeuge ich eine weichere Bewegung zwischen Schlüsselbildern?|Why does my animated walk look weightless on landing?
+vfx|Wie entferne ich störende Drähte aus dem fertigen Bild?|How do I simulate sparks bouncing off the pavement?
+distribution|Wie erreiche ich mit meinem Kurzfilm mehr Kinos?|Who negotiates the release window with independent theaters?
+software|Warum liefert meine Funktion beim zweiten Aufruf eine leere Liste?|Can a missing argument cause the entire program to crash?
+design|Welche Schriftgröße eignet sich für ein Plakat aus großer Entfernung?|How much spacing should I leave between the logo and headline?
+cooking|Wie bekomme ich eine cremige Soße ohne Sahne hin?|Why do chopped onions turn bitter when fried too long?
+running|Wie kann ich meine Ausdauer beim Joggen langsam steigern?|Should I slow my pace for the first few miles of a race?
+hiking|Wo finde ich einen einfachen Pfad von der Hütte zum Gipfel?|Do I need waterproof boots for the steep trail through the hills?
+languages|Wie merke ich mir die Wortstellung in längeren Nebensätzen?|How do I know which verb tense sounds more natural here?
+woodwork|Welches Schleifpapier nehme ich für eine raue Tischplatte?|What is the best way to smooth rough edges on pine boards?
+chess|Wie schütze ich den Turm vor einem Angriff des Springers?|Can a pawn move forward to capture an opposing piece?
+outside|Wie lange schlafen Fledermäuse im Winter?|Do elephants recognize each other after years apart?
+outside|Wann muss ich meine Bibliothekskarte verlängern?|Can I return a library book at another branch?
+outside|Wie viele Seiten hat ein regelmäßiges Sechseck?|How is a postal address formatted in Canada?
+outside|Was bedeuten die Symbole auf dem Wäscheetikett?|Can I use a light blanket in summer?
+outside|Wie tausche ich die Batterie meiner Armbanduhr aus?|How do I reset my lost luggage combination?
+outside|Was kostet eine beglaubigte Kopie meiner Urkunde?|Why does a metal spoon feel colder than plastic?
+outside|Wie erklärt sich der Duft nach einem Sommergewitter?|What causes a ringing sound inside an empty bottle?
+outside|Wo kann ich eine alte Matratze entsorgen?|Can a dog learn to sit without treats?
+mixed|Wie kann ich Schach mit Programmieren verbinden?|Can we combine gardening and cooking in one class?
+mixed|Wie teile ich den Tag zwischen Wandern und Radfahren auf?|Can my piano travel on the same train as my bicycle?
+mixed|Welche Kamera und welche Beleuchtung passen zusammen?|Do we need a rehearsal before the costume fitting?
+mixed|Was haben Wetter und Meeresströmungen gemeinsam?|How can I plan both a hike and a pottery workshop?
+mixed|Wie koordiniere ich Drehplan und Drehorte für nächste Woche?|Should I work on the screenplay or the casting first?
+mixed|Wie verbinde ich im Kurs Nähen mit Holzarbeiten?|How do I split time between chess practice and marathon training?
+mixed|Kannst du Grammatik und Musiktheorie gleichzeitig erklären?|Can we discuss editing and visual effects together?
+mixed|Wie kombiniere ich Garten und Keramik als Hobby?|Which matters more for a film premiere, distribution or design?

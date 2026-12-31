@@ -1,0 +1,32 @@
+garden|setzling setzlinge jungpflanze jungpflanzen keimling keimlinge blattspitze blattspitzen blumenerde düngung wässern gießen sapling saplings seedlings blossoms compost
+rail|anschlusszüge züge zugverbindung zugverbindungen bahnsteige haltestelle rückfahrt fahrkarten umsteigen abfahrten departures boarding fares timetable trains platforms transfers
+study|lernpläne lernzeit prüfungsstoff lernkarte examen prüfungen klausuren syllabus timetable timetables assignments revision quizzes
+music|akkorde oktaven tonleitern tastatur anschlag fingersätze hand hands arpeggios scales melodies harmonies keyboards
+script|spannungsbogen charakter charaktere figuren handlungsbogen dialogen szenen plot arcs storyline storylines protagonist protagonists
+camera|kameralinse linse linsen brennweiten verschlusszeit belichtungszeit schärfe objektive optics lenses exposures shutters apertures
+edit|schnitt clips zeitleisten schnittpunkte übergänge überblendungen videospur videospuren bildspuren tonspuren timelines cuts transitions trims
+baking|triebmittel brotteig teige hefemenge backzeit gärzeit krusten dough starter starters loaves crusts rise rising
+space|planeten monde galaxien sternbilder teleskope umlaufbahnen ringe orbits constellations telescopes satellites planets
+cycling|reifen hinterreifen vorderreifen räder gänge bremsen schaltung ketten pedals saddles tyres wheels gears handlebars
+ocean|wellen meeresspiegel gezeiten strömung küsten wasserstände tides coastline currents surf beaches
+ceramics|henkel glasuren keramikschalen vasen tonmasse trocknung brennöfen cups bowls glazes firing drying kilns
+sound|mikro mikros aufnahmen tonaufnahme tonaufnahmen geräusche störgeräusche lautstärke mikrofone vocals mics microphones recordings levels voices
+light|lampen scheinwerfer lichtquelle lichtquellen leuchten schlagschatten schatten reflektoren lamps reflections shadows diffusers lights
+weather|regenfälle temperaturen gewitterwolken böen windstärke forecasts showers storms winds temperatures
+sewing|nähnadeln nadeln nähte fäden stiche nähmaschine nähmaschinen stoffe garment fabrics seams needles hems
+directing|wirkung inszenierungen regieanweisung regieanweisungen schauspieler darstellern szenenproben rehearsal direction staging actors performances
+casting|rollen hauptrollen nebenrollen vorsprechen kandidaten bewerbern besetzung castingrunde castings auditions callbacks applicants roles
+locations|drehorten drehplätze drehgenehmigung drehgenehmigungen erlaubnis genehmigungen motivsuche locations permits permissions venues
+schedule|drehpläne drehtage drehzeiten zeitpläne aufnahmeleitung dispositionen call time schedules times setups breaks
+costume|kostümwechsel kostüme kostümen kleidungsstücke garderobe kleider anprobe anproben wardrobes costumes fittings outfits changes
+animation|keyframes einzelbilder schlüsselbilder bewegungen posen ablauf keyframes frames poses movements cycles
+vfx|kanten masken effekten simulationen rauchpartikel funkeneffekte greenscreens edges masks simulations particles
+distribution|filmstart kinostarts vorstellungen verleihfirmen vertrieb auswertung kinovorstellungen releases distributors screenings cinemas
+software|funktion funktionen methoden methodenaufruf funktionsaufruf schleifen fehlermeldungen parameter quelltext coding methods parameters errors exceptions
+design|schriftarten farben schriften farbpaletten zeilenabstände schriftgrößen überschriften logos headings typefaces colours colors palettes
+cooking|zutaten würzen gewürze soßen saucen suppen gemüse vegetables seasonings sauces spices soups
+running|laufstrecke laufstrecken geschwindigkeit geschwindigkeiten ausdauer laufgeschwindigkeit anstiege kilometer pace speed pacing hills distances races strides
+hiking|wanderwege wanderpfade strecken gipfel aufstiege abstiege berghütten wanderungen hikes hills trails summits descents
+languages|verb verben zeitform zeitformen sätze vokabeln satzbau grammatikregeln languages tenses sentences conjugation verbs
+woodwork|bretter brettern holzbretter maserung körnungen schleifpapiere werkbänke sägen werkzeuge planks boards grain saws workbenches
+chess|springer türme damen könige bauern läufer schachzüge schachfiguren figuren knights kings queens bishops pieces

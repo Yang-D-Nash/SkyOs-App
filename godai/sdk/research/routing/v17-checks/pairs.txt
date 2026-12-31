@@ -1,0 +1,48 @@
+edit|en|number|What about these clips here?|Could I reposition [them/it] again?
+chess|en|number|How about the other bishop?|Could I move [it/them] now?
+design|en|number|And with a larger font?|Should I resize [it/them] first?
+animation|en|number|What about the first keyframe?|Could I move [it/them] separately?
+vfx|en|number|And for the smaller mask too?|May I scale [it/them] now?
+distribution|en|number|What about the streaming rights then?|Should I renew [them/it] later?
+cycling|en|number|How about both tyres together?|Can I replace [them/it] together?
+costume|en|number|How about these outfits too?|Can I adjust [them/it] separately?
+study|en|case|And with those revision notes?|Should I review [them/they] again?
+edit|en|case|What about these clips here?|Could I trim [them/they] separately?
+distribution|en|case|What about the streaming rights then?|May I extend [them/they] now?
+cycling|en|case|How about both tyres together?|Can I swap [them/they] later?
+garden|en|case|And for the other seedlings too?|What if [they/them] wilt tomorrow?
+software|en|case|What about those two variables?|What if [they/them] disappear later?
+ocean|en|case|What about those waves at night?|What if [they/them] rise again?
+sound|en|case|And with both microphones together?|What if [they/them] hiss tonight?
+camera|en|verb|And with the older lens?|What if it [gets/get] blurry again?
+rail|en|verb|And with the last departure tonight?|What if it [is/are] delayed tomorrow?
+garden|en|verb|And for the other seedlings too?|What if they [start/starts] to wilt?
+weather|en|verb|And for the temperature at night?|What if it [drops/drop] overnight?
+software|en|verb|What about those two variables?|What if they [vanish/vanishes] again?
+light|en|verb|How about that other spotlight?|What if it [flickers/flicker] later?
+ocean|en|verb|What about those waves at night?|What if they [keep/keeps] rising overnight?
+locations|en|verb|How about the other permit?|What if it [expires/expire] today?
+camera|de|gender|Wie wäre es mit einem anderen Objektiv?|Kann ich [es/sie] morgen ersetzen?
+design|de|gender|Und bei einem kleineren Logo?|Soll ich [es/ihn] jetzt skalieren?
+cycling|de|gender|Und bei der neuen Kette?|Kann ich [sie/es] heute wechseln?
+sewing|de|gender|Geht das bei einer dünnen Nadel auch?|Sollte ich [sie/ihn] gleich ersetzen?
+vfx|de|gender|Und bei meiner ersten Maske?|Kann ich [sie/es] etwas verkleinern?
+locations|de|gender|Und mit meiner bisherigen Genehmigung?|Darf ich [sie/ihn] morgen verlängern?
+sound|de|gender|Klappt das beim zweiten Mikrofon?|Und falls [es/er] wieder rauscht?
+baking|de|gender|Und bei dem alten Sauerteig?|Und wenn [er/es] ganz austrocknet?
+schedule|de|case|Was ist mit unserem neuen Drehplan?|Kann ich [ihn/er] später anpassen?
+script|de|case|Und mit dem neuen Dialog?|Sollte ich [ihn/er] etwas kürzen?
+schedule|de|case|Und beim dritten Drehtag?|Kann ich [ihn/er] noch verlegen?
+rail|de|case|Und mit dem nächsten Anschlusszug?|Und falls [er/ihn] heute ausfällt?
+baking|de|case|Und bei dem frischen Teig?|Und wenn [er/ihn] morgen klebt?
+chess|de|case|Und bei meinem zweiten Springer?|Und wenn [er/ihn] angegriffen ist?
+hiking|de|case|Und bei einem größeren Rucksack?|Und falls [er/ihn] sehr schwer ist?
+script|de|case|Und mit dem neuen Dialog?|Könnte ich [ihn/er] noch kürzen?
+garden|de|verb|Und bei meinen jungen Pflanzen?|Und wenn sie später [welken/welkt]?
+light|de|verb|Und bei den beiden Lampen?|Und wenn sie weiter [flackern/flackert]?
+light|de|verb|Und bei der anderen Lampe?|Und wenn sie plötzlich [flackert/flackern]?
+animation|de|verb|Und mit den letzten Schlüsselbildern?|Und falls sie noch [fehlen/fehlt]?
+sewing|de|verb|Geht das mit einer anderen Nadel?|Und wenn sie wieder [bricht/brechen]?
+distribution|de|verb|Gilt das bei einer anderen Lizenz?|Und falls sie morgen [abläuft/ablaufen]?
+vfx|de|verb|Und bei der zweiten Maske?|Und wenn sie erneut [verrutscht/verrutschen]?
+script|de|verb|Und bei der anderen Hauptfigur?|Und wenn sie plötzlich [verschwindet/verschwinden]?

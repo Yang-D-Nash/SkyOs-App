@@ -1,0 +1,22 @@
+rail|intercity nachtzug fahrkarte bahnfahrkarte bahnsteige commuter|night train,train station,train ticket,train aboard,train board,train ride,train carriage,train platform,train departure,train bike,train delay
+study|klausuren prüfungsvorbereitung studiengang|blackout professor,lecture notes
+music|arpeggios arpeggio notenlesen fingersatz klaviertasten|play chords,practice scales
+script|drehbücher screenplay|protagonist act,protagonist plot
+camera|kameras objektive shutter|camera focus,lens focus
+edit|videoschnitt bildschnitt schnittsoftware|schneide film,clip sync,clips sync,audio timeline,audio trimming,tonspur zeitleiste
+space|jupiter sternwarte mondfinsternis|moons binoculars,planet orbit
+cycling|pedale fahrradreifen|chain shifting,chain cog,chain gears
+ocean|strandlinie küstenlinie|pier underwater,beach tide
+sound|mikrofone kopfhörer|audio hiss,voice noise
+light|lichtsetzung schattenwurf|schatten nase,shadow chin
+weather|unwetter niederschlag|storm rain,rain clouds
+locations|drehkulisse|rent shoot,shoot courtyard
+animation|animiert animierte|figur blinzeln,figur bewegung,character frames
+vfx|composited chromakey|simulation funken,green fringe
+software|programming programmers programmieren quelltext|fehler schleife,running code,program running
+design|schriftart schriftarten|font spacing
+cooking|kochtopf|binde suppe,würze suppe
+running|jogging läufer laufschuhe|running pace,running shoes,running track
+languages|verben konjugieren|verb tense
+woodwork|tischlerei hobel|holz sägen
+chess|schachspiel schachbrett schachzug schachfigur|zug könig,zug springer,zug bauern,zug schach,zug dame,zug schachbrett,zug matt

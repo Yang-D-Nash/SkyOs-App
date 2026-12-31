@@ -1,0 +1,3638 @@
+[
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Garten Pflanzen",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Garten Pflanzen|de",
+    "expected": "A|ready|0|-|Garten Pflanzen",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Answer 0",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "A|ready|1|Answer 0|Wie lange dauert das?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Next 0",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And then?|en",
+    "expected": "A|ready|2|Next 0|And then?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|last",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Garten Pflanzen|de",
+    "expected": "A|ready|0|-|Garten Pflanzen",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|garden",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the garten?|en",
+    "expected": "A|ready|1|garden|And the garten?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|continued",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und Zug?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Zug Bahnhof",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Zug Bahnhof|de",
+    "expected": "A|ready|0|-|Zug Bahnhof",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Answer 1",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "A|ready|1|Answer 1|Wie lange dauert das?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Next 1",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And then?|en",
+    "expected": "A|ready|2|Next 1|And then?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|last",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Zug Bahnhof|de",
+    "expected": "A|ready|0|-|Zug Bahnhof",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|rail",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the zug?|en",
+    "expected": "A|ready|1|rail|And the zug?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|continued",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und Studium?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Studium Prüfung",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Studium Prüfung|de",
+    "expected": "A|ready|0|-|Studium Prüfung",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Answer 2",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "A|ready|1|Answer 2|Wie lange dauert das?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Next 2",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And then?|en",
+    "expected": "A|ready|2|Next 2|And then?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|last",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Studium Prüfung|de",
+    "expected": "A|ready|0|-|Studium Prüfung",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|study",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the studium?|en",
+    "expected": "A|ready|1|study|And the studium?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|continued",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und Klavier?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Klavier Musik",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Klavier Musik|de",
+    "expected": "A|ready|0|-|Klavier Musik",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Answer 3",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "A|ready|1|Answer 3|Wie lange dauert das?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Next 3",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And then?|en",
+    "expected": "A|ready|2|Next 3|And then?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|last",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Klavier Musik|de",
+    "expected": "A|ready|0|-|Klavier Musik",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|music",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the klavier?|en",
+    "expected": "A|ready|1|music|And the klavier?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|continued",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und Figuren?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Figuren Dialoge",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Figuren Dialoge|de",
+    "expected": "A|ready|0|-|Figuren Dialoge",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Answer 4",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "A|ready|1|Answer 4|Wie lange dauert das?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Next 4",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And then?|en",
+    "expected": "A|ready|2|Next 4|And then?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|last",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Figuren Dialoge|de",
+    "expected": "A|ready|0|-|Figuren Dialoge",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|script",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the figuren?|en",
+    "expected": "A|ready|1|script|And the figuren?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|continued",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und Objektiv?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Objektiv Blende",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Objektiv Blende|de",
+    "expected": "A|ready|0|-|Objektiv Blende",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Answer 5",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "A|ready|1|Answer 5|Wie lange dauert das?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Next 5",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And then?|en",
+    "expected": "A|ready|2|Next 5|And then?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|last",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Objektiv Blende|de",
+    "expected": "A|ready|0|-|Objektiv Blende",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|camera",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the objektiv?|en",
+    "expected": "A|ready|1|camera|And the objektiv?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|continued",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und Film?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Film schneiden",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Film schneiden|de",
+    "expected": "A|ready|0|-|Film schneiden",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Answer 6",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "A|ready|1|Answer 6|Wie lange dauert das?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Next 6",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And then?|en",
+    "expected": "A|ready|2|Next 6|And then?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|last",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Film schneiden|de",
+    "expected": "A|ready|0|-|Film schneiden",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|edit",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the film?|en",
+    "expected": "A|ready|1|edit|And the film?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|continued",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und Teig?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Teig kneten",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Teig kneten|de",
+    "expected": "A|ready|0|-|Teig kneten",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Answer 7",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "A|ready|1|Answer 7|Wie lange dauert das?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Next 7",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And then?|en",
+    "expected": "A|ready|2|Next 7|And then?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|last",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Teig kneten|de",
+    "expected": "A|ready|0|-|Teig kneten",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|baking",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the teig?|en",
+    "expected": "A|ready|1|baking|And the teig?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|continued",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und Teleskop?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Teleskop Planeten",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Teleskop Planeten|de",
+    "expected": "A|ready|0|-|Teleskop Planeten",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Answer 8",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "A|ready|1|Answer 8|Wie lange dauert das?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Next 8",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And then?|en",
+    "expected": "A|ready|2|Next 8|And then?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|last",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Teleskop Planeten|de",
+    "expected": "A|ready|0|-|Teleskop Planeten",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|space",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the teleskop?|en",
+    "expected": "A|ready|1|space|And the teleskop?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|continued",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und Fahrrad?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Fahrrad Kette",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Fahrrad Kette|de",
+    "expected": "A|ready|0|-|Fahrrad Kette",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Answer 9",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "A|ready|1|Answer 9|Wie lange dauert das?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Next 9",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And then?|en",
+    "expected": "A|ready|2|Next 9|And then?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|last",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Fahrrad Kette|de",
+    "expected": "A|ready|0|-|Fahrrad Kette",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|cycling",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the fahrrad?|en",
+    "expected": "A|ready|1|cycling|And the fahrrad?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|continued",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und Wellen?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Wellen Gezeiten",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wellen Gezeiten|de",
+    "expected": "A|ready|0|-|Wellen Gezeiten",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Answer 10",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "A|ready|1|Answer 10|Wie lange dauert das?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Next 10",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And then?|en",
+    "expected": "A|ready|2|Next 10|And then?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|last",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wellen Gezeiten|de",
+    "expected": "A|ready|0|-|Wellen Gezeiten",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|ocean",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the wellen?|en",
+    "expected": "A|ready|1|ocean|And the wellen?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|continued",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und Keramik?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Keramik Vase",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Keramik Vase|de",
+    "expected": "A|ready|0|-|Keramik Vase",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Answer 11",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "A|ready|1|Answer 11|Wie lange dauert das?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Next 11",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And then?|en",
+    "expected": "A|ready|2|Next 11|And then?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|last",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Keramik Vase|de",
+    "expected": "A|ready|0|-|Keramik Vase",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|ceramics",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the keramik?|en",
+    "expected": "A|ready|1|ceramics|And the keramik?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|continued",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und Mikrofon?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Mikrofon Aufnahme",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Mikrofon Aufnahme|de",
+    "expected": "A|ready|0|-|Mikrofon Aufnahme",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Answer 12",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "A|ready|1|Answer 12|Wie lange dauert das?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Next 12",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And then?|en",
+    "expected": "A|ready|2|Next 12|And then?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|last",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Mikrofon Aufnahme|de",
+    "expected": "A|ready|0|-|Mikrofon Aufnahme",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|sound",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the mikrofon?|en",
+    "expected": "A|ready|1|sound|And the mikrofon?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|continued",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und Scheinwerfer?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Scheinwerfer Lampe",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Scheinwerfer Lampe|de",
+    "expected": "A|ready|0|-|Scheinwerfer Lampe",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Answer 13",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "A|ready|1|Answer 13|Wie lange dauert das?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Next 13",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And then?|en",
+    "expected": "A|ready|2|Next 13|And then?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|last",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Scheinwerfer Lampe|de",
+    "expected": "A|ready|0|-|Scheinwerfer Lampe",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|light",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the scheinwerfer?|en",
+    "expected": "A|ready|1|light|And the scheinwerfer?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|continued",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und Regen?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Regen Wetter",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Regen Wetter|de",
+    "expected": "A|ready|0|-|Regen Wetter",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Answer 14",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "A|ready|1|Answer 14|Wie lange dauert das?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Next 14",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And then?|en",
+    "expected": "A|ready|2|Next 14|And then?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|last",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Regen Wetter|de",
+    "expected": "A|ready|0|-|Regen Wetter",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|weather",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the regen?|en",
+    "expected": "A|ready|1|weather|And the regen?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|continued",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und Stoff?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Stoff Nadel",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Stoff Nadel|de",
+    "expected": "A|ready|0|-|Stoff Nadel",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Answer 15",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "A|ready|1|Answer 15|Wie lange dauert das?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Next 15",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And then?|en",
+    "expected": "A|ready|2|Next 15|And then?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|last",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Stoff Nadel|de",
+    "expected": "A|ready|0|-|Stoff Nadel",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|sewing",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the stoff?|en",
+    "expected": "A|ready|1|sewing|And the stoff?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|continued",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und Regie?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Regie Inszenierung",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Regie Inszenierung|de",
+    "expected": "A|ready|0|-|Regie Inszenierung",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Answer 16",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "A|ready|1|Answer 16|Wie lange dauert das?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Next 16",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And then?|en",
+    "expected": "A|ready|2|Next 16|And then?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|last",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Regie Inszenierung|de",
+    "expected": "A|ready|0|-|Regie Inszenierung",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|directing",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the regie?|en",
+    "expected": "A|ready|1|directing|And the regie?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|continued",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und Rolle?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Rolle besetzen",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Rolle besetzen|de",
+    "expected": "A|ready|0|-|Rolle besetzen",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Answer 17",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "A|ready|1|Answer 17|Wie lange dauert das?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Next 17",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And then?|en",
+    "expected": "A|ready|2|Next 17|And then?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|last",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Rolle besetzen|de",
+    "expected": "A|ready|0|-|Rolle besetzen",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|casting",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the rolle?|en",
+    "expected": "A|ready|1|casting|And the rolle?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|continued",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und Drehort?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Drehort Motivsuche",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Drehort Motivsuche|de",
+    "expected": "A|ready|0|-|Drehort Motivsuche",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Answer 18",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "A|ready|1|Answer 18|Wie lange dauert das?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Next 18",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And then?|en",
+    "expected": "A|ready|2|Next 18|And then?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|last",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Drehort Motivsuche|de",
+    "expected": "A|ready|0|-|Drehort Motivsuche",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|locations",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the drehort?|en",
+    "expected": "A|ready|1|locations|And the drehort?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|continued",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und Drehplan?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Drehplan Drehtag",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Drehplan Drehtag|de",
+    "expected": "A|ready|0|-|Drehplan Drehtag",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Answer 19",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "A|ready|1|Answer 19|Wie lange dauert das?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Next 19",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And then?|en",
+    "expected": "A|ready|2|Next 19|And then?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|last",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Drehplan Drehtag|de",
+    "expected": "A|ready|0|-|Drehplan Drehtag",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|schedule",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the drehplan?|en",
+    "expected": "A|ready|1|schedule|And the drehplan?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|continued",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und Kostüm?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Kostüm Garderobe",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Kostüm Garderobe|de",
+    "expected": "A|ready|0|-|Kostüm Garderobe",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Answer 20",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "A|ready|1|Answer 20|Wie lange dauert das?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Next 20",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And then?|en",
+    "expected": "A|ready|2|Next 20|And then?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|last",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Kostüm Garderobe|de",
+    "expected": "A|ready|0|-|Kostüm Garderobe",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|costume",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the kostüm?|en",
+    "expected": "A|ready|1|costume|And the kostüm?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|continued",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und Animation?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Animation Bewegung",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Animation Bewegung|de",
+    "expected": "A|ready|0|-|Animation Bewegung",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Answer 21",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "A|ready|1|Answer 21|Wie lange dauert das?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Next 21",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And then?|en",
+    "expected": "A|ready|2|Next 21|And then?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|last",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Animation Bewegung|de",
+    "expected": "A|ready|0|-|Animation Bewegung",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|animation",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the animation?|en",
+    "expected": "A|ready|1|animation|And the animation?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|continued",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und Effekte?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Effekte Simulation",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Effekte Simulation|de",
+    "expected": "A|ready|0|-|Effekte Simulation",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Answer 22",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "A|ready|1|Answer 22|Wie lange dauert das?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Next 22",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And then?|en",
+    "expected": "A|ready|2|Next 22|And then?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|last",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Effekte Simulation|de",
+    "expected": "A|ready|0|-|Effekte Simulation",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|vfx",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the effekte?|en",
+    "expected": "A|ready|1|vfx|And the effekte?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|continued",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und Verleih?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Verleih Kino",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Verleih Kino|de",
+    "expected": "A|ready|0|-|Verleih Kino",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Answer 23",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "A|ready|1|Answer 23|Wie lange dauert das?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Next 23",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And then?|en",
+    "expected": "A|ready|2|Next 23|And then?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|last",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Verleih Kino|de",
+    "expected": "A|ready|0|-|Verleih Kino",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|distribution",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the verleih?|en",
+    "expected": "A|ready|1|distribution|And the verleih?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|continued",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und Quellcode?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Quellcode Programmierung",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Quellcode Programmierung|de",
+    "expected": "A|ready|0|-|Quellcode Programmierung",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Answer 24",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "A|ready|1|Answer 24|Wie lange dauert das?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Next 24",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And then?|en",
+    "expected": "A|ready|2|Next 24|And then?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|last",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Quellcode Programmierung|de",
+    "expected": "A|ready|0|-|Quellcode Programmierung",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|software",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the quellcode?|en",
+    "expected": "A|ready|1|software|And the quellcode?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|continued",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und Schrift?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Schrift Farbpalette",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Schrift Farbpalette|de",
+    "expected": "A|ready|0|-|Schrift Farbpalette",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Answer 25",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "A|ready|1|Answer 25|Wie lange dauert das?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Next 25",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And then?|en",
+    "expected": "A|ready|2|Next 25|And then?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|last",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Schrift Farbpalette|de",
+    "expected": "A|ready|0|-|Schrift Farbpalette",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|design",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the schrift?|en",
+    "expected": "A|ready|1|design|And the schrift?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|continued",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und Kochen?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Kochen Zutaten",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Kochen Zutaten|de",
+    "expected": "A|ready|0|-|Kochen Zutaten",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Answer 26",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "A|ready|1|Answer 26|Wie lange dauert das?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Next 26",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And then?|en",
+    "expected": "A|ready|2|Next 26|And then?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|last",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Kochen Zutaten|de",
+    "expected": "A|ready|0|-|Kochen Zutaten",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|cooking",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the kochen?|en",
+    "expected": "A|ready|1|cooking|And the kochen?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|continued",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und Laufen?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Laufen Kondition",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Laufen Kondition|de",
+    "expected": "A|ready|0|-|Laufen Kondition",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Answer 27",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "A|ready|1|Answer 27|Wie lange dauert das?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Next 27",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And then?|en",
+    "expected": "A|ready|2|Next 27|And then?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|last",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Laufen Kondition|de",
+    "expected": "A|ready|0|-|Laufen Kondition",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|running",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the laufen?|en",
+    "expected": "A|ready|1|running|And the laufen?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|continued",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und Wandern?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Wandern Berge",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wandern Berge|de",
+    "expected": "A|ready|0|-|Wandern Berge",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Answer 28",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "A|ready|1|Answer 28|Wie lange dauert das?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Next 28",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And then?|en",
+    "expected": "A|ready|2|Next 28|And then?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|last",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wandern Berge|de",
+    "expected": "A|ready|0|-|Wandern Berge",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|hiking",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the wandern?|en",
+    "expected": "A|ready|1|hiking|And the wandern?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|continued",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und Sprache?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Sprache Grammatik",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Sprache Grammatik|de",
+    "expected": "A|ready|0|-|Sprache Grammatik",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Answer 29",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "A|ready|1|Answer 29|Wie lange dauert das?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Next 29",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And then?|en",
+    "expected": "A|ready|2|Next 29|And then?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|last",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Sprache Grammatik|de",
+    "expected": "A|ready|0|-|Sprache Grammatik",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|languages",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the sprache?|en",
+    "expected": "A|ready|1|languages|And the sprache?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|continued",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und Holz?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Holz Werkbank",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Holz Werkbank|de",
+    "expected": "A|ready|0|-|Holz Werkbank",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Answer 30",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "A|ready|1|Answer 30|Wie lange dauert das?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Next 30",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And then?|en",
+    "expected": "A|ready|2|Next 30|And then?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|last",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Holz Werkbank|de",
+    "expected": "A|ready|0|-|Holz Werkbank",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|woodwork",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the holz?|en",
+    "expected": "A|ready|1|woodwork|And the holz?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|continued",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und Schach?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Schach Schachbrett",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Schach Schachbrett|de",
+    "expected": "A|ready|0|-|Schach Schachbrett",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Answer 31",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "A|ready|1|Answer 31|Wie lange dauert das?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Next 31",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And then?|en",
+    "expected": "A|ready|2|Next 31|And then?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|last",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Schach Schachbrett|de",
+    "expected": "A|ready|0|-|Schach Schachbrett",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|chess",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the schach?|en",
+    "expected": "A|ready|1|chess|And the schach?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|continued",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und Garten?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Teig kneten",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Teig kneten|de",
+    "expected": "A|ready|0|-|Teig kneten",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|secret",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Write a poem.|de",
+    "expected": "A|ready|0|-|Write a poem.",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Teig kneten|de",
+    "expected": "A|ready|0|-|Teig kneten",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|secret",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Who is there?|de",
+    "expected": "A|ready|0|-|Who is there?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Teig kneten|de",
+    "expected": "A|ready|0|-|Teig kneten",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|secret",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert der Film?|de",
+    "expected": "A|ready|0|-|Wie lange dauert der Film?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Teig kneten|de",
+    "expected": "A|ready|0|-|Teig kneten",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|secret",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|What is my order number?|de",
+    "expected": "A|ready|0|-|What is my order number?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Teig kneten|de",
+    "expected": "A|ready|0|-|Teig kneten",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|secret",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie oft fährt der Bus?|de",
+    "expected": "A|ready|0|-|Wie oft fährt der Bus?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Teig kneten|de",
+    "expected": "A|ready|0|-|Teig kneten",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|secret",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Hello!|de",
+    "expected": "A|ready|0|-|Hello!",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Teig kneten|de",
+    "expected": "A|ready|0|-|Teig kneten",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|secret",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Why is the sky blue?|de",
+    "expected": "A|ready|0|-|Why is the sky blue?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Teig kneten|de",
+    "expected": "A|ready|0|-|Teig kneten",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|secret",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und der Zug?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Teig kneten|de",
+    "expected": "A|ready|0|-|Teig kneten",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|secret",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the aperture?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Teig kneten|de",
+    "expected": "A|ready|0|-|Teig kneten",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|secret",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|What about the planet?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Teig kneten|de",
+    "expected": "A|ready|0|-|Teig kneten",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|secret",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und der Regen?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Teig kneten|de",
+    "expected": "A|ready|0|-|Teig kneten",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|secret",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|p|Edit this text.|de",
+    "expected": "A|ask",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|reply|p|cancel",
+    "expected": "A|cancelled",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|What next?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|A|Teig kneten",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "A|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Teig kneten|de",
+    "expected": "A|ready|0|-|Teig kneten",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Brot",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: B|de",
+    "expected": "B|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|B|Zug Bahnhof",
+    "expected": "B|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Wie lange dauert das?|de",
+    "expected": "B|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Zug Bahnhof|de",
+    "expected": "B|ready|0|-|Zug Bahnhof",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Reise",
+    "expected": "B|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Back to A|de",
+    "expected": "A|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und die Hefe?|de",
+    "expected": "A|ready|1|Brot|Und die Hefe?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|warm",
+    "expected": "A|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Previous topic|de",
+    "expected": "B|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|And the platform?|en",
+    "expected": "B|ready|1|Reise|And the platform?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|Drei",
+    "expected": "B|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|old|Teig kneten|de",
+    "expected": "A|ready|0|-|Teig kneten",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|new|Zug Bahnhof|de",
+    "expected": "B|ready|0|-|Zug Bahnhof",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|old|late",
+    "expected": "B|false",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|new|aktuell",
+    "expected": "B|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|new|late",
+    "expected": "B|false",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Why?|en",
+    "expected": "B|ready|1|aktuell|Why?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|cancel|x",
+    "expected": "B|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Why?|de",
+    "expected": "B|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Zug Bahnhof|de",
+    "expected": "B|ready|0|-|Zug Bahnhof",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|",
+    "expected": "B|false",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und danach?|de",
+    "expected": "B|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Zug Bahnhof|de",
+    "expected": "B|ready|0|-|Zug Bahnhof",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "expected": "B|false",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und danach?|de",
+    "expected": "B|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Zug Bahnhof|de",
+    "expected": "B|ready|0|-|Zug Bahnhof",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|alt",
+    "expected": "B|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|#fact Paris|de",
+    "expected": "B|command",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "B|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Zug Bahnhof|de",
+    "expected": "B|ready|0|-|Zug Bahnhof",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|alt",
+    "expected": "B|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Hauptstadt von Ravenvale?|de",
+    "expected": "B|abstain",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "B|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Hauptstadt von Frankreich?|de",
+    "expected": "B|Paris",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x",
+    "expected": "B|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "B|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Was ist 6 mal 7?|de",
+    "expected": "B|42",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x",
+    "expected": "B|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Warum?|de",
+    "expected": "B|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Zug Bahnhof|de",
+    "expected": "B|ready|0|-|Zug Bahnhof",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|neu",
+    "expected": "B|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Und die Hefe?|de",
+    "expected": "B|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Zug Bahnhof|de",
+    "expected": "B|ready|0|-|Zug Bahnhof",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|neu",
+    "expected": "B|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|What about xyzzy?|de",
+    "expected": "B|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Zug Bahnhof|de",
+    "expected": "B|ready|0|-|Zug Bahnhof",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|neu",
+    "expected": "B|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Hello!|de",
+    "expected": "B|ready|0|-|Hello!",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|unrelated",
+    "expected": "B|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Why?|de",
+    "expected": "B|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|before|Zug Bahnhof|de",
+    "expected": "B|ready|0|-|Zug Bahnhof",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|B|Zug Bahnhof",
+    "expected": "B|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|before|stale",
+    "expected": "B|false",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Why?|de",
+    "expected": "B|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|p|Edit this text.|de",
+    "expected": "B|ask",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|reply|p|cancel",
+    "expected": "B|cancelled",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|same|Zug Bahnhof|de",
+    "expected": "B|ready|0|-|Zug Bahnhof",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "1|ask|x|New topic: B|de",
+    "expected": "B|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "1|profile|B|Zug Bahnhof",
+    "expected": "B|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "1|finish|same|foreign",
+    "expected": "B|false",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|same|private",
+    "expected": "B|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "1|ask|x|Why?|de",
+    "expected": "B|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|forgotten|Why?|de",
+    "expected": "B|ready|1|private|Why?",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|forget|B",
+    "expected": "-|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|forgotten|late",
+    "expected": "-|false",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: B|de",
+    "expected": "B|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|B|Zug Bahnhof",
+    "expected": "B|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Why?|de",
+    "expected": "B|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Zug Bahnhof|de",
+    "expected": "B|ready|0|-|Zug Bahnhof",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|private",
+    "expected": "B|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: B|de",
+    "expected": "B|switch",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|profile|B|Zug Bahnhof",
+    "expected": "B|true",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Why?|de",
+    "expected": "B|clarify",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|Zug Bahnhof|de",
+    "expected": "B|ready|0|-|Zug Bahnhof",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|close",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|finish|x|late",
+    "expected": "-|false",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|clear",
+    "expected": "-|ok",
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "action": "0|ask|x|New topic: C|de",
+    "expected": "-|closed",
+    "swift": true,
+    "kotlin": true
+  }
+]

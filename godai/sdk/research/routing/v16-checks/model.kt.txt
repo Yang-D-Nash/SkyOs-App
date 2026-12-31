@@ -1,0 +1,33 @@
+        private val roles = """
+@ROWS@
+""".trim().lines().map {
+            val p = it.split('|')
+            Relation(p[0].toInt(), p[1].split(' ').toSet(), p[2].split(' ').toSet())
+        }
+        private val extras = "@EXTRA@".split(' ').toSet()
+        private val modal = "can i|could i|should i|may i|can we|should we|kann ich|soll ich|darf ich|muss ich|könnte ich|sollte ich".split('|').toSet()
+        private val condition = "what happens|was passiert|wie wäre|geht das|would it|would that|was wenn|how would|what would".split('|').toSet()
+
+        private fun role(item: Request, vector: List<Double>): Int? {
+            if (!item.resolvedByContext) return null
+            val original = (item.work.turn.decision as? GodaiRouter.Decision.Standard)?.original ?: return null
+            val words = java.text.Normalizer.normalize(original.lowercase(), java.text.Normalizer.Form.NFC)
+                .split(Regex("[^\\p{L}]+")).toSet()
+            return roles.indices.singleOrNull { roles[it].nouns.any(words::contains) &&
+                similarity(domains[roles[it].domain].vector, vector) >= .80 }
+        }
+        private fun transfer(tokens: List<String>, domain: Int, previous: Int?): Boolean {
+            val start = tokens.take(2).joinToString(" ")
+            if (start !in modal && start !in condition && start !in openings && tokens.first() !in openings) return false
+            val words = tokens.toSet()
+            val content = words - functional - qualifiers - modifiers - extras
+            val ids = roles.indices.filter { roles[it].nouns.any(words::contains) }
+            val matching = ids.filter { roles[it].domain == domain }
+            if (ids.isNotEmpty() && matching.size != 1) return false
+            val id = matching.firstOrNull() ?: previous ?: return false
+            val row = roles[id]
+            if (row.domain != domain || !(row.nouns + row.predicates).containsAll(content)) return false
+            val action = row.predicates.any(words::contains)
+            if (ids.isEmpty()) return action && (pointers + setOf("he","she","him","her")).any(words::contains)
+            return action || start !in modal
+        }

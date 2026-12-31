@@ -1,0 +1,27 @@
+        private val stems = """
+@BAGS@
+""".trim().lines().map { it.split(' ').toSet() }
+        private val openings = "@START@".split('|').toSet()
+
+        // Require two independent signals unless a learned continuation fits the active frame.
+        private fun infer(tokens: List<String>, active: Int?): Int? {
+            if (tokens.size !in 3..16 || tokens.any { it.isEmpty() || !it.all(Char::isLetter) }) return null
+            val votes = mutableSetOf<String>()
+            var winner: Int? = null
+            for (token in tokens.toSet()) {
+                if (token.length < 4) continue
+                val prefix = token.take(5)
+                for (i in stems.indices) {
+                    if (token !in stems[i] && !(token.length >= 6 && prefix+"*" in stems[i])) continue
+                    if (winner != null && winner != i) return null
+                    winner = i
+                    votes.add(prefix)
+                }
+            }
+            val continuation = tokens.first() in openings || tokens.take(2).joinToString(" ") in openings
+            if (votes.size >= 2) return winner
+            if (active == null || winner != active || !continuation) return null
+            val content = tokens.toSet() - functional - qualifiers - actions
+            return if (content.all { it in vocabulary[active] || it in stems[active] ||
+                (it.length >= 6 && it.take(5)+"*" in stems[active]) }) active else null
+        }

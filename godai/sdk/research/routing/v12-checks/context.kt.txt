@@ -1,0 +1,35 @@
+    // No answer text is inspected. A fresh completed turn and a unique profile must agree.
+    private var recentKey: String? = null
+    private fun canResolve(text: String, confidence: Confidence, link: Link): Boolean {
+        if (link !is Link.None || text.length > 160 || text.encodeToByteArray().size > 160) return false
+        val key = topics.current?.lowercase() ?: return false
+        val frame = frames[key] ?: return false
+        val profile = profiles[key] ?: return false
+        if (recentKey != key || frame.depth >= 2 || similarity(frame.vector,profile) < .80) return false
+        val line = java.text.Normalizer.normalize(text.lowercase(), java.text.Normalizer.Form.NFC)
+            .replace(Regex("""[\s\p{Z}\u0085]+"""), " ").trim()
+        if (!line.endsWith('?') || line.dropLast(1).any { !it.isLetter() && it != ' ' }) return false
+        val tokens = line.dropLast(1).trimEnd().split(' ')
+        if (tokens.size !in 3..16) return false
+        val explicit = listOf("und bei ", "und mit ", "und für ", "und wenn ", "what about ", "and with ",
+            "and for ", "how about ", "gilt das ", "does that ").any { line.startsWith(it) }
+        if (!explicit && confidence !in setOf(Confidence.WEAK,Confidence.AMBIGUOUS,Confidence.UNSCORED)) return false
+        val raw = candidate(text)
+        if (raw.conflict) return false
+        val i = domains.indices.singleOrNull {
+            similarity(domains[it].vector,profile) >= .80 && similarity(domains[it].vector,frame.vector) >= .80
+        } ?: return false
+        if (raw.vector != null && similarity(raw.vector,domains[i].vector) < .80) return false
+        val words = tokens.toSet()
+        if (words.any { it in excluded } || domains.indices.any { j ->
+                j != i && words.any { it in domains[j].strong }
+            }) return false
+        val cues = domains[i].strong + domains[i].weak + hints[i]
+        val content = words - fillers
+        if (!cues.containsAll(content) || content.size < (if (explicit) 1 else 2)) return false
+        val joins = tokens.indices.filter { it > 0 && tokens[it] in listOf("and","und") }
+        if (joins.size > 1) return false
+        val j = joins.firstOrNull() ?: return true
+        return tokens.take(j).any { it in content } && tokens.drop(j+1).any { it in content }
+    }
+

@@ -1,0 +1,34 @@
+garden|wurzeln blätter blättern keimlinge keimlingen triebe trieben pflanzen setzlinge setzlingen roots leaves seedlings shoots plants|welken faulen wachsen vertrocknen wilt rot droop grow
+garden|blumenerde erde kompost soil compost|austrocknet trocknet dries wet damp
+rail|anschluss anschlusszug zug züge zügen abfahrt verbindung train trains departure connection|ausfällt verspätet verpasst verpasse delayed cancelled late miss
+study|lernkarten karteikarten vokabelkarten flashcards notes revision|wiederholen sortieren vergesse review forget revise
+music|akkorde akkorden töne tönen melodie refrain oktaven chords notes chorus melody|spielen transponieren klingen play transpose sound
+script|figur figuren nebenfiguren hauptfigur antagonist protagonist characters character villain|stirbt verschwindet dies disappears
+script|handlung szene szenen akt scene scenes plot ending|umschreiben kürzen rewrite rewriting shorten
+camera|objektiv objektiven linse fokus blende brennweite lens lenses focus aperture shutter|unscharf beschlägt fokussiert blurry fogs soft
+edit|videospur videospuren tonspur spur spuren zeitleiste clips übergänge übergängen timeline track tracks transitions clips markers|verschieben kürzen schneiden sperren move trim split lock
+baking|teig sauerteig hefe brot kruste dough yeast crust bread|aufgeht klebt ruht rises rise sticks sticky
+space|planet planeten mond monde monden sterne sternen umlaufbahn planet planets moon moons stars orbit|rotiert drehen sichtbar rotates visible tilted
+cycling|reifen hinterrad vorderrad bremsen bremsbeläge bremsbelägen kette tyre tyres tire tires wheel brakes chain|wechseln quietscht schleift platzt replace squeaks slips flat
+ocean|korallen korallenriff riff gezeiten ebbe flut wellengang tides tide reefs reef coral waves|steigt fällt bleicht rises drops bleaches
+ceramics|ton glasur glasuren brennofen brennen henkel henkeln kiln glaze glazes clay firing|reißt bricht trocknet cracks breaks dries
+sound|mikrofon mikrofonen mikrofone pegel lautstärke hall gesang microphone microphones mic volume echo vocals|rauscht übersteuert verzerrt clips distorts hisses
+light|scheinwerfer scheinwerfern lampen lampe schatten aufheller reflektor shadows reflector lamp lamps softbox|flackert blendet flickers harsh
+weather|regen schnee wind windböen gewitter nebel temperaturen forecast rain snow wind storm fog temperatures|zunimmt nachlässt aufzieht stops clears increases freezes
+sewing|nadel nadeln garn faden nähte nähten saum needle needles thread stitches seams hem|reißt bricht klemmt breaks snaps jams
+directing|regieanweisungen probe proben inszenierung schauspieler rehearsal rehearsals blocking actors entrance|wiederholen improvisieren repeat rehearse rehearsing improvise
+casting|vorsprechen besetzung rückruf bewerber kandidaten audition auditions tapes callback callbacks candidates|absagt ablehnt cancels declines
+locations|drehort drehorte drehorten motivsuche drehgenehmigung genehmigung permits permit location locations|abläuft fehlt expires denied
+schedule|drehplan drehtage drehtagen drehtag tagesdisposition drehzeit zeitplan schedule schedules timetable|verschieben verschiebt verzögert slips delayed reschedule
+costume|kostüm kostüme kostümen kostümprobe kleidung garderobe wardrobe costume costumes outfits|passt sitzt ändern fits matching alter
+animation|keyframes schlüsselbilder schlüsselbildern einzelbildern zwischenbildern keyframe inbetweens frames|fehlen ruckelt verschieben missing move stutters
+vfx|greenscreen masken maske compositing tracking keying greenscreens masks mask|flimmert verrutscht flickers drifts
+distribution|verleih premiere vertrieb filmfestival festivals rechten lizenz rights premiere festival distribution license|abläuft verlängern expires renew
+software|schleife schleifen variablen funktion funktionen code loop loops variable variables function functions|fehlt abstürzt hängt leer missing crashes fails empty
+design|schriftart schriftarten schrift farbpalette logo layout typeface font fonts palette typography|skalieren ändern vergrößern resize change scale
+cooking|gemüsebrühe brühe soße suppen suppe nudeln sauce pasta soup stock broth|gerinnt kocht versalzen splits boils salty
+running|dauerlauf lauftraining lauftempo intervallen intervalle pace intervals marathon sprint|steigern reduzieren erhöhen langsamer increase reduce slow
+hiking|rucksack rucksäcken wanderung wanderungen wanderweg gipfel trail trails backpack hike hikes summit|wiegt schwer weighs heavy steep
+languages|aussprache vokabeln verben grammatik pronunciation vocabulary verbs grammar|üben wiederholen lernen practise practice review
+woodwork|säge sägeblatt holzverbindung maserung schleifpapier saw blade grain joint sandpaper|klemmt stumpf splittert jams dull splinters
+chess|läufer springer dame könig bauern turm rochade bishop knight queen king pawn rook|gefesselt bedroht geschlagen pinned attacked captured

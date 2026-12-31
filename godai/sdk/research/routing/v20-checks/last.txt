@@ -1,0 +1,32 @@
+garden|de|Woran erkenne ich ob Schnecken die Blätter im Beet angefressen haben|Wie lange leben Schnecken im Aquarium
+rail|en|Is five minutes enough to transfer with bags between platforms|Where can I change my old banknotes
+study|de|Wie kann ich beim Wiederholen mehr im Gedächtnis behalten|Wie funktioniert das Gedächtnis eines Elefanten
+music|en|How do I coordinate my fingers when playing both hands at once|Why do my fingers leave marks on polished glass
+script|de|Wie baue ich Spannung auf ohne das Ende der Geschichte zu verraten|Wie lange dauerte die Geschichte des alten Roms
+camera|en|How do I keep a distant subject sharp while everything nearby stays blurred|What is the focus of a parliamentary debate
+edit|de|Wie entferne ich die ersten fünf Sekunden vor dem eigentlichen Interview|Wie viele Sekunden dauert eine Runde beim Eisschnelllauf
+baking|en|Why is the middle of the cake wet when the edges are already brown|Why does wet paper curl around the edges
+space|de|Weshalb braucht das Licht der Sterne so lange bis zur Erde|Was bedeuten die Sterne auf einer Landesflagge
+cycling|en|What causes the front wheel to wobble on a downhill stretch|Who designed the first steering wheel for a car
+ocean|de|Wo verstecken sich junge Krebse wenn bei Ebbe das Wasser zurückgeht|Wie bekommt man Sand aus Schuhen
+ceramics|en|Should I wet the edge before attaching a handle to the clay mug|How can I put a rubber handle on a screwdriver
+sound|de|Wie bekomme ich die Stimme beim Abspielen auf beiden Seiten gleich laut|Wie funktioniert die Stimme eines Papageis
+light|en|How can I brighten a face without throwing a shadow on the wall|How do I clean a dark stain on a wall
+weather|de|Warum wird die Sicht bei Nebel nach Sonnenaufgang oft besser|Wie weit reicht die Sicht von einem Aussichtsturm
+sewing|en|How do I tighten a pair of jeans at the waist without moving the pockets|Why do coins turn green in trouser pockets
+directing|de|Wie erreiche ich dass die Schauspieler beim Spielen mit den Händen weniger gestikulieren|Warum gestikulieren Menschen am Telefon
+casting|en|How should I choose between two actors for the lead role in a short|What role does a chairperson play in a meeting
+locations|de|Wer gibt dem Filmteam die Erlaubnis in der alten Fabrik zu drehen|Wie lässt sich eine alte Fabrik als Museum nutzen
+schedule|en|How many hours of daylight should we reserve for the last three shots|How many hours of daylight does Iceland get in winter
+costume|de|Wie lasse ich die Kleidung einer Figur aus einer früheren Epoche glaubwürdig aussehen|Wie trocknet feuchte Kleidung auf dem Balkon schneller
+animation|en|Why do the feet slide on the ground during the drawn walk cycle|Why do shoes slide on polished floors
+vfx|de|Wie füge ich den Schatten eines künstlichen Monsters glaubwürdig ins Bild ein|Wie groß ist der Schatten eines Baumes am Mittag
+distribution|en|How can a small documentary reach more independent cinemas|Why do some cinemas still have balconies
+software|de|Wie verhindere ich dass die Schleife den ersten Eintrag der Liste überspringt|Wie ergänze ich eine handgeschriebene Einkaufsliste
+design|en|Can I guide the reader's eye to a small caption under the photograph|What is the correct spelling of a name in a newspaper caption
+cooking|de|Wie kann ich die Soße ohne Klümpchen mit Mehl andicken|Warum staubt Mehl beim Umfüllen
+running|en|How can I save enough energy for a sprint on the final lap|How much energy does a fridge need overnight
+hiking|de|Schaffe ich den Abstieg vom Gipfel ins Tal vor der Dunkelheit|Wie entstehen tiefe Täler im Gebirge
+languages|en|What helps me remember the gender of nouns when I choose an article|How do I cite an article in a newspaper
+woodwork|de|Wie bekomme ich eine raue Kante am Brett nach dem Sägen wieder glatt|Wie glätte ich die Kante eines Papierbogens
+chess|en|Is castling legal when my king has already moved once|Who was the last king to live in the castle

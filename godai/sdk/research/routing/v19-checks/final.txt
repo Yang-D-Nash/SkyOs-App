@@ -1,0 +1,32 @@
+garden|en|Should I add mulch around the base of my roses|Why do artificial flowers fade behind glass
+rail|de|Wo finde ich beim Umsteigen den nächsten Regionalzug|Was bedeutet ein guter Zug beim Kartenspiel
+study|en|How do I space out revision sessions before finals|Can I use sticky notes to decorate a window
+music|de|Wie bleibe ich beim Mitsingen im richtigen Takt|Was bedeutet ein guter Ton bei Tisch
+script|en|Would a second plot twist confuse the audience|How do I read a character carved into stone
+camera|de|Warum wandert die Schärfe beim Zoomen nach hinten|Was ist eine Blende am Küchenschrank
+edit|en|Can I trim clips without losing the transitions|How do I fasten a clip to a stack of paper
+baking|de|Warum reißt mein Brot beim Abkühlen an der Seite|Was ist der Unterschied zwischen Erdkruste und Erdmantel
+space|en|When is Venus visible above the horizon in spring|Which artist painted the birth of Venus
+cycling|de|Woran merke ich dass mein Sattel zu tief steht|Warum hat eine Halskette einen Verschluss
+ocean|en|Do dolphins ever sleep near shallow reefs|How does a wave travel along a rope
+ceramics|de|Warum springt die Glasur beim heißen Brand|Welche Tonart hat eine Durtonleiter
+sound|en|Can I reduce the hiss during pauses in a recording|Why does a kettle whistle when it boils
+light|de|Wie verhindere ich Schatten auf dem Gesicht beim Interview|Wieso reflektiert ein Verkehrsschild im Dunkeln
+weather|en|Will the cold front clear the fog before sunrise|How does a fog machine make stage smoke
+sewing|de|Was hilft wenn der Unterfaden beim Nähen ständig reißt|Was heißt den roten Faden verlieren
+directing|en|How do I help the actors rehearse a difficult entrance|Who appoints the director of a museum
+casting|de|Wie finde ich passende Komparsen für eine Bahnhofsszene|Weshalb heißt ein Metallguss auf Englisch casting
+locations|en|Who can sign a location release for an old warehouse|How do I share my current location on a paper map
+schedule|de|Wie verteile ich die Außenszenen auf zwei Drehtage|Wann erstellt ein Stundenplaner den Schulplan
+costume|en|Can the wardrobe team copy the look of a worn coat|How do I fix a broken wardrobe door
+animation|de|Wie viele Zwischenbilder braucht ein flüssiger Gang|Warum bewegen sich die Zeiger meiner Uhr ruckartig
+vfx|en|How do I keep hair detail when using a green screen|How does parcel tracking work across borders
+distribution|de|Wie finde ich einen Filmverleih für eine Dokumentation|Was bedeutet Distribution in der Logistik
+software|en|How can I debug an empty array in Python|Where does a python hide during the day
+design|de|Wie gestalte ich eine Überschrift mit mehr Weißraum|Wo befindet sich das Logo auf einer Briefmarke
+cooking|en|Should I simmer the broth before adding vegetables|Why do coins turn dark in salt water
+running|de|Wie halte ich auf den letzten Kilometern mein Lauftempo|Warum läuft die Uhr zu langsam
+hiking|en|Can I reach the summit without crossing the snowfield|What is a summit between two governments
+languages|de|Warum steht nach dieser Präposition der Dativ|Wie nennt man die Sprache der Bienen
+woodwork|en|Which blade makes a clean cut in plywood|How do I change a razor blade
+chess|de|Wie verhindere ich ein Schachmatt durch zwei Türme|Warum trug ein König im Mittelalter eine Krone

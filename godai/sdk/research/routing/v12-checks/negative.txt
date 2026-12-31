@@ -1,0 +1,32 @@
+garden|de|Und bei den Pflanzen und meinem Fahrrad?
+rail|en|What about the ticket and the camera?
+study|de|Gilt das für mein Bankkonto?
+music|en|How about the keys to my apartment?
+script|de|Und bei einer neuen Rechnung?
+camera|en|How about the lens and the microphone?
+edit|de|Und für den Clip am Gürtel?
+baking|en|What about the bread and the cycling route?
+space|de|Und bei einer anderen Versicherung?
+cycling|en|What about the wheel of a suitcase?
+ocean|de|Wie spät ist es jetzt?
+ceramics|en|And for the bowl of soup?
+sound|de|Und bei der Kamera und dem Mikrofon?
+light|en|What about the light in my car?
+weather|de|Gilt das für meinen Mietvertrag?
+sewing|en|How about the needle on a compass?
+directing|de|Und bei der Prüfung an der Uni?
+casting|en|What about casting a fishing line?
+locations|de|Und bei Drehort und Kostüm?
+schedule|en|What about the schedule for my flight?
+costume|de|Und für die Garderobe und das Drehbuch?
+animation|en|What about the ball in the stadium?
+vfx|de|Gilt das für die Zinsen bei der Bank?
+distribution|en|How about the release of a software update?
+software|de|Und bei einem Fehler in der Grammatik?
+design|en|And for the poster and the piano?
+cooking|de|Und für die Suppe und den Kinostart?
+running|en|What about the race for mayor?
+hiking|de|Wie berechne ich die Fahrzeit mit dem Zug?
+languages|en|What about the language of flowers?
+woodwork|de|Gilt das für die Werkbank und den Garten?
+chess|en|How about the queen of England?

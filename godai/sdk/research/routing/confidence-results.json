@@ -1,0 +1,1116 @@
+{
+  "summary": {
+    "checked": 59,
+    "fit": 59,
+    "test": 46,
+    "scored": 35,
+    "correct": 28,
+    "calibrated": {
+      "brier": 0.15562688343311182,
+      "ece": 0.054789915966386535
+    },
+    "constant": 0.8421052631578947,
+    "baseline": {
+      "brier": 0.16177285318559556,
+      "ece": 0.042105263157894715
+    }
+  },
+  "counts": {
+    "explanation": [
+      12,
+      15
+    ],
+    "creative": [
+      12,
+      16
+    ],
+    "translation": [
+      12,
+      13
+    ],
+    "summary": [
+      12,
+      13
+    ]
+  },
+  "checks": [
+    [
+      "route|#rule Explain this",
+      "command"
+    ],
+    [
+      "route|Hauptstadt von Frankreich?",
+      "glossary"
+    ],
+    [
+      "route|Welche Stadt ist die Hauptstadt von Ravenvale?",
+      "missing"
+    ],
+    [
+      "route|Was ist 6 mal 7?",
+      "calculation"
+    ],
+    [
+      "route|A > B, B > C. A > C?",
+      "deduction"
+    ],
+    [
+      "route|A > B. A > C?",
+      "missing"
+    ],
+    [
+      "route|A > B, B > A. A > B?",
+      "conflict"
+    ],
+    [
+      "route|Daten: a=b",
+      "blocked"
+    ],
+    [
+      "route|",
+      "invalid"
+    ],
+    [
+      "route|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "invalid"
+    ],
+    [
+      "route|What happens next?",
+      "unverified"
+    ],
+    [
+      "route|Translate this story.",
+      "unverified"
+    ],
+    [
+      "route|Warum ist der Himmel blau?",
+      "unverified"
+    ],
+    [
+      "context|Wie heißt unser Film?",
+      "missing"
+    ],
+    [
+      "set|Nordlicht",
+      "true"
+    ],
+    [
+      "context|Wie heißt unser Film?",
+      "user"
+    ],
+    [
+      "memory|Answer",
+      "true"
+    ],
+    [
+      "context|Explain that",
+      "history"
+    ],
+    [
+      "graph|Who owns Lens?",
+      "missing"
+    ],
+    [
+      "add|Mia owns Lens",
+      "true"
+    ],
+    [
+      "graph|Who owns Lens?",
+      "user"
+    ],
+    [
+      "add|Tom owns Lens",
+      "true"
+    ],
+    [
+      "graph|Who owns Lens?",
+      "ambiguous"
+    ],
+    [
+      "graph|Hauptstadt von Italien?",
+      "glossary"
+    ],
+    [
+      "add|Event: A",
+      "true"
+    ],
+    [
+      "add|Event: B",
+      "true"
+    ],
+    [
+      "link|1",
+      "true"
+    ],
+    [
+      "eval|1|1|-",
+      "missing"
+    ],
+    [
+      "date|A|2028-01-01",
+      "true"
+    ],
+    [
+      "date|B|2028-01-04",
+      "true"
+    ],
+    [
+      "delay",
+      "conditional"
+    ],
+    [
+      "eval|1|1|-",
+      "conditional"
+    ],
+    [
+      "eval|2|1|-",
+      "tradeoff"
+    ],
+    [
+      "eval|0|0|-",
+      "tie"
+    ],
+    [
+      "eval|2|1|2028-01-03",
+      "infeasible"
+    ],
+    [
+      "eval|-2|1|-",
+      "invalid"
+    ],
+    [
+      "remove|B",
+      "true"
+    ],
+    [
+      "date|B|2028-01-01",
+      "true"
+    ],
+    [
+      "eval|2|1|-",
+      "conflict"
+    ],
+    [
+      "add|Event: C",
+      "true"
+    ],
+    [
+      "date|C|2028-01-05",
+      "true"
+    ],
+    [
+      "close",
+      "ok"
+    ],
+    [
+      "eval|1|1|-",
+      "closed"
+    ],
+    [
+      "graph|Who owns Lens?",
+      "closed"
+    ],
+    [
+      "custom|Explain the sun.|0|0",
+      "explanation|unverified|-"
+    ],
+    [
+      "custom|Explain the sun.|1|9",
+      "explanation|unverified|-"
+    ],
+    [
+      "custom|Explain the sun.|10|9",
+      "explanation|unverified|-"
+    ],
+    [
+      "custom|Explain the sun.|-1|15",
+      "explanation|unverified|-"
+    ],
+    [
+      "custom|Explain the sun.|12|11",
+      "explanation|unverified|-"
+    ],
+    [
+      "custom|Explain the sun.|0|-5",
+      "explanation|unverified|-"
+    ],
+    [
+      "custom|Explain the sun.|0|10",
+      "explanation|unverified|0,10,0.08333333333333333"
+    ],
+    [
+      "custom|Explain the sun.|10|10",
+      "explanation|unverified|10,10,0.9166666666666666"
+    ],
+    [
+      "custom|Explain the sun.|21|25",
+      "explanation|unverified|21,25,0.8148148148148148"
+    ],
+    [
+      "custom|Hello|10|10",
+      "unknown|unverified|-"
+    ],
+    [
+      "custom|Was ist 6 mal 7?|10|10",
+      "calculation|calculation|-"
+    ],
+    [
+      "custom|What is the capital of France?|10|10",
+      "fact|glossary|-"
+    ],
+    [
+      "custom|Hauptstadt von Atlantis?|10|10",
+      "fact|missing|-"
+    ],
+    [
+      "custom|#fact Mars|10|10",
+      "command|command|-"
+    ],
+    [
+      "custom|Write a joke and translate it.|10|10",
+      "creative|unverified|-"
+    ]
+  ],
+  "samples": [
+    {
+      "input": "Erkläre mir den Schnitt.",
+      "gold": "explanation",
+      "predicted": "explanation",
+      "basis": "unverified",
+      "estimate": 0.7647058823529411,
+      "split": "fit"
+    },
+    {
+      "input": "Schreibe einen Essay über den Schnitt.",
+      "gold": "creative",
+      "predicted": "creative",
+      "basis": "unverified",
+      "estimate": 0.7222222222222222,
+      "split": "fit"
+    },
+    {
+      "input": "Übersetze den Satz über den Schnitt ins Englische.",
+      "gold": "translation",
+      "predicted": "translation",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "fit"
+    },
+    {
+      "input": "Fasse den Bericht über den Schnitt zusammen.",
+      "gold": "summary",
+      "predicted": "summary",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "fit"
+    },
+    {
+      "input": "Erkläre mir die Szene.",
+      "gold": "explanation",
+      "predicted": "explanation",
+      "basis": "unverified",
+      "estimate": 0.7647058823529411,
+      "split": "fit"
+    },
+    {
+      "input": "Schreibe einen Essay über die Szene.",
+      "gold": "creative",
+      "predicted": "creative",
+      "basis": "unverified",
+      "estimate": 0.7222222222222222,
+      "split": "fit"
+    },
+    {
+      "input": "Übersetze den Satz über die Szene ins Englische.",
+      "gold": "translation",
+      "predicted": "translation",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "fit"
+    },
+    {
+      "input": "Fasse den Bericht über die Szene zusammen.",
+      "gold": "summary",
+      "predicted": "summary",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "fit"
+    },
+    {
+      "input": "Erkläre mir die Handlung.",
+      "gold": "explanation",
+      "predicted": "explanation",
+      "basis": "unverified",
+      "estimate": 0.7647058823529411,
+      "split": "fit"
+    },
+    {
+      "input": "Schreibe einen Essay über die Handlung.",
+      "gold": "creative",
+      "predicted": "creative",
+      "basis": "unverified",
+      "estimate": 0.7222222222222222,
+      "split": "fit"
+    },
+    {
+      "input": "Übersetze den Satz über die Handlung ins Englische.",
+      "gold": "translation",
+      "predicted": "translation",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "fit"
+    },
+    {
+      "input": "Fasse den Bericht über die Handlung zusammen.",
+      "gold": "summary",
+      "predicted": "summary",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "fit"
+    },
+    {
+      "input": "Erkläre mir das Licht.",
+      "gold": "explanation",
+      "predicted": "explanation",
+      "basis": "unverified",
+      "estimate": 0.7647058823529411,
+      "split": "fit"
+    },
+    {
+      "input": "Schreibe einen Essay über das Licht.",
+      "gold": "creative",
+      "predicted": "creative",
+      "basis": "unverified",
+      "estimate": 0.7222222222222222,
+      "split": "fit"
+    },
+    {
+      "input": "Übersetze den Satz über das Licht ins Englische.",
+      "gold": "translation",
+      "predicted": "translation",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "fit"
+    },
+    {
+      "input": "Fasse den Bericht über das Licht zusammen.",
+      "gold": "summary",
+      "predicted": "summary",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "fit"
+    },
+    {
+      "input": "Erkläre mir das Bild.",
+      "gold": "explanation",
+      "predicted": "explanation",
+      "basis": "unverified",
+      "estimate": 0.7647058823529411,
+      "split": "fit"
+    },
+    {
+      "input": "Schreibe einen Essay über das Bild.",
+      "gold": "creative",
+      "predicted": "creative",
+      "basis": "unverified",
+      "estimate": 0.7222222222222222,
+      "split": "fit"
+    },
+    {
+      "input": "Übersetze den Satz über das Bild ins Englische.",
+      "gold": "translation",
+      "predicted": "translation",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "fit"
+    },
+    {
+      "input": "Fasse den Bericht über das Bild zusammen.",
+      "gold": "summary",
+      "predicted": "summary",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "fit"
+    },
+    {
+      "input": "Erkläre mir den Ton.",
+      "gold": "explanation",
+      "predicted": "explanation",
+      "basis": "unverified",
+      "estimate": 0.7647058823529411,
+      "split": "fit"
+    },
+    {
+      "input": "Schreibe einen Essay über den Ton.",
+      "gold": "creative",
+      "predicted": "creative",
+      "basis": "unverified",
+      "estimate": 0.7222222222222222,
+      "split": "fit"
+    },
+    {
+      "input": "Übersetze den Satz über den Ton ins Englische.",
+      "gold": "translation",
+      "predicted": "translation",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "fit"
+    },
+    {
+      "input": "Fasse den Bericht über den Ton zusammen.",
+      "gold": "summary",
+      "predicted": "summary",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "fit"
+    },
+    {
+      "input": "Explain editing.",
+      "gold": "explanation",
+      "predicted": "explanation",
+      "basis": "unverified",
+      "estimate": 0.7647058823529411,
+      "split": "fit"
+    },
+    {
+      "input": "Write a poem about editing.",
+      "gold": "creative",
+      "predicted": "creative",
+      "basis": "unverified",
+      "estimate": 0.7222222222222222,
+      "split": "fit"
+    },
+    {
+      "input": "Summarize the article about editing.",
+      "gold": "summary",
+      "predicted": "summary",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "fit"
+    },
+    {
+      "input": "Translate the passage on editing into German.",
+      "gold": "translation",
+      "predicted": "translation",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "fit"
+    },
+    {
+      "input": "Explain the plot.",
+      "gold": "explanation",
+      "predicted": "explanation",
+      "basis": "unverified",
+      "estimate": 0.7647058823529411,
+      "split": "fit"
+    },
+    {
+      "input": "Write a poem about the plot.",
+      "gold": "creative",
+      "predicted": "creative",
+      "basis": "unverified",
+      "estimate": 0.7222222222222222,
+      "split": "fit"
+    },
+    {
+      "input": "Summarize the article about the plot.",
+      "gold": "summary",
+      "predicted": "summary",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "fit"
+    },
+    {
+      "input": "Translate the passage on the plot into German.",
+      "gold": "translation",
+      "predicted": "translation",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "fit"
+    },
+    {
+      "input": "Explain composition.",
+      "gold": "explanation",
+      "predicted": "explanation",
+      "basis": "unverified",
+      "estimate": 0.7647058823529411,
+      "split": "fit"
+    },
+    {
+      "input": "Write a poem about composition.",
+      "gold": "creative",
+      "predicted": "creative",
+      "basis": "unverified",
+      "estimate": 0.7222222222222222,
+      "split": "fit"
+    },
+    {
+      "input": "Summarize the article about composition.",
+      "gold": "summary",
+      "predicted": "summary",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "fit"
+    },
+    {
+      "input": "Translate the passage on composition into German.",
+      "gold": "translation",
+      "predicted": "translation",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "fit"
+    },
+    {
+      "input": "Explain camera motion.",
+      "gold": "explanation",
+      "predicted": "explanation",
+      "basis": "unverified",
+      "estimate": 0.7647058823529411,
+      "split": "fit"
+    },
+    {
+      "input": "Write a poem about camera motion.",
+      "gold": "creative",
+      "predicted": "creative",
+      "basis": "unverified",
+      "estimate": 0.7222222222222222,
+      "split": "fit"
+    },
+    {
+      "input": "Summarize the article about camera motion.",
+      "gold": "summary",
+      "predicted": "summary",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "fit"
+    },
+    {
+      "input": "Translate the passage on camera motion into German.",
+      "gold": "translation",
+      "predicted": "translation",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "fit"
+    },
+    {
+      "input": "Explain the story.",
+      "gold": "explanation",
+      "predicted": "explanation",
+      "basis": "unverified",
+      "estimate": 0.7647058823529411,
+      "split": "fit"
+    },
+    {
+      "input": "Write a poem about the story.",
+      "gold": "creative",
+      "predicted": "creative",
+      "basis": "unverified",
+      "estimate": 0.7222222222222222,
+      "split": "fit"
+    },
+    {
+      "input": "Summarize the article about the story.",
+      "gold": "summary",
+      "predicted": "summary",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "fit"
+    },
+    {
+      "input": "Translate the passage on the story into German.",
+      "gold": "translation",
+      "predicted": "translation",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "fit"
+    },
+    {
+      "input": "Explain the score.",
+      "gold": "explanation",
+      "predicted": "explanation",
+      "basis": "unverified",
+      "estimate": 0.7647058823529411,
+      "split": "fit"
+    },
+    {
+      "input": "Write a poem about the score.",
+      "gold": "creative",
+      "predicted": "creative",
+      "basis": "unverified",
+      "estimate": 0.7222222222222222,
+      "split": "fit"
+    },
+    {
+      "input": "Summarize the article about the score.",
+      "gold": "summary",
+      "predicted": "summary",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "fit"
+    },
+    {
+      "input": "Translate the passage on the score into German.",
+      "gold": "translation",
+      "predicted": "translation",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "fit"
+    },
+    {
+      "input": "Write the German translation of this text.",
+      "gold": "translation",
+      "predicted": "creative",
+      "basis": "unverified",
+      "estimate": 0.7222222222222222,
+      "split": "fit"
+    },
+    {
+      "input": "Schreibe die englische Übersetzung dieses Absatzes.",
+      "gold": "translation",
+      "predicted": "creative",
+      "basis": "unverified",
+      "estimate": 0.7222222222222222,
+      "split": "fit"
+    },
+    {
+      "input": "Write a short summary of the book.",
+      "gold": "summary",
+      "predicted": "creative",
+      "basis": "unverified",
+      "estimate": 0.7222222222222222,
+      "split": "fit"
+    },
+    {
+      "input": "Schreibe eine Zusammenfassung des Briefes.",
+      "gold": "summary",
+      "predicted": "creative",
+      "basis": "unverified",
+      "estimate": 0.7222222222222222,
+      "split": "fit"
+    },
+    {
+      "input": "What does 16 plus 23 equal?",
+      "gold": "calculation",
+      "predicted": "explanation",
+      "basis": "unverified",
+      "estimate": 0.7647058823529411,
+      "split": "fit"
+    },
+    {
+      "input": "What does 18 times 2 equal?",
+      "gold": "calculation",
+      "predicted": "explanation",
+      "basis": "unverified",
+      "estimate": 0.7647058823529411,
+      "split": "fit"
+    },
+    {
+      "input": "Translate is the name of my tool.",
+      "gold": "unknown",
+      "predicted": "translation",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "fit"
+    },
+    {
+      "input": "Summarize is a button label.",
+      "gold": "unknown",
+      "predicted": "summary",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "fit"
+    },
+    {
+      "input": "Why is a song title.",
+      "gold": "unknown",
+      "predicted": "explanation",
+      "basis": "unverified",
+      "estimate": 0.7647058823529411,
+      "split": "fit"
+    },
+    {
+      "input": "Mach ein Gedicht daraus.",
+      "gold": "creative",
+      "predicted": "unknown",
+      "basis": "unverified",
+      "estimate": null,
+      "split": "fit"
+    },
+    {
+      "input": "A little story about winter please.",
+      "gold": "creative",
+      "predicted": "unknown",
+      "basis": "unverified",
+      "estimate": null,
+      "split": "fit"
+    },
+    {
+      "input": "Entwirf eine Reisefigur.",
+      "gold": "creative",
+      "predicted": "creative",
+      "basis": "unverified",
+      "estimate": 0.7222222222222222,
+      "split": "test"
+    },
+    {
+      "input": "Erfinde einen Witz über Regen.",
+      "gold": "creative",
+      "predicted": "creative",
+      "basis": "unverified",
+      "estimate": 0.7222222222222222,
+      "split": "test"
+    },
+    {
+      "input": "Draft a short invitation.",
+      "gold": "creative",
+      "predicted": "creative",
+      "basis": "unverified",
+      "estimate": 0.7222222222222222,
+      "split": "test"
+    },
+    {
+      "input": "Please compose a bedtime story.",
+      "gold": "creative",
+      "predicted": "creative",
+      "basis": "unverified",
+      "estimate": 0.7222222222222222,
+      "split": "test"
+    },
+    {
+      "input": "Schreib einen Monolog.",
+      "gold": "creative",
+      "predicted": "creative",
+      "basis": "unverified",
+      "estimate": 0.7222222222222222,
+      "split": "test"
+    },
+    {
+      "input": "Brainstorm names for a garden.",
+      "gold": "creative",
+      "predicted": "creative",
+      "basis": "unverified",
+      "estimate": 0.7222222222222222,
+      "split": "test"
+    },
+    {
+      "input": "Help me write a toast.",
+      "gold": "creative",
+      "predicted": "creative",
+      "basis": "unverified",
+      "estimate": 0.7222222222222222,
+      "split": "test"
+    },
+    {
+      "input": "Gib mir Ideen für ein Hörspiel.",
+      "gold": "creative",
+      "predicted": "creative",
+      "basis": "unverified",
+      "estimate": 0.7222222222222222,
+      "split": "test"
+    },
+    {
+      "input": "Ein Haiku bitte.",
+      "gold": "creative",
+      "predicted": "unknown",
+      "basis": "unverified",
+      "estimate": null,
+      "split": "test"
+    },
+    {
+      "input": "Could you make up a fable?",
+      "gold": "creative",
+      "predicted": "unknown",
+      "basis": "unverified",
+      "estimate": null,
+      "split": "test"
+    },
+    {
+      "input": "Bitte fasse die Notizen zusammen.",
+      "gold": "summary",
+      "predicted": "summary",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "test"
+    },
+    {
+      "input": "Fasse das Protokoll zusammen!",
+      "gold": "summary",
+      "predicted": "summary",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "test"
+    },
+    {
+      "input": "Summarise this chapter.",
+      "gold": "summary",
+      "predicted": "summary",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "test"
+    },
+    {
+      "input": "Give me a summary of the meeting.",
+      "gold": "summary",
+      "predicted": "summary",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "test"
+    },
+    {
+      "input": "Could you summarize the following memo?",
+      "gold": "summary",
+      "predicted": "summary",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "test"
+    },
+    {
+      "input": "Zusammenfassung: Der Zug fällt aus.",
+      "gold": "summary",
+      "predicted": "summary",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "test"
+    },
+    {
+      "input": "Write a concise summary of this letter.",
+      "gold": "summary",
+      "predicted": "creative",
+      "basis": "unverified",
+      "estimate": 0.7222222222222222,
+      "split": "test"
+    },
+    {
+      "input": "Schreibe eine Kurzfassung der Rede.",
+      "gold": "summary",
+      "predicted": "creative",
+      "basis": "unverified",
+      "estimate": 0.7222222222222222,
+      "split": "test"
+    },
+    {
+      "input": "Bitte kürze dieses Dokument auf zwei Sätze.",
+      "gold": "summary",
+      "predicted": "unknown",
+      "basis": "unverified",
+      "estimate": null,
+      "split": "test"
+    },
+    {
+      "input": "Can you translate this line?",
+      "gold": "translation",
+      "predicted": "translation",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "test"
+    },
+    {
+      "input": "Bitte übersetze die Nachricht.",
+      "gold": "translation",
+      "predicted": "translation",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "test"
+    },
+    {
+      "input": "Übersetze: Schönen Abend!",
+      "gold": "translation",
+      "predicted": "translation",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "test"
+    },
+    {
+      "input": "Translate: Where is the library?",
+      "gold": "translation",
+      "predicted": "translation",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "test"
+    },
+    {
+      "input": "UEBERSETZE das Rezept.",
+      "gold": "translation",
+      "predicted": "translation",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "test"
+    },
+    {
+      "input": "Could you please translate the poem into French?",
+      "gold": "translation",
+      "predicted": "translation",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "test"
+    },
+    {
+      "input": "Write the English translation of this sign.",
+      "gold": "translation",
+      "predicted": "creative",
+      "basis": "unverified",
+      "estimate": 0.7222222222222222,
+      "split": "test"
+    },
+    {
+      "input": "Wie sagt man Baum auf Italienisch?",
+      "gold": "translation",
+      "predicted": "unknown",
+      "basis": "unverified",
+      "estimate": null,
+      "split": "test"
+    },
+    {
+      "input": "Wie funktioniert ein Kompass?",
+      "gold": "explanation",
+      "predicted": "explanation",
+      "basis": "unverified",
+      "estimate": 0.7647058823529411,
+      "split": "test"
+    },
+    {
+      "input": "Warum gibt es Ebbe?",
+      "gold": "explanation",
+      "predicted": "explanation",
+      "basis": "unverified",
+      "estimate": 0.7647058823529411,
+      "split": "test"
+    },
+    {
+      "input": "Was bedeutet Perspektive?",
+      "gold": "explanation",
+      "predicted": "explanation",
+      "basis": "unverified",
+      "estimate": 0.7647058823529411,
+      "split": "test"
+    },
+    {
+      "input": "Erklär mir die Gezeiten.",
+      "gold": "explanation",
+      "predicted": "explanation",
+      "basis": "unverified",
+      "estimate": 0.7647058823529411,
+      "split": "test"
+    },
+    {
+      "input": "How does a battery work?",
+      "gold": "explanation",
+      "predicted": "explanation",
+      "basis": "unverified",
+      "estimate": 0.7647058823529411,
+      "split": "test"
+    },
+    {
+      "input": "Explain the water cycle.",
+      "gold": "explanation",
+      "predicted": "explanation",
+      "basis": "unverified",
+      "estimate": 0.7647058823529411,
+      "split": "test"
+    },
+    {
+      "input": "Why do leaves change color?",
+      "gold": "explanation",
+      "predicted": "explanation",
+      "basis": "unverified",
+      "estimate": 0.7647058823529411,
+      "split": "test"
+    },
+    {
+      "input": "What does orbit mean?",
+      "gold": "explanation",
+      "predicted": "explanation",
+      "basis": "unverified",
+      "estimate": 0.7647058823529411,
+      "split": "test"
+    },
+    {
+      "input": "Could you clarify this word?",
+      "gold": "explanation",
+      "predicted": "unknown",
+      "basis": "unverified",
+      "estimate": null,
+      "split": "test"
+    },
+    {
+      "input": "What does 9 plus 11 equal?",
+      "gold": "calculation",
+      "predicted": "explanation",
+      "basis": "unverified",
+      "estimate": 0.7647058823529411,
+      "split": "test"
+    },
+    {
+      "input": "Compute 4 + 8.",
+      "gold": "calculation",
+      "predicted": "calculation",
+      "basis": "unverified",
+      "estimate": null,
+      "split": "test"
+    },
+    {
+      "input": "Draft is a word with multiple meanings.",
+      "gold": "unknown",
+      "predicted": "creative",
+      "basis": "unverified",
+      "estimate": 0.7222222222222222,
+      "split": "test"
+    },
+    {
+      "input": "Translate was the old label.",
+      "gold": "unknown",
+      "predicted": "translation",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "test"
+    },
+    {
+      "input": "Summarize appears twice in this menu.",
+      "gold": "unknown",
+      "predicted": "summary",
+      "basis": "unverified",
+      "estimate": 0.8666666666666667,
+      "split": "test"
+    },
+    {
+      "input": "Hallo Welt!",
+      "gold": "unknown",
+      "predicted": "unknown",
+      "basis": "unverified",
+      "estimate": null,
+      "split": "test"
+    },
+    {
+      "input": "Hauptstadt von Italien?",
+      "gold": "fact",
+      "predicted": "fact",
+      "basis": "glossary",
+      "estimate": null,
+      "split": "test"
+    },
+    {
+      "input": "What is the capital of Ravenvale?",
+      "gold": "fact",
+      "predicted": "fact",
+      "basis": "missing",
+      "estimate": null,
+      "split": "test"
+    },
+    {
+      "input": "#rule Berechne 1 mal 2",
+      "gold": "command",
+      "predicted": "command",
+      "basis": "command",
+      "estimate": null,
+      "split": "test"
+    },
+    {
+      "input": "Write a joke and translate it.",
+      "gold": "multiple",
+      "predicted": "creative",
+      "basis": "unverified",
+      "estimate": null,
+      "split": "test"
+    }
+  ]
+}

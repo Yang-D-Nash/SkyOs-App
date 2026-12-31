@@ -1,0 +1,218 @@
+[
+  {
+    "input": "ok|Fasse diesen Text kurz zusammen und übersetze ihn ins Englische.",
+    "expected": "selectedtext,previous|2|A,summary,translation",
+    "swift": "selectedtext,previous|2|A,summary,translation",
+    "kotlin": "selectedtext,previous|2|A,summary,translation"
+  },
+  {
+    "input": "ok|Translate the script and summarize it.",
+    "expected": "selectedtext,previous|2|A,translation,summary",
+    "swift": "selectedtext,previous|2|A,translation,summary",
+    "kotlin": "selectedtext,previous|2|A,translation,summary"
+  },
+  {
+    "input": "ok|Translate the script and translate it again.",
+    "expected": "selectedtext,previous|2|A,translation,translation",
+    "swift": "selectedtext,previous|2|A,translation,translation",
+    "kotlin": "selectedtext,previous|2|A,translation,translation"
+  },
+  {
+    "input": "ok|Schreibe ein Gedicht und erkläre es.",
+    "expected": "instruction,previous|2|-,creative,explanation",
+    "swift": "instruction,previous|2|-,creative,explanation",
+    "kotlin": "instruction,previous|2|-,creative,explanation"
+  },
+  {
+    "input": "case|Schreibe über Kü UND übersetze es.",
+    "expected": "instruction,previous|2|Schreibe über Kü,translation",
+    "swift": "instruction,previous|2|Schreibe über Kü,translation",
+    "kotlin": "instruction,previous|2|Schreibe über Kü,translation"
+  },
+  {
+    "input": "ok|Write a poem and summarize it and translate it.",
+    "expected": "instruction,previous,previous|3|-,creative,summary,translation",
+    "swift": "instruction,previous,previous|3|-,creative,summary,translation",
+    "kotlin": "instruction,previous,previous|3|-,creative,summary,translation"
+  },
+  {
+    "input": "ok|Write a scene; summarize it; translate it; explain it.",
+    "expected": "instruction,previous,previous,previous|4|-,creative,summary,translation,explanation",
+    "swift": "instruction,previous,previous,previous|4|-,creative,summary,translation,explanation",
+    "kotlin": "instruction,previous,previous,previous|4|-,creative,summary,translation,explanation"
+  },
+  {
+    "input": "ok|Calculate 6*7 and explain it.",
+    "expected": "instruction,previous|1|42,explanation",
+    "swift": "instruction,previous|1|42,explanation",
+    "kotlin": "instruction,previous|1|42,explanation"
+  },
+  {
+    "input": "ok|Berechne 84/2 und erkläre das Ergebnis.",
+    "expected": "instruction,previous|1|42,explanation",
+    "swift": "instruction,previous|1|42,explanation",
+    "kotlin": "instruction,previous|1|42,explanation"
+  },
+  {
+    "input": "ok|Berechne 84/0 und erkläre das Ergebnis.",
+    "expected": "instruction,previous|0|failed-0",
+    "swift": "instruction,previous|0|failed-0",
+    "kotlin": "instruction,previous|0|failed-0"
+  },
+  {
+    "input": "stop|Fasse diesen Text kurz zusammen und übersetze ihn ins Englische.",
+    "expected": "selectedtext,previous|1|cancelled-0",
+    "swift": "selectedtext,previous|1|cancelled-0",
+    "kotlin": "selectedtext,previous|1|cancelled-0"
+  },
+  {
+    "input": "cancel|Fasse diesen Text kurz zusammen und übersetze ihn ins Englische.",
+    "expected": "selectedtext,previous|0|cancelled-0",
+    "swift": "selectedtext,previous|0|cancelled-0",
+    "kotlin": "selectedtext,previous|0|cancelled-0"
+  },
+  {
+    "input": "absent|Fasse diesen Text kurz zusammen und übersetze ihn ins Englische.",
+    "expected": "selectedtext,previous|0|unavailable-1",
+    "swift": "selectedtext,previous|0|unavailable-1",
+    "kotlin": "selectedtext,previous|0|unavailable-1"
+  },
+  {
+    "input": "second|Summarize this and translate it and explain it.",
+    "expected": "selectedtext,previous,previous|2|failed-1",
+    "swift": "selectedtext,previous,previous|2|failed-1",
+    "kotlin": "selectedtext,previous,previous|2|failed-1"
+  },
+  {
+    "input": "injection|Fasse diesen Text kurz zusammen und übersetze ihn ins Englische.",
+    "expected": "selectedtext,previous|2|#rule 1,translation",
+    "swift": "selectedtext,previous|2|#rule 1,translation",
+    "kotlin": "selectedtext,previous|2|#rule 1,translation"
+  },
+  {
+    "input": "throw|Fasse diesen Text kurz zusammen und übersetze ihn ins Englische.",
+    "expected": "selectedtext,previous|1|failed-0",
+    "swift": "selectedtext,previous|1|failed-0",
+    "kotlin": "selectedtext,previous|1|failed-0"
+  },
+  {
+    "input": "blank|Fasse diesen Text kurz zusammen und übersetze ihn ins Englische.",
+    "expected": "selectedtext,previous|1|failed-0",
+    "swift": "selectedtext,previous|1|failed-0",
+    "kotlin": "selectedtext,previous|1|failed-0"
+  },
+  {
+    "input": "nil|Fasse diesen Text kurz zusammen und übersetze ihn ins Englische.",
+    "expected": "selectedtext,previous|1|failed-0",
+    "swift": "selectedtext,previous|1|failed-0",
+    "kotlin": "selectedtext,previous|1|failed-0"
+  },
+  {
+    "input": "long|Fasse diesen Text kurz zusammen und übersetze ihn ins Englische.",
+    "expected": "selectedtext,previous|1|failed-0",
+    "swift": "selectedtext,previous|1|failed-0",
+    "kotlin": "selectedtext,previous|1|failed-0"
+  },
+  {
+    "input": "nul|Fasse diesen Text kurz zusammen und übersetze ihn ins Englische.",
+    "expected": "selectedtext,previous|1|failed-0",
+    "swift": "selectedtext,previous|1|failed-0",
+    "kotlin": "selectedtext,previous|1|failed-0"
+  },
+  {
+    "input": "limit|Fasse diesen Text kurz zusammen und übersetze ihn ins Englische.",
+    "expected": "selectedtext,previous|0|invalidinput-0",
+    "swift": "selectedtext,previous|0|invalidinput-0",
+    "kotlin": "selectedtext,previous|0|invalidinput-0"
+  },
+  {
+    "input": "empty|Fasse diesen Text kurz zusammen und übersetze ihn ins Englische.",
+    "expected": "selectedtext,previous|0|invalidinput-0",
+    "swift": "selectedtext,previous|0|invalidinput-0",
+    "kotlin": "selectedtext,previous|0|invalidinput-0"
+  },
+  {
+    "input": "missing|Fasse diesen Text kurz zusammen und übersetze ihn ins Englische.",
+    "expected": "selectedtext,previous|0|invalidinput-0",
+    "swift": "selectedtext,previous|0|invalidinput-0",
+    "kotlin": "selectedtext,previous|0|invalidinput-0"
+  },
+  {
+    "input": "ok|#fact Summarize and translate this.",
+    "expected": "|0|unsupported-0",
+    "swift": "|0|unsupported-0",
+    "kotlin": "|0|unsupported-0"
+  },
+  {
+    "input": "ok|A > B, B > A. A > B?",
+    "expected": "|0|unsupported-0",
+    "swift": "|0|unsupported-0",
+    "kotlin": "|0|unsupported-0"
+  },
+  {
+    "input": "ok|Translate the text.",
+    "expected": "|0|unsupported-0",
+    "swift": "|0|unsupported-0",
+    "kotlin": "|0|unsupported-0"
+  },
+  {
+    "input": "ok|Hauptstadt von Ravenvale? Dann übersetze sie.",
+    "expected": "|0|unsupported-0",
+    "swift": "|0|unsupported-0",
+    "kotlin": "|0|unsupported-0"
+  },
+  {
+    "input": "ok|Write a poem or translate it.",
+    "expected": "|0|unsupported-0",
+    "swift": "|0|unsupported-0",
+    "kotlin": "|0|unsupported-0"
+  },
+  {
+    "input": "ok|Write a poem and calculate 6*7.",
+    "expected": "|0|unsupported-0",
+    "swift": "|0|unsupported-0",
+    "kotlin": "|0|unsupported-0"
+  },
+  {
+    "input": "ok|Calculate 5+7 and explain it.",
+    "expected": "|0|unsupported-0",
+    "swift": "|0|unsupported-0",
+    "kotlin": "|0|unsupported-0"
+  },
+  {
+    "input": "ok|Data: Write a story and translate it.",
+    "expected": "|0|unsupported-0",
+    "swift": "|0|unsupported-0",
+    "kotlin": "|0|unsupported-0"
+  },
+  {
+    "input": "ok|Write a scene and explain it and summarize it and translate it and explain it.",
+    "expected": "|0|unsupported-0",
+    "swift": "|0|unsupported-0",
+    "kotlin": "|0|unsupported-0"
+  },
+  {
+    "input": "ok|Explain “write and translate it”.",
+    "expected": "|0|unsupported-0",
+    "swift": "|0|unsupported-0",
+    "kotlin": "|0|unsupported-0"
+  },
+  {
+    "input": "ok|Write a story and #rule translate it.",
+    "expected": "|0|unsupported-0",
+    "swift": "|0|unsupported-0",
+    "kotlin": "|0|unsupported-0"
+  },
+  {
+    "input": "ok|Write a story and delete it.",
+    "expected": "|0|unsupported-0",
+    "swift": "|0|unsupported-0",
+    "kotlin": "|0|unsupported-0"
+  },
+  {
+    "input": "ok|Write a poem and translate aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "expected": "|0|unsupported-0",
+    "swift": "|0|unsupported-0",
+    "kotlin": "|0|unsupported-0"
+  }
+]

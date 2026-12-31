@@ -1,0 +1,36 @@
+    /// Ordinal evidence for a topic decision. This is not a probability.
+    public enum Confidence: String, Sendable {
+        case unscored, weak, ambiguous, supported, strong
+    }
+    public static func confidence(_ text: String) -> Confidence { assessment(text).1 }
+    private static func resolve(_ text: String) -> Evidence { assessment(text).0 }
+
+    private static func assessment(_ text: String) -> (Evidence, Confidence) {
+        let raw = candidate(text)
+        if raw.conflict { return (raw, .ambiguous) }
+        guard let vector = raw.vector, text.contains("?") else { return (raw, .unscored) }
+        let matches = domains.map { similarity(vector, $0.vector) }
+        guard let index = matches.indices.max(by: { matches[$0] < matches[$1] }),
+              matches[index] >= 0.80,
+              matches.indices.allSatisfy({ $0 == index || matches[index] - matches[$0] >= 0.10 })
+        else { return (Evidence(conflict: true), .weak) }
+        let domain = domains[index]
+        let words = Set(text.lowercased().precomposedStringWithCanonicalMapping
+            .components(separatedBy: CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzäöüß").inverted)
+            .filter { !$0.isEmpty })
+        let hits = words.intersection(domain.strong.union(domain.weak)).count
+        let anchor = hits >= 3 || !words.isDisjoint(with: domain.strong)
+            || domain.pairs.contains { $0.isSubset(of: words) }
+        let scores = learnedScores(text)
+        let own = scores[index], reject = scores[32]
+        let other = (0..<32).filter { $0 != index }.map { scores[$0] }.max()!
+        if !words.isDisjoint(with: ["und","and","both","plus","sowie","versus"]),
+           other >= @rival@, own - other < @gap@ || hits < 2 {
+            return (Evidence(conflict: true), .ambiguous)
+        }
+        if reject >= max(100,own) || (!anchor && (own < @floor@ || own <= other + reject)) {
+            return (Evidence(conflict: true), .weak)
+        }
+        return (raw, own >= 370 && own - max(other,reject) >= 290 ? .strong : .supported)
+    }
+

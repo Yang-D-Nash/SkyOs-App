@@ -1,0 +1,32 @@
+garden|Wie sieht’s denn bei den Keimlingen aus?|How about my new seedlings?
+rail|Und an den Bahnsteigen?|What about the later departure?
+study|Gilt das denn auch für meine Lernpläne?|And with the next assignments?
+music|Bei den Akkorden, klappt das auch?|How about the higher octaves?
+script|Was ist eigentlich mit den Charakteren?|Does it work for the other storylines?
+camera|Wie sieht es bei den Objektiven aus?|With the lenses, does that still work?
+edit|Was ist denn mit den Übergängen?|And for the shorter clips?
+baking|Klappt das auch mit dem Sauerteig?|What about my second loaf?
+space|Und wie ist das bei den Monden?|So what about the other planets?
+cycling|Bei den Rädern geht das genauso?|What about both tyres?
+ocean|Wie steht es mit der Küste?|Does that apply to currents too?
+ceramics|Und bei den Brennöfen?|How about the smaller bowls?
+sound|Wie sieht's mit den Mikros aus?|Would it work for the vocals too?
+light|Und bei den Reflektoren?|What about the second softbox?
+weather|Gilt das auch bei Regenfällen?|And what about the storms?
+sewing|Wie ist es bei den Nähten?|How about my new sewing needles?
+directing|Und mit den Darstellern?|For rehearsals, does that also apply?
+casting|Was mache ich mit den Bewerbern?|And for the other callbacks?
+locations|Wie siehts mit den Drehplätzen aus?|How about the permits for that?
+schedule|Funktioniert das beim nächsten Drehtag?|What do I do with the schedules?
+costume|Wie wär’s mit der Anprobe?|How about the fittings as well?
+animation|Gilt das für die Einzelbilder auch?|What about those poses?
+vfx|Und wie sieht's bei den Effekten aus?|So how about the particles?
+distribution|Was ist denn mit den Kinostarts?|What happens with the screenings?
+software|Für die Funktionen, gilt das auch?|How about the parameters in my code?
+design|Klappt das bei den Schriftgrößen?|What about the other typefaces?
+cooking|Und bei den Gewürzen?|Does it work with other sauces?
+running|Wie sieht das bei längeren Strecken aus?|And with the faster pace?
+hiking|Was ist mit den Abstiegen?|With the hiking boots, does it work?
+languages|Wie sieht’s bei den Sätzen aus?|How about irregular past tenses?
+woodwork|Bei den Werkbänken, funktioniert das genauso?|What about the finer grit?
+chess|Gilt das auch für die Könige?|And what about the other pawns?

@@ -1,0 +1,35 @@
+        // Quantized topic projections. Coordinate 32 collects out-of-domain evidence.
+        private val meaning by lazy {
+            val chunks = listOf(
+@DATA@
+            )
+            chunks.flatMap { it.lines() }.filter { it.isNotBlank() }.associate { line ->
+                val parts = line.split(' ')
+                parts.first() to parts.drop(1).map {
+                    it.substringBefore(':').toInt() to it.substringAfter(':').toInt()
+                }
+            }
+        }
+        private val semanticBlock = "and und both plus sowie or oder versus between zwischen nicht not never kein keine statt instead verlängere kürze ändere erweitere verschiebe verwende extend shorten adjust sie es ihn ihnen ihm er it them they that those about wenn falls".split(' ').toSet()
+        private fun semantic(words: Set<String>): Int? {
+            if (words.size !in 4..24 || words.any { it in semanticBlock }) return null
+            val totals = IntArray(33)
+            val support = IntArray(33)
+            val groups = mutableMapOf<String,MutableMap<Int,Int>>()
+            for (w in words) {
+                if (w.length < 3 || !w.all { it in "abcdefghijklmnopqrstuvwxyzäöüß" }) continue
+                val key = w.take(5)
+                val exact = meaning[w]
+                val entries = exact ?: (if (w.length >= 6) meaning[key+"*"] else null) ?: continue
+                val g = groups.getOrPut(key) { mutableMapOf() }
+                for ((i,x) in entries) g[i] = maxOf(g[i] ?: 0, if (exact == null) x*4/5 else x)
+            }
+            for (g in groups.values) for ((i,x) in g) {
+                totals[i] += x
+                if (x >= 31) support[i]++
+            }
+            val i = totals.indices.maxBy { totals[it] }
+            if (i == 32 || support[i] < 3 || totals[i] < 95 || totals[32] >= 45 ||
+                totals.indices.any { it != i && totals[i] < 2*totals[it]+20 }) return null
+            return i
+        }

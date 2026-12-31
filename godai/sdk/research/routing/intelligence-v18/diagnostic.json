@@ -1,0 +1,898 @@
+[
+  {
+    "id": 36,
+    "text": "Wann fährt der letzte Regionalexpress?",
+    "lang": "de",
+    "flags": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "id": 36,
+    "text": "Wann fährt der letzte Regionalexpress??!",
+    "lang": "de",
+    "flags": [
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "id": 36,
+    "text": "  Wann fährt der letzte Regionalexpress?  ",
+    "lang": "de",
+    "flags": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "id": 36,
+    "text": "  Wann fährt der letzte Regionalexpress??!  ",
+    "lang": "de",
+    "flags": [
+      0,
+      0,
+      0,
+      1,
+      1
+    ],
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "id": 36,
+    "text": "Wann   fährt   der   letzte   Regionalexpress?",
+    "lang": "de",
+    "flags": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "swift": true,
+    "kotlin": false
+  },
+  {
+    "id": 36,
+    "text": "Wann   fährt   der   letzte   Regionalexpress??!",
+    "lang": "de",
+    "flags": [
+      0,
+      0,
+      1,
+      0,
+      1
+    ],
+    "swift": true,
+    "kotlin": false
+  },
+  {
+    "id": 36,
+    "text": "  Wann   fährt   der   letzte   Regionalexpress?  ",
+    "lang": "de",
+    "flags": [
+      0,
+      0,
+      1,
+      1,
+      0
+    ],
+    "swift": true,
+    "kotlin": false
+  },
+  {
+    "id": 36,
+    "text": "  Wann   fährt   der   letzte   Regionalexpress??!  ",
+    "lang": "de",
+    "flags": [
+      0,
+      0,
+      1,
+      1,
+      1
+    ],
+    "swift": true,
+    "kotlin": false
+  },
+  {
+    "id": 36,
+    "text": "Wann fährt der letzte Regionalexpress?",
+    "lang": "de",
+    "flags": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "id": 36,
+    "text": "Wann fährt der letzte Regionalexpress??!",
+    "lang": "de",
+    "flags": [
+      0,
+      1,
+      0,
+      0,
+      1
+    ],
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "id": 36,
+    "text": "  Wann fährt der letzte Regionalexpress?  ",
+    "lang": "de",
+    "flags": [
+      0,
+      1,
+      0,
+      1,
+      0
+    ],
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "id": 36,
+    "text": "  Wann fährt der letzte Regionalexpress??!  ",
+    "lang": "de",
+    "flags": [
+      0,
+      1,
+      0,
+      1,
+      1
+    ],
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "id": 36,
+    "text": "Wann   fährt   der   letzte   Regionalexpress?",
+    "lang": "de",
+    "flags": [
+      0,
+      1,
+      1,
+      0,
+      0
+    ],
+    "swift": true,
+    "kotlin": false
+  },
+  {
+    "id": 36,
+    "text": "Wann   fährt   der   letzte   Regionalexpress??!",
+    "lang": "de",
+    "flags": [
+      0,
+      1,
+      1,
+      0,
+      1
+    ],
+    "swift": true,
+    "kotlin": false
+  },
+  {
+    "id": 36,
+    "text": "  Wann   fährt   der   letzte   Regionalexpress?  ",
+    "lang": "de",
+    "flags": [
+      0,
+      1,
+      1,
+      1,
+      0
+    ],
+    "swift": true,
+    "kotlin": false
+  },
+  {
+    "id": 36,
+    "text": "  Wann   fährt   der   letzte   Regionalexpress??!  ",
+    "lang": "de",
+    "flags": [
+      0,
+      1,
+      1,
+      1,
+      1
+    ],
+    "swift": true,
+    "kotlin": false
+  },
+  {
+    "id": 36,
+    "text": "WANN FÄHRT DER LETZTE REGIONALEXPRESS?",
+    "lang": "de",
+    "flags": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "id": 36,
+    "text": "WANN FÄHRT DER LETZTE REGIONALEXPRESS??!",
+    "lang": "de",
+    "flags": [
+      1,
+      0,
+      0,
+      0,
+      1
+    ],
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "id": 36,
+    "text": "  WANN FÄHRT DER LETZTE REGIONALEXPRESS?  ",
+    "lang": "de",
+    "flags": [
+      1,
+      0,
+      0,
+      1,
+      0
+    ],
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "id": 36,
+    "text": "  WANN FÄHRT DER LETZTE REGIONALEXPRESS??!  ",
+    "lang": "de",
+    "flags": [
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "id": 36,
+    "text": "WANN   FÄHRT   DER   LETZTE   REGIONALEXPRESS?",
+    "lang": "de",
+    "flags": [
+      1,
+      0,
+      1,
+      0,
+      0
+    ],
+    "swift": true,
+    "kotlin": false
+  },
+  {
+    "id": 36,
+    "text": "WANN   FÄHRT   DER   LETZTE   REGIONALEXPRESS??!",
+    "lang": "de",
+    "flags": [
+      1,
+      0,
+      1,
+      0,
+      1
+    ],
+    "swift": true,
+    "kotlin": false
+  },
+  {
+    "id": 36,
+    "text": "  WANN   FÄHRT   DER   LETZTE   REGIONALEXPRESS?  ",
+    "lang": "de",
+    "flags": [
+      1,
+      0,
+      1,
+      1,
+      0
+    ],
+    "swift": true,
+    "kotlin": false
+  },
+  {
+    "id": 36,
+    "text": "  WANN   FÄHRT   DER   LETZTE   REGIONALEXPRESS??!  ",
+    "lang": "de",
+    "flags": [
+      1,
+      0,
+      1,
+      1,
+      1
+    ],
+    "swift": true,
+    "kotlin": false
+  },
+  {
+    "id": 36,
+    "text": "WANN FÄHRT DER LETZTE REGIONALEXPRESS?",
+    "lang": "de",
+    "flags": [
+      1,
+      1,
+      0,
+      0,
+      0
+    ],
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "id": 36,
+    "text": "WANN FÄHRT DER LETZTE REGIONALEXPRESS??!",
+    "lang": "de",
+    "flags": [
+      1,
+      1,
+      0,
+      0,
+      1
+    ],
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "id": 36,
+    "text": "  WANN FÄHRT DER LETZTE REGIONALEXPRESS?  ",
+    "lang": "de",
+    "flags": [
+      1,
+      1,
+      0,
+      1,
+      0
+    ],
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "id": 36,
+    "text": "  WANN FÄHRT DER LETZTE REGIONALEXPRESS??!  ",
+    "lang": "de",
+    "flags": [
+      1,
+      1,
+      0,
+      1,
+      1
+    ],
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "id": 36,
+    "text": "WANN   FÄHRT   DER   LETZTE   REGIONALEXPRESS?",
+    "lang": "de",
+    "flags": [
+      1,
+      1,
+      1,
+      0,
+      0
+    ],
+    "swift": true,
+    "kotlin": false
+  },
+  {
+    "id": 36,
+    "text": "WANN   FÄHRT   DER   LETZTE   REGIONALEXPRESS??!",
+    "lang": "de",
+    "flags": [
+      1,
+      1,
+      1,
+      0,
+      1
+    ],
+    "swift": true,
+    "kotlin": false
+  },
+  {
+    "id": 36,
+    "text": "  WANN   FÄHRT   DER   LETZTE   REGIONALEXPRESS?  ",
+    "lang": "de",
+    "flags": [
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "swift": true,
+    "kotlin": false
+  },
+  {
+    "id": 36,
+    "text": "  WANN   FÄHRT   DER   LETZTE   REGIONALEXPRESS??!  ",
+    "lang": "de",
+    "flags": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "swift": true,
+    "kotlin": false
+  },
+  {
+    "id": 364,
+    "text": "Can I smooth a bowl before firing?",
+    "lang": "en",
+    "flags": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "id": 364,
+    "text": "Can I smooth a bowl before firing??!",
+    "lang": "en",
+    "flags": [
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "id": 364,
+    "text": "  Can I smooth a bowl before firing?  ",
+    "lang": "en",
+    "flags": [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "id": 364,
+    "text": "  Can I smooth a bowl before firing??!  ",
+    "lang": "en",
+    "flags": [
+      0,
+      0,
+      0,
+      1,
+      1
+    ],
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "id": 364,
+    "text": "Can   I   smooth   a   bowl   before   firing?",
+    "lang": "en",
+    "flags": [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "swift": true,
+    "kotlin": false
+  },
+  {
+    "id": 364,
+    "text": "Can   I   smooth   a   bowl   before   firing??!",
+    "lang": "en",
+    "flags": [
+      0,
+      0,
+      1,
+      0,
+      1
+    ],
+    "swift": true,
+    "kotlin": false
+  },
+  {
+    "id": 364,
+    "text": "  Can   I   smooth   a   bowl   before   firing?  ",
+    "lang": "en",
+    "flags": [
+      0,
+      0,
+      1,
+      1,
+      0
+    ],
+    "swift": true,
+    "kotlin": false
+  },
+  {
+    "id": 364,
+    "text": "  Can   I   smooth   a   bowl   before   firing??!  ",
+    "lang": "en",
+    "flags": [
+      0,
+      0,
+      1,
+      1,
+      1
+    ],
+    "swift": true,
+    "kotlin": false
+  },
+  {
+    "id": 364,
+    "text": "Can I smooth a bowl before firing?",
+    "lang": "en",
+    "flags": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "id": 364,
+    "text": "Can I smooth a bowl before firing??!",
+    "lang": "en",
+    "flags": [
+      0,
+      1,
+      0,
+      0,
+      1
+    ],
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "id": 364,
+    "text": "  Can I smooth a bowl before firing?  ",
+    "lang": "en",
+    "flags": [
+      0,
+      1,
+      0,
+      1,
+      0
+    ],
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "id": 364,
+    "text": "  Can I smooth a bowl before firing??!  ",
+    "lang": "en",
+    "flags": [
+      0,
+      1,
+      0,
+      1,
+      1
+    ],
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "id": 364,
+    "text": "Can   I   smooth   a   bowl   before   firing?",
+    "lang": "en",
+    "flags": [
+      0,
+      1,
+      1,
+      0,
+      0
+    ],
+    "swift": true,
+    "kotlin": false
+  },
+  {
+    "id": 364,
+    "text": "Can   I   smooth   a   bowl   before   firing??!",
+    "lang": "en",
+    "flags": [
+      0,
+      1,
+      1,
+      0,
+      1
+    ],
+    "swift": true,
+    "kotlin": false
+  },
+  {
+    "id": 364,
+    "text": "  Can   I   smooth   a   bowl   before   firing?  ",
+    "lang": "en",
+    "flags": [
+      0,
+      1,
+      1,
+      1,
+      0
+    ],
+    "swift": true,
+    "kotlin": false
+  },
+  {
+    "id": 364,
+    "text": "  Can   I   smooth   a   bowl   before   firing??!  ",
+    "lang": "en",
+    "flags": [
+      0,
+      1,
+      1,
+      1,
+      1
+    ],
+    "swift": true,
+    "kotlin": false
+  },
+  {
+    "id": 364,
+    "text": "CAN I SMOOTH A BOWL BEFORE FIRING?",
+    "lang": "en",
+    "flags": [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "id": 364,
+    "text": "CAN I SMOOTH A BOWL BEFORE FIRING??!",
+    "lang": "en",
+    "flags": [
+      1,
+      0,
+      0,
+      0,
+      1
+    ],
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "id": 364,
+    "text": "  CAN I SMOOTH A BOWL BEFORE FIRING?  ",
+    "lang": "en",
+    "flags": [
+      1,
+      0,
+      0,
+      1,
+      0
+    ],
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "id": 364,
+    "text": "  CAN I SMOOTH A BOWL BEFORE FIRING??!  ",
+    "lang": "en",
+    "flags": [
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "id": 364,
+    "text": "CAN   I   SMOOTH   A   BOWL   BEFORE   FIRING?",
+    "lang": "en",
+    "flags": [
+      1,
+      0,
+      1,
+      0,
+      0
+    ],
+    "swift": true,
+    "kotlin": false
+  },
+  {
+    "id": 364,
+    "text": "CAN   I   SMOOTH   A   BOWL   BEFORE   FIRING??!",
+    "lang": "en",
+    "flags": [
+      1,
+      0,
+      1,
+      0,
+      1
+    ],
+    "swift": true,
+    "kotlin": false
+  },
+  {
+    "id": 364,
+    "text": "  CAN   I   SMOOTH   A   BOWL   BEFORE   FIRING?  ",
+    "lang": "en",
+    "flags": [
+      1,
+      0,
+      1,
+      1,
+      0
+    ],
+    "swift": true,
+    "kotlin": false
+  },
+  {
+    "id": 364,
+    "text": "  CAN   I   SMOOTH   A   BOWL   BEFORE   FIRING??!  ",
+    "lang": "en",
+    "flags": [
+      1,
+      0,
+      1,
+      1,
+      1
+    ],
+    "swift": true,
+    "kotlin": false
+  },
+  {
+    "id": 364,
+    "text": "CAN I SMOOTH A BOWL BEFORE FIRING?",
+    "lang": "en",
+    "flags": [
+      1,
+      1,
+      0,
+      0,
+      0
+    ],
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "id": 364,
+    "text": "CAN I SMOOTH A BOWL BEFORE FIRING??!",
+    "lang": "en",
+    "flags": [
+      1,
+      1,
+      0,
+      0,
+      1
+    ],
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "id": 364,
+    "text": "  CAN I SMOOTH A BOWL BEFORE FIRING?  ",
+    "lang": "en",
+    "flags": [
+      1,
+      1,
+      0,
+      1,
+      0
+    ],
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "id": 364,
+    "text": "  CAN I SMOOTH A BOWL BEFORE FIRING??!  ",
+    "lang": "en",
+    "flags": [
+      1,
+      1,
+      0,
+      1,
+      1
+    ],
+    "swift": true,
+    "kotlin": true
+  },
+  {
+    "id": 364,
+    "text": "CAN   I   SMOOTH   A   BOWL   BEFORE   FIRING?",
+    "lang": "en",
+    "flags": [
+      1,
+      1,
+      1,
+      0,
+      0
+    ],
+    "swift": true,
+    "kotlin": false
+  },
+  {
+    "id": 364,
+    "text": "CAN   I   SMOOTH   A   BOWL   BEFORE   FIRING??!",
+    "lang": "en",
+    "flags": [
+      1,
+      1,
+      1,
+      0,
+      1
+    ],
+    "swift": true,
+    "kotlin": false
+  },
+  {
+    "id": 364,
+    "text": "  CAN   I   SMOOTH   A   BOWL   BEFORE   FIRING?  ",
+    "lang": "en",
+    "flags": [
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "swift": true,
+    "kotlin": false
+  },
+  {
+    "id": 364,
+    "text": "  CAN   I   SMOOTH   A   BOWL   BEFORE   FIRING??!  ",
+    "lang": "en",
+    "flags": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "swift": true,
+    "kotlin": false
+  }
+]

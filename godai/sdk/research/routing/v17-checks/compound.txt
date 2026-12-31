@@ -1,0 +1,12 @@
+study|And with those revision cards?|Could I review [them/it] again tomorrow?
+study|What about my revision material?|Should I review [it/them] tonight?
+woodwork|And with that older saw blade?|Can I replace [it/them] instead?
+light|How about the spotlight lamps?|Should I reposition [them/it] now?
+software|What about the program variables?|Could I modify [them/it] separately?
+software|How about the application code?|Could I change [it/them] tomorrow?
+animation|And for the animation frames?|Can I move [them/it] together?
+animation|What about the animation keyframe?|Could I reposition [it/them] now?
+design|And with those logo fonts?|Can I adjust [them/it] again?
+design|And with the logo layout?|Should I resize [it/them] now?
+camera|What about both camera lenses?|Should I replace [them/it] now?
+camera|What about the other camera lens?|Can I swap [it/them] tonight?

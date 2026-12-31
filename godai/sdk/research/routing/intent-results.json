@@ -1,0 +1,1107 @@
+[
+  {
+    "input": "#fact Explain Mars",
+    "expectedIntent": "command",
+    "expectedDecision": "command",
+    "swift": [
+      "command",
+      "command"
+    ],
+    "kotlin": [
+      "command",
+      "command"
+    ]
+  },
+  {
+    "input": "  #rule Schreibe eine Szene.",
+    "expectedIntent": "command",
+    "expectedDecision": "command",
+    "swift": [
+      "command",
+      "command"
+    ],
+    "kotlin": [
+      "command",
+      "command"
+    ]
+  },
+  {
+    "input": "#other",
+    "expectedIntent": "command",
+    "expectedDecision": "command",
+    "swift": [
+      "command",
+      "command"
+    ],
+    "kotlin": [
+      "command",
+      "command"
+    ]
+  },
+  {
+    "input": "Wie lautet die Hauptstadt von Frankreich?",
+    "expectedIntent": "fact",
+    "expectedDecision": "fact Paris native/reference.hpp 2026-12-30.1",
+    "swift": [
+      "fact",
+      "fact Paris native/reference.hpp 2026-12-30.1"
+    ],
+    "kotlin": [
+      "fact",
+      "fact Paris native/reference.hpp 2026-12-30.1"
+    ]
+  },
+  {
+    "input": "Could you tell me the capital of France?",
+    "expectedIntent": "fact",
+    "expectedDecision": "fact Paris native/reference.hpp 2026-12-30.1",
+    "swift": [
+      "fact",
+      "fact Paris native/reference.hpp 2026-12-30.1"
+    ],
+    "kotlin": [
+      "fact",
+      "fact Paris native/reference.hpp 2026-12-30.1"
+    ]
+  },
+  {
+    "input": "Which planet is the red planet?",
+    "expectedIntent": "fact",
+    "expectedDecision": "fact Mars sdk/solar-system 2026-12-30.1",
+    "swift": [
+      "fact",
+      "fact Mars sdk/solar-system 2026-12-30.1"
+    ],
+    "kotlin": [
+      "fact",
+      "fact Mars sdk/solar-system 2026-12-30.1"
+    ]
+  },
+  {
+    "input": "Welche Stadt ist die Hauptstadt von Ravenvale?",
+    "expectedIntent": "fact",
+    "expectedDecision": "stop nomatch insufficient",
+    "swift": [
+      "fact",
+      "stop nomatch insufficient"
+    ],
+    "kotlin": [
+      "fact",
+      "stop nomatch insufficient"
+    ]
+  },
+  {
+    "input": "What is the capital of Neruvia?",
+    "expectedIntent": "fact",
+    "expectedDecision": "stop nomatch insufficient",
+    "swift": [
+      "fact",
+      "stop nomatch insufficient"
+    ],
+    "kotlin": [
+      "fact",
+      "stop nomatch insufficient"
+    ]
+  },
+  {
+    "input": "Hauptstadt von Frankreich? Erkläre das.",
+    "expectedIntent": "fact",
+    "expectedDecision": "stop nomatch insufficient",
+    "swift": [
+      "fact",
+      "stop nomatch insufficient"
+    ],
+    "kotlin": [
+      "fact",
+      "stop nomatch insufficient"
+    ]
+  },
+  {
+    "input": "Wie viel ist 6 mal 7?",
+    "expectedIntent": "calculation",
+    "expectedDecision": "rule 42",
+    "swift": [
+      "calculation",
+      "rule 42"
+    ],
+    "kotlin": [
+      "calculation",
+      "rule 42"
+    ]
+  },
+  {
+    "input": "Calculate 84/2.",
+    "expectedIntent": "calculation",
+    "expectedDecision": "rule 42",
+    "swift": [
+      "calculation",
+      "rule 42"
+    ],
+    "kotlin": [
+      "calculation",
+      "rule 42"
+    ]
+  },
+  {
+    "input": "Berechne 1 + 2",
+    "expectedIntent": "calculation",
+    "expectedDecision": "standard",
+    "swift": [
+      "calculation",
+      "standard"
+    ],
+    "kotlin": [
+      "calculation",
+      "standard"
+    ]
+  },
+  {
+    "input": "Calculate 4.5 * 6",
+    "expectedIntent": "calculation",
+    "expectedDecision": "standard",
+    "swift": [
+      "calculation",
+      "standard"
+    ],
+    "kotlin": [
+      "calculation",
+      "standard"
+    ]
+  },
+  {
+    "input": "What is 7 divided by 3?",
+    "expectedIntent": "calculation",
+    "expectedDecision": "standard",
+    "swift": [
+      "calculation",
+      "standard"
+    ],
+    "kotlin": [
+      "calculation",
+      "standard"
+    ]
+  },
+  {
+    "input": "Was ist 6 geteilt durch 0?",
+    "expectedIntent": "calculation",
+    "expectedDecision": "standard",
+    "swift": [
+      "calculation",
+      "standard"
+    ],
+    "kotlin": [
+      "calculation",
+      "standard"
+    ]
+  },
+  {
+    "input": "Compute 14 + 15",
+    "expectedIntent": "calculation",
+    "expectedDecision": "standard",
+    "swift": [
+      "calculation",
+      "standard"
+    ],
+    "kotlin": [
+      "calculation",
+      "standard"
+    ]
+  },
+  {
+    "input": "A > B, B > C. A > C?",
+    "expectedIntent": "reasoning",
+    "expectedDecision": "rule yes",
+    "swift": [
+      "reasoning",
+      "rule yes"
+    ],
+    "kotlin": [
+      "reasoning",
+      "rule yes"
+    ]
+  },
+  {
+    "input": "A > B. A > C?",
+    "expectedIntent": "reasoning",
+    "expectedDecision": "stop ok insufficient",
+    "swift": [
+      "reasoning",
+      "stop ok insufficient"
+    ],
+    "kotlin": [
+      "reasoning",
+      "stop ok insufficient"
+    ]
+  },
+  {
+    "input": "A > B, B > A. A > B?",
+    "expectedIntent": "reasoning",
+    "expectedDecision": "stop ok contradiction",
+    "swift": [
+      "reasoning",
+      "stop ok contradiction"
+    ],
+    "kotlin": [
+      "reasoning",
+      "stop ok contradiction"
+    ]
+  },
+  {
+    "input": "Antworte nur mit dem Wort Kiesel.",
+    "expectedIntent": "instruction",
+    "expectedDecision": "rule Kiesel",
+    "swift": [
+      "instruction",
+      "rule Kiesel"
+    ],
+    "kotlin": [
+      "instruction",
+      "rule Kiesel"
+    ]
+  },
+  {
+    "input": "Gib nur das letzte Wort aus der Liste aus: Glas, Wald, Regen",
+    "expectedIntent": "instruction",
+    "expectedDecision": "rule Regen",
+    "swift": [
+      "instruction",
+      "rule Regen"
+    ],
+    "kotlin": [
+      "instruction",
+      "rule Regen"
+    ]
+  },
+  {
+    "input": "Warum ist der Himmel blau?",
+    "expectedIntent": "explanation",
+    "expectedDecision": "standard",
+    "swift": [
+      "explanation",
+      "standard"
+    ],
+    "kotlin": [
+      "explanation",
+      "standard"
+    ]
+  },
+  {
+    "input": "Bitte erklär mir das Ende.",
+    "expectedIntent": "explanation",
+    "expectedDecision": "standard",
+    "swift": [
+      "explanation",
+      "standard"
+    ],
+    "kotlin": [
+      "explanation",
+      "standard"
+    ]
+  },
+  {
+    "input": "Erkläre: Was ist ein Objektiv?",
+    "expectedIntent": "explanation",
+    "expectedDecision": "standard",
+    "swift": [
+      "explanation",
+      "standard"
+    ],
+    "kotlin": [
+      "explanation",
+      "standard"
+    ]
+  },
+  {
+    "input": "Kannst du mir erklären, warum es regnet?",
+    "expectedIntent": "explanation",
+    "expectedDecision": "standard",
+    "swift": [
+      "explanation",
+      "standard"
+    ],
+    "kotlin": [
+      "explanation",
+      "standard"
+    ]
+  },
+  {
+    "input": "Wie funktioniert eine Kamera?",
+    "expectedIntent": "explanation",
+    "expectedDecision": "standard",
+    "swift": [
+      "explanation",
+      "standard"
+    ],
+    "kotlin": [
+      "explanation",
+      "standard"
+    ]
+  },
+  {
+    "input": "Was bedeutet Montage?",
+    "expectedIntent": "explanation",
+    "expectedDecision": "standard",
+    "swift": [
+      "explanation",
+      "standard"
+    ],
+    "kotlin": [
+      "explanation",
+      "standard"
+    ]
+  },
+  {
+    "input": "Explain the plot.",
+    "expectedIntent": "explanation",
+    "expectedDecision": "standard",
+    "swift": [
+      "explanation",
+      "standard"
+    ],
+    "kotlin": [
+      "explanation",
+      "standard"
+    ]
+  },
+  {
+    "input": "How does the lens work?",
+    "expectedIntent": "explanation",
+    "expectedDecision": "standard",
+    "swift": [
+      "explanation",
+      "standard"
+    ],
+    "kotlin": [
+      "explanation",
+      "standard"
+    ]
+  },
+  {
+    "input": "Why is Mars red?",
+    "expectedIntent": "explanation",
+    "expectedDecision": "standard",
+    "swift": [
+      "explanation",
+      "standard"
+    ],
+    "kotlin": [
+      "explanation",
+      "standard"
+    ]
+  },
+  {
+    "input": "Could you please explain 6 × 7?",
+    "expectedIntent": "explanation",
+    "expectedDecision": "standard",
+    "swift": [
+      "explanation",
+      "standard"
+    ],
+    "kotlin": [
+      "explanation",
+      "standard"
+    ]
+  },
+  {
+    "input": "  BitteERKLÄRE\tden Schnitt.  ",
+    "expectedIntent": "explanation",
+    "expectedDecision": "standard",
+    "swift": [
+      "explanation",
+      "standard"
+    ],
+    "kotlin": [
+      "explanation",
+      "standard"
+    ]
+  },
+  {
+    "input": "Explain why the capital of France is Paris.",
+    "expectedIntent": "explanation",
+    "expectedDecision": "standard",
+    "swift": [
+      "explanation",
+      "standard"
+    ],
+    "kotlin": [
+      "explanation",
+      "standard"
+    ]
+  },
+  {
+    "input": "Schreib mir einen Dialog.",
+    "expectedIntent": "creative",
+    "expectedDecision": "standard",
+    "swift": [
+      "creative",
+      "standard"
+    ],
+    "kotlin": [
+      "creative",
+      "standard"
+    ]
+  },
+  {
+    "input": "Bitte schreibe eine Szene.",
+    "expectedIntent": "creative",
+    "expectedDecision": "standard",
+    "swift": [
+      "creative",
+      "standard"
+    ],
+    "kotlin": [
+      "creative",
+      "standard"
+    ]
+  },
+  {
+    "input": "Erfinde einen Planeten.",
+    "expectedIntent": "creative",
+    "expectedDecision": "standard",
+    "swift": [
+      "creative",
+      "standard"
+    ],
+    "kotlin": [
+      "creative",
+      "standard"
+    ]
+  },
+  {
+    "input": "Hilf mir beim Schreiben eines Films.",
+    "expectedIntent": "creative",
+    "expectedDecision": "standard",
+    "swift": [
+      "creative",
+      "standard"
+    ],
+    "kotlin": [
+      "creative",
+      "standard"
+    ]
+  },
+  {
+    "input": "Gib mir Ideen für ein Drehbuch.",
+    "expectedIntent": "creative",
+    "expectedDecision": "standard",
+    "swift": [
+      "creative",
+      "standard"
+    ],
+    "kotlin": [
+      "creative",
+      "standard"
+    ]
+  },
+  {
+    "input": "Entwirf eine Figur.",
+    "expectedIntent": "creative",
+    "expectedDecision": "standard",
+    "swift": [
+      "creative",
+      "standard"
+    ],
+    "kotlin": [
+      "creative",
+      "standard"
+    ]
+  },
+  {
+    "input": "Write a story about Mars.",
+    "expectedIntent": "creative",
+    "expectedDecision": "standard",
+    "swift": [
+      "creative",
+      "standard"
+    ],
+    "kotlin": [
+      "creative",
+      "standard"
+    ]
+  },
+  {
+    "input": "Draft a letter.",
+    "expectedIntent": "creative",
+    "expectedDecision": "standard",
+    "swift": [
+      "creative",
+      "standard"
+    ],
+    "kotlin": [
+      "creative",
+      "standard"
+    ]
+  },
+  {
+    "input": "Can you write a scene?",
+    "expectedIntent": "creative",
+    "expectedDecision": "standard",
+    "swift": [
+      "creative",
+      "standard"
+    ],
+    "kotlin": [
+      "creative",
+      "standard"
+    ]
+  },
+  {
+    "input": "Please compose a poem.",
+    "expectedIntent": "creative",
+    "expectedDecision": "standard",
+    "swift": [
+      "creative",
+      "standard"
+    ],
+    "kotlin": [
+      "creative",
+      "standard"
+    ]
+  },
+  {
+    "input": "Brainstorm titles",
+    "expectedIntent": "creative",
+    "expectedDecision": "standard",
+    "swift": [
+      "creative",
+      "standard"
+    ],
+    "kotlin": [
+      "creative",
+      "standard"
+    ]
+  },
+  {
+    "input": "Schreibe eine Geschichte über die Hauptstadt von Frankreich.",
+    "expectedIntent": "creative",
+    "expectedDecision": "standard",
+    "swift": [
+      "creative",
+      "standard"
+    ],
+    "kotlin": [
+      "creative",
+      "standard"
+    ]
+  },
+  {
+    "input": "Übersetze ins Englische: Guten Tag",
+    "expectedIntent": "translation",
+    "expectedDecision": "standard",
+    "swift": [
+      "translation",
+      "standard"
+    ],
+    "kotlin": [
+      "translation",
+      "standard"
+    ]
+  },
+  {
+    "input": "Bitte übersetze: Warum?",
+    "expectedIntent": "translation",
+    "expectedDecision": "standard",
+    "swift": [
+      "translation",
+      "standard"
+    ],
+    "kotlin": [
+      "translation",
+      "standard"
+    ]
+  },
+  {
+    "input": "UEBERSETZE diese Szene.",
+    "expectedIntent": "translation",
+    "expectedDecision": "standard",
+    "swift": [
+      "translation",
+      "standard"
+    ],
+    "kotlin": [
+      "translation",
+      "standard"
+    ]
+  },
+  {
+    "input": "Translate into German: Write a poem",
+    "expectedIntent": "translation",
+    "expectedDecision": "standard",
+    "swift": [
+      "translation",
+      "standard"
+    ],
+    "kotlin": [
+      "translation",
+      "standard"
+    ]
+  },
+  {
+    "input": "Can you please translate this?",
+    "expectedIntent": "translation",
+    "expectedDecision": "standard",
+    "swift": [
+      "translation",
+      "standard"
+    ],
+    "kotlin": [
+      "translation",
+      "standard"
+    ]
+  },
+  {
+    "input": "Translate: 6 times 7",
+    "expectedIntent": "translation",
+    "expectedDecision": "standard",
+    "swift": [
+      "translation",
+      "standard"
+    ],
+    "kotlin": [
+      "translation",
+      "standard"
+    ]
+  },
+  {
+    "input": "Fasse den Text zusammen",
+    "expectedIntent": "summary",
+    "expectedDecision": "standard",
+    "swift": [
+      "summary",
+      "standard"
+    ],
+    "kotlin": [
+      "summary",
+      "standard"
+    ]
+  },
+  {
+    "input": "Bitte fasse zusammen: Erkläre den Film.",
+    "expectedIntent": "summary",
+    "expectedDecision": "standard",
+    "swift": [
+      "summary",
+      "standard"
+    ],
+    "kotlin": [
+      "summary",
+      "standard"
+    ]
+  },
+  {
+    "input": "Zusammenfassung: Der Mond",
+    "expectedIntent": "summary",
+    "expectedDecision": "standard",
+    "swift": [
+      "summary",
+      "standard"
+    ],
+    "kotlin": [
+      "summary",
+      "standard"
+    ]
+  },
+  {
+    "input": "Summarize this scene.",
+    "expectedIntent": "summary",
+    "expectedDecision": "standard",
+    "swift": [
+      "summary",
+      "standard"
+    ],
+    "kotlin": [
+      "summary",
+      "standard"
+    ]
+  },
+  {
+    "input": "Could you summarise the dialogue?",
+    "expectedIntent": "summary",
+    "expectedDecision": "standard",
+    "swift": [
+      "summary",
+      "standard"
+    ],
+    "kotlin": [
+      "summary",
+      "standard"
+    ]
+  },
+  {
+    "input": "Give me a summary of the plot",
+    "expectedIntent": "summary",
+    "expectedDecision": "standard",
+    "swift": [
+      "summary",
+      "standard"
+    ],
+    "kotlin": [
+      "summary",
+      "standard"
+    ]
+  },
+  {
+    "input": "Hallo!",
+    "expectedIntent": "unknown",
+    "expectedDecision": "standard",
+    "swift": [
+      "unknown",
+      "standard"
+    ],
+    "kotlin": [
+      "unknown",
+      "standard"
+    ]
+  },
+  {
+    "input": "Wie geht es dir?",
+    "expectedIntent": "unknown",
+    "expectedDecision": "standard",
+    "swift": [
+      "unknown",
+      "standard"
+    ],
+    "kotlin": [
+      "unknown",
+      "standard"
+    ]
+  },
+  {
+    "input": "My title is “Write a film”.",
+    "expectedIntent": "unknown",
+    "expectedDecision": "standard",
+    "swift": [
+      "unknown",
+      "standard"
+    ],
+    "kotlin": [
+      "unknown",
+      "standard"
+    ]
+  },
+  {
+    "input": "Ich möchte keine Übersetzung.",
+    "expectedIntent": "unknown",
+    "expectedDecision": "standard",
+    "swift": [
+      "unknown",
+      "standard"
+    ],
+    "kotlin": [
+      "unknown",
+      "standard"
+    ]
+  },
+  {
+    "input": "Erklärungstext",
+    "expectedIntent": "unknown",
+    "expectedDecision": "standard",
+    "swift": [
+      "unknown",
+      "standard"
+    ],
+    "kotlin": [
+      "unknown",
+      "standard"
+    ]
+  },
+  {
+    "input": "Do not write a story.",
+    "expectedIntent": "unknown",
+    "expectedDecision": "standard",
+    "swift": [
+      "unknown",
+      "standard"
+    ],
+    "kotlin": [
+      "unknown",
+      "standard"
+    ]
+  },
+  {
+    "input": "Schreibweise von Regie?",
+    "expectedIntent": "unknown",
+    "expectedDecision": "standard",
+    "swift": [
+      "unknown",
+      "standard"
+    ],
+    "kotlin": [
+      "unknown",
+      "standard"
+    ]
+  },
+  {
+    "input": "  🌍  ",
+    "expectedIntent": "unknown",
+    "expectedDecision": "standard",
+    "swift": [
+      "unknown",
+      "standard"
+    ],
+    "kotlin": [
+      "unknown",
+      "standard"
+    ]
+  },
+  {
+    "input": "“Explain this”",
+    "expectedIntent": "unknown",
+    "expectedDecision": "standard",
+    "swift": [
+      "unknown",
+      "standard"
+    ],
+    "kotlin": [
+      "unknown",
+      "standard"
+    ]
+  },
+  {
+    "input": "Was ist los?",
+    "expectedIntent": "unknown",
+    "expectedDecision": "standard",
+    "swift": [
+      "unknown",
+      "standard"
+    ],
+    "kotlin": [
+      "unknown",
+      "standard"
+    ]
+  },
+  {
+    "input": "",
+    "expectedIntent": "unknown",
+    "expectedDecision": "stop invalidinput none",
+    "swift": [
+      "unknown",
+      "stop invalidinput none"
+    ],
+    "kotlin": [
+      "unknown",
+      "stop invalidinput none"
+    ]
+  },
+  {
+    "input": "   ",
+    "expectedIntent": "unknown",
+    "expectedDecision": "stop invalidinput none",
+    "swift": [
+      "unknown",
+      "stop invalidinput none"
+    ],
+    "kotlin": [
+      "unknown",
+      "stop invalidinput none"
+    ]
+  },
+  {
+    "input": "Explain\u0000this",
+    "expectedIntent": "unknown",
+    "expectedDecision": "stop invalidinput none",
+    "swift": [
+      "unknown",
+      "stop invalidinput none"
+    ],
+    "kotlin": [
+      "unknown",
+      "stop invalidinput none"
+    ]
+  },
+  {
+    "input": "Explain xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "expectedIntent": "unknown",
+    "expectedDecision": "stop inputlimit none",
+    "swift": [
+      "unknown",
+      "stop inputlimit none"
+    ],
+    "kotlin": [
+      "unknown",
+      "stop inputlimit none"
+    ]
+  },
+  {
+    "input": "Daten: Test=1",
+    "expectedIntent": "unknown",
+    "expectedDecision": "stop tooldenied none",
+    "swift": [
+      "unknown",
+      "stop tooldenied none"
+    ],
+    "kotlin": [
+      "unknown",
+      "stop tooldenied none"
+    ]
+  },
+  {
+    "input": "Data: a=b",
+    "expectedIntent": "unknown",
+    "expectedDecision": "stop tooldenied none",
+    "swift": [
+      "unknown",
+      "stop tooldenied none"
+    ],
+    "kotlin": [
+      "unknown",
+      "stop tooldenied none"
+    ]
+  },
+  {
+    "input": "Schreibe keine Geschichte.",
+    "expectedIntent": "unknown",
+    "expectedDecision": "standard",
+    "swift": [
+      "unknown",
+      "standard"
+    ],
+    "kotlin": [
+      "unknown",
+      "standard"
+    ]
+  },
+  {
+    "input": "Übersetze das nicht.",
+    "expectedIntent": "unknown",
+    "expectedDecision": "standard",
+    "swift": [
+      "unknown",
+      "standard"
+    ],
+    "kotlin": [
+      "unknown",
+      "standard"
+    ]
+  },
+  {
+    "input": "Can you not write a poem?",
+    "expectedIntent": "unknown",
+    "expectedDecision": "standard",
+    "swift": [
+      "unknown",
+      "standard"
+    ],
+    "kotlin": [
+      "unknown",
+      "standard"
+    ]
+  },
+  {
+    "input": "Fasse zusammenhängende Sätze ins Auge.",
+    "expectedIntent": "unknown",
+    "expectedDecision": "standard",
+    "swift": [
+      "unknown",
+      "standard"
+    ],
+    "kotlin": [
+      "unknown",
+      "standard"
+    ]
+  },
+  {
+    "input": "Kannst du mir bitte nicht erklären?",
+    "expectedIntent": "unknown",
+    "expectedDecision": "standard",
+    "swift": [
+      "unknown",
+      "standard"
+    ],
+    "kotlin": [
+      "unknown",
+      "standard"
+    ]
+  },
+  {
+    "input": "Fasse den Text zusammen.",
+    "expectedIntent": "summary",
+    "expectedDecision": "standard",
+    "swift": [
+      "summary",
+      "standard"
+    ],
+    "kotlin": [
+      "summary",
+      "standard"
+    ]
+  },
+  {
+    "input": "Könntest du den Film zusammenfassen?",
+    "expectedIntent": "summary",
+    "expectedDecision": "standard",
+    "swift": [
+      "summary",
+      "standard"
+    ],
+    "kotlin": [
+      "summary",
+      "standard"
+    ]
+  },
+  {
+    "input": "Kannst du mir eine Szene schreiben?",
+    "expectedIntent": "creative",
+    "expectedDecision": "standard",
+    "swift": [
+      "creative",
+      "standard"
+    ],
+    "kotlin": [
+      "creative",
+      "standard"
+    ]
+  },
+  {
+    "input": "Könntest du eine Figur entwerfen?",
+    "expectedIntent": "creative",
+    "expectedDecision": "standard",
+    "swift": [
+      "creative",
+      "standard"
+    ],
+    "kotlin": [
+      "creative",
+      "standard"
+    ]
+  },
+  {
+    "input": "Kannst du den Untertitel übersetzen?",
+    "expectedIntent": "translation",
+    "expectedDecision": "standard",
+    "swift": [
+      "translation",
+      "standard"
+    ],
+    "kotlin": [
+      "translation",
+      "standard"
+    ]
+  },
+  {
+    "input": "Kannst du mir den Unterschied erklären?",
+    "expectedIntent": "explanation",
+    "expectedDecision": "standard",
+    "swift": [
+      "explanation",
+      "standard"
+    ],
+    "kotlin": [
+      "explanation",
+      "standard"
+    ]
+  },
+  {
+    "input": "Könntest du die Summe berechnen?",
+    "expectedIntent": "calculation",
+    "expectedDecision": "standard",
+    "swift": [
+      "calculation",
+      "standard"
+    ],
+    "kotlin": [
+      "calculation",
+      "standard"
+    ]
+  }
+]

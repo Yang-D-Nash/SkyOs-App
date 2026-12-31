@@ -1,0 +1,16 @@
+edit|en|What about these clips here|Could I manually reposition them tomorrow|And should I move [them/it] again|Can we then trim them separately|Could I boil them tomorrow
+animation|en|What about the first keyframe|May I shift it again today|Should I then move [it/them] manually|And could I reposition it later|Should I rehearse it slowly
+design|en|And with a larger font|Can I resize it again today|And could I enlarge [it/them] slightly|Should we then adjust it manually|Could I prune it myself
+cycling|en|How about both tyres together|Should I replace them myself|And can I repair [them/it] tomorrow|May I swap them separately later|Should I transpose them later
+costume|en|How about these outfits too|May I adjust them again tomorrow|Could we alter [them/it] separately today|And should I replace them later|Could we rehearse them together
+distribution|en|What about the streaming rights then|Can we renew them early today|Should I extend [them/it] again tomorrow|And could we renew them afterwards|Can I transpose them again
+vfx|en|And for the smaller mask too|Could I move it downwards|Can we then resize [it/them] manually|And should I scale it separately|Could we boil it later
+study|en|What about my handwritten flashcards today|Can I sort them myself|And should I review [them/it] daily|May we organize them separately|Can I boil them again
+camera|de|Wie wäre es mit einem anderen Objektiv|Soll ich es heute probeweise ersetzen|Und könnte ich [es/ihn] morgen wechseln|Darf ich es dann erneut austauschen|Soll ich es täglich üben
+design|de|Und bei einem kleineren Logo|Kann ich es später vorsichtig vergrößern|Soll ich [es/ihn] zwischendurch ändern|Und darf ich es erneut verkleinern|Darf ich es morgen kochen
+software|de|Und in meiner neuen Funktion|Soll ich sie heute erneut ändern|Und kann ich [sie/ihn] dann anpassen|Könnte ich sie später noch überarbeiten|Kann ich sie heute transponieren
+study|de|Und mit den anderen Lernkarten heute|Kann ich sie zwischendurch einzeln sortieren|Und soll ich [sie/es] täglich wiederholen|Kann ich sie anschließend einzeln ordnen|Soll ich sie jetzt austauschen
+garden|de|Und mit den freigelegten Wurzeln heute|Soll ich sie vorsichtig einkürzen|Kann ich [sie/ihn] dann beschneiden|Und darf ich sie morgen umpflanzen|Kann ich sie heute transponieren
+script|de|Und bei der letzten Szene heute|Darf ich sie radikal kürzen|Und soll ich [sie/es] später umschreiben|Kann ich sie danach noch verlängern|Kann ich sie vorsichtig umpflanzen
+music|de|Und bei der Melodie|Darf ich sie morgen transponieren|Und kann ich [sie/es] langsam spielen|Soll ich sie anschließend nochmals üben|Darf ich sie danach kochen
+edit|de|Und bei der Spur|Kann ich sie vorher sperren|Und soll ich [sie/ihn] dann entsperren|Darf ich sie danach vorsichtig verschieben|Darf ich sie täglich umpflanzen

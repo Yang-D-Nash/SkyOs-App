@@ -1,0 +1,16 @@
+de|Wie könnte ich damit anfangen?|Und wie kann ich das frühzeitig erkennen?
+de|Könntest du mir das einfacher erklären?|Ginge das auch ohne Hilfe?
+de|Was müsste ich dabei noch beachten?|Hast du dafür einen Tipp?
+de|Wie fange ich damit an?|Kannst du mir das bitte genauer zeigen?
+de|Was kann dabei passieren?|Und was folgt danach?
+de|Wie viel Aufwand steckt dahinter?|Wäre das morgen noch möglich?
+de|Wo soll ich damit weitermachen?|Könntest du es nochmal beschreiben?
+de|Was wäre dabei besonders wichtig?|Wie könnte ich das überprüfen?
+en|How should I start with this?|Could you explain this in detail?
+en|What could go wrong with that?|How can I spot it early?
+en|Is there a trick to it?|Could you give me an example of that?
+en|Where can I begin with it?|Can I do this differently?
+en|Would you show me that again?|Where should I go from here?
+en|Is that worth the effort?|What would be a cheaper option?
+en|How do I check this?|Could you clarify that part?
+en|How would that change things?|What if I left it out?

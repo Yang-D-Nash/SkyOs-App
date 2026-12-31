@@ -1,0 +1,513 @@
+﻿id;lang;kind;text;expected;prediction;score;confidence;variant;start;router;route;live;seed;chained;other;empty
+1;de;direct;Wie tief pflanze ich Tulpenzwiebeln im Garten?;garden;garden;correct;supported;garden;music;correct;T0|standard|-|0;;;;;
+2;de;direct;Brauchen meine Stauden im August noch Dünger?;garden;garden;correct;supported;garden;music;correct;T0|standard|-|0;;;;;
+3;de;indirect;Warum rollen sich die Blätter am Fenster ein?;garden;garden;correct;strong;garden;music;correct;T0|standard|-|0;;;;;
+4;de;indirect;Was hilft bei Schnecken im Hochbeet?;garden;;abstain;unscored;;music;stay;T3|standard|-|0;;;;;
+5;de;follow1;Und bei frischen Trieben?;garden;;;unscored;;;;;T0|standard|-|0;T0|standard|-|0;;T3|standard|-|0;T0|standard|-|0
+6;de;follow2;Wie sieht’s beim Gießen aus?;garden;;;weak;;;;;T0|clarify;T0|standard|B0|1|context;T0|clarify;T3|clarify;T0|clarify
+7;de;mixed;Kann ich am Vormittag gärtnern und Klavier üben?;;;correct;ambiguous;;;;;;;;;
+8;de;outside;Wie entfernt man Kalk vom Duschkopf?;;;correct;unscored;;;;;;;;;
+9;en;direct;Can I grow mint in a shaded garden?;garden;garden;correct;strong;garden;music;correct;T0|standard|-|0;;;;;
+10;en;direct;Which plants tolerate salty soil?;garden;;abstain;unscored;;music;stay;T3|standard|-|0;;;;;
+11;en;indirect;Why are my seedlings falling sideways?;garden;garden;correct;strong;garden;music;correct;T0|standard|-|0;;;;;
+12;en;indirect;Do I pinch off the first flower buds?;garden;;abstain;unscored;;music;stay;T3|standard|-|0;;;;;
+13;en;follow1;And for the young roots?;garden;;;strong;;;;;T0|standard|-|0;T0|standard|-|0;;T3|standard|-|0;T0|standard|-|0
+14;en;follow2;Should I water them again tonight?;garden;;;unscored;;;;;T0|standard|-|0;T0|standard|-|0;T0|standard|-|0;T3|standard|-|0;T0|standard|-|0
+15;en;mixed;Can I study botany and filmmaking together?;;;correct;unscored;;;;;;;;;
+16;en;outside;How do I clean a rusty padlock?;;;correct;unscored;;;;;;;;;
+17;de;direct;Hält der Zug auch in Jena West?;rail;rail;correct;supported;rail;music;correct;T1|standard|-|0;;;;;
+18;de;direct;Wo kaufe ich am Bahnhof eine Tageskarte?;rail;rail;correct;supported;rail;music;correct;T1|standard|-|0;;;;;
+19;de;indirect;Kann ich trotz verpasstem Anschluss weiterreisen?;rail;rail;correct;strong;rail;music;correct;T1|standard|-|0;;;;;
+20;de;indirect;Warum fehlt meine Sitznummer im Wagenplan?;rail;;abstain;unscored;;music;stay;T3|standard|-|0;;;;;
+21;de;follow1;Gilt das für Regionalzüge?;rail;;;unscored;;;;;T1|standard|-|0;T1|standard|-|0;;T3|standard|-|0;T1|standard|-|0
+22;de;follow2;Und beim nächsten Umstieg?;rail;;;unscored;;;;;T1|standard|-|0;T1|standard|B2|1|context;T1|standard|-|0;T3|standard|-|0;T1|standard|-|0
+23;de;mixed;Darf mein Fahrrad mit in den Nachtzug?;;;correct;ambiguous;;;;;;;;;
+24;de;outside;Wo gebe ich einen gefundenen Schal ab?;;;correct;unscored;;;;;;;;;
+25;en;direct;Can I reserve a train seat by the window?;rail;rail;correct;strong;rail;music;correct;T1|standard|-|0;;;;;
+26;en;direct;Which railway stations have luggage lockers?;rail;rail;correct;supported;rail;music;correct;T1|standard|-|0;;;;;
+27;en;indirect;Does my ticket cover the replacement bus?;rail;rail;correct;supported;rail;music;correct;T1|standard|-|0;;;;;
+28;en;indirect;How early do the carriage doors close?;rail;;abstain;unscored;;music;stay;T3|standard|-|0;;;;;
+29;en;follow1;How about the connection at noon?;rail;;;unscored;;;;;T1|standard|-|0;T1|standard|-|0;;T3|standard|-|0;T1|standard|-|0
+30;en;follow2;And for the last train home?;rail;;;unscored;;;;;T1|standard|-|0;T1|standard|-|0;T1|standard|-|0;T3|standard|-|0;T1|standard|-|0
+31;en;mixed;Could I plan a rail trip and a mountain hike together?;;;correct;unscored;;;;;;;;;
+32;en;outside;When does the museum cloakroom close?;;;correct;unscored;;;;;;;;;
+33;de;direct;Zählt die mündliche Prüfung zum Abschluss?;study;study;correct;supported;study;music;correct;T2|standard|-|0;;;;;
+34;de;direct;Wie lerne ich effizient für zwei Klausuren?;study;study;correct;supported;study;music;correct;T2|standard|-|0;;;;;
+35;de;indirect;Was behalte ich vom ständigen Wiederlesen?;study;;abstain;unscored;;music;stay;T3|standard|-|0;;;;;
+36;de;indirect;Wann sollte ich nach der Vorlesung Karteikarten schreiben?;study;study;correct;supported;study;music;correct;T2|standard|-|0;;;;;
+37;de;follow1;Und bei den Lernkarten selbst?;study;;;weak;;;;;T2|clarify;T2|clarify;;T3|clarify;T2|clarify
+38;de;follow2;Klappt das auch in der Nacht davor?;study;;;weak;;;;;T2|clarify;T2|clarify;T2|clarify;T3|clarify;T2|clarify
+39;de;mixed;Wie teile ich Prüfungsvorbereitung und Lauftraining auf?;;;correct;ambiguous;;;;;;;;;
+40;de;outside;Wer stellt eine Geburtsurkunde aus?;;;correct;unscored;;;;;;;;;
+41;en;direct;Can I change my university exam date?;study;study;correct;supported;study;music;correct;T2|standard|-|0;;;;;
+42;en;direct;How many credits is this semester worth?;study;study;correct;supported;study;music;stay;T3|standard|-|0;;;;;
+43;en;indirect;Will testing myself beat rereading notes?;study;;abstain;unscored;;music;stay;T3|standard|-|0;;;;;
+44;en;indirect;Should I print the slides before class?;study;;abstain;unscored;;music;stay;T3|standard|-|0;;;;;
+45;en;follow1;And during the revision week?;study;;;ambiguous;;;;;T2|clarify;T2|clarify;;T3|clarify;T2|clarify
+46;en;follow2;Can I do the whole lot in one sitting?;study;;;unscored;;;;;T2|standard|-|0;T2|standard|-|0;T2|standard|-|0;T3|standard|-|0;T2|standard|-|0
+47;en;mixed;Can I mix exam prep with chess lessons?;;chess;wrong;supported;chess;;;;;;;;
+48;en;outside;Can a passport have blank pages added?;;;correct;unscored;;;;;;;;;
+49;de;direct;Wie stimme ich ein altes Klavier?;music;music;correct;supported;music;garden;correct;T3|standard|-|0;;;;;
+50;de;direct;Welche Akkorde passen zu dieser Tonleiter?;music;music;correct;strong;music;garden;correct;T3|standard|-|0;;;;;
+51;de;indirect;Warum verkrampft der Daumen beim schnellen Spielen?;music;;abstain;unscored;;garden;stay;T0|standard|-|0;;;;;
+52;de;indirect;Wie treffe ich den Einsatz nach vier Takten?;music;;abstain;unscored;;garden;stay;T0|standard|-|0;;;;;
+53;de;follow1;Und bei den Oktaven links?;music;;;supported;;;;;T3|standard|-|0;T3|standard|-|0;;T0|standard|-|0;T3|standard|-|0
+54;de;follow2;Geht das auch ohne Pedal?;music;;;strong;;;;;T3|standard|-|0;T3|standard|-|0;T3|standard|-|0;T0|standard|-|0;T3|standard|-|0
+55;de;mixed;Wie übe ich Schach und Klavier vor der Schule?;;;correct;ambiguous;;;;;;;;;
+56;de;outside;Wieso glänzt frischer Schnee?;;;correct;weak;;;;;;;;;
+57;en;direct;Which piano exercises build finger independence?;music;music;correct;supported;music;garden;correct;T3|standard|-|0;;;;;
+58;en;direct;Can a metronome help with syncopation?;music;music;correct;supported;music;garden;correct;T3|standard|-|0;;;;;
+59;en;indirect;How do I stop rushing the chorus?;music;music;correct;strong;music;garden;correct;T3|standard|-|0;;;;;
+60;en;indirect;Should the sustain pedal go down before the note?;music;cycling;wrong;strong;cycling;garden;stay;T0|standard|-|0;;;;;
+61;en;follow1;What about the first two chords?;music;;;supported;;;;;T3|standard|-|0;T3|standard|-|0;;T0|standard|-|0;T3|standard|-|0
+62;en;follow2;Can I slow just that bar down?;music;;;unscored;;;;;T3|standard|-|0;T3|standard|-|0;T3|standard|-|0;T0|standard|-|0;T3|standard|-|0
+63;en;mixed;Can I combine music theory and software development?;;;correct;ambiguous;;;;;;;;;
+64;en;outside;Where do sparrows shelter in winter?;;;correct;unscored;;;;;;;;;
+65;de;direct;Wie schreibe ich im Drehbuch einen Zeitsprung?;script;script;correct;strong;script;baking;correct;T4|standard|-|0;;;;;
+66;de;direct;Braucht jeder Dialog einen Konflikt?;script;script;correct;strong;script;baking;correct;T4|standard|-|0;;;;;
+67;de;indirect;Wie deute ich das Ende schon am Anfang an?;script;;abstain;unscored;;baking;stay;T7|standard|-|0;;;;;
+68;de;indirect;Warum redet mein Bösewicht wie der Held?;script;script;correct;supported;script;baking;correct;T4|standard|-|0;;;;;
+69;de;follow1;Und im letzten Akt?;script;;;ambiguous;;;;;T4|clarify;T4|clarify;;T7|clarify;T4|clarify
+70;de;follow2;Was ist mit der Handlung dazwischen?;script;;;weak;;;;;T4|clarify;T4|clarify;T4|clarify;T7|clarify;T4|clarify
+71;de;mixed;Wie verzahne ich Drehbuch und Kostümplanung?;;;correct;ambiguous;;;;;;;;;
+72;de;outside;Wann schlüpfen die ersten Küken?;;;correct;unscored;;;;;;;;;
+73;en;direct;How do I format flashbacks in a screenplay?;script;script;correct;strong;script;baking;correct;T4|standard|-|0;;;;;
+74;en;direct;Can a script open with dialogue alone?;script;script;correct;supported;script;baking;correct;T4|standard|-|0;;;;;
+75;en;indirect;Would a silent exit make the betrayal clearer?;script;;abstain;unscored;;baking;stay;T7|standard|-|0;;;;;
+76;en;indirect;How do I give two siblings distinct voices?;script;;abstain;unscored;;baking;stay;T7|standard|-|0;;;;;
+77;en;follow1;What about the antagonist's motive?;script;;;strong;;;;;T4|standard|-|0;T4|standard|-|0;;T7|standard|-|0;T4|standard|-|0
+78;en;follow2;And for the opening scene itself?;script;;;unscored;;;;;T4|standard|-|0;T4|standard|-|0;T4|standard|-|0;T7|standard|-|0;T4|standard|-|0
+79;en;mixed;Can we review casting and dialogue in one meeting?;;;correct;ambiguous;;;;;;;;;
+80;en;outside;Why do some coins have ridged edges?;;;correct;unscored;;;;;;;;;
+81;de;direct;Welches Objektiv passt für Makroaufnahmen?;camera;camera;correct;strong;camera;baking;correct;T5|standard|-|0;;;;;
+82;de;direct;Wie stelle ich die Kamera für Gegenlicht ein?;camera;camera;correct;supported;camera;baking;correct;T5|standard|-|0;;;;;
+83;de;indirect;Wieso pumpt der Autofokus beim Schwenken?;camera;;abstain;unscored;;baking;stay;T7|standard|-|0;;;;;
+84;de;indirect;Wie bekomme ich die Augen scharf und die Wand verschwommen?;camera;;abstain;unscored;;baking;stay;T7|standard|-|0;;;;;
+85;de;follow1;Und mit meiner alten Linse?;camera;;;unscored;;;;;T5|standard|-|0;T5|standard|-|0;;T7|standard|-|0;T5|standard|-|0
+86;de;follow2;Was ist dabei mit dem Fokus?;camera;;;weak;;;;;T5|clarify;T5|clarify;T5|clarify;T7|clarify;T5|clarify
+87;de;mixed;Brauche ich Kamera und Audiorekorder für Interviews?;;;correct;ambiguous;;;;;;;;;
+88;de;outside;Wie oft häuten sich Schlangen?;;;correct;unscored;;;;;;;;;
+89;en;direct;How can I calibrate my camera lens?;camera;camera;correct;strong;camera;baking;correct;T5|standard|-|0;;;;;
+90;en;direct;Does aperture affect sharpness near the corners?;camera;camera;correct;strong;camera;baking;correct;T5|standard|-|0;;;;;
+91;en;indirect;Why do straight lines bend at the edges?;camera;;abstain;unscored;;baking;stay;T7|standard|-|0;;;;;
+92;en;indirect;How do I keep the eyes sharp in dim rooms?;camera;;abstain;weak;;baking;stay;T7|clarify;;;;;
+93;en;follow1;What about a longer focal length?;camera;;;weak;;;;;T5|clarify;T5|clarify;;T7|clarify;T5|clarify
+94;en;follow2;Would that work handheld too?;camera;;;unscored;;;;;T5|standard|-|0;T5|standard|-|0;T5|standard|-|0;T7|standard|-|0;T5|standard|-|0
+95;en;mixed;Can I compare microphones and lenses for street interviews?;;;correct;unscored;;;;;;;;;
+96;en;outside;What is a group of crows called?;;;correct;unscored;;;;;;;;;
+97;de;direct;Wie exportiere ich im Schnittprogramm nur eine Szene?;edit;edit;correct;supported;edit;baking;correct;T6|standard|-|0;;;;;
+98;de;direct;Kann ich zwei Clips in der Timeline tauschen?;edit;;abstain;unscored;;baking;stay;T7|standard|-|0;;;;;
+99;de;indirect;Warum ruckelt der Übergang bei jeder Vorschau?;edit;;abstain;weak;;baking;stay;T7|clarify;;;;;
+100;de;indirect;Wie kriege ich die Lücke nach dem Kürzen weg?;edit;edit;correct;strong;edit;baking;correct;T6|standard|-|0;;;;;
+101;de;follow1;Und auf der zweiten Spur?;edit;;;unscored;;;;;T6|standard|-|0;T6|standard|-|0;;T7|standard|-|0;T6|standard|-|0
+102;de;follow2;Wie sieht das bei Übergängen aus?;edit;;;unscored;;;;;T6|standard|-|0;T6|standard|-|0;T6|standard|-|0;T7|standard|-|0;T6|standard|-|0
+103;de;mixed;Kann ich Schnitt und Schauspielregie parallel lernen?;;;correct;unscored;;;;;;;;;
+104;de;outside;Warum wird Seife mit der Zeit kleiner?;;;correct;unscored;;;;;;;;;
+105;en;direct;Can I lock the video track while editing?;edit;;abstain;unscored;;baking;stay;T7|standard|-|0;;;;;
+106;en;direct;How do I ripple trim a clip?;edit;;abstain;unscored;;baking;stay;T7|standard|-|0;;;;;
+107;en;indirect;Why does the picture jump halfway through the dissolve?;edit;;abstain;unscored;;baking;stay;T7|standard|-|0;;;;;
+108;en;indirect;Can I move the cut back three frames?;edit;;abstain;unscored;;baking;stay;T7|standard|-|0;;;;;
+109;en;follow1;And with the transitions disabled?;edit;;;strong;;;;;T6|standard|-|0;T6|standard|-|0;;T7|standard|-|0;T6|standard|-|0
+110;en;follow2;What about the trimming itself?;edit;;;weak;;;;;T6|clarify;T6|clarify;T6|clarify;T7|clarify;T6|clarify
+111;en;mixed;Should I learn editing and graphic design in parallel?;;;correct;unscored;;;;;;;;;
+112;en;outside;Can I store magnets in a metal box?;;;correct;unscored;;;;;;;;;
+113;de;direct;Wie viel Hefe kommt in einen Pizzateig?;baking;baking;correct;strong;baking;script;correct;T7|standard|-|0;;;;;
+114;de;direct;Wie backe ich Brot mit Dinkelmehl?;baking;baking;correct;supported;baking;script;correct;T7|standard|-|0;;;;;
+115;de;indirect;Was macht die Krume so kompakt?;baking;;abstain;unscored;;script;stay;T4|standard|-|0;;;;;
+116;de;indirect;Warum klebt alles trotz stundenlangem Kneten?;baking;;abstain;unscored;;script;stay;T4|standard|-|0;;;;;
+117;de;follow1;Und bei kaltem Teig?;baking;;;supported;;;;;T7|standard|-|0;T7|standard|-|0;;T4|standard|-|0;T7|standard|-|0
+118;de;follow2;Geht’s auch mit Sauerteig?;baking;;;unscored;;;;;T7|standard|-|0;T7|standard|-|0;T7|standard|-|0;T4|standard|-|0;T7|standard|-|0
+119;de;mixed;Lässt sich Brotbacken mit einem Töpferkurs kombinieren?;;;correct;unscored;;;;;;;;;
+120;de;outside;Wann ist eine Briefmarke entwertet?;;;correct;unscored;;;;;;;;;
+121;en;direct;Can I bake bread in a covered pot?;baking;baking;correct;supported;baking;script;correct;T7|standard|-|0;;;;;
+122;en;direct;Should I mix yeast directly into the dough?;baking;baking;correct;strong;baking;script;correct;T7|standard|-|0;;;;;
+123;en;indirect;How can I make the inside less gummy?;baking;;abstain;unscored;;script;stay;T4|standard|-|0;;;;;
+124;en;indirect;Why does the top sink as soon as it cools?;baking;;abstain;unscored;;script;stay;T4|standard|-|0;;;;;
+125;en;follow1;How about the crust underneath?;baking;;;weak;;;;;T7|clarify;T7|clarify;;T4|clarify;T7|clarify
+126;en;follow2;And for the second batch?;baking;;;unscored;;;;;T7|standard|-|0;T7|standard|-|0;T7|standard|-|0;T4|standard|-|0;T7|standard|-|0
+127;en;mixed;Can I do a bread workshop and a bike tour on Sunday?;;;correct;ambiguous;;;;;;;;;
+128;en;outside;Why do mirrors fog up after a shower?;;;correct;weak;;;;;;;;;
+129;de;direct;Welches Teleskop zeigt die Wolkenbänder auf Jupiter?;space;space;correct;strong;space;ceramics;correct;T8|standard|-|0;;;;;
+130;de;direct;Wie erkenne ich Planeten am Nachthimmel?;space;space;correct;strong;space;ceramics;correct;T8|standard|-|0;;;;;
+131;de;indirect;Was leuchtet morgens kurz vor Sonnenaufgang im Osten?;space;;abstain;unscored;;ceramics;stay;T11|standard|-|0;;;;;
+132;de;indirect;Wie groß erscheint die Sichel bei hundertfacher Vergrößerung?;space;;abstain;unscored;;ceramics;stay;T11|standard|-|0;;;;;
+133;de;follow1;Und bei den Saturnringen?;space;;;unscored;;;;;T8|standard|-|0;T8|standard|-|0;;T11|standard|-|0;T8|standard|-|0
+134;de;follow2;Sieht man das auch mit bloßem Auge?;space;;;unscored;;;;;T8|standard|-|0;T8|standard|-|0;T8|standard|-|0;T11|standard|-|0;T8|standard|-|0
+135;de;mixed;Welche Kamera passt zu meinem Teleskop?;;;correct;ambiguous;;;;;;;;;
+136;de;outside;Wo entsteht ein Regenbogen im Glasprisma?;;;correct;unscored;;;;;;;;;
+137;en;direct;Can my telescope resolve a double star?;space;space;correct;strong;space;ceramics;correct;T8|standard|-|0;;;;;
+138;en;direct;Which planets have visible moons?;space;space;correct;strong;space;ceramics;correct;T8|standard|-|0;;;;;
+139;en;indirect;Why do the constellations shift with the seasons?;space;;abstain;unscored;;ceramics;stay;T11|standard|-|0;;;;;
+140;en;indirect;Can city lights hide the Milky Way completely?;space;;abstain;unscored;;ceramics;stay;T11|standard|-|0;;;;;
+141;en;follow1;And for the nearer stars?;space;;;unscored;;;;;T8|standard|-|0;T8|standard|-|0;;T11|standard|-|0;T8|standard|-|0
+142;en;follow2;Would I need a darker spot?;space;;;unscored;;;;;T8|standard|-|0;T8|standard|-|0;T8|standard|-|0;T11|standard|-|0;T8|standard|-|0
+143;en;mixed;Can we discuss orbital mechanics and ocean tides?;;ocean;wrong;strong;ocean;;;;;;;;
+144;en;outside;Why does a spinning top stay upright?;;;correct;unscored;;;;;;;;;
+145;de;direct;Wie wechsle ich den Schlauch am Fahrrad?;cycling;cycling;correct;strong;cycling;ceramics;correct;T9|standard|-|0;;;;;
+146;de;direct;Wann muss die Fahrradkette ersetzt werden?;cycling;cycling;correct;supported;cycling;ceramics;correct;T9|standard|-|0;;;;;
+147;de;indirect;Warum schleift die Bremse nur in Kurven?;cycling;;abstain;unscored;;ceramics;stay;T11|standard|-|0;;;;;
+148;de;indirect;Was tun wenn beim Schalten hinten alles knirscht?;cycling;;abstain;weak;;ceramics;stay;T11|clarify;;;;;
+149;de;follow1;Und mit den neuen Pedalen?;cycling;;;unscored;;;;;T9|standard|-|0;T9|standard|-|0;;T11|standard|-|0;T9|standard|-|0
+150;de;follow2;Was mache ich mit dem Hinterrad?;cycling;;;supported;;;;;T9|standard|-|0;T9|standard|B18|1|context;T9|standard|-|0;T11|standard|-|0;T9|standard|-|0
+151;de;mixed;Wie plane ich eine Radtour mit Bahnrückfahrt?;;;correct;unscored;;;;;;;;;
+152;de;outside;Welche Farben haben die olympischen Ringe?;;;correct;unscored;;;;;;;;;
+153;en;direct;How do I patch a bicycle tube?;cycling;cycling;correct;strong;cycling;ceramics;correct;T9|standard|-|0;;;;;
+154;en;direct;Does my bike need a shorter chain?;cycling;cycling;correct;strong;cycling;ceramics;correct;T9|standard|-|0;;;;;
+155;en;indirect;Why do the gears click under load?;cycling;;abstain;unscored;;ceramics;stay;T11|standard|-|0;;;;;
+156;en;indirect;How high should the seat be for uphill rides?;cycling;;abstain;weak;;ceramics;stay;T11|clarify;;;;;
+157;en;follow1;And on those steep bits?;cycling;;;strong;;;;;T9|standard|-|0;T9|standard|-|0;;T11|standard|-|0;T9|standard|-|0
+158;en;follow2;How about the rear brakes?;cycling;;;weak;;;;;T9|clarify;T9|standard|B19|1|context;T9|clarify;T11|clarify;T9|clarify
+159;en;mixed;Can I split my week between cycling and running?;;;correct;ambiguous;;;;;;;;;
+160;en;outside;What keeps a helium balloon afloat?;;;correct;unscored;;;;;;;;;
+161;de;direct;Wie entstehen Gezeiten an der Nordsee?;ocean;ocean;correct;supported;ocean;ceramics;correct;T10|standard|-|0;;;;;
+162;de;direct;Wie hoch sind die Wellen auf offener See?;ocean;;abstain;unscored;;ceramics;stay;T11|standard|-|0;;;;;
+163;de;indirect;Warum kann ich morgens zur Insel laufen und abends nicht?;ocean;;abstain;unscored;;ceramics;stay;T11|standard|-|0;;;;;
+164;de;indirect;Woher kommt der Schaum am Strand?;ocean;;abstain;unscored;;ceramics;stay;T11|standard|-|0;;;;;
+165;de;follow1;Und bei starkem Wellengang?;ocean;;;unscored;;;;;T10|standard|-|0;T10|standard|-|0;;T11|standard|-|0;T10|standard|-|0
+166;de;follow2;Wie wär’s bei Ebbe?;ocean;;;supported;;;;;T10|standard|-|0;T10|standard|B20|1|context;T10|standard|-|0;T11|standard|-|0;T10|standard|-|0
+167;de;mixed;Wie hängen Küstenwetter und Meeresströmungen zusammen?;;;correct;unscored;;;;;;;;;
+168;de;outside;Warum riecht Papier in alten Büchern anders?;;;correct;unscored;;;;;;;;;
+169;en;direct;When does the next high tide arrive?;ocean;;abstain;weak;;ceramics;stay;T11|clarify;;;;;
+170;en;direct;Do ocean waves slow down near land?;ocean;ocean;correct;supported;ocean;ceramics;correct;T10|standard|-|0;;;;;
+171;en;indirect;Why are the rocks exposed twice each day?;ocean;;abstain;unscored;;ceramics;stay;T11|standard|-|0;;;;;
+172;en;indirect;What moves the sand along the shore?;ocean;ocean;correct;strong;ocean;ceramics;correct;T10|standard|-|0;;;;;
+173;en;follow1;What about the currents offshore?;ocean;;;strong;;;;;T10|standard|-|0;T10|standard|-|0;;T11|standard|-|0;T10|standard|-|0
+174;en;follow2;Does that apply at low water too?;ocean;;;unscored;;;;;T10|standard|-|0;T10|standard|-|0;T10|standard|-|0;T11|standard|-|0;T10|standard|-|0
+175;en;mixed;Can I study tides and astronomy in one course?;;;correct;ambiguous;;;;;;;;;
+176;en;outside;How do you fold a paper crane?;;;correct;unscored;;;;;;;;;
+177;de;direct;Wie brenne ich eine Keramikschale zweimal?;ceramics;ocean;wrong;supported;ocean;space;other;T10|standard|-|0;;;;;
+178;de;direct;Welche Glasur passt zu rotem Ton?;ceramics;ceramics;correct;strong;ceramics;space;correct;T11|standard|-|0;;;;;
+179;de;indirect;Warum fällt die Wand beim Hochziehen ein?;ceramics;;abstain;unscored;;space;stay;T8|standard|-|0;;;;;
+180;de;indirect;Was macht den Rand meiner Tasse so uneben?;ceramics;ceramics;correct;strong;ceramics;space;correct;T11|standard|-|0;;;;;
+181;de;follow1;Und nach dem ersten Brand?;ceramics;;;unscored;;;;;T10|standard|-|0;T11|standard|-|0;;T8|standard|-|0;T11|standard|-|0
+182;de;follow2;Was mach ich mit den Henkeln?;ceramics;;;unscored;;;;;T10|standard|-|0;T11|standard|-|0;T11|standard|-|0;T8|standard|-|0;T11|standard|-|0
+183;de;mixed;Kann ich Keramik und Holzbearbeitung im selben Raum üben?;;;correct;ambiguous;;;;;;;;;
+184;de;outside;Wie entstehen Luftblasen in Glas?;;;correct;unscored;;;;;;;;;
+185;en;direct;Can I make pottery without a wheel?;ceramics;ceramics;correct;supported;ceramics;space;stay;T8|standard|-|0;;;;;
+186;en;direct;How do I load bowls into a kiln?;ceramics;ceramics;correct;supported;ceramics;space;correct;T11|standard|-|0;;;;;
+187;en;indirect;Why is the handle separating as it dries?;ceramics;;abstain;unscored;;space;stay;T8|standard|-|0;;;;;
+188;en;indirect;Can I smooth the rim with a damp sponge?;ceramics;;abstain;unscored;;space;stay;T8|standard|-|0;;;;;
+189;en;follow1;And before it dries completely?;ceramics;;;unscored;;;;;T8|standard|-|0;T11|standard|-|0;;T8|standard|-|0;T11|standard|-|0
+190;en;follow2;How about the glazes on top?;ceramics;;;unscored;;;;;T8|standard|-|0;T11|standard|-|0;T11|standard|-|0;T8|standard|-|0;T11|standard|-|0
+191;en;mixed;Can we combine pottery and costume workshops?;;;correct;ambiguous;;;;;;;;;
+192;en;outside;Why are some stones magnetic?;;;correct;unscored;;;;;;;;;
+193;de;direct;Welches Mikrofon eignet sich für zwei Sprecher?;sound;sound;correct;strong;sound;sewing;correct;T12|standard|-|0;;;;;
+194;de;direct;Wie pegle ich eine Sprachaufnahme ein?;sound;sound;correct;supported;sound;sewing;correct;T12|standard|-|0;;;;;
+195;de;indirect;Warum zischt jedes S in den Kopfhörern?;sound;;abstain;unscored;;sewing;stay;T15|standard|-|0;;;;;
+196;de;indirect;Wie verhindere ich das Dröhnen im leeren Raum?;sound;;abstain;unscored;;sewing;stay;T15|standard|-|0;;;;;
+197;de;follow1;Und beim Gesang im Chor?;sound;;;unscored;;;;;T12|standard|-|0;T12|standard|-|0;;T15|standard|-|0;T12|standard|-|0
+198;de;follow2;Was ist mit dem Pegel dabei?;sound;;;weak;;;;;T12|clarify;T12|clarify;T12|clarify;T15|clarify;T12|clarify
+199;de;mixed;Wie stimmen wir Tonaufnahme und Beleuchtung ab?;;;correct;unscored;;;;;;;;;
+200;de;outside;Warum pfeift ein Wasserkocher?;;;correct;unscored;;;;;;;;;
+201;en;direct;How far should a microphone sit from a narrator?;sound;sound;correct;supported;sound;sewing;correct;T12|standard|-|0;;;;;
+202;en;direct;Can I monitor audio while recording?;sound;sound;correct;strong;sound;sewing;correct;T12|standard|-|0;;;;;
+203;en;indirect;Why does the loudest word crackle every time?;sound;;abstain;unscored;;sewing;stay;T15|standard|-|0;;;;;
+204;en;indirect;How can I get rid of the hum between sentences?;sound;;abstain;unscored;;sewing;stay;T15|standard|-|0;;;;;
+205;en;follow1;And for the lower voices?;sound;;;weak;;;;;T12|clarify;T12|clarify;;T15|clarify;T12|clarify
+206;en;follow2;Would moving it closer help?;sound;;;unscored;;;;;T12|standard|-|0;T12|standard|-|0;T12|standard|-|0;T15|standard|-|0;T12|standard|-|0
+207;en;mixed;Should I budget for sound gear and camera upgrades together?;;;correct;ambiguous;;;;;;;;;
+208;en;outside;What makes a seashell seem noisy?;;;correct;unscored;;;;;;;;;
+209;de;direct;Wie richte ich einen Scheinwerfer auf eine weiße Wand?;light;light;correct;supported;light;sewing;correct;T13|standard|-|0;;;;;
+210;de;direct;Welche Softbox passt in einen engen Raum?;light;light;correct;supported;light;sewing;correct;T13|standard|-|0;;;;;
+211;de;indirect;Warum glänzt die Stirn so viel stärker als die Wangen?;light;;abstain;unscored;;sewing;stay;T15|standard|-|0;;;;;
+212;de;indirect;Wie bekomme ich die Schatten unter den Augen weg?;light;light;correct;strong;light;sewing;correct;T13|standard|-|0;;;;;
+213;de;follow1;Und mit einem zweiten Reflektor?;light;;;unscored;;;;;T13|standard|A26|1|context;T13|standard|A26|1|context;;T15|standard|-|0;T13|standard|-|0
+214;de;follow2;Was ist mit der Helligkeit hinten?;light;;;unscored;;;;;T13|standard|-|0;T13|standard|-|0;T13|standard|-|0;T15|standard|-|0;T13|standard|-|0
+215;de;mixed;Wie berechne ich Lichtsetzung und Kameraeinstellungen zusammen?;;;correct;ambiguous;;;;;;;;;
+216;de;outside;Wie leuchtet ein Glühwürmchen?;;;correct;unscored;;;;;;;;;
+217;en;direct;Where should the key light go for a profile shot?;light;;abstain;unscored;;sewing;stay;T15|standard|-|0;;;;;
+218;en;direct;How do I position two softboxes evenly?;light;light;correct;supported;light;sewing;correct;T13|standard|-|0;;;;;
+219;en;indirect;Why is the wall brighter than the actor?;light;;abstain;unscored;;sewing;stay;T15|standard|-|0;;;;;
+220;en;indirect;Can I fill in the dark side with white cardboard?;light;;abstain;weak;;sewing;stay;T15|clarify;;;;;
+221;en;follow1;What about the shadows behind him?;light;;;supported;;;;;T13|standard|-|0;T13|standard|-|0;;T15|standard|-|0;T13|standard|-|0
+222;en;follow2;And with just one lamp?;light;;;unscored;;;;;T13|standard|-|0;T13|standard|-|0;T13|standard|-|0;T15|standard|-|0;T13|standard|-|0
+223;en;mixed;Can we test lighting and set costumes together?;;;correct;ambiguous;;;;;;;;;
+224;en;outside;Why does my phone screen dim by itself?;;;correct;unscored;;;;;;;;;
+225;de;direct;Woran erkennt man ein nahendes Gewitter?;weather;weather;correct;supported;weather;sewing;correct;T14|standard|-|0;;;;;
+226;de;direct;Wie lese ich die Regenwahrscheinlichkeit im Wetterbericht?;weather;weather;correct;supported;weather;sewing;correct;T14|standard|-|0;;;;;
+227;de;indirect;Muss ich für morgen einen Schirm mitnehmen?;weather;weather;correct;strong;weather;sewing;correct;T14|standard|-|0;;;;;
+228;de;indirect;Was bedeuten die langen grauen Wolkenstreifen?;weather;;abstain;unscored;;sewing;stay;T15|standard|-|0;;;;;
+229;de;follow1;Und bei sinkenden Temperaturen?;weather;;;unscored;;;;;T14|standard|-|0;T14|standard|-|0;;T15|standard|-|0;T14|standard|-|0
+230;de;follow2;Gilt das für die nächsten Stunden?;weather;;;unscored;;;;;T14|standard|-|0;T14|standard|-|0;T14|standard|-|0;T15|standard|-|0;T14|standard|-|0
+231;de;mixed;Wie berücksichtige ich Regen beim Drehplan?;;;correct;ambiguous;;;;;;;;;
+232;de;outside;Woher kommt der Geruch nasser Hunde?;;;correct;unscored;;;;;;;;;
+233;en;direct;Will the weather be dry enough for a picnic?;weather;weather;correct;strong;weather;sewing;correct;T14|standard|-|0;;;;;
+234;en;direct;How does a thunderstorm form over land?;weather;weather;correct;supported;weather;sewing;correct;T14|standard|-|0;;;;;
+235;en;indirect;Why has the air turned sticky before sunset?;weather;;abstain;unscored;;sewing;stay;T15|standard|-|0;;;;;
+236;en;indirect;Should I bring a raincoat to the park tonight?;weather;weather;correct;strong;weather;sewing;correct;T14|standard|-|0;;;;;
+237;en;follow1;How about the morning forecast?;weather;;;strong;;;;;T14|standard|-|0;T14|standard|-|0;;T15|standard|-|0;T14|standard|-|0
+238;en;follow2;Could it clear up by noon?;weather;;;supported;;;;;T14|standard|-|0;T14|standard|-|0;T14|standard|-|0;T15|standard|-|0;T14|standard|-|0
+239;en;mixed;Can I plan a hike around the weather forecast?;;weather;wrong;strong;weather;;;;;;;;
+240;en;outside;Can a glass bottle crack in a freezer?;;;correct;unscored;;;;;;;;;
+241;de;direct;Wie nähe ich einen verdeckten Reißverschluss ein?;sewing;sewing;correct;supported;;sound;correct;T15|standard|-|0;;;;;
+242;de;direct;Welche Nadel nimmt man für Jersey?;sewing;sewing;correct;strong;sewing;sound;correct;T15|standard|-|0;;;;;
+243;de;indirect;Warum reißt der Unterfaden schon nach wenigen Zentimetern?;sewing;;abstain;unscored;running;sound;stay;T12|standard|-|0;;;;;
+244;de;indirect;Wie verhindere ich Wellen am Hosenbein?;sewing;;abstain;unscored;;sound;stay;T12|standard|-|0;;;;;
+245;de;follow1;Und bei dickerem Garn?;sewing;;;weak;;;;;T15|clarify;T15|clarify;;T12|clarify;T15|clarify
+246;de;follow2;Wie sieht’s bei den Stichen aus?;sewing;;;unscored;;;;;T15|standard|-|0;T15|standard|B30|1|context;T15|standard|-|0;T12|standard|-|0;T15|standard|-|0
+247;de;mixed;Kann ich Nähen und Modedesign gleichzeitig lernen?;;;correct;ambiguous;;;;;;;;;
+248;de;outside;Warum haben Hemden auf verschiedenen Seiten Knöpfe?;;;correct;unscored;;;;;;;;;
+249;en;direct;How do I sew a curved seam neatly?;sewing;sewing;correct;supported;sewing;sound;correct;T15|standard|-|0;;;;;
+250;en;direct;Which stitch works for a linen hem?;sewing;sewing;correct;strong;sewing;sound;correct;T15|standard|-|0;;;;;
+251;en;indirect;Why does the bottom thread keep tangling?;sewing;sewing;correct;strong;sewing;sound;correct;T15|standard|-|0;;;;;
+252;en;indirect;Can I take in the waist without removing the zipper?;sewing;sewing;correct;supported;sewing;sound;stay;T12|standard|-|0;;;;;
+253;en;follow1;What about the lining inside?;sewing;;;unscored;;;;;T15|standard|-|0;T15|standard|-|0;;T12|standard|-|0;T15|standard|-|0
+254;en;follow2;And with the smaller needle?;sewing;;;unscored;;;;;T15|standard|-|0;T15|standard|B31|1|context;T15|standard|-|0;T12|standard|-|0;T15|standard|-|0
+255;en;mixed;Do sewing and ceramics require separate work tables?;;;correct;ambiguous;;;;;;;;;
+256;en;outside;How do I remove gum from a jacket?;;;correct;unscored;;;;;;;;;
+257;de;direct;Wie probt die Regie eine Szene ohne Text?;directing;directing;correct;strong;directing;schedule;stay;T19|standard|-|0;;;;;
+258;de;direct;Was sollte ein Regisseur vor der ersten Probe erklären?;directing;directing;correct;strong;directing;schedule;correct;T16|standard|-|0;;;;;
+259;de;indirect;Wie bringe ich das Ensemble dazu einander zuzuhören?;directing;directing;correct;strong;directing;schedule;correct;T16|standard|-|0;;;;;
+260;de;indirect;Wie vermeide ich übertriebene Gesten beim zweiten Versuch?;directing;;abstain;weak;;schedule;stay;T19|clarify;;;;;
+261;de;follow1;Und bei den Statisten?;directing;;;ambiguous;;;;;T19|clarify;T16|clarify;;T19|clarify;T16|clarify
+262;de;follow2;Wie klappt das mit der Hauptdarstellerin?;directing;;;unscored;;;;;T19|standard|-|0;T16|standard|-|0;T16|standard|-|0;T19|standard|-|0;T16|standard|-|0
+263;de;mixed;Wie trenne ich Regiearbeit und Casting im Zeitplan?;;;correct;ambiguous;;;;;;;;;
+264;de;outside;Warum werden Zuschauer vor Beginn um Ruhe gebeten?;;distribution;wrong;supported;distribution;;;;;;;;
+265;en;direct;How can a director rehearse a complex entrance?;directing;directing;correct;strong;directing;schedule;correct;T16|standard|-|0;;;;;
+266;en;direct;Does staging a scene need a floor plan?;directing;;abstain;unscored;;schedule;stay;T19|standard|-|0;;;;;
+267;en;indirect;How do I get a quieter reaction from the lead?;directing;;abstain;weak;;schedule;stay;T19|clarify;;;;;
+268;en;indirect;Should I give notes before the next take or after lunch?;directing;;abstain;unscored;;schedule;stay;T19|standard|-|0;;;;;
+269;en;follow1;And for the group rehearsal?;directing;;;strong;;;;;T16|standard|-|0;T16|standard|-|0;;T19|standard|-|0;T16|standard|-|0
+270;en;follow2;What if they improvise instead?;directing;;;unscored;;;;;T16|standard|-|0;T16|standard|-|0;T16|standard|-|0;T19|standard|-|0;T16|standard|-|0
+271;en;mixed;Can I direct the actors and operate the camera myself?;;;correct;ambiguous;;;;;;;;;
+272;en;outside;Who usually ushers guests to their seats?;;;correct;unscored;;;;;;;;;
+273;de;direct;Wie erstelle ich eine Castingliste für Kinderrollen?;casting;;abstain;unscored;;schedule;stay;T19|standard|-|0;;;;;
+274;de;direct;Wann lade ich zum zweiten Vorsprechen ein?;casting;casting;correct;strong;casting;schedule;correct;T17|standard|-|0;;;;;
+275;de;indirect;Was gehört in ein überzeugendes Demoband?;casting;;abstain;unscored;;schedule;stay;T19|standard|-|0;;;;;
+276;de;indirect;Wie erkenne ich beim ersten Treffen die passende Besetzung?;casting;;abstain;unscored;;schedule;stay;T19|standard|-|0;;;;;
+277;de;follow1;Und bei Bewerbern ohne Erfahrung?;casting;;;ambiguous;;;;;T19|clarify;T17|clarify;;T19|clarify;T17|clarify
+278;de;follow2;Was ist mit der zweiten Rolle?;casting;;;unscored;;;;;T19|standard|-|0;T17|standard|-|0;T17|standard|-|0;T19|standard|-|0;T17|standard|-|0
+279;de;mixed;Wie verbinde ich Casting und Drehortsuche an einem Tag?;;;correct;ambiguous;;;;;;;;;
+280;de;outside;Wie laufen Aufnahmeprüfungen im Sportverein ab?;;;correct;unscored;;;;;;;;;
+281;en;direct;How do I advertise a casting call for twins?;casting;casting;correct;strong;casting;schedule;correct;T17|standard|-|0;;;;;
+282;en;direct;What should actors bring to an audition?;casting;casting;correct;supported;casting;schedule;correct;T17|standard|-|0;;;;;
+283;en;indirect;Can a self tape replace the first interview?;casting;vfx;wrong;supported;vfx;schedule;stay;T19|standard|-|0;;;;;
+284;en;indirect;How do we decide who makes the shortlist?;casting;casting;correct;supported;casting;schedule;correct;T17|standard|-|0;;;;;
+285;en;follow1;How about a second callback?;casting;;;supported;;;;;T17|standard|A35|1|context;T17|standard|A35|1|context;;T19|standard|-|0;T17|standard|-|0
+286;en;follow2;And for the younger applicants?;casting;;;unscored;;;;;T17|standard|-|0;T17|standard|-|0;T17|standard|-|0;T19|standard|-|0;T17|standard|-|0
+287;en;mixed;Should we schedule costume measurements during auditions?;;;correct;ambiguous;;;;;;;;;
+288;en;outside;How are jury members selected?;;;correct;unscored;;;;;;;;;
+289;de;direct;Wie finde ich einen Drehort mit Zugang zum Wasser?;locations;locations;correct;supported;locations;schedule;correct;T18|standard|-|0;;;;;
+290;de;direct;Wer erteilt die Drehgenehmigung im Bahnhof?;locations;;abstain;ambiguous;;schedule;stay;T19|clarify;;;;;
+291;de;indirect;Dürfen wir den Innenhof mit unserem Team betreten?;locations;locations;correct;supported;locations;schedule;correct;T18|standard|-|0;;;;;
+292;de;indirect;Ist die alte Lagerhalle für Nachtaufnahmen verfügbar?;locations;;abstain;unscored;;schedule;stay;T19|standard|-|0;;;;;
+293;de;follow1;Und auf einem Privatgrundstück?;locations;;;unscored;;;;;T18|standard|-|0;T18|standard|-|0;;T19|standard|-|0;T18|standard|-|0
+294;de;follow2;Gilt das auch beim Außendreh?;locations;;;unscored;;;;;T18|standard|-|0;T18|standard|-|0;T18|standard|-|0;T19|standard|-|0;T18|standard|-|0
+295;de;mixed;Wer prüft Drehort und Tonqualität vorab?;;;correct;ambiguous;;;;;;;;;
+296;de;outside;Wem gehört ein herrenloses Grundstück?;;;correct;unscored;;;;;;;;;
+297;en;direct;Can I scout locations before the script is final?;locations;locations;correct;supported;locations;schedule;correct;T18|standard|-|0;;;;;
+298;en;direct;Do I need a filming permit in a public square?;locations;locations;correct;strong;locations;schedule;correct;T18|standard|-|0;;;;;
+299;en;indirect;Can our crew set up inside the abandoned mill?;locations;;abstain;unscored;;schedule;stay;T19|standard|-|0;;;;;
+300;en;indirect;How do I find out who owns the courtyard?;locations;locations;correct;strong;locations;schedule;correct;T18|standard|-|0;;;;;
+301;en;follow1;What about the private entrance?;locations;;;unscored;;;;;T18|standard|-|0;T18|standard|-|0;;T19|standard|-|0;T18|standard|-|0
+302;en;follow2;And for the other venues?;locations;;;unscored;;;;;T18|standard|-|0;T18|standard|B37|1|context;T18|standard|-|0;T19|standard|-|0;T18|standard|-|0
+303;en;mixed;Can I scout locations and audition local actors together?;;;correct;ambiguous;;;;;;;;;
+304;en;outside;Which buildings have wheelchair ramps?;;;correct;unscored;;;;;;;;;
+305;de;direct;Was gehört auf den Drehplan für morgen?;schedule;schedule;correct;strong;schedule;directing;correct;T19|standard|-|0;;;;;
+306;de;direct;Wie berechne ich die Dauer eines Drehtags?;schedule;;abstain;weak;;directing;stay;T16|clarify;;;;;
+307;de;indirect;Wann muss die Crew zum Aufbau da sein?;schedule;schedule;correct;strong;schedule;directing;correct;T19|standard|-|0;;;;;
+308;de;indirect;Schaffen wir die letzte Einstellung noch vor Sonnenuntergang?;schedule;;abstain;unscored;;directing;stay;T16|standard|-|0;;;;;
+309;de;follow1;Und bei einer längeren Pause?;schedule;;;ambiguous;;;;;T19|clarify;T19|clarify;;T16|clarify;T19|clarify
+310;de;follow2;Was ist mit dem Drehschluss heute?;schedule;;;unscored;;;;;T19|standard|-|0;T19|standard|-|0;T19|standard|-|0;T16|standard|-|0;T19|standard|-|0
+311;de;mixed;Wie passen Drehplan und Kinostart zusammen?;;;correct;ambiguous;;;;;;;;;
+312;de;outside;Warum haben manche Monate 31 Tage?;;;correct;unscored;;;;;;;;;
+313;en;direct;Can I rearrange our shooting schedule by location?;schedule;;abstain;unscored;;directing;stay;T16|standard|-|0;;;;;
+314;en;direct;How do I update a call sheet after a delay?;schedule;;abstain;unscored;;directing;stay;T16|standard|-|0;;;;;
+315;en;indirect;Could the team wrap before the last bus leaves?;schedule;;abstain;unscored;;directing;stay;T16|standard|-|0;;;;;
+316;en;indirect;How many setups fit in a six hour shift?;schedule;schedule;correct;strong;schedule;directing;correct;T19|standard|-|0;;;;;
+317;en;follow1;And for the second day?;schedule;;;unscored;;;;;T16|standard|-|0;T19|standard|-|0;;T16|standard|-|0;T19|standard|-|0
+318;en;follow2;What about the breaks in between?;schedule;;;weak;;;;;T16|clarify;T19|clarify;T19|clarify;T16|clarify;T19|clarify
+319;en;mixed;Can we move rehearsal and costume fittings to Friday?;;;correct;ambiguous;;;;;;;;;
+320;en;outside;When did the weekend become two days long?;;;correct;unscored;;;;;;;;;
+321;de;direct;Wie reinige ich historische Kostüme zwischen Drehtagen?;costume;costume;correct;supported;costume;distribution;correct;T20|standard|-|0;;;;;
+322;de;direct;Wie führt die Garderobe eine Änderungsliste?;costume;costume;correct;supported;costume;distribution;correct;T20|standard|-|0;;;;;
+323;de;indirect;Warum braucht die Hauptfigur drei identische Mäntel?;costume;;abstain;unscored;;distribution;stay;T23|standard|-|0;;;;;
+324;de;indirect;Wie behalte ich die Reihenfolge der Outfits im Blick?;costume;;abstain;unscored;;distribution;stay;T23|standard|-|0;;;;;
+325;de;follow1;Und bei geliehenen Kleidern?;costume;;;unscored;;;;;T20|standard|-|0;T20|standard|-|0;;T23|standard|-|0;T20|standard|-|0
+326;de;follow2;Wie sieht’s mit dem Ersatzkostüm aus?;costume;;;unscored;;;;;T20|standard|-|0;T20|standard|B40|1|context;T20|standard|-|0;T23|standard|-|0;T20|standard|-|0
+327;de;mixed;Wie koordiniere ich Kostümentwurf und Lichtprobe?;;;correct;unscored;;;;;;;;;
+328;de;outside;Wie entferne ich Kaugummi aus einem Teppich?;;;correct;unscored;;;;;;;;;
+329;en;direct;How many costume changes can one scene need?;costume;costume;correct;supported;costume;distribution;correct;T20|standard|-|0;;;;;
+330;en;direct;Does wardrobe supply shoes for every actor?;costume;costume;correct;strong;costume;distribution;correct;T20|standard|-|0;;;;;
+331;en;indirect;Should I photograph each outfit before the next take?;costume;;abstain;unscored;;distribution;stay;T23|standard|-|0;;;;;
+332;en;indirect;How do I make the hero's jacket look worn in?;costume;costume;correct;strong;costume;distribution;stay;T23|standard|-|0;;;;;
+333;en;follow1;What about the matching trousers?;costume;;;unscored;;;;;T20|standard|-|0;T20|standard|-|0;;T23|standard|-|0;T20|standard|-|0
+334;en;follow2;And for a quick change backstage?;costume;;;unscored;;;;;T20|standard|-|0;T20|standard|-|0;T20|standard|-|0;T23|standard|-|0;T20|standard|-|0
+335;en;mixed;Can the costume department help with casting choices?;;;correct;ambiguous;;;;;;;;;
+336;en;outside;How do thrift stores sort donations?;;;correct;unscored;;;;;;;;;
+337;de;direct;Wie setze ich Keyframes für einen Sprung?;animation;animation;correct;supported;animation;distribution;correct;T21|standard|-|0;;;;;
+338;de;direct;Welches Tempo passt zu einer Stop-Motion-Animation?;animation;animation;correct;strong;animation;distribution;correct;T21|standard|-|0;;;;;
+339;de;indirect;Wieso rutschen die Füße über den Boden?;animation;;abstain;unscored;;distribution;stay;T23|standard|-|0;;;;;
+340;de;indirect;Wie lasse ich die Arme beim Gehen natürlich mitschwingen?;animation;;abstain;unscored;;distribution;stay;T23|standard|-|0;;;;;
+341;de;follow1;Und bei schnellen Bewegungen?;animation;;;ambiguous;;;;;T21|clarify;T21|clarify;;T23|clarify;T21|clarify
+342;de;follow2;Was ist mit den Zwischenbildern?;animation;;;unscored;;;;;T21|standard|-|0;T21|standard|-|0;T21|standard|-|0;T23|standard|-|0;T21|standard|-|0
+343;de;mixed;Wie kombiniere ich Animation und echte Spezialeffekte?;;;correct;ambiguous;;;;;;;;;
+344;de;outside;Wieso wirkt ein Daumenkino lebendig?;;;correct;unscored;;;;;;;;;
+345;en;direct;How do I animate a bird taking off?;animation;animation;correct;strong;animation;distribution;correct;T21|standard|-|0;;;;;
+346;en;direct;Can I copy keyframes between two characters?;animation;animation;correct;strong;animation;distribution;correct;T21|standard|-|0;;;;;
+347;en;indirect;Why does the walk cycle look so stiff?;animation;animation;correct;supported;animation;distribution;correct;T21|standard|-|0;;;;;
+348;en;indirect;How many drawings go between those poses?;animation;animation;correct;supported;animation;distribution;correct;T21|standard|-|0;;;;;
+349;en;follow1;And on the landing itself?;animation;;;unscored;;;;;T21|standard|-|0;T21|standard|-|0;;T23|standard|-|0;T21|standard|-|0
+350;en;follow2;How about the first few frames?;animation;;;unscored;;;;;T21|standard|-|0;T21|standard|-|0;T21|standard|-|0;T23|standard|-|0;T21|standard|-|0
+351;en;mixed;Can animation and sound design start at the same time?;;;correct;ambiguous;;;;;;;;;
+352;en;outside;Why do optical illusions fool us?;;;correct;unscored;;;;;;;;;
+353;de;direct;Wie erstelle ich mit VFX einen künstlichen Wasserfall?;vfx;vfx;correct;supported;vfx;distribution;correct;T22|standard|-|0;;;;;
+354;de;direct;Wann brauche ich beim Compositing eine Maske?;vfx;vfx;correct;strong;vfx;distribution;correct;T22|standard|-|0;;;;;
+355;de;indirect;Wie entferne ich die Halterung hinter dem schwebenden Becher?;vfx;vfx;correct;supported;vfx;distribution;correct;T22|standard|-|0;;;;;
+356;de;indirect;Warum sieht das eingefügte Feuer so flach aus?;vfx;;abstain;unscored;;distribution;stay;T23|standard|-|0;;;;;
+357;de;follow1;Und bei den Rauchpartikeln?;vfx;;;unscored;;;;;T22|standard|-|0;T22|standard|-|0;;T23|standard|-|0;T22|standard|-|0
+358;de;follow2;Klappt das vor einem blauen Hintergrund?;vfx;;;unscored;;;;;T22|standard|-|0;T22|standard|-|0;T22|standard|-|0;T23|standard|-|0;T22|standard|-|0
+359;de;mixed;Wie werden VFX und Filmschnitt aufeinander abgestimmt?;;;correct;ambiguous;;;;;;;;;
+360;de;outside;Wie entsteht ein Funke beim Ausziehen eines Pullovers?;;;correct;unscored;;;;;;;;;
+361;en;direct;Can I use a green screen for visual effects outdoors?;vfx;vfx;correct;strong;vfx;distribution;correct;T22|standard|-|0;;;;;
+362;en;direct;Which VFX pass should include reflections?;vfx;vfx;correct;supported;vfx;distribution;correct;T22|standard|-|0;;;;;
+363;en;indirect;How do I paint out the harness frame by frame?;vfx;;abstain;unscored;;distribution;stay;T23|standard|-|0;;;;;
+364;en;indirect;Why does the digital smoke pass through the wall?;vfx;vfx;correct;strong;vfx;distribution;correct;T22|standard|-|0;;;;;
+365;en;follow1;And for the edges of the mask?;vfx;;;unscored;;;;;T22|standard|-|0;T22|standard|-|0;;T23|standard|-|0;T22|standard|-|0
+366;en;follow2;What if the subject moves faster?;vfx;;;unscored;;;;;T22|standard|-|0;T22|standard|-|0;T22|standard|-|0;T23|standard|-|0;T22|standard|-|0
+367;en;mixed;Should we plan VFX and camera movement together?;;;correct;ambiguous;;;;;;;;;
+368;en;outside;Why does static make hair stand up?;;;correct;weak;;;;;;;;;
+369;de;direct;Wie finde ich einen Filmverleih für einen Dokumentarfilm?;distribution;distribution;correct;strong;distribution;costume;correct;T23|standard|-|0;;;;;
+370;de;direct;Wer bestimmt die Städte für den Kinostart?;distribution;distribution;correct;strong;distribution;costume;correct;T23|standard|-|0;;;;;
+371;de;indirect;Wie kommt mein Kurzfilm ins Vorprogramm?;distribution;;abstain;unscored;;costume;stay;T20|standard|-|0;;;;;
+372;de;indirect;Wo reiche ich die fertige Fassung für eine öffentliche Vorführung ein?;distribution;distribution;correct;strong;distribution;costume;correct;T23|standard|-|0;;;;;
+373;de;follow1;Und bei kleinen Programmkinos?;distribution;;;ambiguous;;;;;T23|standard|A46|1|context;T23|standard|A46|1|context;;T20|clarify;T23|clarify
+374;de;follow2;Wie ist das mit den Vorführrechten?;distribution;;;unscored;;;;;T23|standard|-|0;T23|standard|-|0;T23|standard|-|0;T20|standard|-|0;T23|standard|-|0
+375;de;mixed;Wie organisiere ich Filmverleih und Plakatgestaltung gemeinsam?;;;correct;ambiguous;;;;;;;;;
+376;de;outside;Wer kontrolliert die Eintrittskarten am Eingang?;;;correct;unscored;;;;;;;;;
+377;en;direct;How do film distributors reach smaller cinemas?;distribution;distribution;correct;strong;distribution;costume;correct;T23|standard|-|0;;;;;
+378;en;direct;When should I announce a theatrical release?;distribution;distribution;correct;strong;distribution;costume;correct;T23|standard|-|0;;;;;
+379;en;indirect;Can I arrange screenings in three cities without an agent?;distribution;distribution;correct;supported;distribution;costume;stay;T20|standard|-|0;;;;;
+380;en;indirect;Who gets to decide how long a film stays in theaters?;distribution;distribution;correct;strong;distribution;costume;correct;T23|standard|-|0;;;;;
+381;en;follow1;How about weekend bookings?;distribution;;;weak;;;;;T23|clarify;T23|clarify;;T20|clarify;T23|clarify
+382;en;follow2;And after the festival run?;distribution;;;strong;;;;;T23|standard|-|0;T23|standard|-|0;T23|standard|-|0;T20|standard|-|0;T23|standard|-|0
+383;en;mixed;Can we plan distribution and poster design in one session?;;;correct;unscored;;;;;;;;;
+384;en;outside;Do museums offer discounts for families?;;;correct;unscored;;;;;;;;;
+385;de;direct;Wie finde ich Speicherfehler im Quellcode?;software;software;correct;supported;software;running;correct;T24|standard|-|0;;;;;
+386;de;direct;Warum meldet der Compiler einen Typfehler?;software;software;correct;strong;software;running;correct;T24|standard|-|0;;;;;
+387;de;indirect;Weshalb läuft diese Schleife genau einmal zu oft?;software;;abstain;unscored;;running;stay;T27|standard|-|0;;;;;
+388;de;indirect;Wann sollte ich statt einer Liste ein Wörterbuch verwenden?;software;;abstain;unscored;;running;stay;T27|standard|-|0;;;;;
+389;de;follow1;Und bei optionalen Parametern?;software;;;unscored;;;;;T24|standard|-|0;T24|standard|-|0;;T27|standard|-|0;T24|standard|-|0
+390;de;follow2;Wie ändere ich die Funktion dafür?;software;;;unscored;;;;;T24|standard|-|0;T24|standard|-|0;T24|standard|-|0;T27|standard|-|0;T24|standard|-|0
+391;de;mixed;Kann ich Programmieren und Grafikdesign im selben Kurs lernen?;;;correct;ambiguous;;;;;;;;;
+392;de;outside;Warum piept mein Kühlschrank?;;;correct;unscored;;;;;;;;;
+393;en;direct;Can I run a debugger against this program?;software;software;correct;strong;software;running;stay;T27|standard|-|0;;;;;
+394;en;direct;What does the compiler mean by unreachable code?;software;software;correct;strong;software;running;correct;T24|standard|-|0;;;;;
+395;en;indirect;Why does the last item disappear on every iteration?;software;;abstain;unscored;;running;stay;T27|standard|-|0;;;;;
+396;en;indirect;How do I avoid calling the same function twice?;software;;abstain;unscored;;running;stay;T27|standard|-|0;;;;;
+397;en;follow1;And for the other arguments?;software;;;unscored;;;;;T27|standard|-|0;T24|standard|A49|1|context;;T27|standard|-|0;T24|standard|-|0
+398;en;follow2;What about the empty case?;software;;;weak;;;;;T27|clarify;T24|clarify;T24|clarify;T27|clarify;T24|clarify
+399;en;mixed;Can I write software and compose music in the same project?;;;correct;ambiguous;;;;;;;;;
+400;en;outside;How do I replace a cracked phone screen?;;vfx;wrong;strong;vfx;;;;;;;;
+401;de;direct;Welche Schriftart passt zu einem Festivalplakat?;design;design;correct;supported;design;running;correct;T25|standard|-|0;;;;;
+402;de;direct;Wie viele Farben gehören in eine Farbpalette?;design;design;correct;supported;design;running;correct;T25|standard|-|0;;;;;
+403;de;indirect;Warum wirkt die Überschrift auf dem Handy so gedrängt?;design;design;correct;strong;design;running;correct;T25|standard|-|0;;;;;
+404;de;indirect;Wie mache ich das Logo auf dunklem Grund lesbar?;design;design;correct;supported;design;running;correct;T25|standard|-|0;;;;;
+405;de;follow1;Und bei den Zwischenüberschriften?;design;;;unscored;;;;;T25|standard|-|0;T25|standard|-|0;;T27|standard|-|0;T25|standard|-|0
+406;de;follow2;Gilt das für die Abstände auch?;design;;;unscored;;;;;T25|standard|-|0;T25|standard|-|0;T25|standard|-|0;T27|standard|-|0;T25|standard|-|0
+407;de;mixed;Wie plane ich Plakatdesign und Filmvertrieb zusammen?;;;correct;unscored;;;;;;;;;
+408;de;outside;Wer hängt Plakate an öffentlichen Flächen auf?;;;correct;unscored;;;;;;;;;
+409;en;direct;How do I pair fonts for a magazine cover?;design;design;correct;supported;design;running;correct;T25|standard|-|0;;;;;
+410;en;direct;Can my logo use a monochrome palette?;design;;abstain;weak;;running;stay;T27|clarify;;;;;
+411;en;indirect;Does the headline need more space below it?;design;;abstain;unscored;;running;stay;T27|standard|-|0;;;;;
+412;en;indirect;Why is the small print hard to read on blue?;design;;abstain;unscored;;running;stay;T27|standard|-|0;;;;;
+413;en;follow1;How about the smaller lettering?;design;;;unscored;;;;;T25|standard|A51|1|context;T25|standard|A51|1|context;;T27|standard|-|0;T25|standard|-|0
+414;en;follow2;And for the margins on the right?;design;;;unscored;;;;;T25|standard|-|0;T25|standard|-|0;T25|standard|-|0;T27|standard|-|0;T25|standard|-|0
+415;en;mixed;Can I learn typography alongside programming?;;;correct;ambiguous;;;;;;;;;
+416;en;outside;How much paper fits in an envelope?;;;correct;unscored;;;;;;;;;
+417;de;direct;Wie koche ich Reis ohne Messbecher?;cooking;;abstain;weak;;running;stay;T27|clarify;;;;;
+418;de;direct;Welche Zutaten machen die Suppe sämig?;cooking;cooking;correct;strong;cooking;running;correct;T26|standard|-|0;;;;;
+419;de;indirect;Was rettet die angebrannten Zwiebeln in der Pfanne?;cooking;cooking;correct;strong;cooking;running;correct;T26|standard|-|0;;;;;
+420;de;indirect;Wann kommt der Knoblauch dazu damit er nicht bitter wird?;cooking;cooking;correct;supported;cooking;running;stay;T27|standard|-|0;;;;;
+421;de;follow1;Und bei frischen Kräutern?;cooking;;;unscored;;;;;T27|standard|-|0;T26|standard|-|0;;T27|standard|-|0;T26|standard|-|0
+422;de;follow2;Was ist mit dem Salz am Ende?;cooking;;;unscored;;;;;T27|standard|-|0;T26|standard|-|0;T26|standard|-|0;T27|standard|-|0;T26|standard|-|0
+423;de;mixed;Wie kombiniere ich Gemüseanbau und Kochen in der Schule?;;;correct;ambiguous;;;;;;;;;
+424;de;outside;Wie entkalke ich eine Kaffeemaschine?;;;correct;unscored;;;;;;;;;
+425;en;direct;Can I cook beans without soaking overnight?;cooking;cooking;correct;supported;cooking;running;stay;T27|standard|-|0;;;;;
+426;en;direct;Which ingredients thicken a tomato sauce?;cooking;cooking;correct;strong;cooking;running;correct;T26|standard|-|0;;;;;
+427;en;indirect;Why is the garlic turning brown so quickly?;cooking;;abstain;weak;;running;stay;T27|clarify;;;;;
+428;en;indirect;How can I save a stew that tastes too salty?;cooking;;abstain;weak;;running;stay;T27|clarify;;;;;
+429;en;follow1;And for the spices at the end?;cooking;;;unscored;;;;;T27|standard|-|0;T26|standard|-|0;;T27|standard|-|0;T26|standard|-|0
+430;en;follow2;Would a splash of water help?;cooking;;;unscored;;;;;T27|standard|-|0;T26|standard|-|0;T26|standard|-|0;T27|standard|-|0;T26|standard|-|0
+431;en;mixed;Can gardening and cooking share a school budget?;;;correct;ambiguous;;;;;;;;;
+432;en;outside;Why do copper pots turn green?;;;correct;unscored;;;;;;;;;
+433;de;direct;Wie starte ich nach der Winterpause mit dem Lauftraining?;running;running;correct;supported;running;software;correct;T27|standard|-|0;;;;;
+434;de;direct;Welche Pace eignet sich für einen Halbmarathon?;running;running;correct;strong;running;software;correct;T27|standard|-|0;;;;;
+435;de;indirect;Wie halte ich auf den letzten Metern noch durch?;running;running;correct;strong;running;software;correct;T27|standard|-|0;;;;;
+436;de;indirect;Warum verliere ich bei jeder Steigung den Rhythmus?;running;;abstain;weak;;software;stay;T24|clarify;;;;;
+437;de;follow1;Und bei längeren Läufen?;running;;;unscored;;;;;T27|standard|-|0;T27|standard|-|0;;T24|standard|-|0;T27|standard|-|0
+438;de;follow2;Wie sieht’s mit dem Tempo bergab aus?;running;;;unscored;;;;;T27|standard|-|0;T27|standard|-|0;T27|standard|-|0;T24|standard|-|0;T27|standard|-|0
+439;de;mixed;Kann ich Joggen und Radfahren am selben Tag trainieren?;;;correct;ambiguous;;;;;;;;;
+440;de;outside;Wie viele Schritte hat eine Wendeltreppe?;;;correct;unscored;;;;;;;;;
+441;en;direct;How do I improve endurance for distance running?;running;running;correct;strong;running;software;correct;T27|standard|-|0;;;;;
+442;en;direct;Which running shoes suit a gravel race?;running;running;correct;strong;running;software;correct;T27|standard|-|0;;;;;
+443;en;indirect;Why do I start too fast in every 5K?;running;;abstain;unscored;;software;stay;T24|standard|-|0;;;;;
+444;en;indirect;Should I shorten my stride on an incline?;running;edit;wrong;strong;edit;software;stay;T24|standard|-|0;;;;;
+445;en;follow1;And on longer training days?;running;;;unscored;;;;;T27|standard|-|0;T27|standard|-|0;;T24|standard|-|0;T27|standard|-|0
+446;en;follow2;What about my finishing pace?;running;;;supported;;;;;T27|standard|-|0;T27|standard|-|0;T27|standard|-|0;T24|standard|-|0;T27|standard|-|0
+447;en;mixed;Can I alternate marathon training with cycling trips?;;;correct;ambiguous;;;;;;;;;
+448;en;outside;Who measures the length of a stadium?;;;correct;weak;;;;;;;;;
+449;de;direct;Welche Wanderung eignet sich für den ersten Hüttenbesuch?;hiking;hiking;correct;supported;hiking;chess;correct;T28|standard|-|0;;;;;
+450;de;direct;Wie finde ich markierte Wanderwege im Tal?;hiking;hiking;correct;supported;hiking;chess;correct;T28|standard|-|0;;;;;
+451;de;indirect;Ist der Pfad bis zum Aussichtspunkt steil?;hiking;hiking;correct;strong;hiking;chess;correct;T28|standard|-|0;;;;;
+452;de;indirect;Wo zweigt der Weg zum Gipfel vom Forstweg ab?;hiking;hiking;correct;strong;hiking;chess;correct;T28|standard|-|0;;;;;
+453;de;follow1;Und für den Rückweg ins Tal?;hiking;;;unscored;;;;;T28|standard|-|0;T28|standard|-|0;;T31|standard|-|0;T28|standard|-|0
+454;de;follow2;Wie steht es mit den Berghütten?;hiking;;;unscored;;;;;T28|standard|-|0;T28|standard|B56|1|context;T28|standard|-|0;T31|standard|-|0;T28|standard|-|0
+455;de;mixed;Wie kombiniere ich eine Bergtour mit einer Bahnfahrt?;;;correct;unscored;;;;;;;;;
+456;de;outside;Wie entstehen Tropfsteine in Höhlen?;;;correct;unscored;;;;;;;;;
+457;en;direct;Which hiking trail follows the river upstream?;hiking;hiking;correct;strong;hiking;chess;correct;T28|standard|-|0;;;;;
+458;en;direct;Do I need poles for a mountain hike?;hiking;hiking;correct;supported;hiking;chess;correct;T28|standard|-|0;;;;;
+459;en;indirect;Can we reach the summit before the fog rolls in?;hiking;hiking;correct;supported;hiking;chess;correct;T28|standard|-|0;;;;;
+460;en;indirect;Where does the ridge path leave the forest?;hiking;;abstain;unscored;;chess;stay;T31|standard|-|0;;;;;
+461;en;follow1;And on the steeper descent?;hiking;;;strong;;;;;T28|standard|-|0;T28|standard|-|0;;T31|standard|-|0;T28|standard|-|0
+462;en;follow2;Does that apply to day hikes too?;hiking;;;unscored;;;;;T28|standard|-|0;T28|standard|-|0;T28|standard|-|0;T31|standard|-|0;T28|standard|-|0
+463;en;mixed;Can I hike in the morning and take pottery lessons at night?;;;correct;ambiguous;;;;;;;;;
+464;en;outside;What makes a canyon so deep?;;;correct;unscored;;;;;;;;;
+465;de;direct;Wie übe ich die Grammatik mit kurzen Texten?;languages;languages;correct;strong;languages;chess;correct;T29|standard|-|0;;;;;
+466;de;direct;Wann verwende ich bei Verben den Konjunktiv?;languages;languages;correct;supported;languages;chess;correct;T29|standard|-|0;;;;;
+467;de;indirect;Warum klingt dieser Satz für Muttersprachler seltsam?;languages;languages;correct;supported;languages;chess;correct;T29|standard|-|0;;;;;
+468;de;indirect;Wo steht im Deutschen das zweite Verb?;languages;languages;correct;strong;languages;chess;correct;T29|standard|-|0;;;;;
+469;de;follow1;Und bei der indirekten Rede?;languages;;;unscored;;;;;T29|standard|-|0;T29|standard|-|0;;T31|standard|-|0;T29|standard|-|0
+470;de;follow2;Wie klappt das mit der Wortstellung?;languages;;;unscored;;;;;T29|standard|-|0;T29|standard|B58|1|context;T29|standard|-|0;T31|standard|-|0;T29|standard|-|0
+471;de;mixed;Wie verbinde ich Sprachunterricht und Klavierstunden?;;;correct;unscored;;;;;;;;;
+472;de;outside;Woher kommt der Name meiner Straße?;;;correct;unscored;;;;;;;;;
+473;en;direct;How do I learn vocabulary in two languages?;languages;;abstain;weak;;chess;stay;T31|clarify;;;;;
+474;en;direct;Can grammar drills improve spoken fluency?;languages;languages;correct;supported;languages;chess;correct;T29|standard|-|0;;;;;
+475;en;indirect;Why does this sentence need an article here?;languages;languages;correct;strong;languages;chess;stay;T31|standard|-|0;;;;;
+476;en;indirect;When is the past tense more natural than the present perfect?;languages;languages;correct;supported;languages;chess;correct;T29|standard|-|0;;;;;
+477;en;follow1;And for irregular endings?;languages;;;strong;;;;;T29|standard|-|0;T29|standard|-|0;;T31|standard|-|0;T29|standard|-|0
+478;en;follow2;How about a longer sentence?;languages;;;weak;;;;;T29|clarify;T29|clarify;T29|clarify;T31|clarify;T29|clarify
+479;en;mixed;Can I study Spanish and chess online together?;;;correct;ambiguous;;;;;;;;;
+480;en;outside;How did the alphabet get its order?;;;correct;unscored;;;;;;;;;
+481;de;direct;Wie säge ich Holz auf der Werkbank gerade ab?;woodwork;woodwork;correct;strong;woodwork;chess;correct;T30|standard|-|0;;;;;
+482;de;direct;Welche Körnung brauche ich für eine Tischplatte?;woodwork;;abstain;unscored;;chess;stay;T31|standard|-|0;;;;;
+483;de;indirect;Wie verhindere ich dass ein Brett beim Bohren splittert?;woodwork;;abstain;unscored;;chess;stay;T31|standard|-|0;;;;;
+484;de;indirect;Warum bleiben nach dem Schleifen tiefe Rillen?;woodwork;;abstain;unscored;;chess;stay;T31|standard|-|0;;;;;
+485;de;follow1;Und bei den schmalen Brettern?;woodwork;;;unscored;;;;;T30|standard|-|0;T30|standard|-|0;;T31|standard|-|0;T30|standard|-|0
+486;de;follow2;Was ist mit der Maserung dabei?;woodwork;;;unscored;;;;;T30|standard|-|0;T30|standard|-|0;T30|standard|-|0;T31|standard|-|0;T30|standard|-|0
+487;de;mixed;Kann ich Holzarbeiten und Nähen in einem Raum unterrichten?;;sewing;wrong;supported;sewing;;;;;;;;
+488;de;outside;Wie entstehen Jahresringe an Bäumen?;;;correct;unscored;;;;;;;;;
+489;en;direct;Can I build a workbench from reclaimed wood?;woodwork;woodwork;correct;supported;woodwork;chess;correct;T30|standard|-|0;;;;;
+490;en;direct;How do I sharpen a woodworking plane?;woodwork;woodwork;correct;supported;woodwork;chess;correct;T30|standard|-|0;;;;;
+491;en;indirect;Should I drill a pilot hole before driving the screw?;woodwork;;abstain;weak;;chess;stay;T31|clarify;;;;;
+492;en;indirect;What keeps the board steady while I sand the edge?;woodwork;;abstain;unscored;;chess;stay;T31|standard|-|0;;;;;
+493;en;follow1;And with the coarse sandpaper?;woodwork;;;weak;;;;;T30|clarify;T30|clarify;;T31|clarify;T30|clarify
+494;en;follow2;How about the end grain?;woodwork;;;unscored;;;;;T30|standard|-|0;T30|standard|-|0;T30|standard|-|0;T31|standard|-|0;T30|standard|-|0
+495;en;mixed;Can I use a woodworking bench for pottery too?;;;correct;ambiguous;;;;;;;;;
+496;en;outside;Why do leaves change color in autumn?;;;correct;unscored;;;;;;;;;
+497;de;direct;Wie übe ich beim Schach ein Turmendspiel?;chess;chess;correct;strong;chess;hiking;correct;T31|standard|-|0;;;;;
+498;de;direct;Wann darf ich im Schach eine Figur umwandeln?;chess;chess;correct;strong;chess;hiking;correct;T31|standard|-|0;;;;;
+499;de;indirect;Kann mein König durch ein bedrohtes Feld ziehen?;chess;chess;correct;strong;chess;hiking;correct;T31|standard|-|0;;;;;
+500;de;indirect;Wie verhindere ich die Gabel auf Dame und Turm?;chess;;abstain;ambiguous;;hiking;stay;T28|clarify;;;;;
+501;de;follow1;Und mit zwei Springern?;chess;;;unscored;;;;;T31|standard|-|0;T31|standard|-|0;;T28|standard|-|0;T31|standard|-|0
+502;de;follow2;Was ist mit den Bauern am Rand?;chess;;;weak;;;;;T31|clarify;T31|clarify;T31|clarify;T28|clarify;T31|clarify
+503;de;mixed;Wie plane ich ein Schachturnier und ein Klavierkonzert?;;;correct;unscored;;;;;;;;;
+504;de;outside;Wer erbt den Thron wenn ein Monarch abdankt?;;;correct;unscored;;;;;;;;;
+505;en;direct;Which chess openings work well for beginners?;chess;chess;correct;supported;chess;hiking;correct;T31|standard|-|0;;;;;
+506;en;direct;How can I practise checkmate with two rooks?;chess;chess;correct;supported;chess;hiking;correct;T31|standard|-|0;;;;;
+507;en;indirect;Is my king allowed to capture that piece?;chess;chess;correct;strong;chess;hiking;stay;T28|standard|-|0;;;;;
+508;en;indirect;Can the bishop pin both knights at once?;chess;chess;correct;strong;chess;hiking;correct;T31|standard|-|0;;;;;
+509;en;follow1;And for a passed pawn?;chess;;;weak;;;;;T31|clarify;T31|clarify;;T28|clarify;T31|clarify
+510;en;follow2;What if I sacrifice the queen instead?;chess;;;unscored;;;;;T31|standard|-|0;T31|standard|-|0;T31|standard|-|0;T28|standard|-|0;T31|standard|-|0
+511;en;mixed;Can I combine chess practice with language lessons?;;chess;wrong;supported;chess;;;;;;;;
+512;en;outside;Why do playing cards have four suits?;;;correct;unscored;;;;;;;;;

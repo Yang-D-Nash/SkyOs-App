@@ -1,0 +1,31 @@
+        private val incidental = "@ADV@".split(' ').toSet()
+        private val canonical = mapOf(
+@MAP@
+        )
+        // Use the head of an adjacent English compound only inside the confirmed domain.
+        private fun focus(original: String): Set<String> {
+            val w = tokens17(original)
+            val idx = w.indices.filter { w[it] in forms }
+            if (idx.size == 2 && idx[1] == idx[0] + 1 &&
+                (forms.getValue(w[idx[0]]) and 48) == 16 && (forms.getValue(w[idx[1]]) and 48) != 0)
+                return setOf(w[idx[1]])
+            return w.toSet()
+        }
+
+        private fun implied(tokens: List<String>, domain: Int, frame: Frame): Boolean {
+            val id = frame.role ?: return false
+            if (frame.depth != 1 || frame.agreement == 0 || roles[id].domain != domain) return false
+            val w = tokens.filterNot { it in incidental }
+            if (w.size != 4 || tokens.size - w.size > 3 || mismatch(w.joinToString(" "), frame.agreement)) return false
+            val en = (frame.agreement and 48) != 0
+            val de = (frame.agreement and 15) != 0
+            val action = when {
+                en && w[0] in enModal && w[1] in listOf("i","we") && w[3] in listOf("it","them") -> w[2]
+                de && w[0] in deModal && w[1] == "ich" && w[2] in listOf("ihn","sie","es") -> w[3]
+                en && w[0] == "what" && w[1] == "if" && w[2] in listOf("it","they") -> w[3]
+                de && w[0] in listOf("und","was") && w[1] in listOf("wenn","falls") && w[2] in listOf("er","sie","es") -> w[3]
+                else -> return false
+            }
+            val predicates = roles[id].predicates
+            return action in predicates || (canonical[action] ?: action) in predicates
+        }

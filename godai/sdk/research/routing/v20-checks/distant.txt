@@ -1,0 +1,32 @@
+garden|Weshalb lassen meine Balkonkräuter nach dem Umtopfen die Spitzen hängen|Should I pinch out side shoots on young tomatoes
+rail|Gilt die Sparfahrkarte noch nach einer verpassten Verbindung|Will my reserved berth still be available if I board at the next stop
+study|Bringt mir lautes Abfragen vor der mündlichen Prüfung mehr als Durchlesen|How do I space out practice tests across a semester
+music|Wie schaffe ich den Wechsel von G nach C ohne Unterbrechung|Why does the bass sound out of tune against the vocal line
+script|Wie gebe ich einer Nebenfigur einen glaubwürdigen Grund zum Verrat|Does the audience need to know why the hero lies in the opening scene
+camera|Warum wirkt die Person vor dem hellen Fenster wie ein Scherenschnitt|How can I isolate a subject from a busy background with a longer lens
+edit|Wie lasse ich den Ton der nächsten Szene schon vor dem Bild beginnen|Where should I splice two takes to hide a continuity mistake
+baking|Wieso bleibt der Boden meines Apfelkuchens matschig|What makes my rolls turn out heavy despite a long rise
+space|Kann ein Himmelskörper zwei Sonnen umkreisen|How soon would we notice if a distant star stopped shining
+cycling|Wie verhindere ich dass beim Treten die Füße von den Pedalen rutschen|Why do the brakes rub after putting the front wheel back on
+ocean|Warum liegen nach einem Sturm so viele Quallen am Strand|How do small fish shelter from strong currents among the corals
+ceramics|Wie bekomme ich eine gleichmäßige Wandstärke auf der Drehscheibe|How long can a freshly thrown vase sit before trimming the foot
+sound|Wie vermeide ich das Knacken beim Zusammenschneiden zweier Sprachaufnahmen|Why is the interview much quieter on one side of my headphones
+light|Wie verhindere ich dass die Brille meines Interviewpartners spiegelt|Where can I place a softbox to avoid a second catchlight
+weather|Woran erkenne ich am Himmel eine heranziehende Kaltfront|Why is there a patch of ice on the grass after a clear night
+sewing|Wie ändere ich ein zu weites Kleid ohne die seitlichen Taschen zu versetzen|Why do the stitches unravel at the end of a seam
+directing|Wie bekomme ich bei der nächsten Einstellung eine zurückhaltendere Reaktion vom Darsteller|What can I tell a performer who keeps glancing at the crew
+casting|Wie erkenne ich anhand der eingereichten Videos ob jemand zur Rolle passt|Should two potential leads read opposite each other before we choose
+locations|Wie kläre ich ob unser Team nachts im Innenhof Aufnahmen machen darf|What should we ask the owner before filming in an empty hotel
+schedule|Wann müssen wir mit den Außenaufnahmen fertig sein um den Ortswechsel zu schaffen|Can I put all the scenes with the child actors on one shooting day
+costume|Wie dokumentiere ich die verschiedenen Verschmutzungsgrade der Jacke für Anschlussfehler|How can we keep the hero's clothes consistent across reshoots
+animation|Warum schwebt die gezeichnete Figur nach jedem Schritt kurz über dem Boden|Will adding an extra pose make the landing feel heavier
+vfx|Wie bekomme ich die gespiegelt sichtbare Crew aus der Fensterscheibe im Video|How can I make artificial rain follow a moving shot
+distribution|Wie gewinne ich Kinobetreiber für meinen Debütfilm|Can we show a documentary abroad after selling the domestic rights
+software|Warum hängt sich die Anwendung bei einer leeren Eingabe auf|How do I handle a null argument before calling the method
+design|Wie ordne ich Text und Bild so an dass man zuerst die Überschrift liest|Does the spacing between letters make a sign harder to read at a distance
+cooking|Wie binde ich die Flüssigkeit im Schmortopf ohne Stärke|When should I add the garlic so it won't burn in the pan
+running|Wie kann ich auf den letzten Metern noch beschleunigen ohne vorher einzubrechen|What pace should I aim for during the opening mile of a race
+hiking|Reicht die Zeit noch für den letzten Anstieg zur Berghütte|How do I recognise the correct path above the tree line
+languages|Wie trainiere ich den Unterschied zwischen langen und kurzen Vokalen|When should I use a masculine article before a noun ending in a vowel
+woodwork|Wie verhindere ich dass das Brett beim Bohren auf der Rückseite ausfranst|Can I plane down a sticking oak door without chipping the edge
+chess|Darf ich einen Bauern auch in einen zweiten Springer umwandeln|Can I put the enemy king in check while getting out of check myself

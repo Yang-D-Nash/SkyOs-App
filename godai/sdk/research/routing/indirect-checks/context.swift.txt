@@ -1,0 +1,36 @@
+    // Generated from indirect-checks/contexts.txt. Strong and supporting cues are separate.
+    private struct Context {
+        let vector: [Double]
+        let strong, weak: Set<String>
+    }
+    private static let outside: Set<String> = ["exchange","donate","refund","tauschen","umtauschen","reklamation","spenden","lost","verlorenen","lostproperty"]
+    private static let contexts: [Context] = """
+CONTEXT_TABLE
+""".split(separator: "\n").map { line in
+        let fields = line.components(separatedBy: "|")
+        let seeds = fields[1].components(separatedBy: " ").map { table[$0]! }
+        let sum = zip(seeds[0], seeds[1]).map { Double($0 + $1) }
+        let norm = sum.reduce(0.0) { $0 + $1 * $1 }.squareRoot()
+        return Context(vector: sum.map { $0 / norm },
+                       strong: Set(fields[2].components(separatedBy: " ")),
+                       weak: Set((fields[3] + " " + fields[4]).components(separatedBy: " ")))
+    }
+
+    private static func infer(_ words: Set<String>, _ text: String) -> [Double]? {
+        guard words.count >= 4, text.trimmingCharacters(in: .whitespacesAndNewlines).last == "?",
+              words.isDisjoint(with: ["oder","or","versus"]) else { return nil }
+        var best = 0, second = 0
+        var vector: [Double]?
+        for context in contexts {
+            let strong = words.intersection(context.strong)
+            let weak = words.intersection(context.weak).subtracting(strong)
+            let score = strong.count * 4 + weak.count * 2
+            if score > best {
+                second = best
+                best = score
+                vector = context.vector
+            } else { second = max(second, score) }
+        }
+        guard best >= 6, second < 4, best - second >= 2 else { return nil }
+        return vector
+    }

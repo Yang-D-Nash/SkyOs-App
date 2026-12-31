@@ -1,0 +1,44 @@
+    // Integer word and subword log-lift weights. Row 32 represents rejection.
+    private static let learned: [String: [(Int,Int)]] = {
+        var table: [String: [(Int,Int)]] = [:]
+        let chunks = ["""
+@DATA@
+"""]
+        for chunk in chunks {
+            for line in chunk.split(separator: "\n") {
+                let fields = line.split(separator: " ")
+                table[String(fields[0])] = fields.dropFirst().map {
+                    let pair = $0.split(separator: ":")
+                    return (Int(pair[0])!,Int(pair[1])!)
+                }
+            }
+        }
+        return table
+    }()
+    static func learnedScores(_ text: String) -> [Int] {
+        var scores = Array(repeating: 0, count: 33)
+        guard text.utf8.count <= 384, !text.utf8.contains(0) else { return scores }
+        let line = text.lowercased().precomposedStringWithCanonicalMapping
+        let words = Set(line.components(separatedBy: CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzäöüß").inverted))
+        for word in words where word.count >= 3 {
+            for (i,w) in learned[word] ?? [] { scores[i] += 2*w }
+            if word.count <= 4 { continue }
+            let letters = Array(word)
+            let keys = Set((0...(letters.count-4)).map { "~" + String(letters[$0..<($0+4)]) })
+            var parts = Array(repeating: 0, count: 33)
+            for key in keys {
+                for (i,w) in learned[key] ?? [] { parts[i] += w }
+            }
+            for i in parts.indices { scores[i] += min(170,parts[i]/2) }
+        }
+        return scores
+    }
+
+    static func learnedClass(_ text: String) -> Int? {
+        let scores = learnedScores(text)
+        let i = scores.indices.max { scores[$0] < scores[$1] }!
+        let second = scores.indices.filter { $0 != i }.map { scores[$0] }.max()!
+        guard i < 32, scores[i] >= @MIN@, second < @MIN@, scores[i]-second >= @GAP@ else { return nil }
+        return i
+    }
+

@@ -1,0 +1,16 @@
+de|Wie kann ich das am besten testen?|Was sollte ich dabei besonders beachten?|Könntest du mir dazu ein konkretes Beispiel geben?|Wie könnte ich das vereinfachen?
+de|Woran würde ich das frühzeitig erkennen?|Was ist daran schwierig?|Würdest du mir das bitte anders erklären?|Wie kann ich es selbst überprüfen?
+de|Gibt es dazu noch eine Alternative?|Wie lässt sich das einfach prüfen?|Wie oft muss ich das üben?|Kannst du mir das Schritt für Schritt zeigen?
+de|Wieso klappt das bei mir nie?|Hast du eine Idee dazu?|Könnte ich es auch morgen versuchen?|Was mache ich denn jetzt?
+de|Wie kann ich das schnell verbessern?|Könntest du es mir genauer beschreiben?|Hast du dafür noch einen Tipp?|Wie viel Zeit brauche ich dafür?
+de|Und wie geht es weiter genau?|Wie viel Arbeit steckt dahinter?|Würde das ohne Hilfe funktionieren?|Was wäre daran besonders wichtig?
+de|Wie viel Zeit kostet das?|Was muss ich dazu wissen?|Wie könnte ich das am besten umsetzen?|Gibt es dafür eine einfachere Möglichkeit?
+de|Was bringt mir das konkret?|Geht das auch ohne Vorkenntnisse?|Wie stelle ich das fest?|Kann ich darauf verzichten?
+en|Could you show me a practical example of this?|How can I verify that myself?|What makes this so hard?|Could you please explain that in simpler terms?
+en|How long will that usually take?|Is there a shortcut for that?|How should I test this safely?|Can you break it down into steps?
+en|What happens if I skip this?|How do I fix it quickly?|Can I try that on my own?|Could you summarize it again?
+en|How much work is involved?|Can you point me in the right direction?|What would you recommend then?|Is that likely to work?
+en|How would I simplify that?|Could you give me another example of this?|Is this possible without help?|How can I improve it on my own?
+en|Is that easy to repeat?|What would make it easier?|Can you demonstrate this step by step?|How often should that need repeating?
+en|How should I start with that?|What might go wrong with this?|Can I test that myself?|Could you clarify this with an example?
+en|Does it matter when I start?|Is it worth doing twice?|How will I know if I did it right?|Could you go over the last bit again?

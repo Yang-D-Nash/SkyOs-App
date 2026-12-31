@@ -1,0 +1,5429 @@
+{
+  "actions": 5344,
+  "parity": true,
+  "profiles": {
+    "garden": "Garten Pflanzen",
+    "rail": "Zug Bahnhof",
+    "study": "Studium Prüfung",
+    "music": "Klavier Musik",
+    "script": "Figuren Dialoge",
+    "camera": "Objektiv Blende",
+    "edit": "Film schneiden",
+    "baking": "Teig kneten",
+    "space": "Teleskop Planeten",
+    "cycling": "Fahrrad Kette",
+    "ocean": "Wellen Gezeiten",
+    "ceramics": "Keramik Vase",
+    "sound": "Mikrofon Aufnahme",
+    "light": "Scheinwerfer Lampe",
+    "weather": "Regen Wetter",
+    "sewing": "Stoff Nadel",
+    "directing": "Regie Inszenierung",
+    "casting": "Rolle besetzen",
+    "locations": "Drehort Motivsuche",
+    "schedule": "Drehplan Drehtag",
+    "costume": "Kostüm Garderobe",
+    "animation": "Animation Bewegung",
+    "vfx": "Effekte Simulation",
+    "distribution": "Verleih Kino",
+    "software": "Quellcode Programmierung",
+    "design": "Schrift Farbpalette",
+    "cooking": "Kochen Zutaten",
+    "running": "Laufen Kondition",
+    "hiking": "Wandern Berge",
+    "languages": "Sprache Grammatik",
+    "woodwork": "Holz Werkbank",
+    "chess": "Schach Schachbrett"
+  },
+  "summary": {
+    "model-direct": {
+      "correct": 45,
+      "abstain": 19
+    },
+    "model-direct-de": {
+      "correct": 25,
+      "abstain": 7
+    },
+    "model-indirect": {
+      "correct": 27,
+      "abstain": 33,
+      "wrong": 4
+    },
+    "model-indirect-de": {
+      "correct": 13,
+      "abstain": 19
+    },
+    "model-direct-en": {
+      "abstain": 12,
+      "correct": 20
+    },
+    "model-indirect-en": {
+      "abstain": 14,
+      "correct": 14,
+      "wrong": 4
+    },
+    "model-outside": {
+      "abstain": 15,
+      "wrong": 1
+    },
+    "model-outside-de": {
+      "abstain": 7,
+      "wrong": 1
+    },
+    "model-outside-en": {
+      "abstain": 8
+    },
+    "model-mixed": {
+      "abstain": 15,
+      "wrong": 1
+    },
+    "model-mixed-de": {
+      "abstain": 7,
+      "wrong": 1
+    },
+    "model-mixed-en": {
+      "abstain": 8
+    },
+    "v5-live": {
+      "total": 128,
+      "correct": 69,
+      "firstMiss": 128,
+      "incomplete": 128,
+      "stay": 58,
+      "other": 1
+    },
+    "v5-live-de": {
+      "correct": 37,
+      "firstMiss": 64,
+      "incomplete": 64,
+      "stay": 27
+    },
+    "v5-live-direct": {
+      "correct": 44,
+      "firstMiss": 64,
+      "incomplete": 64,
+      "stay": 20
+    },
+    "v6-live": {
+      "total": 128,
+      "correct": 69,
+      "firstOK": 40,
+      "bothOK": 34,
+      "stay": 58,
+      "firstMiss": 88,
+      "incomplete": 94,
+      "other": 1
+    },
+    "v6-live-de": {
+      "correct": 37,
+      "firstOK": 22,
+      "bothOK": 20,
+      "stay": 27,
+      "firstMiss": 42,
+      "incomplete": 44
+    },
+    "v6-live-direct": {
+      "correct": 44,
+      "firstOK": 20,
+      "bothOK": 20,
+      "stay": 20,
+      "firstMiss": 44,
+      "incomplete": 44
+    },
+    "v5-seed": {
+      "total": 128,
+      "correct": 128,
+      "firstMiss": 128,
+      "incomplete": 128
+    },
+    "v5-seed-de": {
+      "correct": 64,
+      "firstMiss": 64,
+      "incomplete": 64
+    },
+    "v5-seed-direct": {
+      "correct": 64,
+      "firstMiss": 64,
+      "incomplete": 64
+    },
+    "v6-seed": {
+      "total": 128,
+      "correct": 128,
+      "firstOK": 80,
+      "bothOK": 64,
+      "firstMiss": 48,
+      "incomplete": 64
+    },
+    "v6-seed-de": {
+      "correct": 64,
+      "firstOK": 40,
+      "bothOK": 32,
+      "firstMiss": 24,
+      "incomplete": 32
+    },
+    "v6-seed-direct": {
+      "correct": 64,
+      "firstOK": 32,
+      "bothOK": 32,
+      "firstMiss": 32,
+      "incomplete": 32
+    },
+    "v5-live-indirect": {
+      "correct": 25,
+      "firstMiss": 64,
+      "incomplete": 64,
+      "stay": 38,
+      "other": 1
+    },
+    "v6-live-indirect": {
+      "correct": 25,
+      "firstOK": 20,
+      "bothOK": 14,
+      "stay": 38,
+      "firstMiss": 44,
+      "incomplete": 50,
+      "other": 1
+    },
+    "v5-seed-indirect": {
+      "correct": 64,
+      "firstMiss": 64,
+      "incomplete": 64
+    },
+    "v6-seed-indirect": {
+      "correct": 64,
+      "firstOK": 48,
+      "bothOK": 32,
+      "incomplete": 32,
+      "firstMiss": 16
+    },
+    "v5-live-en": {
+      "stay": 31,
+      "firstMiss": 64,
+      "incomplete": 64,
+      "correct": 32,
+      "other": 1
+    },
+    "v6-live-en": {
+      "stay": 31,
+      "firstMiss": 46,
+      "incomplete": 50,
+      "correct": 32,
+      "firstOK": 18,
+      "bothOK": 14,
+      "other": 1
+    },
+    "v5-seed-en": {
+      "correct": 64,
+      "firstMiss": 64,
+      "incomplete": 64
+    },
+    "v6-seed-en": {
+      "correct": 64,
+      "firstOK": 40,
+      "bothOK": 32,
+      "firstMiss": 24,
+      "incomplete": 32
+    },
+    "v5-control": {
+      "total": 32,
+      "outside-stay": 16,
+      "mixed-stay": 16
+    },
+    "v6-control": {
+      "total": 32,
+      "outside-stay": 16,
+      "mixed-stay": 16
+    },
+    "rotation": {
+      "outside-stay": 128,
+      "mixed-stay": 127,
+      "mixed-switch": 1
+    }
+  },
+  "questions": [
+    {
+      "text": "Welche Pflanzen gedeihen im schattigen Garten?",
+      "label": "garden",
+      "lang": "de",
+      "style": "direct",
+      "start": "music",
+      "follow": [
+        "Wie lange dauert das genau?",
+        "Und wie geht es weiter?"
+      ],
+      "prediction": "garden",
+      "v5-live": [
+        "T3|standard|-|0",
+        "T0|standard|-|0",
+        "T0|standard|-|0",
+        "T0|standard|-|0"
+      ],
+      "v6-live": [
+        "T3|standard|-|0",
+        "T0|standard|-|0",
+        "T0|standard|A0|1",
+        "T0|standard|B0|2"
+      ],
+      "v5-seed": [
+        "T0|standard|-|0",
+        "T0|standard|-|0",
+        "T0|standard|-|0"
+      ],
+      "v6-seed": [
+        "T0|standard|-|0",
+        "T0|standard|A0|1",
+        "T0|standard|B0|2"
+      ]
+    },
+    {
+      "text": "Warum hängen die Blätter trotz feuchter Erde schlaff herunter?",
+      "label": "garden",
+      "lang": "de",
+      "style": "indirect",
+      "start": "music",
+      "follow": [
+        "Was brauche ich dafür genau?",
+        "Wie mache ich das eigentlich?"
+      ],
+      "prediction": "garden",
+      "v5-live": [
+        "T3|standard|-|0",
+        "T0|standard|-|0",
+        "T0|standard|-|0",
+        "T0|standard|-|0"
+      ],
+      "v6-live": [
+        "T3|standard|-|0",
+        "T0|standard|-|0",
+        "T0|standard|A1|1",
+        "T0|standard|B1|2"
+      ],
+      "v5-seed": [
+        "T0|standard|-|0",
+        "T0|standard|-|0",
+        "T0|standard|-|0"
+      ],
+      "v6-seed": [
+        "T0|standard|-|0",
+        "T0|standard|A1|1",
+        "T0|standard|B1|2"
+      ]
+    },
+    {
+      "text": "How should I protect my garden seedlings from frost?",
+      "label": "garden",
+      "lang": "en",
+      "style": "direct",
+      "start": "music",
+      "follow": [
+        "How long should that take roughly?",
+        "And what is the next step?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T3|standard|-|0",
+        "T3|standard|-|0",
+        "T3|standard|-|0",
+        "T3|standard|-|0"
+      ],
+      "v6-live": [
+        "T3|standard|-|0",
+        "T3|standard|-|0",
+        "T3|clarify",
+        "T3|clarify"
+      ],
+      "v5-seed": [
+        "T0|standard|-|0",
+        "T0|standard|-|0",
+        "T0|standard|-|0"
+      ],
+      "v6-seed": [
+        "T0|standard|-|0",
+        "T0|standard|A2|1",
+        "T0|standard|B2|2"
+      ]
+    },
+    {
+      "text": "Could the pot be too shallow for these roots?",
+      "label": "garden",
+      "lang": "en",
+      "style": "indirect",
+      "start": "music",
+      "follow": [
+        "How does that work usually?",
+        "What do I need for that exactly?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T3|standard|-|0",
+        "T3|standard|-|0",
+        "T3|standard|-|0",
+        "T3|standard|-|0"
+      ],
+      "v6-live": [
+        "T3|standard|-|0",
+        "T3|standard|-|0",
+        "T3|clarify",
+        "T3|clarify"
+      ],
+      "v5-seed": [
+        "T0|standard|-|0",
+        "T0|standard|-|0",
+        "T0|standard|-|0"
+      ],
+      "v6-seed": [
+        "T0|standard|-|0",
+        "T0|standard|A3|1",
+        "T0|standard|B3|2"
+      ]
+    },
+    {
+      "text": "Welcher Zug hält am Berliner Hauptbahnhof?",
+      "label": "rail",
+      "lang": "de",
+      "style": "direct",
+      "start": "music",
+      "follow": [
+        "Und weshalb?",
+        "Was könnte ich stattdessen tun in etwa?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T3|standard|-|0",
+        "T3|standard|-|0",
+        "T3|standard|-|0",
+        "T3|standard|-|0"
+      ],
+      "v6-live": [
+        "T3|standard|-|0",
+        "T3|standard|-|0",
+        "T3|clarify",
+        "T3|clarify"
+      ],
+      "v5-seed": [
+        "T1|standard|-|0",
+        "T1|standard|-|0",
+        "T1|standard|-|0"
+      ],
+      "v6-seed": [
+        "T1|standard|-|0",
+        "T1|standard|A4|1",
+        "T1|standard|B4|2"
+      ]
+    },
+    {
+      "text": "Wo steige ich nach dem Gleiswechsel jetzt ein?",
+      "label": "rail",
+      "lang": "de",
+      "style": "indirect",
+      "start": "music",
+      "follow": [
+        "Was bedeutet das eigentlich?",
+        "Und geht das auch schneller?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T3|standard|-|0",
+        "T3|standard|-|0",
+        "T3|standard|-|0",
+        "T3|standard|-|0"
+      ],
+      "v6-live": [
+        "T3|standard|-|0",
+        "T3|standard|-|0",
+        "T3|clarify",
+        "T3|clarify"
+      ],
+      "v5-seed": [
+        "T1|standard|-|0",
+        "T1|standard|-|0",
+        "T1|standard|-|0"
+      ],
+      "v6-seed": [
+        "T1|standard|-|0",
+        "T1|standard|A5|1",
+        "T1|standard|B5|2"
+      ]
+    },
+    {
+      "text": "Can I bring a stroller aboard the night train?",
+      "label": "rail",
+      "lang": "en",
+      "style": "direct",
+      "start": "music",
+      "follow": [
+        "And why is that?",
+        "How can I fix that please?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T3|standard|-|0",
+        "T3|standard|-|0",
+        "T3|standard|-|0",
+        "T3|standard|-|0"
+      ],
+      "v6-live": [
+        "T3|standard|-|0",
+        "T3|standard|-|0",
+        "T3|clarify",
+        "T3|clarify"
+      ],
+      "v5-seed": [
+        "T1|standard|-|0",
+        "T1|standard|-|0",
+        "T1|standard|-|0"
+      ],
+      "v6-seed": [
+        "T1|standard|-|0",
+        "T1|standard|A6|1",
+        "T1|standard|B6|2"
+      ]
+    },
+    {
+      "text": "Will they honor my seat reservation on the replacement service?",
+      "label": "rail",
+      "lang": "en",
+      "style": "indirect",
+      "start": "music",
+      "follow": [
+        "What does that mean exactly?",
+        "So what else can I try?"
+      ],
+      "prediction": "rail",
+      "v5-live": [
+        "T3|standard|-|0",
+        "T1|standard|-|0",
+        "T1|standard|-|0",
+        "T1|standard|-|0"
+      ],
+      "v6-live": [
+        "T3|standard|-|0",
+        "T1|standard|-|0",
+        "T1|standard|A7|1",
+        "T1|standard|B7|2"
+      ],
+      "v5-seed": [
+        "T1|standard|-|0",
+        "T1|standard|-|0",
+        "T1|standard|-|0"
+      ],
+      "v6-seed": [
+        "T1|standard|-|0",
+        "T1|standard|A7|1",
+        "T1|standard|B7|2"
+      ]
+    },
+    {
+      "text": "Wie gliedere ich den Lernstoff für die mündliche Prüfung?",
+      "label": "study",
+      "lang": "de",
+      "style": "direct",
+      "start": "music",
+      "follow": [
+        "Womit fange ich dabei am besten an?",
+        "Und was käme im Anschluss daran?"
+      ],
+      "prediction": "study",
+      "v5-live": [
+        "T3|standard|-|0",
+        "T2|standard|-|0",
+        "T2|standard|-|0",
+        "T1|standard|-|0"
+      ],
+      "v6-live": [
+        "T3|standard|-|0",
+        "T2|standard|-|0",
+        "T2|standard|-|0",
+        "T1|standard|-|0"
+      ],
+      "v5-seed": [
+        "T2|standard|-|0",
+        "T2|standard|-|0",
+        "T1|standard|-|0"
+      ],
+      "v6-seed": [
+        "T2|standard|-|0",
+        "T2|standard|-|0",
+        "T1|standard|-|0"
+      ]
+    },
+    {
+      "text": "Was hilft mir gegen einen Blackout vor dem Professor?",
+      "label": "study",
+      "lang": "de",
+      "style": "indirect",
+      "start": "music",
+      "follow": [
+        "Wie kann ich das vermeiden?",
+        "Ginge das auch mit weniger Aufwand?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T3|standard|-|0",
+        "T3|standard|-|0",
+        "T3|standard|-|0",
+        "T3|standard|-|0"
+      ],
+      "v6-live": [
+        "T3|standard|-|0",
+        "T3|standard|-|0",
+        "T3|clarify",
+        "T3|standard|-|0"
+      ],
+      "v5-seed": [
+        "T2|standard|-|0",
+        "T2|standard|-|0",
+        "T2|standard|-|0"
+      ],
+      "v6-seed": [
+        "T2|standard|-|0",
+        "T2|standard|A9|1",
+        "T2|standard|-|0"
+      ]
+    },
+    {
+      "text": "Can I take practice exams before the semester ends?",
+      "label": "study",
+      "lang": "en",
+      "style": "direct",
+      "start": "music",
+      "follow": [
+        "Where would I begin with that?",
+        "And where do I go from there?"
+      ],
+      "prediction": "study",
+      "v5-live": [
+        "T3|standard|-|0",
+        "T2|standard|-|0",
+        "T2|standard|-|0",
+        "T2|standard|-|0"
+      ],
+      "v6-live": [
+        "T3|standard|-|0",
+        "T2|standard|-|0",
+        "T2|standard|-|0",
+        "T2|standard|-|0"
+      ],
+      "v5-seed": [
+        "T2|standard|-|0",
+        "T2|standard|-|0",
+        "T2|standard|-|0"
+      ],
+      "v6-seed": [
+        "T2|standard|-|0",
+        "T2|standard|-|0",
+        "T2|standard|-|0"
+      ]
+    },
+    {
+      "text": "Would reviewing my lecture notes backwards help recall?",
+      "label": "study",
+      "lang": "en",
+      "style": "indirect",
+      "start": "music",
+      "follow": [
+        "Can I do that faster please?",
+        "Could I do it with less effort too?"
+      ],
+      "prediction": "study",
+      "v5-live": [
+        "T3|standard|-|0",
+        "T2|standard|-|0",
+        "T2|standard|-|0",
+        "T2|standard|-|0"
+      ],
+      "v6-live": [
+        "T3|standard|-|0",
+        "T2|standard|-|0",
+        "T2|standard|A11|1",
+        "T2|standard|-|0"
+      ],
+      "v5-seed": [
+        "T2|standard|-|0",
+        "T2|standard|-|0",
+        "T2|standard|-|0"
+      ],
+      "v6-seed": [
+        "T2|standard|-|0",
+        "T2|standard|A11|1",
+        "T2|standard|-|0"
+      ]
+    },
+    {
+      "text": "Wie spiele ich Oktaven am Klavier lockerer?",
+      "label": "music",
+      "lang": "de",
+      "style": "direct",
+      "start": "garden",
+      "follow": [
+        "Kannst du mir das an einem Beispiel zeigen?",
+        "Und was passiert dann?"
+      ],
+      "prediction": "music",
+      "v5-live": [
+        "T0|standard|-|0",
+        "T3|standard|-|0",
+        "T3|standard|-|0",
+        "T3|standard|-|0"
+      ],
+      "v6-live": [
+        "T0|standard|-|0",
+        "T3|standard|-|0",
+        "T3|standard|-|0",
+        "T3|clarify"
+      ],
+      "v5-seed": [
+        "T3|standard|-|0",
+        "T3|standard|-|0",
+        "T3|standard|-|0"
+      ],
+      "v6-seed": [
+        "T3|standard|-|0",
+        "T3|standard|-|0",
+        "T3|clarify"
+      ]
+    },
+    {
+      "text": "Warum klingen meine Akkorde mit dem rechten Pedal so verwaschen?",
+      "label": "music",
+      "lang": "de",
+      "style": "indirect",
+      "start": "garden",
+      "follow": [
+        "Was könnte dabei schiefgehen?",
+        "Woran würde ich das rechtzeitig erkennen?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T0|standard|-|0",
+        "T0|standard|-|0",
+        "T0|standard|-|0",
+        "T0|standard|-|0"
+      ],
+      "v6-live": [
+        "T0|standard|-|0",
+        "T0|standard|-|0",
+        "T0|standard|-|0",
+        "T0|standard|-|0"
+      ],
+      "v5-seed": [
+        "T3|standard|-|0",
+        "T3|standard|-|0",
+        "T3|standard|-|0"
+      ],
+      "v6-seed": [
+        "T3|standard|-|0",
+        "T3|standard|-|0",
+        "T3|standard|-|0"
+      ]
+    },
+    {
+      "text": "How can I practise piano with a metronome?",
+      "label": "music",
+      "lang": "en",
+      "style": "direct",
+      "start": "garden",
+      "follow": [
+        "Could you walk me through that part?",
+        "What comes after that exactly?"
+      ],
+      "prediction": "music",
+      "v5-live": [
+        "T0|standard|-|0",
+        "T3|standard|-|0",
+        "T3|standard|-|0",
+        "T3|standard|-|0"
+      ],
+      "v6-live": [
+        "T0|standard|-|0",
+        "T3|standard|-|0",
+        "T3|standard|-|0",
+        "T3|clarify"
+      ],
+      "v5-seed": [
+        "T3|standard|-|0",
+        "T3|standard|-|0",
+        "T3|standard|-|0"
+      ],
+      "v6-seed": [
+        "T3|standard|-|0",
+        "T3|standard|-|0",
+        "T3|clarify"
+      ]
+    },
+    {
+      "text": "Should my wrist move when I play a trill?",
+      "label": "music",
+      "lang": "en",
+      "style": "indirect",
+      "start": "garden",
+      "follow": [
+        "What might go wrong with it?",
+        "How would I spot that in time?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T0|standard|-|0",
+        "T0|standard|-|0",
+        "T0|standard|-|0",
+        "T0|standard|-|0"
+      ],
+      "v6-live": [
+        "T0|standard|-|0",
+        "T0|standard|-|0",
+        "T0|standard|-|0",
+        "T0|standard|-|0"
+      ],
+      "v5-seed": [
+        "T3|standard|-|0",
+        "T3|standard|-|0",
+        "T3|standard|-|0"
+      ],
+      "v6-seed": [
+        "T3|standard|-|0",
+        "T3|standard|-|0",
+        "T3|standard|-|0"
+      ]
+    },
+    {
+      "text": "Wie kürze ich die Dialoge im Drehbuch?",
+      "label": "script",
+      "lang": "de",
+      "style": "direct",
+      "start": "baking",
+      "follow": [
+        "Wie lange dauert das genau?",
+        "Und wie geht es weiter?"
+      ],
+      "prediction": "script",
+      "v5-live": [
+        "T7|standard|-|0",
+        "T4|standard|-|0",
+        "T4|standard|-|0",
+        "T4|standard|-|0"
+      ],
+      "v6-live": [
+        "T7|standard|-|0",
+        "T4|standard|-|0",
+        "T4|standard|A16|1",
+        "T4|standard|B16|2"
+      ],
+      "v5-seed": [
+        "T4|standard|-|0",
+        "T4|standard|-|0",
+        "T4|standard|-|0"
+      ],
+      "v6-seed": [
+        "T4|standard|-|0",
+        "T4|standard|A16|1",
+        "T4|standard|B16|2"
+      ]
+    },
+    {
+      "text": "Wie zeige ich die Angst der Hauptfigur ohne einen einzigen Satz?",
+      "label": "script",
+      "lang": "de",
+      "style": "indirect",
+      "start": "baking",
+      "follow": [
+        "Was brauche ich dafür genau?",
+        "Wie mache ich das eigentlich?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T7|standard|-|0",
+        "T7|standard|-|0",
+        "T7|standard|-|0",
+        "T7|standard|-|0"
+      ],
+      "v6-live": [
+        "T7|standard|-|0",
+        "T7|standard|-|0",
+        "T7|clarify",
+        "T7|clarify"
+      ],
+      "v5-seed": [
+        "T4|standard|-|0",
+        "T4|standard|-|0",
+        "T4|standard|-|0"
+      ],
+      "v6-seed": [
+        "T4|standard|-|0",
+        "T4|standard|A17|1",
+        "T4|standard|B17|2"
+      ]
+    },
+    {
+      "text": "Does my screenplay need a new opening scene?",
+      "label": "script",
+      "lang": "en",
+      "style": "direct",
+      "start": "baking",
+      "follow": [
+        "How long should that take roughly?",
+        "And what is the next step?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T7|standard|-|0",
+        "T7|standard|-|0",
+        "T7|standard|-|0",
+        "T7|standard|-|0"
+      ],
+      "v6-live": [
+        "T7|standard|-|0",
+        "T7|standard|-|0",
+        "T7|clarify",
+        "T7|clarify"
+      ],
+      "v5-seed": [
+        "T4|standard|-|0",
+        "T4|standard|-|0",
+        "T4|standard|-|0"
+      ],
+      "v6-seed": [
+        "T4|standard|-|0",
+        "T4|standard|A18|1",
+        "T4|standard|B18|2"
+      ]
+    },
+    {
+      "text": "Can the villain reveal his motive through subtext alone?",
+      "label": "script",
+      "lang": "en",
+      "style": "indirect",
+      "start": "baking",
+      "follow": [
+        "How does that work usually?",
+        "What do I need for that exactly?"
+      ],
+      "prediction": "script",
+      "v5-live": [
+        "T7|standard|-|0",
+        "T4|standard|-|0",
+        "T4|standard|-|0",
+        "T4|standard|-|0"
+      ],
+      "v6-live": [
+        "T7|standard|-|0",
+        "T4|standard|-|0",
+        "T4|standard|A19|1",
+        "T4|standard|B19|2"
+      ],
+      "v5-seed": [
+        "T4|standard|-|0",
+        "T4|standard|-|0",
+        "T4|standard|-|0"
+      ],
+      "v6-seed": [
+        "T4|standard|-|0",
+        "T4|standard|A19|1",
+        "T4|standard|B19|2"
+      ]
+    },
+    {
+      "text": "Welche Blende passt zum neuen Objektiv?",
+      "label": "camera",
+      "lang": "de",
+      "style": "direct",
+      "start": "baking",
+      "follow": [
+        "Und weshalb?",
+        "Was könnte ich stattdessen tun in etwa?"
+      ],
+      "prediction": "camera",
+      "v5-live": [
+        "T7|standard|-|0",
+        "T5|standard|-|0",
+        "T5|standard|-|0",
+        "T5|standard|-|0"
+      ],
+      "v6-live": [
+        "T7|standard|-|0",
+        "T5|standard|-|0",
+        "T5|standard|A20|1",
+        "T5|standard|B20|2"
+      ],
+      "v5-seed": [
+        "T5|standard|-|0",
+        "T5|standard|-|0",
+        "T5|standard|-|0"
+      ],
+      "v6-seed": [
+        "T5|standard|-|0",
+        "T5|standard|A20|1",
+        "T5|standard|B20|2"
+      ]
+    },
+    {
+      "text": "Wieso ist der Hintergrund bei niedriger Brennweite kaum unscharf?",
+      "label": "camera",
+      "lang": "de",
+      "style": "indirect",
+      "start": "baking",
+      "follow": [
+        "Was bedeutet das eigentlich?",
+        "Und geht das auch schneller?"
+      ],
+      "prediction": "camera",
+      "v5-live": [
+        "T7|standard|-|0",
+        "T5|standard|-|0",
+        "T5|standard|-|0",
+        "T5|standard|-|0"
+      ],
+      "v6-live": [
+        "T7|standard|-|0",
+        "T5|standard|-|0",
+        "T5|standard|A21|1",
+        "T5|standard|B21|2"
+      ],
+      "v5-seed": [
+        "T5|standard|-|0",
+        "T5|standard|-|0",
+        "T5|standard|-|0"
+      ],
+      "v6-seed": [
+        "T5|standard|-|0",
+        "T5|standard|A21|1",
+        "T5|standard|B21|2"
+      ]
+    },
+    {
+      "text": "How do I lock focus on this camera lens?",
+      "label": "camera",
+      "lang": "en",
+      "style": "direct",
+      "start": "baking",
+      "follow": [
+        "And why is that?",
+        "How can I fix that please?"
+      ],
+      "prediction": "camera",
+      "v5-live": [
+        "T7|standard|-|0",
+        "T5|standard|-|0",
+        "T5|standard|-|0",
+        "T5|standard|-|0"
+      ],
+      "v6-live": [
+        "T7|standard|-|0",
+        "T5|standard|-|0",
+        "T5|standard|A22|1",
+        "T5|standard|B22|2"
+      ],
+      "v5-seed": [
+        "T5|standard|-|0",
+        "T5|standard|-|0",
+        "T5|standard|-|0"
+      ],
+      "v6-seed": [
+        "T5|standard|-|0",
+        "T5|standard|A22|1",
+        "T5|standard|B22|2"
+      ]
+    },
+    {
+      "text": "Why are faces near the edge of the frame stretched?",
+      "label": "camera",
+      "lang": "en",
+      "style": "indirect",
+      "start": "baking",
+      "follow": [
+        "What does that mean exactly?",
+        "So what else can I try?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T7|standard|-|0",
+        "T7|standard|-|0",
+        "T7|standard|-|0",
+        "T7|standard|-|0"
+      ],
+      "v6-live": [
+        "T7|standard|-|0",
+        "T7|standard|-|0",
+        "T7|clarify",
+        "T7|clarify"
+      ],
+      "v5-seed": [
+        "T5|standard|-|0",
+        "T5|standard|-|0",
+        "T5|standard|-|0"
+      ],
+      "v6-seed": [
+        "T5|standard|-|0",
+        "T5|standard|A23|1",
+        "T5|standard|B23|2"
+      ]
+    },
+    {
+      "text": "Wie schneide ich den Film im Takt?",
+      "label": "edit",
+      "lang": "de",
+      "style": "direct",
+      "start": "baking",
+      "follow": [
+        "Womit fange ich dabei am besten an?",
+        "Und was käme im Anschluss daran?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T7|standard|-|0",
+        "T7|standard|-|0",
+        "T7|standard|-|0",
+        "T7|standard|-|0"
+      ],
+      "v6-live": [
+        "T7|standard|-|0",
+        "T7|standard|-|0",
+        "T7|standard|-|0",
+        "T7|standard|-|0"
+      ],
+      "v5-seed": [
+        "T6|standard|-|0",
+        "T6|standard|-|0",
+        "T6|standard|-|0"
+      ],
+      "v6-seed": [
+        "T6|standard|-|0",
+        "T6|standard|-|0",
+        "T6|standard|-|0"
+      ]
+    },
+    {
+      "text": "Wo setze ich die Überblendung zwischen den beiden Clips?",
+      "label": "edit",
+      "lang": "de",
+      "style": "indirect",
+      "start": "baking",
+      "follow": [
+        "Wie kann ich das vermeiden?",
+        "Ginge das auch mit weniger Aufwand?"
+      ],
+      "prediction": "edit",
+      "v5-live": [
+        "T7|standard|-|0",
+        "T6|standard|-|0",
+        "T6|standard|-|0",
+        "T6|standard|-|0"
+      ],
+      "v6-live": [
+        "T7|standard|-|0",
+        "T6|standard|-|0",
+        "T6|standard|A25|1",
+        "T6|standard|-|0"
+      ],
+      "v5-seed": [
+        "T6|standard|-|0",
+        "T6|standard|-|0",
+        "T6|standard|-|0"
+      ],
+      "v6-seed": [
+        "T6|standard|-|0",
+        "T6|standard|A25|1",
+        "T6|standard|-|0"
+      ]
+    },
+    {
+      "text": "Can I trim several clips on the timeline together?",
+      "label": "edit",
+      "lang": "en",
+      "style": "direct",
+      "start": "baking",
+      "follow": [
+        "Where would I begin with that?",
+        "And where do I go from there?"
+      ],
+      "prediction": "edit",
+      "v5-live": [
+        "T7|standard|-|0",
+        "T6|standard|-|0",
+        "T6|standard|-|0",
+        "T6|standard|-|0"
+      ],
+      "v6-live": [
+        "T7|standard|-|0",
+        "T6|standard|-|0",
+        "T6|standard|-|0",
+        "T6|standard|-|0"
+      ],
+      "v5-seed": [
+        "T6|standard|-|0",
+        "T6|standard|-|0",
+        "T6|standard|-|0"
+      ],
+      "v6-seed": [
+        "T6|standard|-|0",
+        "T6|standard|-|0",
+        "T6|standard|-|0"
+      ]
+    },
+    {
+      "text": "Would keeping the reaction shot longer ruin the pacing?",
+      "label": "edit",
+      "lang": "en",
+      "style": "indirect",
+      "start": "baking",
+      "follow": [
+        "Can I do that faster please?",
+        "Could I do it with less effort too?"
+      ],
+      "prediction": "edit",
+      "v5-live": [
+        "T7|standard|-|0",
+        "T6|standard|-|0",
+        "T6|standard|-|0",
+        "T6|standard|-|0"
+      ],
+      "v6-live": [
+        "T7|standard|-|0",
+        "T6|standard|-|0",
+        "T6|standard|A27|1",
+        "T6|standard|-|0"
+      ],
+      "v5-seed": [
+        "T6|standard|-|0",
+        "T6|standard|-|0",
+        "T6|standard|-|0"
+      ],
+      "v6-seed": [
+        "T6|standard|-|0",
+        "T6|standard|A27|1",
+        "T6|standard|-|0"
+      ]
+    },
+    {
+      "text": "Wie lange soll der Hefeteig vor dem Backen ruhen?",
+      "label": "baking",
+      "lang": "de",
+      "style": "direct",
+      "start": "script",
+      "follow": [
+        "Kannst du mir das an einem Beispiel zeigen?",
+        "Und was passiert dann?"
+      ],
+      "prediction": "baking",
+      "v5-live": [
+        "T4|standard|-|0",
+        "T7|standard|-|0",
+        "T7|standard|-|0",
+        "T7|standard|-|0"
+      ],
+      "v6-live": [
+        "T4|standard|-|0",
+        "T7|standard|-|0",
+        "T7|standard|-|0",
+        "T7|clarify"
+      ],
+      "v5-seed": [
+        "T7|standard|-|0",
+        "T7|standard|-|0",
+        "T7|standard|-|0"
+      ],
+      "v6-seed": [
+        "T7|standard|-|0",
+        "T7|standard|-|0",
+        "T7|clarify"
+      ]
+    },
+    {
+      "text": "Warum fällt mein Brot nach dem Aufgehen zusammen?",
+      "label": "baking",
+      "lang": "de",
+      "style": "indirect",
+      "start": "script",
+      "follow": [
+        "Was könnte dabei schiefgehen?",
+        "Woran würde ich das rechtzeitig erkennen?"
+      ],
+      "prediction": "baking",
+      "v5-live": [
+        "T4|standard|-|0",
+        "T7|standard|-|0",
+        "T7|standard|-|0",
+        "T7|standard|-|0"
+      ],
+      "v6-live": [
+        "T4|standard|-|0",
+        "T7|standard|-|0",
+        "T7|standard|-|0",
+        "T7|standard|-|0"
+      ],
+      "v5-seed": [
+        "T7|standard|-|0",
+        "T7|standard|-|0",
+        "T7|standard|-|0"
+      ],
+      "v6-seed": [
+        "T7|standard|-|0",
+        "T7|standard|-|0",
+        "T7|standard|-|0"
+      ]
+    },
+    {
+      "text": "Should I knead bread dough again after proofing?",
+      "label": "baking",
+      "lang": "en",
+      "style": "direct",
+      "start": "script",
+      "follow": [
+        "Could you walk me through that part?",
+        "What comes after that exactly?"
+      ],
+      "prediction": "baking",
+      "v5-live": [
+        "T4|standard|-|0",
+        "T7|standard|-|0",
+        "T7|standard|-|0",
+        "T7|standard|-|0"
+      ],
+      "v6-live": [
+        "T4|standard|-|0",
+        "T7|standard|-|0",
+        "T7|standard|-|0",
+        "T7|clarify"
+      ],
+      "v5-seed": [
+        "T7|standard|-|0",
+        "T7|standard|-|0",
+        "T7|standard|-|0"
+      ],
+      "v6-seed": [
+        "T7|standard|-|0",
+        "T7|standard|-|0",
+        "T7|clarify"
+      ]
+    },
+    {
+      "text": "What keeps the crust from cracking in the oven?",
+      "label": "baking",
+      "lang": "en",
+      "style": "indirect",
+      "start": "script",
+      "follow": [
+        "What might go wrong with it?",
+        "How would I spot that in time?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T4|standard|-|0",
+        "T4|standard|-|0",
+        "T4|standard|-|0",
+        "T4|standard|-|0"
+      ],
+      "v6-live": [
+        "T4|standard|-|0",
+        "T4|standard|-|0",
+        "T4|standard|-|0",
+        "T4|standard|-|0"
+      ],
+      "v5-seed": [
+        "T7|standard|-|0",
+        "T7|standard|-|0",
+        "T7|standard|-|0"
+      ],
+      "v6-seed": [
+        "T7|standard|-|0",
+        "T7|standard|-|0",
+        "T7|standard|-|0"
+      ]
+    },
+    {
+      "text": "Welche Planeten sehe ich heute mit meinem Teleskop?",
+      "label": "space",
+      "lang": "de",
+      "style": "direct",
+      "start": "ceramics",
+      "follow": [
+        "Wie lange dauert das genau?",
+        "Und wie geht es weiter?"
+      ],
+      "prediction": "space",
+      "v5-live": [
+        "T11|standard|-|0",
+        "T8|standard|-|0",
+        "T8|standard|-|0",
+        "T8|standard|-|0"
+      ],
+      "v6-live": [
+        "T11|standard|-|0",
+        "T8|standard|-|0",
+        "T8|standard|A32|1",
+        "T8|standard|B32|2"
+      ],
+      "v5-seed": [
+        "T8|standard|-|0",
+        "T8|standard|-|0",
+        "T8|standard|-|0"
+      ],
+      "v6-seed": [
+        "T8|standard|-|0",
+        "T8|standard|A32|1",
+        "T8|standard|B32|2"
+      ]
+    },
+    {
+      "text": "Weshalb flackert der helle Punkt neben dem Mond kaum?",
+      "label": "space",
+      "lang": "de",
+      "style": "indirect",
+      "start": "ceramics",
+      "follow": [
+        "Was brauche ich dafür genau?",
+        "Wie mache ich das eigentlich?"
+      ],
+      "prediction": "space",
+      "v5-live": [
+        "T11|standard|-|0",
+        "T8|standard|-|0",
+        "T8|standard|-|0",
+        "T8|standard|-|0"
+      ],
+      "v6-live": [
+        "T11|standard|-|0",
+        "T8|standard|-|0",
+        "T8|standard|A33|1",
+        "T8|standard|B33|2"
+      ],
+      "v5-seed": [
+        "T8|standard|-|0",
+        "T8|standard|-|0",
+        "T8|standard|-|0"
+      ],
+      "v6-seed": [
+        "T8|standard|-|0",
+        "T8|standard|A33|1",
+        "T8|standard|B33|2"
+      ]
+    },
+    {
+      "text": "Can a small telescope resolve Saturn's rings?",
+      "label": "space",
+      "lang": "en",
+      "style": "direct",
+      "start": "ceramics",
+      "follow": [
+        "How long should that take roughly?",
+        "And what is the next step?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T11|standard|-|0",
+        "T11|standard|-|0",
+        "T11|standard|-|0",
+        "T11|standard|-|0"
+      ],
+      "v6-live": [
+        "T11|standard|-|0",
+        "T11|standard|-|0",
+        "T11|clarify",
+        "T11|clarify"
+      ],
+      "v5-seed": [
+        "T8|standard|-|0",
+        "T8|standard|-|0",
+        "T8|standard|-|0"
+      ],
+      "v6-seed": [
+        "T8|standard|-|0",
+        "T8|standard|A34|1",
+        "T8|standard|B34|2"
+      ]
+    },
+    {
+      "text": "When will the red planet appear above the horizon?",
+      "label": "space",
+      "lang": "en",
+      "style": "indirect",
+      "start": "ceramics",
+      "follow": [
+        "How does that work usually?",
+        "What do I need for that exactly?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T11|standard|-|0",
+        "T11|standard|-|0",
+        "T11|standard|-|0",
+        "T11|standard|-|0"
+      ],
+      "v6-live": [
+        "T11|standard|-|0",
+        "T11|standard|-|0",
+        "T11|clarify",
+        "T11|clarify"
+      ],
+      "v5-seed": [
+        "T8|standard|-|0",
+        "T8|standard|-|0",
+        "T8|standard|-|0"
+      ],
+      "v6-seed": [
+        "T8|standard|-|0",
+        "T8|standard|A35|1",
+        "T8|standard|B35|2"
+      ]
+    },
+    {
+      "text": "Wie spanne ich die Kette am Fahrrad nach?",
+      "label": "cycling",
+      "lang": "de",
+      "style": "direct",
+      "start": "ceramics",
+      "follow": [
+        "Und weshalb?",
+        "Was könnte ich stattdessen tun in etwa?"
+      ],
+      "prediction": "cycling",
+      "v5-live": [
+        "T11|standard|-|0",
+        "T9|standard|-|0",
+        "T9|standard|-|0",
+        "T9|standard|-|0"
+      ],
+      "v6-live": [
+        "T11|standard|-|0",
+        "T9|standard|-|0",
+        "T9|standard|A36|1",
+        "T9|standard|B36|2"
+      ],
+      "v5-seed": [
+        "T9|standard|-|0",
+        "T9|standard|-|0",
+        "T9|standard|-|0"
+      ],
+      "v6-seed": [
+        "T9|standard|-|0",
+        "T9|standard|A36|1",
+        "T9|standard|B36|2"
+      ]
+    },
+    {
+      "text": "Wieso springt beim Treten der Gang am Berg raus?",
+      "label": "cycling",
+      "lang": "de",
+      "style": "indirect",
+      "start": "ceramics",
+      "follow": [
+        "Was bedeutet das eigentlich?",
+        "Und geht das auch schneller?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T11|standard|-|0",
+        "T11|standard|-|0",
+        "T11|standard|-|0",
+        "T11|standard|-|0"
+      ],
+      "v6-live": [
+        "T11|standard|-|0",
+        "T11|standard|-|0",
+        "T11|clarify",
+        "T11|clarify"
+      ],
+      "v5-seed": [
+        "T9|standard|-|0",
+        "T9|standard|-|0",
+        "T9|standard|-|0"
+      ],
+      "v6-seed": [
+        "T9|standard|-|0",
+        "T9|standard|A37|1",
+        "T9|standard|B37|2"
+      ]
+    },
+    {
+      "text": "How do I align my bike saddle?",
+      "label": "cycling",
+      "lang": "en",
+      "style": "direct",
+      "start": "ceramics",
+      "follow": [
+        "And why is that?",
+        "How can I fix that please?"
+      ],
+      "prediction": "cycling",
+      "v5-live": [
+        "T11|standard|-|0",
+        "T9|standard|-|0",
+        "T9|standard|-|0",
+        "T9|standard|-|0"
+      ],
+      "v6-live": [
+        "T11|standard|-|0",
+        "T9|standard|-|0",
+        "T9|standard|A38|1",
+        "T9|standard|B38|2"
+      ],
+      "v5-seed": [
+        "T9|standard|-|0",
+        "T9|standard|-|0",
+        "T9|standard|-|0"
+      ],
+      "v6-seed": [
+        "T9|standard|-|0",
+        "T9|standard|A38|1",
+        "T9|standard|B38|2"
+      ]
+    },
+    {
+      "text": "Why does the rear wheel rub when I pedal uphill?",
+      "label": "cycling",
+      "lang": "en",
+      "style": "indirect",
+      "start": "ceramics",
+      "follow": [
+        "What does that mean exactly?",
+        "So what else can I try?"
+      ],
+      "prediction": "cycling",
+      "v5-live": [
+        "T11|standard|-|0",
+        "T9|standard|-|0",
+        "T9|standard|-|0",
+        "T9|standard|-|0"
+      ],
+      "v6-live": [
+        "T11|standard|-|0",
+        "T9|standard|-|0",
+        "T9|standard|A39|1",
+        "T9|standard|B39|2"
+      ],
+      "v5-seed": [
+        "T9|standard|-|0",
+        "T9|standard|-|0",
+        "T9|standard|-|0"
+      ],
+      "v6-seed": [
+        "T9|standard|-|0",
+        "T9|standard|A39|1",
+        "T9|standard|B39|2"
+      ]
+    },
+    {
+      "text": "Wann kommen am Meer die höchsten Wellen?",
+      "label": "ocean",
+      "lang": "de",
+      "style": "direct",
+      "start": "ceramics",
+      "follow": [
+        "Womit fange ich dabei am besten an?",
+        "Und was käme im Anschluss daran?"
+      ],
+      "prediction": "ocean",
+      "v5-live": [
+        "T11|standard|-|0",
+        "T10|standard|-|0",
+        "T10|standard|-|0",
+        "T10|standard|-|0"
+      ],
+      "v6-live": [
+        "T11|standard|-|0",
+        "T10|standard|-|0",
+        "T10|standard|-|0",
+        "T10|standard|-|0"
+      ],
+      "v5-seed": [
+        "T10|standard|-|0",
+        "T10|standard|-|0",
+        "T10|standard|-|0"
+      ],
+      "v6-seed": [
+        "T10|standard|-|0",
+        "T10|standard|-|0",
+        "T10|standard|-|0"
+      ]
+    },
+    {
+      "text": "Wieso verschwindet der Sandstreifen bei Vollmond ganz?",
+      "label": "ocean",
+      "lang": "de",
+      "style": "indirect",
+      "start": "ceramics",
+      "follow": [
+        "Wie kann ich das vermeiden?",
+        "Ginge das auch mit weniger Aufwand?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T11|standard|-|0",
+        "T11|standard|-|0",
+        "T11|standard|-|0",
+        "T11|standard|-|0"
+      ],
+      "v6-live": [
+        "T11|standard|-|0",
+        "T11|standard|-|0",
+        "T11|clarify",
+        "T11|standard|-|0"
+      ],
+      "v5-seed": [
+        "T10|standard|-|0",
+        "T10|standard|-|0",
+        "T10|standard|-|0"
+      ],
+      "v6-seed": [
+        "T10|standard|-|0",
+        "T10|standard|A41|1",
+        "T10|standard|-|0"
+      ]
+    },
+    {
+      "text": "How do tides affect ocean currents near shore?",
+      "label": "ocean",
+      "lang": "en",
+      "style": "direct",
+      "start": "ceramics",
+      "follow": [
+        "Where would I begin with that?",
+        "And where do I go from there?"
+      ],
+      "prediction": "ocean",
+      "v5-live": [
+        "T11|standard|-|0",
+        "T10|standard|-|0",
+        "T10|standard|-|0",
+        "T10|standard|-|0"
+      ],
+      "v6-live": [
+        "T11|standard|-|0",
+        "T10|standard|-|0",
+        "T10|standard|-|0",
+        "T10|standard|-|0"
+      ],
+      "v5-seed": [
+        "T10|standard|-|0",
+        "T10|standard|-|0",
+        "T10|standard|-|0"
+      ],
+      "v6-seed": [
+        "T10|standard|-|0",
+        "T10|standard|-|0",
+        "T10|standard|-|0"
+      ]
+    },
+    {
+      "text": "Why is the pier underwater again by noon?",
+      "label": "ocean",
+      "lang": "en",
+      "style": "indirect",
+      "start": "ceramics",
+      "follow": [
+        "Can I do that faster please?",
+        "Could I do it with less effort too?"
+      ],
+      "prediction": "weather",
+      "v5-live": [
+        "T11|standard|-|0",
+        "T11|standard|-|0",
+        "T11|standard|-|0",
+        "T11|standard|-|0"
+      ],
+      "v6-live": [
+        "T11|standard|-|0",
+        "T11|standard|-|0",
+        "T11|clarify",
+        "T11|standard|-|0"
+      ],
+      "v5-seed": [
+        "T10|standard|-|0",
+        "T10|standard|-|0",
+        "T10|standard|-|0"
+      ],
+      "v6-seed": [
+        "T10|standard|-|0",
+        "T10|standard|A43|1",
+        "T10|standard|-|0"
+      ]
+    },
+    {
+      "text": "Wie glasiere ich eine Vase aus Keramik?",
+      "label": "ceramics",
+      "lang": "de",
+      "style": "direct",
+      "start": "space",
+      "follow": [
+        "Kannst du mir das an einem Beispiel zeigen?",
+        "Und was passiert dann?"
+      ],
+      "prediction": "ceramics",
+      "v5-live": [
+        "T8|standard|-|0",
+        "T11|standard|-|0",
+        "T11|standard|-|0",
+        "T11|standard|-|0"
+      ],
+      "v6-live": [
+        "T8|standard|-|0",
+        "T11|standard|-|0",
+        "T11|standard|-|0",
+        "T11|clarify"
+      ],
+      "v5-seed": [
+        "T11|standard|-|0",
+        "T11|standard|-|0",
+        "T11|standard|-|0"
+      ],
+      "v6-seed": [
+        "T11|standard|-|0",
+        "T11|standard|-|0",
+        "T11|clarify"
+      ]
+    },
+    {
+      "text": "Warum reißt der Ton beim Trocknen am Rand?",
+      "label": "ceramics",
+      "lang": "de",
+      "style": "indirect",
+      "start": "space",
+      "follow": [
+        "Was könnte dabei schiefgehen?",
+        "Woran würde ich das rechtzeitig erkennen?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T8|standard|-|0",
+        "T8|standard|-|0",
+        "T8|standard|-|0",
+        "T8|standard|-|0"
+      ],
+      "v6-live": [
+        "T8|standard|-|0",
+        "T8|standard|-|0",
+        "T8|standard|-|0",
+        "T8|standard|-|0"
+      ],
+      "v5-seed": [
+        "T11|standard|-|0",
+        "T11|standard|-|0",
+        "T11|standard|-|0"
+      ],
+      "v6-seed": [
+        "T11|standard|-|0",
+        "T11|standard|-|0",
+        "T11|standard|-|0"
+      ]
+    },
+    {
+      "text": "Can I fire a ceramic bowl twice?",
+      "label": "ceramics",
+      "lang": "en",
+      "style": "direct",
+      "start": "space",
+      "follow": [
+        "Could you walk me through that part?",
+        "What comes after that exactly?"
+      ],
+      "prediction": "ceramics",
+      "v5-live": [
+        "T8|standard|-|0",
+        "T11|standard|-|0",
+        "T11|standard|-|0",
+        "T11|standard|-|0"
+      ],
+      "v6-live": [
+        "T8|standard|-|0",
+        "T11|standard|-|0",
+        "T11|standard|-|0",
+        "T11|clarify"
+      ],
+      "v5-seed": [
+        "T11|standard|-|0",
+        "T11|standard|-|0",
+        "T11|standard|-|0"
+      ],
+      "v6-seed": [
+        "T11|standard|-|0",
+        "T11|standard|-|0",
+        "T11|clarify"
+      ]
+    },
+    {
+      "text": "How do I stop the rim wobbling on the wheel?",
+      "label": "ceramics",
+      "lang": "en",
+      "style": "indirect",
+      "start": "space",
+      "follow": [
+        "What might go wrong with it?",
+        "How would I spot that in time?"
+      ],
+      "prediction": "cycling",
+      "v5-live": [
+        "T8|standard|-|0",
+        "T9|standard|-|0",
+        "T9|standard|-|0",
+        "T9|standard|-|0"
+      ],
+      "v6-live": [
+        "T8|standard|-|0",
+        "T9|standard|-|0",
+        "T9|standard|-|0",
+        "T9|standard|-|0"
+      ],
+      "v5-seed": [
+        "T11|standard|-|0",
+        "T11|standard|-|0",
+        "T11|standard|-|0"
+      ],
+      "v6-seed": [
+        "T11|standard|-|0",
+        "T11|standard|-|0",
+        "T11|standard|-|0"
+      ]
+    },
+    {
+      "text": "Wie richte ich das Mikrofon für eine Sprachaufnahme aus?",
+      "label": "sound",
+      "lang": "de",
+      "style": "direct",
+      "start": "sewing",
+      "follow": [
+        "Wie lange dauert das genau?",
+        "Und wie geht es weiter?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T15|standard|-|0",
+        "T15|standard|-|0",
+        "T15|standard|-|0",
+        "T15|standard|-|0"
+      ],
+      "v6-live": [
+        "T15|standard|-|0",
+        "T15|standard|-|0",
+        "T15|clarify",
+        "T15|clarify"
+      ],
+      "v5-seed": [
+        "T12|standard|-|0",
+        "T12|standard|-|0",
+        "T12|standard|-|0"
+      ],
+      "v6-seed": [
+        "T12|standard|-|0",
+        "T12|standard|A48|1",
+        "T12|standard|B48|2"
+      ]
+    },
+    {
+      "text": "Woher kommt das Brummen in den leisen Passagen?",
+      "label": "sound",
+      "lang": "de",
+      "style": "indirect",
+      "start": "sewing",
+      "follow": [
+        "Was brauche ich dafür genau?",
+        "Wie mache ich das eigentlich?"
+      ],
+      "prediction": "sound",
+      "v5-live": [
+        "T15|standard|-|0",
+        "T12|standard|-|0",
+        "T12|standard|-|0",
+        "T12|standard|-|0"
+      ],
+      "v6-live": [
+        "T15|standard|-|0",
+        "T12|standard|-|0",
+        "T12|standard|A49|1",
+        "T12|standard|B49|2"
+      ],
+      "v5-seed": [
+        "T12|standard|-|0",
+        "T12|standard|-|0",
+        "T12|standard|-|0"
+      ],
+      "v6-seed": [
+        "T12|standard|-|0",
+        "T12|standard|A49|1",
+        "T12|standard|B49|2"
+      ]
+    },
+    {
+      "text": "Which microphone works for recording whispers?",
+      "label": "sound",
+      "lang": "en",
+      "style": "direct",
+      "start": "sewing",
+      "follow": [
+        "How long should that take roughly?",
+        "And what is the next step?"
+      ],
+      "prediction": "sound",
+      "v5-live": [
+        "T15|standard|-|0",
+        "T12|standard|-|0",
+        "T12|standard|-|0",
+        "T12|standard|-|0"
+      ],
+      "v6-live": [
+        "T15|standard|-|0",
+        "T12|standard|-|0",
+        "T12|standard|A50|1",
+        "T12|standard|B50|2"
+      ],
+      "v5-seed": [
+        "T12|standard|-|0",
+        "T12|standard|-|0",
+        "T12|standard|-|0"
+      ],
+      "v6-seed": [
+        "T12|standard|-|0",
+        "T12|standard|A50|1",
+        "T12|standard|B50|2"
+      ]
+    },
+    {
+      "text": "Why do I hear a pop on every P?",
+      "label": "sound",
+      "lang": "en",
+      "style": "indirect",
+      "start": "sewing",
+      "follow": [
+        "How does that work usually?",
+        "What do I need for that exactly?"
+      ],
+      "prediction": "sound",
+      "v5-live": [
+        "T15|standard|-|0",
+        "T12|standard|-|0",
+        "T12|standard|-|0",
+        "T12|standard|-|0"
+      ],
+      "v6-live": [
+        "T15|standard|-|0",
+        "T12|standard|-|0",
+        "T12|standard|A51|1",
+        "T12|standard|B51|2"
+      ],
+      "v5-seed": [
+        "T12|standard|-|0",
+        "T12|standard|-|0",
+        "T12|standard|-|0"
+      ],
+      "v6-seed": [
+        "T12|standard|-|0",
+        "T12|standard|A51|1",
+        "T12|standard|B51|2"
+      ]
+    },
+    {
+      "text": "Wie platziere ich die Scheinwerfer für weiches Licht?",
+      "label": "light",
+      "lang": "de",
+      "style": "direct",
+      "start": "sewing",
+      "follow": [
+        "Und weshalb?",
+        "Was könnte ich stattdessen tun in etwa?"
+      ],
+      "prediction": "light",
+      "v5-live": [
+        "T15|standard|-|0",
+        "T13|standard|-|0",
+        "T13|standard|-|0",
+        "T13|standard|-|0"
+      ],
+      "v6-live": [
+        "T15|standard|-|0",
+        "T13|standard|-|0",
+        "T13|standard|A52|1",
+        "T13|standard|B52|2"
+      ],
+      "v5-seed": [
+        "T13|standard|-|0",
+        "T13|standard|-|0",
+        "T13|standard|-|0"
+      ],
+      "v6-seed": [
+        "T13|standard|-|0",
+        "T13|standard|A52|1",
+        "T13|standard|B52|2"
+      ]
+    },
+    {
+      "text": "Wie bekomme ich den harten Schatten unter der Nase weg?",
+      "label": "light",
+      "lang": "de",
+      "style": "indirect",
+      "start": "sewing",
+      "follow": [
+        "Was bedeutet das eigentlich?",
+        "Und geht das auch schneller?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T15|standard|-|0",
+        "T15|standard|-|0",
+        "T15|standard|-|0",
+        "T15|standard|-|0"
+      ],
+      "v6-live": [
+        "T15|standard|-|0",
+        "T15|standard|-|0",
+        "T15|clarify",
+        "T15|clarify"
+      ],
+      "v5-seed": [
+        "T13|standard|-|0",
+        "T13|standard|-|0",
+        "T13|standard|-|0"
+      ],
+      "v6-seed": [
+        "T13|standard|-|0",
+        "T13|standard|A53|1",
+        "T13|standard|B53|2"
+      ]
+    },
+    {
+      "text": "Should I diffuse the key light with a softbox?",
+      "label": "light",
+      "lang": "en",
+      "style": "direct",
+      "start": "sewing",
+      "follow": [
+        "And why is that?",
+        "How can I fix that please?"
+      ],
+      "prediction": "light",
+      "v5-live": [
+        "T15|standard|-|0",
+        "T13|standard|-|0",
+        "T13|standard|-|0",
+        "T13|standard|-|0"
+      ],
+      "v6-live": [
+        "T15|standard|-|0",
+        "T13|standard|-|0",
+        "T13|standard|A54|1",
+        "T13|standard|B54|2"
+      ],
+      "v5-seed": [
+        "T13|standard|-|0",
+        "T13|standard|-|0",
+        "T13|standard|-|0"
+      ],
+      "v6-seed": [
+        "T13|standard|-|0",
+        "T13|standard|A54|1",
+        "T13|standard|B54|2"
+      ]
+    },
+    {
+      "text": "What makes one cheek so much darker on set?",
+      "label": "light",
+      "lang": "en",
+      "style": "indirect",
+      "start": "sewing",
+      "follow": [
+        "What does that mean exactly?",
+        "So what else can I try?"
+      ],
+      "prediction": "schedule",
+      "v5-live": [
+        "T15|standard|-|0",
+        "T15|standard|-|0",
+        "T15|standard|-|0",
+        "T15|standard|-|0"
+      ],
+      "v6-live": [
+        "T15|standard|-|0",
+        "T15|standard|-|0",
+        "T15|clarify",
+        "T15|clarify"
+      ],
+      "v5-seed": [
+        "T13|standard|-|0",
+        "T13|standard|-|0",
+        "T13|standard|-|0"
+      ],
+      "v6-seed": [
+        "T13|standard|-|0",
+        "T13|standard|A55|1",
+        "T13|standard|B55|2"
+      ]
+    },
+    {
+      "text": "Wann hört der Regen laut Wetterbericht auf?",
+      "label": "weather",
+      "lang": "de",
+      "style": "direct",
+      "start": "sewing",
+      "follow": [
+        "Womit fange ich dabei am besten an?",
+        "Und was käme im Anschluss daran?"
+      ],
+      "prediction": "weather",
+      "v5-live": [
+        "T15|standard|-|0",
+        "T14|standard|-|0",
+        "T14|standard|-|0",
+        "T14|standard|-|0"
+      ],
+      "v6-live": [
+        "T15|standard|-|0",
+        "T14|standard|-|0",
+        "T14|standard|-|0",
+        "T14|standard|-|0"
+      ],
+      "v5-seed": [
+        "T14|standard|-|0",
+        "T14|standard|-|0",
+        "T14|standard|-|0"
+      ],
+      "v6-seed": [
+        "T14|standard|-|0",
+        "T14|standard|-|0",
+        "T14|standard|-|0"
+      ]
+    },
+    {
+      "text": "Kündigt der fallende Luftdruck ein Gewitter an?",
+      "label": "weather",
+      "lang": "de",
+      "style": "indirect",
+      "start": "sewing",
+      "follow": [
+        "Wie kann ich das vermeiden?",
+        "Ginge das auch mit weniger Aufwand?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T15|standard|-|0",
+        "T15|standard|-|0",
+        "T15|standard|-|0",
+        "T15|standard|-|0"
+      ],
+      "v6-live": [
+        "T15|standard|-|0",
+        "T15|standard|-|0",
+        "T15|clarify",
+        "T15|standard|-|0"
+      ],
+      "v5-seed": [
+        "T14|standard|-|0",
+        "T14|standard|-|0",
+        "T14|standard|-|0"
+      ],
+      "v6-seed": [
+        "T14|standard|-|0",
+        "T14|standard|A57|1",
+        "T14|standard|-|0"
+      ]
+    },
+    {
+      "text": "Will the weather forecast show overnight frost?",
+      "label": "weather",
+      "lang": "en",
+      "style": "direct",
+      "start": "sewing",
+      "follow": [
+        "Where would I begin with that?",
+        "And where do I go from there?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T15|standard|-|0",
+        "T15|standard|-|0",
+        "T15|standard|-|0",
+        "T15|standard|-|0"
+      ],
+      "v6-live": [
+        "T15|standard|-|0",
+        "T15|standard|-|0",
+        "T15|standard|-|0",
+        "T15|standard|-|0"
+      ],
+      "v5-seed": [
+        "T14|standard|-|0",
+        "T14|standard|-|0",
+        "T14|standard|-|0"
+      ],
+      "v6-seed": [
+        "T14|standard|-|0",
+        "T14|standard|-|0",
+        "T14|standard|-|0"
+      ]
+    },
+    {
+      "text": "Do these dark clouds mean a storm is close?",
+      "label": "weather",
+      "lang": "en",
+      "style": "indirect",
+      "start": "sewing",
+      "follow": [
+        "Can I do that faster please?",
+        "Could I do it with less effort too?"
+      ],
+      "prediction": "weather",
+      "v5-live": [
+        "T15|standard|-|0",
+        "T14|standard|-|0",
+        "T14|standard|-|0",
+        "T14|standard|-|0"
+      ],
+      "v6-live": [
+        "T15|standard|-|0",
+        "T14|standard|-|0",
+        "T14|standard|A59|1",
+        "T14|standard|-|0"
+      ],
+      "v5-seed": [
+        "T14|standard|-|0",
+        "T14|standard|-|0",
+        "T14|standard|-|0"
+      ],
+      "v6-seed": [
+        "T14|standard|-|0",
+        "T14|standard|A59|1",
+        "T14|standard|-|0"
+      ]
+    },
+    {
+      "text": "Welche Nadel brauche ich zum Nähen von Jeansstoff?",
+      "label": "sewing",
+      "lang": "de",
+      "style": "direct",
+      "start": "sound",
+      "follow": [
+        "Kannst du mir das an einem Beispiel zeigen?",
+        "Und was passiert dann?"
+      ],
+      "prediction": "sewing",
+      "v5-live": [
+        "T12|standard|-|0",
+        "T15|standard|-|0",
+        "T15|standard|-|0",
+        "T15|standard|-|0"
+      ],
+      "v6-live": [
+        "T12|standard|-|0",
+        "T15|standard|-|0",
+        "T15|standard|-|0",
+        "T15|clarify"
+      ],
+      "v5-seed": [
+        "T15|standard|-|0",
+        "T15|standard|-|0",
+        "T15|standard|-|0"
+      ],
+      "v6-seed": [
+        "T15|standard|-|0",
+        "T15|standard|-|0",
+        "T15|clarify"
+      ]
+    },
+    {
+      "text": "Warum zieht sich der Saum nach jedem Stich zusammen?",
+      "label": "sewing",
+      "lang": "de",
+      "style": "indirect",
+      "start": "sound",
+      "follow": [
+        "Was könnte dabei schiefgehen?",
+        "Woran würde ich das rechtzeitig erkennen?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T12|standard|-|0",
+        "T12|standard|-|0",
+        "T12|standard|-|0",
+        "T12|standard|-|0"
+      ],
+      "v6-live": [
+        "T12|standard|-|0",
+        "T12|standard|-|0",
+        "T12|standard|-|0",
+        "T12|standard|-|0"
+      ],
+      "v5-seed": [
+        "T15|standard|-|0",
+        "T15|standard|-|0",
+        "T15|standard|-|0"
+      ],
+      "v6-seed": [
+        "T15|standard|-|0",
+        "T15|standard|-|0",
+        "T15|standard|-|0"
+      ]
+    },
+    {
+      "text": "Can I sew stretch fabric with a straight stitch?",
+      "label": "sewing",
+      "lang": "en",
+      "style": "direct",
+      "start": "sound",
+      "follow": [
+        "Could you walk me through that part?",
+        "What comes after that exactly?"
+      ],
+      "prediction": "sewing",
+      "v5-live": [
+        "T12|standard|-|0",
+        "T15|standard|-|0",
+        "T15|standard|-|0",
+        "T15|standard|-|0"
+      ],
+      "v6-live": [
+        "T12|standard|-|0",
+        "T15|standard|-|0",
+        "T15|standard|-|0",
+        "T15|clarify"
+      ],
+      "v5-seed": [
+        "T15|standard|-|0",
+        "T15|standard|-|0",
+        "T15|standard|-|0"
+      ],
+      "v6-seed": [
+        "T15|standard|-|0",
+        "T15|standard|-|0",
+        "T15|clarify"
+      ]
+    },
+    {
+      "text": "Why does the thread bunch up underneath the hem?",
+      "label": "sewing",
+      "lang": "en",
+      "style": "indirect",
+      "start": "sound",
+      "follow": [
+        "What might go wrong with it?",
+        "How would I spot that in time?"
+      ],
+      "prediction": "sewing",
+      "v5-live": [
+        "T12|standard|-|0",
+        "T15|standard|-|0",
+        "T15|standard|-|0",
+        "T15|standard|-|0"
+      ],
+      "v6-live": [
+        "T12|standard|-|0",
+        "T15|standard|-|0",
+        "T15|standard|-|0",
+        "T15|standard|-|0"
+      ],
+      "v5-seed": [
+        "T15|standard|-|0",
+        "T15|standard|-|0",
+        "T15|standard|-|0"
+      ],
+      "v6-seed": [
+        "T15|standard|-|0",
+        "T15|standard|-|0",
+        "T15|standard|-|0"
+      ]
+    },
+    {
+      "text": "Wie führt die Regie Schauspieler durch lange Szenen?",
+      "label": "directing",
+      "lang": "de",
+      "style": "direct",
+      "start": "schedule",
+      "follow": [
+        "Wie lange dauert das genau?",
+        "Und wie geht es weiter?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T19|standard|-|0",
+        "T19|standard|-|0",
+        "T19|standard|-|0",
+        "T19|standard|-|0"
+      ],
+      "v6-live": [
+        "T19|standard|-|0",
+        "T19|standard|-|0",
+        "T19|clarify",
+        "T19|clarify"
+      ],
+      "v5-seed": [
+        "T16|standard|-|0",
+        "T16|standard|-|0",
+        "T16|standard|-|0"
+      ],
+      "v6-seed": [
+        "T16|standard|-|0",
+        "T16|standard|A64|1",
+        "T16|standard|B64|2"
+      ]
+    },
+    {
+      "text": "Wie bringe ich beide Darsteller dazu, sich natürlicher zu bewegen?",
+      "label": "directing",
+      "lang": "de",
+      "style": "indirect",
+      "start": "schedule",
+      "follow": [
+        "Was brauche ich dafür genau?",
+        "Wie mache ich das eigentlich?"
+      ],
+      "prediction": "directing",
+      "v5-live": [
+        "T19|standard|-|0",
+        "T16|standard|-|0",
+        "T16|standard|-|0",
+        "T16|standard|-|0"
+      ],
+      "v6-live": [
+        "T19|standard|-|0",
+        "T16|standard|-|0",
+        "T16|standard|A65|1",
+        "T16|standard|B65|2"
+      ],
+      "v5-seed": [
+        "T16|standard|-|0",
+        "T16|standard|-|0",
+        "T16|standard|-|0"
+      ],
+      "v6-seed": [
+        "T16|standard|-|0",
+        "T16|standard|A65|1",
+        "T16|standard|B65|2"
+      ]
+    },
+    {
+      "text": "How should a director stage a crowd scene?",
+      "label": "directing",
+      "lang": "en",
+      "style": "direct",
+      "start": "schedule",
+      "follow": [
+        "How long should that take roughly?",
+        "And what is the next step?"
+      ],
+      "prediction": "directing",
+      "v5-live": [
+        "T19|standard|-|0",
+        "T16|standard|-|0",
+        "T16|standard|-|0",
+        "T16|standard|-|0"
+      ],
+      "v6-live": [
+        "T19|standard|-|0",
+        "T16|standard|-|0",
+        "T16|standard|A66|1",
+        "T16|standard|B66|2"
+      ],
+      "v5-seed": [
+        "T16|standard|-|0",
+        "T16|standard|-|0",
+        "T16|standard|-|0"
+      ],
+      "v6-seed": [
+        "T16|standard|-|0",
+        "T16|standard|A66|1",
+        "T16|standard|B66|2"
+      ]
+    },
+    {
+      "text": "How do I get a quieter performance on the next take?",
+      "label": "directing",
+      "lang": "en",
+      "style": "indirect",
+      "start": "schedule",
+      "follow": [
+        "How does that work usually?",
+        "What do I need for that exactly?"
+      ],
+      "prediction": "directing",
+      "v5-live": [
+        "T19|standard|-|0",
+        "T16|standard|-|0",
+        "T16|standard|-|0",
+        "T16|standard|-|0"
+      ],
+      "v6-live": [
+        "T19|standard|-|0",
+        "T16|standard|-|0",
+        "T16|standard|A67|1",
+        "T16|standard|B67|2"
+      ],
+      "v5-seed": [
+        "T16|standard|-|0",
+        "T16|standard|-|0",
+        "T16|standard|-|0"
+      ],
+      "v6-seed": [
+        "T16|standard|-|0",
+        "T16|standard|A67|1",
+        "T16|standard|B67|2"
+      ]
+    },
+    {
+      "text": "Wie besetze ich die Nebenrolle beim Casting?",
+      "label": "casting",
+      "lang": "de",
+      "style": "direct",
+      "start": "schedule",
+      "follow": [
+        "Und weshalb?",
+        "Was könnte ich stattdessen tun in etwa?"
+      ],
+      "prediction": "casting",
+      "v5-live": [
+        "T19|standard|-|0",
+        "T17|standard|-|0",
+        "T17|standard|-|0",
+        "T17|standard|-|0"
+      ],
+      "v6-live": [
+        "T19|standard|-|0",
+        "T17|standard|-|0",
+        "T17|standard|A68|1",
+        "T17|standard|B68|2"
+      ],
+      "v5-seed": [
+        "T17|standard|-|0",
+        "T17|standard|-|0",
+        "T17|standard|-|0"
+      ],
+      "v6-seed": [
+        "T17|standard|-|0",
+        "T17|standard|A68|1",
+        "T17|standard|B68|2"
+      ]
+    },
+    {
+      "text": "Wen laden wir nach dem Vorsprechen zur zweiten Runde ein?",
+      "label": "casting",
+      "lang": "de",
+      "style": "indirect",
+      "start": "schedule",
+      "follow": [
+        "Was bedeutet das eigentlich?",
+        "Und geht das auch schneller?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T19|standard|-|0",
+        "T19|standard|-|0",
+        "T19|standard|-|0",
+        "T19|standard|-|0"
+      ],
+      "v6-live": [
+        "T19|standard|-|0",
+        "T19|standard|-|0",
+        "T19|clarify",
+        "T19|clarify"
+      ],
+      "v5-seed": [
+        "T17|standard|-|0",
+        "T17|standard|-|0",
+        "T17|standard|-|0"
+      ],
+      "v6-seed": [
+        "T17|standard|-|0",
+        "T17|standard|A69|1",
+        "T17|standard|B69|2"
+      ]
+    },
+    {
+      "text": "How do we cast twins for the lead role?",
+      "label": "casting",
+      "lang": "en",
+      "style": "direct",
+      "start": "schedule",
+      "follow": [
+        "And why is that?",
+        "How can I fix that please?"
+      ],
+      "prediction": "casting",
+      "v5-live": [
+        "T19|standard|-|0",
+        "T17|standard|-|0",
+        "T17|standard|-|0",
+        "T17|standard|-|0"
+      ],
+      "v6-live": [
+        "T19|standard|-|0",
+        "T17|standard|-|0",
+        "T17|standard|A70|1",
+        "T17|standard|B70|2"
+      ],
+      "v5-seed": [
+        "T17|standard|-|0",
+        "T17|standard|-|0",
+        "T17|standard|-|0"
+      ],
+      "v6-seed": [
+        "T17|standard|-|0",
+        "T17|standard|A70|1",
+        "T17|standard|B70|2"
+      ]
+    },
+    {
+      "text": "Can an audition tape replace the first callback?",
+      "label": "casting",
+      "lang": "en",
+      "style": "indirect",
+      "start": "schedule",
+      "follow": [
+        "What does that mean exactly?",
+        "So what else can I try?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T19|standard|-|0",
+        "T19|standard|-|0",
+        "T19|standard|-|0",
+        "T19|standard|-|0"
+      ],
+      "v6-live": [
+        "T19|standard|-|0",
+        "T19|standard|-|0",
+        "T19|clarify",
+        "T19|clarify"
+      ],
+      "v5-seed": [
+        "T17|standard|-|0",
+        "T17|standard|-|0",
+        "T17|standard|-|0"
+      ],
+      "v6-seed": [
+        "T17|standard|-|0",
+        "T17|standard|A71|1",
+        "T17|standard|B71|2"
+      ]
+    },
+    {
+      "text": "Welche Drehorte eignen sich für eine Verfolgung?",
+      "label": "locations",
+      "lang": "de",
+      "style": "direct",
+      "start": "schedule",
+      "follow": [
+        "Womit fange ich dabei am besten an?",
+        "Und was käme im Anschluss daran?"
+      ],
+      "prediction": "locations",
+      "v5-live": [
+        "T19|standard|-|0",
+        "T18|standard|-|0",
+        "T18|standard|-|0",
+        "T18|standard|-|0"
+      ],
+      "v6-live": [
+        "T19|standard|-|0",
+        "T18|standard|-|0",
+        "T18|standard|-|0",
+        "T18|standard|-|0"
+      ],
+      "v5-seed": [
+        "T18|standard|-|0",
+        "T18|standard|-|0",
+        "T18|standard|-|0"
+      ],
+      "v6-seed": [
+        "T18|standard|-|0",
+        "T18|standard|-|0",
+        "T18|standard|-|0"
+      ]
+    },
+    {
+      "text": "Wer erlaubt uns Aufnahmen im verlassenen Schwimmbad?",
+      "label": "locations",
+      "lang": "de",
+      "style": "indirect",
+      "start": "schedule",
+      "follow": [
+        "Wie kann ich das vermeiden?",
+        "Ginge das auch mit weniger Aufwand?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T19|standard|-|0",
+        "T19|standard|-|0",
+        "T19|standard|-|0",
+        "T19|standard|-|0"
+      ],
+      "v6-live": [
+        "T19|standard|-|0",
+        "T19|standard|-|0",
+        "T19|clarify",
+        "T19|standard|-|0"
+      ],
+      "v5-seed": [
+        "T18|standard|-|0",
+        "T18|standard|-|0",
+        "T18|standard|-|0"
+      ],
+      "v6-seed": [
+        "T18|standard|-|0",
+        "T18|standard|A73|1",
+        "T18|standard|-|0"
+      ]
+    },
+    {
+      "text": "Can we scout film locations at dusk?",
+      "label": "locations",
+      "lang": "en",
+      "style": "direct",
+      "start": "schedule",
+      "follow": [
+        "Where would I begin with that?",
+        "And where do I go from there?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T19|standard|-|0",
+        "T19|standard|-|0",
+        "T19|standard|-|0",
+        "T19|standard|-|0"
+      ],
+      "v6-live": [
+        "T19|standard|-|0",
+        "T19|standard|-|0",
+        "T19|standard|-|0",
+        "T19|standard|-|0"
+      ],
+      "v5-seed": [
+        "T18|standard|-|0",
+        "T18|standard|-|0",
+        "T18|standard|-|0"
+      ],
+      "v6-seed": [
+        "T18|standard|-|0",
+        "T18|standard|-|0",
+        "T18|standard|-|0"
+      ]
+    },
+    {
+      "text": "Does the owner allow a crew inside the old factory?",
+      "label": "locations",
+      "lang": "en",
+      "style": "indirect",
+      "start": "schedule",
+      "follow": [
+        "Can I do that faster please?",
+        "Could I do it with less effort too?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T19|standard|-|0",
+        "T19|standard|-|0",
+        "T19|standard|-|0",
+        "T19|standard|-|0"
+      ],
+      "v6-live": [
+        "T19|standard|-|0",
+        "T19|standard|-|0",
+        "T19|clarify",
+        "T19|standard|-|0"
+      ],
+      "v5-seed": [
+        "T18|standard|-|0",
+        "T18|standard|-|0",
+        "T18|standard|-|0"
+      ],
+      "v6-seed": [
+        "T18|standard|-|0",
+        "T18|standard|A75|1",
+        "T18|standard|-|0"
+      ]
+    },
+    {
+      "text": "Wie verteile ich die Szenen im Drehplan?",
+      "label": "schedule",
+      "lang": "de",
+      "style": "direct",
+      "start": "directing",
+      "follow": [
+        "Kannst du mir das an einem Beispiel zeigen?",
+        "Und was passiert dann?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T16|standard|-|0",
+        "T16|standard|-|0",
+        "T16|standard|-|0",
+        "T16|standard|-|0"
+      ],
+      "v6-live": [
+        "T16|standard|-|0",
+        "T16|standard|-|0",
+        "T16|standard|-|0",
+        "T16|standard|B76|1"
+      ],
+      "v5-seed": [
+        "T19|standard|-|0",
+        "T16|standard|-|0",
+        "T16|standard|-|0"
+      ],
+      "v6-seed": [
+        "T19|standard|-|0",
+        "T16|standard|-|0",
+        "T16|standard|B76|1"
+      ]
+    },
+    {
+      "text": "Schaffen wir vor der Mittagspause noch zwei Einstellungen?",
+      "label": "schedule",
+      "lang": "de",
+      "style": "indirect",
+      "start": "directing",
+      "follow": [
+        "Was könnte dabei schiefgehen?",
+        "Woran würde ich das rechtzeitig erkennen?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T16|standard|-|0",
+        "T16|standard|-|0",
+        "T16|standard|-|0",
+        "T16|standard|-|0"
+      ],
+      "v6-live": [
+        "T16|standard|-|0",
+        "T16|standard|-|0",
+        "T16|standard|-|0",
+        "T16|standard|-|0"
+      ],
+      "v5-seed": [
+        "T19|standard|-|0",
+        "T19|standard|-|0",
+        "T19|standard|-|0"
+      ],
+      "v6-seed": [
+        "T19|standard|-|0",
+        "T19|standard|-|0",
+        "T19|standard|-|0"
+      ]
+    },
+    {
+      "text": "How do I shorten our shooting schedule by a day?",
+      "label": "schedule",
+      "lang": "en",
+      "style": "direct",
+      "start": "directing",
+      "follow": [
+        "Could you walk me through that part?",
+        "What comes after that exactly?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T16|standard|-|0",
+        "T16|standard|-|0",
+        "T16|standard|-|0",
+        "T16|standard|-|0"
+      ],
+      "v6-live": [
+        "T16|standard|-|0",
+        "T16|standard|-|0",
+        "T16|standard|-|0",
+        "T16|clarify"
+      ],
+      "v5-seed": [
+        "T19|standard|-|0",
+        "T19|standard|-|0",
+        "T19|standard|-|0"
+      ],
+      "v6-seed": [
+        "T19|standard|-|0",
+        "T19|standard|-|0",
+        "T19|clarify"
+      ]
+    },
+    {
+      "text": "Can we fit another take in before we wrap tonight?",
+      "label": "schedule",
+      "lang": "en",
+      "style": "indirect",
+      "start": "directing",
+      "follow": [
+        "What might go wrong with it?",
+        "How would I spot that in time?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T16|standard|-|0",
+        "T16|standard|-|0",
+        "T16|standard|-|0",
+        "T16|standard|-|0"
+      ],
+      "v6-live": [
+        "T16|standard|-|0",
+        "T16|standard|-|0",
+        "T16|standard|-|0",
+        "T16|standard|-|0"
+      ],
+      "v5-seed": [
+        "T19|standard|-|0",
+        "T19|standard|-|0",
+        "T19|standard|-|0"
+      ],
+      "v6-seed": [
+        "T19|standard|-|0",
+        "T19|standard|-|0",
+        "T19|standard|-|0"
+      ]
+    },
+    {
+      "text": "Wie organisiert die Garderobe die Kostüme am Set?",
+      "label": "costume",
+      "lang": "de",
+      "style": "direct",
+      "start": "distribution",
+      "follow": [
+        "Wie lange dauert das genau?",
+        "Und wie geht es weiter?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|standard|-|0"
+      ],
+      "v6-live": [
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|clarify",
+        "T23|clarify"
+      ],
+      "v5-seed": [
+        "T20|standard|-|0",
+        "T20|standard|-|0",
+        "T20|standard|-|0"
+      ],
+      "v6-seed": [
+        "T20|standard|-|0",
+        "T20|standard|A80|1",
+        "T20|standard|B80|2"
+      ]
+    },
+    {
+      "text": "Wie bleibt der Mantel der Hauptfigur in jeder Szene gleich schmutzig?",
+      "label": "costume",
+      "lang": "de",
+      "style": "indirect",
+      "start": "distribution",
+      "follow": [
+        "Was brauche ich dafür genau?",
+        "Wie mache ich das eigentlich?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|standard|-|0"
+      ],
+      "v6-live": [
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|clarify",
+        "T23|clarify"
+      ],
+      "v5-seed": [
+        "T20|standard|-|0",
+        "T20|standard|-|0",
+        "T20|standard|-|0"
+      ],
+      "v6-seed": [
+        "T20|standard|-|0",
+        "T20|standard|A81|1",
+        "T20|standard|B81|2"
+      ]
+    },
+    {
+      "text": "How should wardrobe label each actor's costume?",
+      "label": "costume",
+      "lang": "en",
+      "style": "direct",
+      "start": "distribution",
+      "follow": [
+        "How long should that take roughly?",
+        "And what is the next step?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|standard|-|0"
+      ],
+      "v6-live": [
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|clarify",
+        "T23|clarify"
+      ],
+      "v5-seed": [
+        "T20|standard|-|0",
+        "T20|standard|-|0",
+        "T20|standard|-|0"
+      ],
+      "v6-seed": [
+        "T20|standard|-|0",
+        "T20|standard|A82|1",
+        "T20|standard|B82|2"
+      ]
+    },
+    {
+      "text": "Will the hero need a spare jacket for continuity?",
+      "label": "costume",
+      "lang": "en",
+      "style": "indirect",
+      "start": "distribution",
+      "follow": [
+        "How does that work usually?",
+        "What do I need for that exactly?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|standard|-|0"
+      ],
+      "v6-live": [
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|clarify",
+        "T23|clarify"
+      ],
+      "v5-seed": [
+        "T20|standard|-|0",
+        "T20|standard|-|0",
+        "T20|standard|-|0"
+      ],
+      "v6-seed": [
+        "T20|standard|-|0",
+        "T20|standard|A83|1",
+        "T20|standard|B83|2"
+      ]
+    },
+    {
+      "text": "Wie setze ich Keyframes für eine flüssige Animation?",
+      "label": "animation",
+      "lang": "de",
+      "style": "direct",
+      "start": "distribution",
+      "follow": [
+        "Und weshalb?",
+        "Was könnte ich stattdessen tun in etwa?"
+      ],
+      "prediction": "animation",
+      "v5-live": [
+        "T23|standard|-|0",
+        "T21|standard|-|0",
+        "T21|standard|-|0",
+        "T21|standard|-|0"
+      ],
+      "v6-live": [
+        "T23|standard|-|0",
+        "T21|standard|-|0",
+        "T21|standard|A84|1",
+        "T21|standard|B84|2"
+      ],
+      "v5-seed": [
+        "T21|standard|-|0",
+        "T21|standard|-|0",
+        "T21|standard|-|0"
+      ],
+      "v6-seed": [
+        "T21|standard|-|0",
+        "T21|standard|A84|1",
+        "T21|standard|B84|2"
+      ]
+    },
+    {
+      "text": "Warum wirkt der hüpfende Ball beim Landen so steif?",
+      "label": "animation",
+      "lang": "de",
+      "style": "indirect",
+      "start": "distribution",
+      "follow": [
+        "Was bedeutet das eigentlich?",
+        "Und geht das auch schneller?"
+      ],
+      "prediction": "animation",
+      "v5-live": [
+        "T23|standard|-|0",
+        "T21|standard|-|0",
+        "T21|standard|-|0",
+        "T21|standard|-|0"
+      ],
+      "v6-live": [
+        "T23|standard|-|0",
+        "T21|standard|-|0",
+        "T21|standard|A85|1",
+        "T21|standard|B85|2"
+      ],
+      "v5-seed": [
+        "T21|standard|-|0",
+        "T21|standard|-|0",
+        "T21|standard|-|0"
+      ],
+      "v6-seed": [
+        "T21|standard|-|0",
+        "T21|standard|A85|1",
+        "T21|standard|B85|2"
+      ]
+    },
+    {
+      "text": "How do I animate a convincing walk cycle?",
+      "label": "animation",
+      "lang": "en",
+      "style": "direct",
+      "start": "distribution",
+      "follow": [
+        "And why is that?",
+        "How can I fix that please?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|standard|-|0"
+      ],
+      "v6-live": [
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|clarify",
+        "T23|clarify"
+      ],
+      "v5-seed": [
+        "T21|standard|-|0",
+        "T21|standard|-|0",
+        "T21|standard|-|0"
+      ],
+      "v6-seed": [
+        "T21|standard|-|0",
+        "T21|standard|A86|1",
+        "T21|standard|B86|2"
+      ]
+    },
+    {
+      "text": "Should I add more inbetweens before the jump?",
+      "label": "animation",
+      "lang": "en",
+      "style": "indirect",
+      "start": "distribution",
+      "follow": [
+        "What does that mean exactly?",
+        "So what else can I try?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|standard|-|0"
+      ],
+      "v6-live": [
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|clarify",
+        "T23|clarify"
+      ],
+      "v5-seed": [
+        "T21|standard|-|0",
+        "T21|standard|-|0",
+        "T21|standard|-|0"
+      ],
+      "v6-seed": [
+        "T21|standard|-|0",
+        "T21|standard|A87|1",
+        "T21|standard|B87|2"
+      ]
+    },
+    {
+      "text": "Wie simuliere ich Rauch für visuelle Effekte?",
+      "label": "vfx",
+      "lang": "de",
+      "style": "direct",
+      "start": "distribution",
+      "follow": [
+        "Womit fange ich dabei am besten an?",
+        "Und was käme im Anschluss daran?"
+      ],
+      "prediction": "vfx",
+      "v5-live": [
+        "T23|standard|-|0",
+        "T22|standard|-|0",
+        "T22|standard|-|0",
+        "T22|standard|-|0"
+      ],
+      "v6-live": [
+        "T23|standard|-|0",
+        "T22|standard|-|0",
+        "T22|standard|-|0",
+        "T22|standard|-|0"
+      ],
+      "v5-seed": [
+        "T22|standard|-|0",
+        "T22|standard|-|0",
+        "T22|standard|-|0"
+      ],
+      "v6-seed": [
+        "T22|standard|-|0",
+        "T22|standard|-|0",
+        "T22|standard|-|0"
+      ]
+    },
+    {
+      "text": "Wie entferne ich das grüne Leuchten an den Haaren?",
+      "label": "vfx",
+      "lang": "de",
+      "style": "indirect",
+      "start": "distribution",
+      "follow": [
+        "Wie kann ich das vermeiden?",
+        "Ginge das auch mit weniger Aufwand?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|standard|-|0"
+      ],
+      "v6-live": [
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|clarify",
+        "T23|standard|-|0"
+      ],
+      "v5-seed": [
+        "T22|standard|-|0",
+        "T22|standard|-|0",
+        "T22|standard|-|0"
+      ],
+      "v6-seed": [
+        "T22|standard|-|0",
+        "T22|standard|A89|1",
+        "T22|standard|-|0"
+      ]
+    },
+    {
+      "text": "Which VFX tools simulate falling debris?",
+      "label": "vfx",
+      "lang": "en",
+      "style": "direct",
+      "start": "distribution",
+      "follow": [
+        "Where would I begin with that?",
+        "And where do I go from there?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|standard|-|0"
+      ],
+      "v6-live": [
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|standard|-|0"
+      ],
+      "v5-seed": [
+        "T22|standard|-|0",
+        "T22|standard|-|0",
+        "T22|standard|-|0"
+      ],
+      "v6-seed": [
+        "T22|standard|-|0",
+        "T22|standard|-|0",
+        "T22|standard|-|0"
+      ]
+    },
+    {
+      "text": "Can we erase the safety wires in post?",
+      "label": "vfx",
+      "lang": "en",
+      "style": "indirect",
+      "start": "distribution",
+      "follow": [
+        "Can I do that faster please?",
+        "Could I do it with less effort too?"
+      ],
+      "prediction": "vfx",
+      "v5-live": [
+        "T23|standard|-|0",
+        "T22|standard|-|0",
+        "T22|standard|-|0",
+        "T22|standard|-|0"
+      ],
+      "v6-live": [
+        "T23|standard|-|0",
+        "T22|standard|-|0",
+        "T22|standard|A91|1",
+        "T22|standard|-|0"
+      ],
+      "v5-seed": [
+        "T22|standard|-|0",
+        "T22|standard|-|0",
+        "T22|standard|-|0"
+      ],
+      "v6-seed": [
+        "T22|standard|-|0",
+        "T22|standard|A91|1",
+        "T22|standard|-|0"
+      ]
+    },
+    {
+      "text": "Wie finde ich einen Verleih für den Kinostart?",
+      "label": "distribution",
+      "lang": "de",
+      "style": "direct",
+      "start": "costume",
+      "follow": [
+        "Kannst du mir das an einem Beispiel zeigen?",
+        "Und was passiert dann?"
+      ],
+      "prediction": "distribution",
+      "v5-live": [
+        "T20|standard|-|0",
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|standard|-|0"
+      ],
+      "v6-live": [
+        "T20|standard|-|0",
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|clarify"
+      ],
+      "v5-seed": [
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|standard|-|0"
+      ],
+      "v6-seed": [
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|clarify"
+      ]
+    },
+    {
+      "text": "Wer bringt unseren fertigen Streifen in die Programmkinos?",
+      "label": "distribution",
+      "lang": "de",
+      "style": "indirect",
+      "start": "costume",
+      "follow": [
+        "Was könnte dabei schiefgehen?",
+        "Woran würde ich das rechtzeitig erkennen?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T20|standard|-|0",
+        "T20|standard|-|0",
+        "T20|standard|-|0",
+        "T20|standard|-|0"
+      ],
+      "v6-live": [
+        "T20|standard|-|0",
+        "T20|standard|-|0",
+        "T20|standard|-|0",
+        "T20|standard|-|0"
+      ],
+      "v5-seed": [
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|standard|-|0"
+      ],
+      "v6-seed": [
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|standard|-|0"
+      ]
+    },
+    {
+      "text": "How do film distributors negotiate theatrical release dates?",
+      "label": "distribution",
+      "lang": "en",
+      "style": "direct",
+      "start": "costume",
+      "follow": [
+        "Could you walk me through that part?",
+        "What comes after that exactly?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T20|standard|-|0",
+        "T20|standard|-|0",
+        "T20|standard|-|0",
+        "T20|standard|-|0"
+      ],
+      "v6-live": [
+        "T20|standard|-|0",
+        "T20|standard|-|0",
+        "T20|standard|-|0",
+        "T20|clarify"
+      ],
+      "v5-seed": [
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|standard|-|0"
+      ],
+      "v6-seed": [
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|clarify"
+      ]
+    },
+    {
+      "text": "Can independent theaters book our feature directly?",
+      "label": "distribution",
+      "lang": "en",
+      "style": "indirect",
+      "start": "costume",
+      "follow": [
+        "What might go wrong with it?",
+        "How would I spot that in time?"
+      ],
+      "prediction": "distribution",
+      "v5-live": [
+        "T20|standard|-|0",
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|standard|-|0"
+      ],
+      "v6-live": [
+        "T20|standard|-|0",
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|standard|-|0"
+      ],
+      "v5-seed": [
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|standard|-|0"
+      ],
+      "v6-seed": [
+        "T23|standard|-|0",
+        "T23|standard|-|0",
+        "T23|standard|-|0"
+      ]
+    },
+    {
+      "text": "Wie teste ich eine Funktion im Quellcode?",
+      "label": "software",
+      "lang": "de",
+      "style": "direct",
+      "start": "running",
+      "follow": [
+        "Wie lange dauert das genau?",
+        "Und wie geht es weiter?"
+      ],
+      "prediction": "software",
+      "v5-live": [
+        "T27|standard|-|0",
+        "T24|standard|-|0",
+        "T24|standard|-|0",
+        "T24|standard|-|0"
+      ],
+      "v6-live": [
+        "T27|standard|-|0",
+        "T24|standard|-|0",
+        "T24|standard|A96|1",
+        "T24|standard|B96|2"
+      ],
+      "v5-seed": [
+        "T24|standard|-|0",
+        "T24|standard|-|0",
+        "T24|standard|-|0"
+      ],
+      "v6-seed": [
+        "T24|standard|-|0",
+        "T24|standard|A96|1",
+        "T24|standard|B96|2"
+      ]
+    },
+    {
+      "text": "Wieso stürzt die Schleife bei einer leeren Liste ab?",
+      "label": "software",
+      "lang": "de",
+      "style": "indirect",
+      "start": "running",
+      "follow": [
+        "Was brauche ich dafür genau?",
+        "Wie mache ich das eigentlich?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T27|standard|-|0",
+        "T27|standard|-|0",
+        "T27|standard|-|0",
+        "T27|standard|-|0"
+      ],
+      "v6-live": [
+        "T27|standard|-|0",
+        "T27|standard|-|0",
+        "T27|clarify",
+        "T27|clarify"
+      ],
+      "v5-seed": [
+        "T24|standard|-|0",
+        "T24|standard|-|0",
+        "T24|standard|-|0"
+      ],
+      "v6-seed": [
+        "T24|standard|-|0",
+        "T24|standard|A97|1",
+        "T24|standard|B97|2"
+      ]
+    },
+    {
+      "text": "Can I debug this program without an IDE?",
+      "label": "software",
+      "lang": "en",
+      "style": "direct",
+      "start": "running",
+      "follow": [
+        "How long should that take roughly?",
+        "And what is the next step?"
+      ],
+      "prediction": "software",
+      "v5-live": [
+        "T27|standard|-|0",
+        "T27|standard|-|0",
+        "T27|standard|-|0",
+        "T27|standard|-|0"
+      ],
+      "v6-live": [
+        "T27|standard|-|0",
+        "T27|standard|-|0",
+        "T27|clarify",
+        "T27|clarify"
+      ],
+      "v5-seed": [
+        "T24|standard|-|0",
+        "T24|standard|-|0",
+        "T24|standard|-|0"
+      ],
+      "v6-seed": [
+        "T24|standard|-|0",
+        "T24|standard|A98|1",
+        "T24|standard|B98|2"
+      ]
+    },
+    {
+      "text": "Why does my compiler reject the last argument?",
+      "label": "software",
+      "lang": "en",
+      "style": "indirect",
+      "start": "running",
+      "follow": [
+        "How does that work usually?",
+        "What do I need for that exactly?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T27|standard|-|0",
+        "T27|standard|-|0",
+        "T27|standard|-|0",
+        "T27|standard|-|0"
+      ],
+      "v6-live": [
+        "T27|standard|-|0",
+        "T27|standard|-|0",
+        "T27|clarify",
+        "T27|clarify"
+      ],
+      "v5-seed": [
+        "T24|standard|-|0",
+        "T24|standard|-|0",
+        "T24|standard|-|0"
+      ],
+      "v6-seed": [
+        "T24|standard|-|0",
+        "T24|standard|A99|1",
+        "T24|standard|B99|2"
+      ]
+    },
+    {
+      "text": "Welche Schrift passt zur Farbpalette meines Logos?",
+      "label": "design",
+      "lang": "de",
+      "style": "direct",
+      "start": "running",
+      "follow": [
+        "Und weshalb?",
+        "Was könnte ich stattdessen tun in etwa?"
+      ],
+      "prediction": "design",
+      "v5-live": [
+        "T27|standard|-|0",
+        "T25|standard|-|0",
+        "T25|standard|-|0",
+        "T25|standard|-|0"
+      ],
+      "v6-live": [
+        "T27|standard|-|0",
+        "T25|standard|-|0",
+        "T25|standard|A100|1",
+        "T25|standard|B100|2"
+      ],
+      "v5-seed": [
+        "T25|standard|-|0",
+        "T25|standard|-|0",
+        "T25|standard|-|0"
+      ],
+      "v6-seed": [
+        "T25|standard|-|0",
+        "T25|standard|A100|1",
+        "T25|standard|B100|2"
+      ]
+    },
+    {
+      "text": "Wie mache ich die Überschrift auf dem Plakat besser lesbar?",
+      "label": "design",
+      "lang": "de",
+      "style": "indirect",
+      "start": "running",
+      "follow": [
+        "Was bedeutet das eigentlich?",
+        "Und geht das auch schneller?"
+      ],
+      "prediction": "design",
+      "v5-live": [
+        "T27|standard|-|0",
+        "T25|standard|-|0",
+        "T25|standard|-|0",
+        "T25|standard|-|0"
+      ],
+      "v6-live": [
+        "T27|standard|-|0",
+        "T25|standard|-|0",
+        "T25|standard|A101|1",
+        "T25|standard|B101|2"
+      ],
+      "v5-seed": [
+        "T25|standard|-|0",
+        "T25|standard|-|0",
+        "T25|standard|-|0"
+      ],
+      "v6-seed": [
+        "T25|standard|-|0",
+        "T25|standard|A101|1",
+        "T25|standard|B101|2"
+      ]
+    },
+    {
+      "text": "How do I choose fonts for a brand design?",
+      "label": "design",
+      "lang": "en",
+      "style": "direct",
+      "start": "running",
+      "follow": [
+        "And why is that?",
+        "How can I fix that please?"
+      ],
+      "prediction": "design",
+      "v5-live": [
+        "T27|standard|-|0",
+        "T25|standard|-|0",
+        "T25|standard|-|0",
+        "T25|standard|-|0"
+      ],
+      "v6-live": [
+        "T27|standard|-|0",
+        "T25|standard|-|0",
+        "T25|standard|A102|1",
+        "T25|standard|B102|2"
+      ],
+      "v5-seed": [
+        "T25|standard|-|0",
+        "T25|standard|-|0",
+        "T25|standard|-|0"
+      ],
+      "v6-seed": [
+        "T25|standard|-|0",
+        "T25|standard|A102|1",
+        "T25|standard|B102|2"
+      ]
+    },
+    {
+      "text": "Would more whitespace make this layout feel calmer?",
+      "label": "design",
+      "lang": "en",
+      "style": "indirect",
+      "start": "running",
+      "follow": [
+        "What does that mean exactly?",
+        "So what else can I try?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T27|standard|-|0",
+        "T27|standard|-|0",
+        "T27|standard|-|0",
+        "T27|standard|-|0"
+      ],
+      "v6-live": [
+        "T27|standard|-|0",
+        "T27|standard|-|0",
+        "T27|clarify",
+        "T27|clarify"
+      ],
+      "v5-seed": [
+        "T25|standard|-|0",
+        "T25|standard|-|0",
+        "T25|standard|-|0"
+      ],
+      "v6-seed": [
+        "T25|standard|-|0",
+        "T25|standard|A103|1",
+        "T25|standard|B103|2"
+      ]
+    },
+    {
+      "text": "Welche Zutaten brauche ich zum Kochen einer Kürbissuppe?",
+      "label": "cooking",
+      "lang": "de",
+      "style": "direct",
+      "start": "running",
+      "follow": [
+        "Womit fange ich dabei am besten an?",
+        "Und was käme im Anschluss daran?"
+      ],
+      "prediction": "cooking",
+      "v5-live": [
+        "T27|standard|-|0",
+        "T26|standard|-|0",
+        "T26|standard|-|0",
+        "T26|standard|-|0"
+      ],
+      "v6-live": [
+        "T27|standard|-|0",
+        "T26|standard|-|0",
+        "T26|standard|-|0",
+        "T26|standard|-|0"
+      ],
+      "v5-seed": [
+        "T26|standard|-|0",
+        "T26|standard|-|0",
+        "T26|standard|-|0"
+      ],
+      "v6-seed": [
+        "T26|standard|-|0",
+        "T26|standard|-|0",
+        "T26|standard|-|0"
+      ]
+    },
+    {
+      "text": "Wie rette ich die versalzene Soße vor dem Servieren?",
+      "label": "cooking",
+      "lang": "de",
+      "style": "indirect",
+      "start": "running",
+      "follow": [
+        "Wie kann ich das vermeiden?",
+        "Ginge das auch mit weniger Aufwand?"
+      ],
+      "prediction": "cooking",
+      "v5-live": [
+        "T27|standard|-|0",
+        "T26|standard|-|0",
+        "T26|standard|-|0",
+        "T26|standard|-|0"
+      ],
+      "v6-live": [
+        "T27|standard|-|0",
+        "T26|standard|-|0",
+        "T26|standard|A105|1",
+        "T26|standard|-|0"
+      ],
+      "v5-seed": [
+        "T26|standard|-|0",
+        "T26|standard|-|0",
+        "T26|standard|-|0"
+      ],
+      "v6-seed": [
+        "T26|standard|-|0",
+        "T26|standard|A105|1",
+        "T26|standard|-|0"
+      ]
+    },
+    {
+      "text": "Can I cook lentils with the other ingredients?",
+      "label": "cooking",
+      "lang": "en",
+      "style": "direct",
+      "start": "running",
+      "follow": [
+        "Where would I begin with that?",
+        "And where do I go from there?"
+      ],
+      "prediction": "cooking",
+      "v5-live": [
+        "T27|standard|-|0",
+        "T26|standard|-|0",
+        "T26|standard|-|0",
+        "T26|standard|-|0"
+      ],
+      "v6-live": [
+        "T27|standard|-|0",
+        "T26|standard|-|0",
+        "T26|standard|-|0",
+        "T26|standard|-|0"
+      ],
+      "v5-seed": [
+        "T26|standard|-|0",
+        "T26|standard|-|0",
+        "T26|standard|-|0"
+      ],
+      "v6-seed": [
+        "T26|standard|-|0",
+        "T26|standard|-|0",
+        "T26|standard|-|0"
+      ]
+    },
+    {
+      "text": "What keeps the onions from sticking to the pan?",
+      "label": "cooking",
+      "lang": "en",
+      "style": "indirect",
+      "start": "running",
+      "follow": [
+        "Can I do that faster please?",
+        "Could I do it with less effort too?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T27|standard|-|0",
+        "T27|standard|-|0",
+        "T27|standard|-|0",
+        "T27|standard|-|0"
+      ],
+      "v6-live": [
+        "T27|standard|-|0",
+        "T27|standard|-|0",
+        "T27|clarify",
+        "T27|standard|-|0"
+      ],
+      "v5-seed": [
+        "T26|standard|-|0",
+        "T26|standard|-|0",
+        "T26|standard|-|0"
+      ],
+      "v6-seed": [
+        "T26|standard|-|0",
+        "T26|standard|A107|1",
+        "T26|standard|-|0"
+      ]
+    },
+    {
+      "text": "Wie verbessere ich beim Laufen meine Kondition?",
+      "label": "running",
+      "lang": "de",
+      "style": "direct",
+      "start": "software",
+      "follow": [
+        "Kannst du mir das an einem Beispiel zeigen?",
+        "Und was passiert dann?"
+      ],
+      "prediction": "running",
+      "v5-live": [
+        "T24|standard|-|0",
+        "T27|standard|-|0",
+        "T27|standard|-|0",
+        "T27|standard|-|0"
+      ],
+      "v6-live": [
+        "T24|standard|-|0",
+        "T27|standard|-|0",
+        "T27|standard|-|0",
+        "T27|clarify"
+      ],
+      "v5-seed": [
+        "T27|standard|-|0",
+        "T27|standard|-|0",
+        "T27|standard|-|0"
+      ],
+      "v6-seed": [
+        "T27|standard|-|0",
+        "T27|standard|-|0",
+        "T27|clarify"
+      ]
+    },
+    {
+      "text": "Warum werde ich auf dem letzten Kilometer immer langsamer?",
+      "label": "running",
+      "lang": "de",
+      "style": "indirect",
+      "start": "software",
+      "follow": [
+        "Was könnte dabei schiefgehen?",
+        "Woran würde ich das rechtzeitig erkennen?"
+      ],
+      "prediction": "running",
+      "v5-live": [
+        "T24|standard|-|0",
+        "T27|standard|-|0",
+        "T27|standard|-|0",
+        "T27|standard|-|0"
+      ],
+      "v6-live": [
+        "T24|standard|-|0",
+        "T27|standard|-|0",
+        "T27|standard|-|0",
+        "T27|standard|-|0"
+      ],
+      "v5-seed": [
+        "T27|standard|-|0",
+        "T27|standard|-|0",
+        "T27|standard|-|0"
+      ],
+      "v6-seed": [
+        "T27|standard|-|0",
+        "T27|standard|-|0",
+        "T27|standard|-|0"
+      ]
+    },
+    {
+      "text": "How should runners pace a half marathon?",
+      "label": "running",
+      "lang": "en",
+      "style": "direct",
+      "start": "software",
+      "follow": [
+        "Could you walk me through that part?",
+        "What comes after that exactly?"
+      ],
+      "prediction": "running",
+      "v5-live": [
+        "T24|standard|-|0",
+        "T27|standard|-|0",
+        "T27|standard|-|0",
+        "T27|standard|-|0"
+      ],
+      "v6-live": [
+        "T24|standard|-|0",
+        "T27|standard|-|0",
+        "T27|standard|-|0",
+        "T27|clarify"
+      ],
+      "v5-seed": [
+        "T27|standard|-|0",
+        "T27|standard|-|0",
+        "T27|standard|-|0"
+      ],
+      "v6-seed": [
+        "T27|standard|-|0",
+        "T27|standard|-|0",
+        "T27|clarify"
+      ]
+    },
+    {
+      "text": "Can shorter strides help me finish a 5K faster?",
+      "label": "running",
+      "lang": "en",
+      "style": "indirect",
+      "start": "software",
+      "follow": [
+        "What might go wrong with it?",
+        "How would I spot that in time?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T24|standard|-|0",
+        "T24|standard|-|0",
+        "T24|standard|-|0",
+        "T24|standard|-|0"
+      ],
+      "v6-live": [
+        "T24|standard|-|0",
+        "T24|standard|-|0",
+        "T24|standard|-|0",
+        "T24|standard|-|0"
+      ],
+      "v5-seed": [
+        "T27|standard|-|0",
+        "T27|standard|-|0",
+        "T27|standard|-|0"
+      ],
+      "v6-seed": [
+        "T27|standard|-|0",
+        "T27|standard|-|0",
+        "T27|standard|-|0"
+      ]
+    },
+    {
+      "text": "Welche Wanderwege führen über die Berge?",
+      "label": "hiking",
+      "lang": "de",
+      "style": "direct",
+      "start": "chess",
+      "follow": [
+        "Wie lange dauert das genau?",
+        "Und wie geht es weiter?"
+      ],
+      "prediction": "hiking",
+      "v5-live": [
+        "T31|standard|-|0",
+        "T28|standard|-|0",
+        "T28|standard|-|0",
+        "T28|standard|-|0"
+      ],
+      "v6-live": [
+        "T31|standard|-|0",
+        "T28|standard|-|0",
+        "T28|standard|A112|1",
+        "T28|standard|B112|2"
+      ],
+      "v5-seed": [
+        "T28|standard|-|0",
+        "T28|standard|-|0",
+        "T28|standard|-|0"
+      ],
+      "v6-seed": [
+        "T28|standard|-|0",
+        "T28|standard|A112|1",
+        "T28|standard|B112|2"
+      ]
+    },
+    {
+      "text": "Wie weit ist es von der Hütte bis zum Gipfelkreuz?",
+      "label": "hiking",
+      "lang": "de",
+      "style": "indirect",
+      "start": "chess",
+      "follow": [
+        "Was brauche ich dafür genau?",
+        "Wie mache ich das eigentlich?"
+      ],
+      "prediction": "hiking",
+      "v5-live": [
+        "T31|standard|-|0",
+        "T31|standard|-|0",
+        "T31|standard|-|0",
+        "T31|standard|-|0"
+      ],
+      "v6-live": [
+        "T31|standard|-|0",
+        "T31|standard|-|0",
+        "T31|clarify",
+        "T31|clarify"
+      ],
+      "v5-seed": [
+        "T28|standard|-|0",
+        "T28|standard|-|0",
+        "T28|standard|-|0"
+      ],
+      "v6-seed": [
+        "T28|standard|-|0",
+        "T28|standard|A113|1",
+        "T28|standard|B113|2"
+      ]
+    },
+    {
+      "text": "Which hiking boots suit rocky trails?",
+      "label": "hiking",
+      "lang": "en",
+      "style": "direct",
+      "start": "chess",
+      "follow": [
+        "How long should that take roughly?",
+        "And what is the next step?"
+      ],
+      "prediction": "hiking",
+      "v5-live": [
+        "T31|standard|-|0",
+        "T28|standard|-|0",
+        "T28|standard|-|0",
+        "T28|standard|-|0"
+      ],
+      "v6-live": [
+        "T31|standard|-|0",
+        "T28|standard|-|0",
+        "T28|standard|A114|1",
+        "T28|standard|B114|2"
+      ],
+      "v5-seed": [
+        "T28|standard|-|0",
+        "T28|standard|-|0",
+        "T28|standard|-|0"
+      ],
+      "v6-seed": [
+        "T28|standard|-|0",
+        "T28|standard|A114|1",
+        "T28|standard|B114|2"
+      ]
+    },
+    {
+      "text": "Do we turn back at the ridge or climb to the summit?",
+      "label": "hiking",
+      "lang": "en",
+      "style": "indirect",
+      "start": "chess",
+      "follow": [
+        "How does that work usually?",
+        "What do I need for that exactly?"
+      ],
+      "prediction": "hiking",
+      "v5-live": [
+        "T31|standard|-|0",
+        "T31|standard|-|0",
+        "T31|standard|-|0",
+        "T31|standard|-|0"
+      ],
+      "v6-live": [
+        "T31|standard|-|0",
+        "T31|standard|-|0",
+        "T31|clarify",
+        "T31|clarify"
+      ],
+      "v5-seed": [
+        "T28|standard|-|0",
+        "T28|standard|-|0",
+        "T28|standard|-|0"
+      ],
+      "v6-seed": [
+        "T28|standard|-|0",
+        "T28|standard|A115|1",
+        "T28|standard|B115|2"
+      ]
+    },
+    {
+      "text": "Wie übe ich die Grammatik einer neuen Sprache?",
+      "label": "languages",
+      "lang": "de",
+      "style": "direct",
+      "start": "chess",
+      "follow": [
+        "Und weshalb?",
+        "Was könnte ich stattdessen tun in etwa?"
+      ],
+      "prediction": "languages",
+      "v5-live": [
+        "T31|standard|-|0",
+        "T29|standard|-|0",
+        "T29|standard|-|0",
+        "T29|standard|-|0"
+      ],
+      "v6-live": [
+        "T31|standard|-|0",
+        "T29|standard|-|0",
+        "T29|standard|A116|1",
+        "T29|standard|B116|2"
+      ],
+      "v5-seed": [
+        "T29|standard|-|0",
+        "T29|standard|-|0",
+        "T29|standard|-|0"
+      ],
+      "v6-seed": [
+        "T29|standard|-|0",
+        "T29|standard|A116|1",
+        "T29|standard|B116|2"
+      ]
+    },
+    {
+      "text": "Weshalb steht das Verb im Nebensatz ganz hinten?",
+      "label": "languages",
+      "lang": "de",
+      "style": "indirect",
+      "start": "chess",
+      "follow": [
+        "Was bedeutet das eigentlich?",
+        "Und geht das auch schneller?"
+      ],
+      "prediction": "languages",
+      "v5-live": [
+        "T31|standard|-|0",
+        "T29|standard|-|0",
+        "T29|standard|-|0",
+        "T29|standard|-|0"
+      ],
+      "v6-live": [
+        "T31|standard|-|0",
+        "T29|standard|-|0",
+        "T29|standard|A117|1",
+        "T29|standard|B117|2"
+      ],
+      "v5-seed": [
+        "T29|standard|-|0",
+        "T29|standard|-|0",
+        "T29|standard|-|0"
+      ],
+      "v6-seed": [
+        "T29|standard|-|0",
+        "T29|standard|A117|1",
+        "T29|standard|B117|2"
+      ]
+    },
+    {
+      "text": "How can I learn Spanish grammar through conversation?",
+      "label": "languages",
+      "lang": "en",
+      "style": "direct",
+      "start": "chess",
+      "follow": [
+        "And why is that?",
+        "How can I fix that please?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T31|standard|-|0",
+        "T31|standard|-|0",
+        "T31|standard|-|0",
+        "T31|standard|-|0"
+      ],
+      "v6-live": [
+        "T31|standard|-|0",
+        "T31|standard|-|0",
+        "T31|clarify",
+        "T31|clarify"
+      ],
+      "v5-seed": [
+        "T29|standard|-|0",
+        "T29|standard|-|0",
+        "T29|standard|-|0"
+      ],
+      "v6-seed": [
+        "T29|standard|-|0",
+        "T29|standard|A118|1",
+        "T29|standard|B118|2"
+      ]
+    },
+    {
+      "text": "When should I use the past perfect here?",
+      "label": "languages",
+      "lang": "en",
+      "style": "indirect",
+      "start": "chess",
+      "follow": [
+        "What does that mean exactly?",
+        "So what else can I try?"
+      ],
+      "prediction": "languages",
+      "v5-live": [
+        "T31|standard|-|0",
+        "T29|standard|-|0",
+        "T29|standard|-|0",
+        "T29|standard|-|0"
+      ],
+      "v6-live": [
+        "T31|standard|-|0",
+        "T29|standard|-|0",
+        "T29|standard|A119|1",
+        "T29|standard|B119|2"
+      ],
+      "v5-seed": [
+        "T29|standard|-|0",
+        "T29|standard|-|0",
+        "T29|standard|-|0"
+      ],
+      "v6-seed": [
+        "T29|standard|-|0",
+        "T29|standard|A119|1",
+        "T29|standard|B119|2"
+      ]
+    },
+    {
+      "text": "Wie fixiere ich Holz an der Werkbank?",
+      "label": "woodwork",
+      "lang": "de",
+      "style": "direct",
+      "start": "chess",
+      "follow": [
+        "Womit fange ich dabei am besten an?",
+        "Und was käme im Anschluss daran?"
+      ],
+      "prediction": "woodwork",
+      "v5-live": [
+        "T31|standard|-|0",
+        "T30|standard|-|0",
+        "T30|standard|-|0",
+        "T30|standard|-|0"
+      ],
+      "v6-live": [
+        "T31|standard|-|0",
+        "T30|standard|-|0",
+        "T30|standard|-|0",
+        "T30|standard|-|0"
+      ],
+      "v5-seed": [
+        "T30|standard|-|0",
+        "T30|standard|-|0",
+        "T30|standard|-|0"
+      ],
+      "v6-seed": [
+        "T30|standard|-|0",
+        "T30|standard|-|0",
+        "T30|standard|-|0"
+      ]
+    },
+    {
+      "text": "Wie bekomme ich die Splitter vom frisch gesägten Brett weg?",
+      "label": "woodwork",
+      "lang": "de",
+      "style": "indirect",
+      "start": "chess",
+      "follow": [
+        "Wie kann ich das vermeiden?",
+        "Ginge das auch mit weniger Aufwand?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T31|standard|-|0",
+        "T31|standard|-|0",
+        "T31|standard|-|0",
+        "T31|standard|-|0"
+      ],
+      "v6-live": [
+        "T31|standard|-|0",
+        "T31|standard|-|0",
+        "T31|clarify",
+        "T31|standard|-|0"
+      ],
+      "v5-seed": [
+        "T30|standard|-|0",
+        "T30|standard|-|0",
+        "T30|standard|-|0"
+      ],
+      "v6-seed": [
+        "T30|standard|-|0",
+        "T30|standard|A121|1",
+        "T30|standard|-|0"
+      ]
+    },
+    {
+      "text": "Which woodworking plane suits oak boards?",
+      "label": "woodwork",
+      "lang": "en",
+      "style": "direct",
+      "start": "chess",
+      "follow": [
+        "Where would I begin with that?",
+        "And where do I go from there?"
+      ],
+      "prediction": "woodwork",
+      "v5-live": [
+        "T31|standard|-|0",
+        "T30|standard|-|0",
+        "T30|standard|-|0",
+        "T30|standard|-|0"
+      ],
+      "v6-live": [
+        "T31|standard|-|0",
+        "T30|standard|-|0",
+        "T30|standard|-|0",
+        "T30|standard|-|0"
+      ],
+      "v5-seed": [
+        "T30|standard|-|0",
+        "T30|standard|-|0",
+        "T30|standard|-|0"
+      ],
+      "v6-seed": [
+        "T30|standard|-|0",
+        "T30|standard|-|0",
+        "T30|standard|-|0"
+      ]
+    },
+    {
+      "text": "Should I sand along the grain before staining?",
+      "label": "woodwork",
+      "lang": "en",
+      "style": "indirect",
+      "start": "chess",
+      "follow": [
+        "Can I do that faster please?",
+        "Could I do it with less effort too?"
+      ],
+      "prediction": "ocean",
+      "v5-live": [
+        "T31|standard|-|0",
+        "T31|standard|-|0",
+        "T31|standard|-|0",
+        "T31|standard|-|0"
+      ],
+      "v6-live": [
+        "T31|standard|-|0",
+        "T31|standard|-|0",
+        "T31|clarify",
+        "T31|standard|-|0"
+      ],
+      "v5-seed": [
+        "T30|standard|-|0",
+        "T30|standard|-|0",
+        "T30|standard|-|0"
+      ],
+      "v6-seed": [
+        "T30|standard|-|0",
+        "T30|standard|A123|1",
+        "T30|standard|-|0"
+      ]
+    },
+    {
+      "text": "Wie übe ich Schach mit nur wenigen Figuren auf dem Brett?",
+      "label": "chess",
+      "lang": "de",
+      "style": "direct",
+      "start": "hiking",
+      "follow": [
+        "Kannst du mir das an einem Beispiel zeigen?",
+        "Und was passiert dann?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T28|standard|-|0",
+        "T28|standard|-|0",
+        "T28|standard|-|0",
+        "T28|standard|-|0"
+      ],
+      "v6-live": [
+        "T28|standard|-|0",
+        "T28|standard|-|0",
+        "T28|standard|-|0",
+        "T28|clarify"
+      ],
+      "v5-seed": [
+        "T31|standard|-|0",
+        "T31|standard|-|0",
+        "T31|standard|-|0"
+      ],
+      "v6-seed": [
+        "T31|standard|-|0",
+        "T31|standard|-|0",
+        "T31|clarify"
+      ]
+    },
+    {
+      "text": "Darf der König nach einem Schachgebot noch rochieren?",
+      "label": "chess",
+      "lang": "de",
+      "style": "indirect",
+      "start": "hiking",
+      "follow": [
+        "Was könnte dabei schiefgehen?",
+        "Woran würde ich das rechtzeitig erkennen?"
+      ],
+      "prediction": null,
+      "v5-live": [
+        "T28|standard|-|0",
+        "T28|standard|-|0",
+        "T28|standard|-|0",
+        "T28|standard|-|0"
+      ],
+      "v6-live": [
+        "T28|standard|-|0",
+        "T28|standard|-|0",
+        "T28|standard|-|0",
+        "T28|standard|-|0"
+      ],
+      "v5-seed": [
+        "T31|standard|-|0",
+        "T31|standard|-|0",
+        "T31|standard|-|0"
+      ],
+      "v6-seed": [
+        "T31|standard|-|0",
+        "T31|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    },
+    {
+      "text": "How can I defend my queen in chess?",
+      "label": "chess",
+      "lang": "en",
+      "style": "direct",
+      "start": "hiking",
+      "follow": [
+        "Could you walk me through that part?",
+        "What comes after that exactly?"
+      ],
+      "prediction": "chess",
+      "v5-live": [
+        "T28|standard|-|0",
+        "T31|standard|-|0",
+        "T31|standard|-|0",
+        "T31|standard|-|0"
+      ],
+      "v6-live": [
+        "T28|standard|-|0",
+        "T31|standard|-|0",
+        "T31|standard|-|0",
+        "T31|clarify"
+      ],
+      "v5-seed": [
+        "T31|standard|-|0",
+        "T31|standard|-|0",
+        "T31|standard|-|0"
+      ],
+      "v6-seed": [
+        "T31|standard|-|0",
+        "T31|standard|-|0",
+        "T31|clarify"
+      ]
+    },
+    {
+      "text": "Can the knight fork both rooks from here?",
+      "label": "chess",
+      "lang": "en",
+      "style": "indirect",
+      "start": "hiking",
+      "follow": [
+        "What might go wrong with it?",
+        "How would I spot that in time?"
+      ],
+      "prediction": "chess",
+      "v5-live": [
+        "T28|standard|-|0",
+        "T31|standard|-|0",
+        "T31|standard|-|0",
+        "T31|standard|-|0"
+      ],
+      "v6-live": [
+        "T28|standard|-|0",
+        "T31|standard|-|0",
+        "T31|standard|-|0",
+        "T31|standard|-|0"
+      ],
+      "v5-seed": [
+        "T31|standard|-|0",
+        "T31|standard|-|0",
+        "T31|standard|-|0"
+      ],
+      "v6-seed": [
+        "T31|standard|-|0",
+        "T31|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    },
+    {
+      "text": "Wie sortiere ich Briefmarken nach Jahrgang?",
+      "label": "outside",
+      "lang": "de",
+      "style": "outside",
+      "start": "music",
+      "prediction": null,
+      "v5-control": [
+        "T3|standard|-|0",
+        "T3|standard|-|0"
+      ],
+      "v6-control": [
+        "T3|standard|-|0",
+        "T3|standard|-|0"
+      ],
+      "rotation": [
+        "T3|standard|-|0",
+        "T7|standard|-|0",
+        "T11|standard|-|0",
+        "T15|standard|-|0",
+        "T19|standard|-|0",
+        "T23|standard|-|0",
+        "T27|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    },
+    {
+      "text": "Was fressen junge Igel im Herbst?",
+      "label": "outside",
+      "lang": "de",
+      "style": "outside",
+      "start": "baking",
+      "prediction": null,
+      "v5-control": [
+        "T7|standard|-|0",
+        "T7|standard|-|0"
+      ],
+      "v6-control": [
+        "T7|standard|-|0",
+        "T7|standard|-|0"
+      ],
+      "rotation": [
+        "T3|standard|-|0",
+        "T7|standard|-|0",
+        "T11|standard|-|0",
+        "T15|standard|-|0",
+        "T19|standard|-|0",
+        "T23|standard|-|0",
+        "T27|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    },
+    {
+      "text": "Can a landlord keep a pet deposit?",
+      "label": "outside",
+      "lang": "en",
+      "style": "outside",
+      "start": "ceramics",
+      "prediction": null,
+      "v5-control": [
+        "T11|standard|-|0",
+        "T11|standard|-|0"
+      ],
+      "v6-control": [
+        "T11|standard|-|0",
+        "T11|standard|-|0"
+      ],
+      "rotation": [
+        "T3|standard|-|0",
+        "T7|standard|-|0",
+        "T11|standard|-|0",
+        "T15|standard|-|0",
+        "T19|standard|-|0",
+        "T23|standard|-|0",
+        "T27|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    },
+    {
+      "text": "Where do migrating geese sleep?",
+      "label": "outside",
+      "lang": "en",
+      "style": "outside",
+      "start": "sewing",
+      "prediction": null,
+      "v5-control": [
+        "T15|standard|-|0",
+        "T15|standard|-|0"
+      ],
+      "v6-control": [
+        "T15|standard|-|0",
+        "T15|standard|-|0"
+      ],
+      "rotation": [
+        "T3|standard|-|0",
+        "T7|standard|-|0",
+        "T11|standard|-|0",
+        "T15|standard|-|0",
+        "T19|standard|-|0",
+        "T23|standard|-|0",
+        "T27|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    },
+    {
+      "text": "Warum glänzt poliertes Silber?",
+      "label": "outside",
+      "lang": "de",
+      "style": "outside",
+      "start": "schedule",
+      "prediction": null,
+      "v5-control": [
+        "T19|standard|-|0",
+        "T19|standard|-|0"
+      ],
+      "v6-control": [
+        "T19|standard|-|0",
+        "T19|standard|-|0"
+      ],
+      "rotation": [
+        "T3|standard|-|0",
+        "T7|standard|-|0",
+        "T11|standard|-|0",
+        "T15|standard|-|0",
+        "T19|standard|-|0",
+        "T23|standard|-|0",
+        "T27|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    },
+    {
+      "text": "Wie falte ich einen Papierkranich?",
+      "label": "outside",
+      "lang": "de",
+      "style": "outside",
+      "start": "distribution",
+      "prediction": null,
+      "v5-control": [
+        "T23|standard|-|0",
+        "T23|standard|-|0"
+      ],
+      "v6-control": [
+        "T23|standard|-|0",
+        "T23|standard|-|0"
+      ],
+      "rotation": [
+        "T3|standard|-|0",
+        "T7|standard|-|0",
+        "T11|standard|-|0",
+        "T15|standard|-|0",
+        "T19|standard|-|0",
+        "T23|standard|-|0",
+        "T27|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    },
+    {
+      "text": "How are postal codes assigned?",
+      "label": "outside",
+      "lang": "en",
+      "style": "outside",
+      "start": "running",
+      "prediction": null,
+      "v5-control": [
+        "T27|standard|-|0",
+        "T27|standard|-|0"
+      ],
+      "v6-control": [
+        "T27|standard|-|0",
+        "T27|standard|-|0"
+      ],
+      "rotation": [
+        "T3|standard|-|0",
+        "T7|standard|-|0",
+        "T11|standard|-|0",
+        "T15|standard|-|0",
+        "T19|standard|-|0",
+        "T23|standard|-|0",
+        "T27|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    },
+    {
+      "text": "Why do cats purr in their sleep?",
+      "label": "outside",
+      "lang": "en",
+      "style": "outside",
+      "start": "chess",
+      "prediction": null,
+      "v5-control": [
+        "T31|standard|-|0",
+        "T31|standard|-|0"
+      ],
+      "v6-control": [
+        "T31|standard|-|0",
+        "T31|standard|-|0"
+      ],
+      "rotation": [
+        "T3|standard|-|0",
+        "T7|standard|-|0",
+        "T11|standard|-|0",
+        "T15|standard|-|0",
+        "T19|standard|-|0",
+        "T23|standard|-|0",
+        "T27|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    },
+    {
+      "text": "Welche Münzen sammelt mein Großvater?",
+      "label": "outside",
+      "lang": "de",
+      "style": "outside",
+      "start": "music",
+      "prediction": null,
+      "v5-control": [
+        "T3|standard|-|0",
+        "T3|standard|-|0"
+      ],
+      "v6-control": [
+        "T3|standard|-|0",
+        "T3|standard|-|0"
+      ],
+      "rotation": [
+        "T3|standard|-|0",
+        "T7|standard|-|0",
+        "T11|standard|-|0",
+        "T15|standard|-|0",
+        "T19|standard|-|0",
+        "T23|standard|-|0",
+        "T27|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    },
+    {
+      "text": "Wann wurde der Reißverschluss erfunden?",
+      "label": "outside",
+      "lang": "de",
+      "style": "outside",
+      "start": "baking",
+      "prediction": "sewing",
+      "v5-control": [
+        "T7|standard|-|0",
+        "T7|standard|-|0"
+      ],
+      "v6-control": [
+        "T7|standard|-|0",
+        "T7|standard|-|0"
+      ],
+      "rotation": [
+        "T3|standard|-|0",
+        "T7|standard|-|0",
+        "T11|standard|-|0",
+        "T15|standard|-|0",
+        "T19|standard|-|0",
+        "T23|standard|-|0",
+        "T27|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    },
+    {
+      "text": "How do bees choose a queen?",
+      "label": "outside",
+      "lang": "en",
+      "style": "outside",
+      "start": "ceramics",
+      "prediction": null,
+      "v5-control": [
+        "T11|standard|-|0",
+        "T11|standard|-|0"
+      ],
+      "v6-control": [
+        "T11|standard|-|0",
+        "T11|standard|-|0"
+      ],
+      "rotation": [
+        "T3|standard|-|0",
+        "T7|standard|-|0",
+        "T11|standard|-|0",
+        "T15|standard|-|0",
+        "T19|standard|-|0",
+        "T23|standard|-|0",
+        "T27|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    },
+    {
+      "text": "Can I recycle a broken mirror?",
+      "label": "outside",
+      "lang": "en",
+      "style": "outside",
+      "start": "sewing",
+      "prediction": null,
+      "v5-control": [
+        "T15|standard|-|0",
+        "T15|standard|-|0"
+      ],
+      "v6-control": [
+        "T15|standard|-|0",
+        "T15|standard|-|0"
+      ],
+      "rotation": [
+        "T3|standard|-|0",
+        "T7|standard|-|0",
+        "T11|standard|-|0",
+        "T15|standard|-|0",
+        "T19|standard|-|0",
+        "T23|standard|-|0",
+        "T27|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    },
+    {
+      "text": "Wo beantrage ich einen Reisepass?",
+      "label": "outside",
+      "lang": "de",
+      "style": "outside",
+      "start": "schedule",
+      "prediction": null,
+      "v5-control": [
+        "T19|standard|-|0",
+        "T19|standard|-|0"
+      ],
+      "v6-control": [
+        "T19|standard|-|0",
+        "T19|standard|-|0"
+      ],
+      "rotation": [
+        "T3|standard|-|0",
+        "T7|standard|-|0",
+        "T11|standard|-|0",
+        "T15|standard|-|0",
+        "T19|standard|-|0",
+        "T23|standard|-|0",
+        "T27|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    },
+    {
+      "text": "Wie entsteht ein Fingerabdruck?",
+      "label": "outside",
+      "lang": "de",
+      "style": "outside",
+      "start": "distribution",
+      "prediction": null,
+      "v5-control": [
+        "T23|standard|-|0",
+        "T23|standard|-|0"
+      ],
+      "v6-control": [
+        "T23|standard|-|0",
+        "T23|standard|-|0"
+      ],
+      "rotation": [
+        "T3|standard|-|0",
+        "T7|standard|-|0",
+        "T11|standard|-|0",
+        "T15|standard|-|0",
+        "T19|standard|-|0",
+        "T23|standard|-|0",
+        "T27|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    },
+    {
+      "text": "What causes volcanic eruptions?",
+      "label": "outside",
+      "lang": "en",
+      "style": "outside",
+      "start": "running",
+      "prediction": null,
+      "v5-control": [
+        "T27|standard|-|0",
+        "T27|standard|-|0"
+      ],
+      "v6-control": [
+        "T27|standard|-|0",
+        "T27|standard|-|0"
+      ],
+      "rotation": [
+        "T3|standard|-|0",
+        "T7|standard|-|0",
+        "T11|standard|-|0",
+        "T15|standard|-|0",
+        "T19|standard|-|0",
+        "T23|standard|-|0",
+        "T27|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    },
+    {
+      "text": "How does a mechanical clock keep time?",
+      "label": "outside",
+      "lang": "en",
+      "style": "outside",
+      "start": "chess",
+      "prediction": null,
+      "v5-control": [
+        "T31|standard|-|0",
+        "T31|standard|-|0"
+      ],
+      "v6-control": [
+        "T31|standard|-|0",
+        "T31|standard|-|0"
+      ],
+      "rotation": [
+        "T3|standard|-|0",
+        "T7|standard|-|0",
+        "T11|standard|-|0",
+        "T15|standard|-|0",
+        "T19|standard|-|0",
+        "T23|standard|-|0",
+        "T27|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    },
+    {
+      "text": "Wie kombiniere ich Schach und Klavier im Unterricht?",
+      "label": "mixed",
+      "lang": "de",
+      "style": "mixed",
+      "start": "music",
+      "prediction": null,
+      "v5-control": [
+        "T3|standard|-|0",
+        "T3|standard|-|0"
+      ],
+      "v6-control": [
+        "T3|standard|-|0",
+        "T3|standard|-|0"
+      ],
+      "rotation": [
+        "T3|standard|-|0",
+        "T7|standard|-|0",
+        "T11|standard|-|0",
+        "T15|standard|-|0",
+        "T19|standard|-|0",
+        "T23|standard|-|0",
+        "T27|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    },
+    {
+      "text": "Kann ich im Zug mein Fahrrad reparieren?",
+      "label": "mixed",
+      "lang": "de",
+      "style": "mixed",
+      "start": "baking",
+      "prediction": null,
+      "v5-control": [
+        "T7|standard|-|0",
+        "T7|standard|-|0"
+      ],
+      "v6-control": [
+        "T7|standard|-|0",
+        "T7|standard|-|0"
+      ],
+      "rotation": [
+        "T3|standard|-|0",
+        "T7|standard|-|0",
+        "T11|standard|-|0",
+        "T15|standard|-|0",
+        "T19|standard|-|0",
+        "T23|standard|-|0",
+        "T27|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    },
+    {
+      "text": "Can I practise piano while baking bread?",
+      "label": "mixed",
+      "lang": "en",
+      "style": "mixed",
+      "start": "ceramics",
+      "prediction": null,
+      "v5-control": [
+        "T11|standard|-|0",
+        "T11|standard|-|0"
+      ],
+      "v6-control": [
+        "T11|standard|-|0",
+        "T11|standard|-|0"
+      ],
+      "rotation": [
+        "T3|standard|-|0",
+        "T7|standard|-|0",
+        "T11|standard|-|0",
+        "T15|standard|-|0",
+        "T19|standard|-|0",
+        "T23|standard|-|0",
+        "T27|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    },
+    {
+      "text": "Should we discuss gardening or chess first?",
+      "label": "mixed",
+      "lang": "en",
+      "style": "mixed",
+      "start": "sewing",
+      "prediction": null,
+      "v5-control": [
+        "T15|standard|-|0",
+        "T15|standard|-|0"
+      ],
+      "v6-control": [
+        "T15|standard|-|0",
+        "T15|standard|-|0"
+      ],
+      "rotation": [
+        "T3|standard|-|0",
+        "T7|standard|-|0",
+        "T11|standard|-|0",
+        "T15|standard|-|0",
+        "T19|standard|-|0",
+        "T23|standard|-|0",
+        "T27|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    },
+    {
+      "text": "Wie plane ich eine Wanderung und eine Zugfahrt?",
+      "label": "mixed",
+      "lang": "de",
+      "style": "mixed",
+      "start": "schedule",
+      "prediction": null,
+      "v5-control": [
+        "T19|standard|-|0",
+        "T19|standard|-|0"
+      ],
+      "v6-control": [
+        "T19|standard|-|0",
+        "T19|standard|-|0"
+      ],
+      "rotation": [
+        "T3|standard|-|0",
+        "T7|standard|-|0",
+        "T11|standard|-|0",
+        "T15|standard|-|0",
+        "T19|standard|-|0",
+        "T23|standard|-|0",
+        "T27|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    },
+    {
+      "text": "Wie erkläre ich Grammatik mit Schachzügen?",
+      "label": "mixed",
+      "lang": "de",
+      "style": "mixed",
+      "start": "distribution",
+      "prediction": "languages",
+      "v5-control": [
+        "T23|standard|-|0",
+        "T23|standard|-|0"
+      ],
+      "v6-control": [
+        "T23|standard|-|0",
+        "T23|standard|-|0"
+      ],
+      "rotation": [
+        "T3|standard|-|0",
+        "T7|standard|-|0",
+        "T11|standard|-|0",
+        "T15|standard|-|0",
+        "T19|standard|-|0",
+        "T23|standard|-|0",
+        "T27|standard|-|0",
+        "T29|standard|-|0"
+      ]
+    },
+    {
+      "text": "Can we cover both sewing and bike maintenance?",
+      "label": "mixed",
+      "lang": "en",
+      "style": "mixed",
+      "start": "running",
+      "prediction": null,
+      "v5-control": [
+        "T27|standard|-|0",
+        "T27|standard|-|0"
+      ],
+      "v6-control": [
+        "T27|standard|-|0",
+        "T27|standard|-|0"
+      ],
+      "rotation": [
+        "T3|standard|-|0",
+        "T7|standard|-|0",
+        "T11|standard|-|0",
+        "T15|standard|-|0",
+        "T19|standard|-|0",
+        "T23|standard|-|0",
+        "T27|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    },
+    {
+      "text": "How do I divide time between running and coding?",
+      "label": "mixed",
+      "lang": "en",
+      "style": "mixed",
+      "start": "chess",
+      "prediction": null,
+      "v5-control": [
+        "T31|standard|-|0",
+        "T31|standard|-|0"
+      ],
+      "v6-control": [
+        "T31|standard|-|0",
+        "T31|standard|-|0"
+      ],
+      "rotation": [
+        "T3|standard|-|0",
+        "T7|standard|-|0",
+        "T11|standard|-|0",
+        "T15|standard|-|0",
+        "T19|standard|-|0",
+        "T23|standard|-|0",
+        "T27|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    },
+    {
+      "text": "Welche Kamera und welches Mikrofon soll ich kaufen?",
+      "label": "mixed",
+      "lang": "de",
+      "style": "mixed",
+      "start": "music",
+      "prediction": null,
+      "v5-control": [
+        "T3|standard|-|0",
+        "T3|standard|-|0"
+      ],
+      "v6-control": [
+        "T3|standard|-|0",
+        "T3|standard|-|0"
+      ],
+      "rotation": [
+        "T3|standard|-|0",
+        "T7|standard|-|0",
+        "T11|standard|-|0",
+        "T15|standard|-|0",
+        "T19|standard|-|0",
+        "T23|standard|-|0",
+        "T27|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    },
+    {
+      "text": "Wie übe ich Klavier und lerne für Prüfungen?",
+      "label": "mixed",
+      "lang": "de",
+      "style": "mixed",
+      "start": "baking",
+      "prediction": null,
+      "v5-control": [
+        "T7|standard|-|0",
+        "T7|standard|-|0"
+      ],
+      "v6-control": [
+        "T7|standard|-|0",
+        "T7|standard|-|0"
+      ],
+      "rotation": [
+        "T3|standard|-|0",
+        "T7|standard|-|0",
+        "T11|standard|-|0",
+        "T15|standard|-|0",
+        "T19|standard|-|0",
+        "T23|standard|-|0",
+        "T27|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    },
+    {
+      "text": "Can you compare pottery and woodworking classes?",
+      "label": "mixed",
+      "lang": "en",
+      "style": "mixed",
+      "start": "ceramics",
+      "prediction": null,
+      "v5-control": [
+        "T11|standard|-|0",
+        "T11|standard|-|0"
+      ],
+      "v6-control": [
+        "T11|standard|-|0",
+        "T11|standard|-|0"
+      ],
+      "rotation": [
+        "T3|standard|-|0",
+        "T7|standard|-|0",
+        "T11|standard|-|0",
+        "T15|standard|-|0",
+        "T19|standard|-|0",
+        "T23|standard|-|0",
+        "T27|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    },
+    {
+      "text": "Should I start with casting or costume design?",
+      "label": "mixed",
+      "lang": "en",
+      "style": "mixed",
+      "start": "sewing",
+      "prediction": null,
+      "v5-control": [
+        "T15|standard|-|0",
+        "T15|standard|-|0"
+      ],
+      "v6-control": [
+        "T15|standard|-|0",
+        "T15|standard|-|0"
+      ],
+      "rotation": [
+        "T3|standard|-|0",
+        "T7|standard|-|0",
+        "T11|standard|-|0",
+        "T15|standard|-|0",
+        "T19|standard|-|0",
+        "T23|standard|-|0",
+        "T27|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    },
+    {
+      "text": "Wie kombiniere ich Animation und visuelle Effekte?",
+      "label": "mixed",
+      "lang": "de",
+      "style": "mixed",
+      "start": "schedule",
+      "prediction": null,
+      "v5-control": [
+        "T19|standard|-|0",
+        "T19|standard|-|0"
+      ],
+      "v6-control": [
+        "T19|standard|-|0",
+        "T19|standard|-|0"
+      ],
+      "rotation": [
+        "T3|standard|-|0",
+        "T7|standard|-|0",
+        "T11|standard|-|0",
+        "T15|standard|-|0",
+        "T19|standard|-|0",
+        "T23|standard|-|0",
+        "T27|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    },
+    {
+      "text": "Wie plane ich Drehorte und Kostüme zusammen?",
+      "label": "mixed",
+      "lang": "de",
+      "style": "mixed",
+      "start": "distribution",
+      "prediction": null,
+      "v5-control": [
+        "T23|standard|-|0",
+        "T23|standard|-|0"
+      ],
+      "v6-control": [
+        "T23|standard|-|0",
+        "T23|standard|-|0"
+      ],
+      "rotation": [
+        "T3|standard|-|0",
+        "T7|standard|-|0",
+        "T11|standard|-|0",
+        "T15|standard|-|0",
+        "T19|standard|-|0",
+        "T23|standard|-|0",
+        "T27|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    },
+    {
+      "text": "Can we review the screenplay and shooting schedule?",
+      "label": "mixed",
+      "lang": "en",
+      "style": "mixed",
+      "start": "running",
+      "prediction": null,
+      "v5-control": [
+        "T27|standard|-|0",
+        "T27|standard|-|0"
+      ],
+      "v6-control": [
+        "T27|standard|-|0",
+        "T27|standard|-|0"
+      ],
+      "rotation": [
+        "T3|standard|-|0",
+        "T7|standard|-|0",
+        "T11|standard|-|0",
+        "T15|standard|-|0",
+        "T19|standard|-|0",
+        "T23|standard|-|0",
+        "T27|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    },
+    {
+      "text": "How do tides and weather affect each other?",
+      "label": "mixed",
+      "lang": "en",
+      "style": "mixed",
+      "start": "chess",
+      "prediction": null,
+      "v5-control": [
+        "T31|standard|-|0",
+        "T31|standard|-|0"
+      ],
+      "v6-control": [
+        "T31|standard|-|0",
+        "T31|standard|-|0"
+      ],
+      "rotation": [
+        "T3|standard|-|0",
+        "T7|standard|-|0",
+        "T11|standard|-|0",
+        "T15|standard|-|0",
+        "T19|standard|-|0",
+        "T23|standard|-|0",
+        "T27|standard|-|0",
+        "T31|standard|-|0"
+      ]
+    }
+  ]
+}

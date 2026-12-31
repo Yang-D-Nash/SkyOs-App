@@ -1,0 +1,4 @@
+set -e
+swiftc -module-cache-path ./quality-cache -I "${GODAI_INCLUDE:?}" -I . -L . -lGodaiSDK -lcore GodaiRouter.swift GodaiClarifier.swift GodaiContext.swift GodaiDialogue.swift GodaiEntityGraph.swift GodaiCoreference.swift GodaiTopics.swift GodaiLocalEmbedding.swift GodaiEmbeddingV6.swift GodaiQuestionWeights.swift GodaiEmbeddingWeights.swift quality-v6/main.swift -o qualityRun
+"/Applications/Android Studio.app/Contents/plugins/Kotlin/kotlinc/bin/kotlinc" GodaiRouter.kt GodaiClarifier.kt GodaiContext.kt GodaiDialogue.kt GodaiEntityGraph.kt GodaiCoreference.kt GodaiTopics.kt GodaiLocalEmbedding.kt GodaiEmbeddingV6.kt GodaiQuestionWeights.kt GodaiEmbeddingWeights.kt quality-v6/Exec.kt -classpath "classes.jar:$HOME/Library/Android/sdk/platforms/android-37.0/android.jar" -include-runtime -d quality.jar
+python3 quality-v6/verify.py

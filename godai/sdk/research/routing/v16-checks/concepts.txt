@@ -1,0 +1,37 @@
+replace|ersetzen austauschen wechseln tauschen erneuern replace swap exchange
+reposition|verschieben versetzen bewegen verlagern move reposition shift relocate
+postpone|verschieben verlegen vertagen postpone reschedule delay
+cancel|ausfällt abgesagt entfällt cancelled canceled
+delay|verspätet verzögert verspätung delayed late overdue
+repeat|wiederholen üben trainieren wiederhole review repeat practise practice rehearse revise
+modify|ändern anpassen verändern überarbeiten change adjust modify alter revise
+shorten|kürzen verkürzen trimmen shorten trim cut
+extend|verlängern erneuern verlängert renew extend
+scale|vergrößern verkleinern skalieren resize scale enlarge shrink
+fail|ausfällt versagt streikt kaputt defekt fails malfunctions broken stops
+jam|klemmt hakt blockiert feststeckt steckt jam jams stuck sticks
+break|bricht brechen reißt reißen zerbricht breaks break snaps snap cracks crack
+vanish|fehlt fehlen verschwindet verschwinden verschwindet disappears disappear vanishes vanish missing gone
+changeup|erhöhen steigern anheben erhöhen raise increase boost
+changedown|senken reduzieren verringern drosseln reduzieren reduce lower decrease
+grow|steigt steigen zunimmt zunehmen ansteigt steigt increases rises rise rising
+fall|sinkt sinken nachlässt fällt abnimmt drops falls drop fall decreases subsides
+tilt|dreht drehen rotiert rotieren kippt rotate rotates turn turns spin spins tilted
+dry|trocknet trocknen austrocknet austrocknen trocken dries dry dried
+damp|feucht nass durchnässt wet damp soggy
+wilt|welkt welken eingeht eingehen vertrocknet vertrocknen wilt wilts droop droops wither withers
+rot|fault faulen schimmelt schimmeln rot rots mouldy moldy
+pitch|transponieren transpose retune
+perform|spielen vorspielen abspielen play replay perform
+rewrite|umschreiben umformulieren überarbeiten rewrite rework revise
+blur|unscharf verschwommen verschwimmt unschärfe blurry blurred soft fuzzy
+squeak|quietscht quietschen schleift schleifen squeaks squeak rubs rub
+drift|verrutscht verrutschen wandert drift drifts slips shifts
+flicker|flackert flackern flimmert flimmern flickers flicker flickering
+expires|abläuft ablaufen verfällt verfallen ungültig expires expire lapses expired invalid
+fit|passt passen sitzt sitzen eng locker fits fit tight loose
+stutter|ruckelt springt stockt stutters stutter jerky jumps
+boil|kocht kochen siedet siedet boils boil boiling
+weight|schwer schwerer wiegt wiegen heavy heavier weighs weigh
+threat|bedroht angegriffen gefährdet attacked threatened endangered
+mute|rauscht rauschen knistert knistern hisses hiss noisy crackles

@@ -1,0 +1,5678 @@
+{
+  "v19": {
+    "records": [
+      {
+        "group": "fresh",
+        "expected": "garden",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wer frisst mir nachts Löcher in den Salat?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "garden",
+        "predicted": "garden",
+        "status": "correct",
+        "text": "Why are my potted herbs drooping despite regular watering?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wodurch entstehen Löcher im Käse?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Can I use a garden hose to fill a pool?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "rail",
+        "predicted": "rail",
+        "status": "correct",
+        "text": "Reichen acht Minuten für den Umstieg mit zwei Koffern?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "rail",
+        "predicted": "rail",
+        "status": "correct",
+        "text": "Can I catch my connection if the first service arrives late?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Was ist ein Anschluss beim Telefon?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": "rail",
+        "status": "wrong",
+        "text": "Why did the service charge change on my bill?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "study",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wie bleibt das Gelernte bis nächste Woche im Gedächtnis?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "study",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Why do I forget facts right after cramming?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie erweitere ich den Speicher meines Telefons?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "What is a memory foam pillow made of?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "music",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wie schaffe ich es mit beiden Händen im Takt zu bleiben?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "music",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Why do my fingers fall behind the beat when I speed up?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Was bedeutet ein taktvolles Auftreten?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Can a watch run fast with loose hands?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "script",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wie bleibt das Ende meiner Geschichte trotz früher Hinweise überraschend?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "script",
+        "predicted": "script",
+        "status": "correct",
+        "text": "Would revealing the motive earlier spoil the ending?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie lässt sich die Geschichte einer Stadt erforschen?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "What is the ending balance on a receipt?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "camera",
+        "predicted": "light",
+        "status": "wrong",
+        "text": "Wie kann ich beim Zoomen das Gesicht scharf halten?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "camera",
+        "predicted": null,
+        "status": "abstain",
+        "text": "How do I keep the foreground blurred when the subject moves?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": "camera",
+        "status": "wrong",
+        "text": "Warum ist der Text auf meiner Brille so unscharf?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How do I change the background of a document?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "edit",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wie schneide ich die Pause mitten aus meiner Aufnahme heraus?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "edit",
+        "predicted": "edit",
+        "status": "correct",
+        "text": "Can I trim the beginning without losing sync with the voice?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie lange dauert eine Pause beim Handball?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Can I trim the edge of a paper map?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "baking",
+        "predicted": "baking",
+        "status": "correct",
+        "text": "Weshalb ist die Mitte meiner Muffins noch roh?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "baking",
+        "predicted": "baking",
+        "status": "correct",
+        "text": "What stops a loaf rising after a second proof?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Was liegt in der Mitte eines Atoms?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How does a proof of purchase work?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "space",
+        "predicted": "space",
+        "status": "correct",
+        "text": "Wie lange ist Licht von der Erde bis zum Mond unterwegs?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "space",
+        "predicted": "space",
+        "status": "correct",
+        "text": "How can distant stars be visible from Earth?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie entsteht das Licht einer Glühbirne?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "What do the stars mean on a hotel sign?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "cycling",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Warum wackelt mein Lenker nur bergab bei höherem Tempo?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "cycling",
+        "predicted": "cycling",
+        "status": "correct",
+        "text": "Is my chain slipping because I shift gears too late?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Was hilft gegen einen wackelnden Tisch?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "What makes an automatic car shift gears?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "ocean",
+        "predicted": "ocean",
+        "status": "correct",
+        "text": "Wie überstehen Muscheln die Zeit ohne Wasser bei Ebbe?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "ocean",
+        "predicted": "ocean",
+        "status": "correct",
+        "text": "Why do crabs hide in wet sand when the water retreats?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie reinige ich Muscheln aus einer Sammlung?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How does wet sand hold a castle together?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "ceramics",
+        "predicted": "ceramics",
+        "status": "correct",
+        "text": "Wann kann ich den Henkel an die noch feuchte Tasse setzen?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "ceramics",
+        "predicted": "ceramics",
+        "status": "correct",
+        "text": "Will the handle pull away as my mug dries?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": "ceramics",
+        "status": "wrong",
+        "text": "Wie entferne ich Kaffeeflecken aus meiner Tasse?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Can I glue a broken handle back on a suitcase?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "sound",
+        "predicted": "sound",
+        "status": "correct",
+        "text": "Warum höre ich die Aufnahme nur links im Kopfhörer?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "sound",
+        "predicted": "sound",
+        "status": "correct",
+        "text": "How can I stop a faint hiss between spoken words?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Welche Seite eines Briefumschlags gehört nach oben?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Why does my radiator hiss when it heats up?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "light",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wie helle ich die Wange auf ohne die ganze Wand anzustrahlen?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "light",
+        "predicted": "light",
+        "status": "correct",
+        "text": "Can I soften the shadow on her cheek with reflected light?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie bekomme ich Flecken von einer weißen Wand?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Why does the shadow of a tree move throughout the day?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "weather",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wann klart die Sicht nach einer nebligen Nacht wieder auf?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "weather",
+        "predicted": "hiking",
+        "status": "wrong",
+        "text": "Why does the valley stay misty long after sunrise?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie funktioniert eine beschlagfreie Taucherbrille?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How does mist from a humidifier spread?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "sewing",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wie mache ich den Bund meiner Jeans etwas enger?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "sewing",
+        "predicted": "sewing",
+        "status": "correct",
+        "text": "Can I tighten the waist of my jeans without moving the zipper?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie entsteht das Blau einer Jeans?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Why do suitcase zippers break at the corners?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "directing",
+        "predicted": "directing",
+        "status": "correct",
+        "text": "Wie bekomme ich eine natürlichere Gestik von den beiden Darstellern?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "directing",
+        "predicted": null,
+        "status": "abstain",
+        "text": "How do I get a quieter delivery from the lead actor?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Welche Gestik wirkt beim Bewerbungsgespräch freundlich?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": "directing",
+        "status": "wrong",
+        "text": "How can I change my parcel delivery time?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "casting",
+        "predicted": "casting",
+        "status": "correct",
+        "text": "Wie finde ich überzeugende Nachwuchsdarsteller für eine Nebenrolle?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "casting",
+        "predicted": "casting",
+        "status": "correct",
+        "text": "How do I shortlist applicants for a supporting role in my short?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie wähle ich Bewerber für eine Lehrstelle aus?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How do I apply for a supporting role in a charity?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "locations",
+        "predicted": "locations",
+        "status": "correct",
+        "text": "Wessen Erlaubnis brauche ich um in einer Werkhalle zu drehen?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "locations",
+        "predicted": "locations",
+        "status": "correct",
+        "text": "Can we film inside a factory with just the owner's permission?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wer darf eine Werkhalle vermieten?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": "camera",
+        "status": "wrong",
+        "text": "Where can I buy film for an instant camera?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "schedule",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wie viele Aufbauten passen in sechs Stunden Tageslicht?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "schedule",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Can we fit our remaining shots in before daylight fades?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie viele Stunden Tageslicht hat der Polarkreis?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How many shots are allowed in a penalty shootout?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "costume",
+        "predicted": "costume",
+        "status": "correct",
+        "text": "Wie lässt sich das Alter einer Figur an der Kleidung zeigen?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "costume",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Can I age the lead actor's jacket without damaging it?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie entferne ich einen Fleck aus der Jacke?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": "costume",
+        "status": "wrong",
+        "text": "How do I choose a wardrobe for a narrow hallway?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "animation",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Warum rutschen die Füße beim gezeichneten Gang über den Boden?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "animation",
+        "predicted": "animation",
+        "status": "correct",
+        "text": "How do I stop the feet sliding in a walk loop?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Warum rutschen Schuhe auf glattem Boden?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How do I walk on a slippery floor?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "vfx",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wie füge ich einen Drachen realistisch in den Himmel über der Stadt ein?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "vfx",
+        "predicted": null,
+        "status": "abstain",
+        "text": "How do I match a digital creature's shadow to the street?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie befestige ich die Schnur an meinem Drachen?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Why does my shadow look longer in the evening?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "distribution",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wie bekomme ich meine Doku in kleine unabhängige Kinos?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "distribution",
+        "predicted": "distribution",
+        "status": "correct",
+        "text": "How do I reach buyers for an independent documentary?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie reserviere ich gute Plätze im Kino?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How does a warehouse organise distribution of groceries?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "software",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Warum überspringt die Schleife bei jedem Durchlauf ein Element?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "software",
+        "predicted": "software",
+        "status": "correct",
+        "text": "Why is the last value missing from my array?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Was bedeutet die Schleife an einem Geschenk?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How do I calculate the missing value in a triangle?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "design",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wie lenke ich den Blick zuerst auf den Titel des Plakats?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "design",
+        "predicted": "design",
+        "status": "correct",
+        "text": "Should I increase the spacing around the caption at the bottom?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie finde ich den Titel eines alten Romans?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": "vfx",
+        "status": "wrong",
+        "text": "How do I replace the bottom of a broken drawer?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "cooking",
+        "predicted": "cooking",
+        "status": "correct",
+        "text": "Wie rühre ich die Klümpchen aus einer zu dicken Soße?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "cooking",
+        "predicted": null,
+        "status": "abstain",
+        "text": "How can I get my gravy smooth after adding flour?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Warum wird Kleister beim Rühren klumpig?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "What makes a polished stone feel smooth?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "running",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wie spare ich beim Rennen genug Kraft für den Endspurt?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "running",
+        "predicted": "running",
+        "status": "correct",
+        "text": "How can I save energy for the uphill part of my last mile?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie spare ich Strom im Haushalt?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "What is the quickest car in a drag race?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "hiking",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wie erreiche ich vor der Dunkelheit vom Grat aus die Hütte?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "hiking",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Is there enough daylight to descend to the valley before dark?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wann beginnt die astronomische Dunkelheit?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How does a valley form over time?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "languages",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wie merke ich mir das Geschlecht von fremden Wörtern?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "languages",
+        "predicted": null,
+        "status": "abstain",
+        "text": "How can I remember which nouns take feminine articles?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie findet man einen Artikel in einer Zeitung?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How many articles are in a magazine?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "woodwork",
+        "predicted": "woodwork",
+        "status": "correct",
+        "text": "Wie schleife ich eine raue Brettkante ohne Splitter glatt?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "woodwork",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Should I smooth the edge of this board along the grain?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie glätte ich geknicktes Papier?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How does a grain of sand turn into glass?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "chess",
+        "predicted": "chess",
+        "status": "correct",
+        "text": "Darf ich noch rochieren wenn der König vorher bedroht war?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "chess",
+        "predicted": "chess",
+        "status": "correct",
+        "text": "Can the rook cross a threatened square when I castle?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Warum hatten Burgen hohe Türme?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "When is a castle open for guided tours?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": "garden",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Was hält mir die Schnecken vom Salatbeet fern?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Woher kommt der Name Kindergarten?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": "rail",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Do I have time to change at Paddington with luggage?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How do I train a rescue dog to sit?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": "study",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Weshalb kann ich nach dem Pauken nichts mehr abrufen?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie vermeide ich einen Blackout im Stromnetz?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": "music",
+        "predicted": null,
+        "status": "abstain",
+        "text": "How do I get both hands to stay on the beat?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Can I tune my car for lower fuel consumption?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": "script",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wie wirkt die Enthüllung am Schluss weniger vorhersehbar?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": "script",
+        "status": "wrong",
+        "text": "Welcher antike Held ist der Protagonist der Odyssee?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": "camera",
+        "predicted": "camera",
+        "status": "correct",
+        "text": "How do I stop the background coming into focus as I zoom?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": "camera",
+        "status": "wrong",
+        "text": "Can a lens help me read fine print?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": "edit",
+        "predicted": "sound",
+        "status": "wrong",
+        "text": "Wie entferne ich die ersten Sekunden aus der Aufnahme?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie löse ich den Clip an einem Kugelschreiber?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": "baking",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Why are the centres of my cupcakes still wet?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "What makes up the crust of the Earth?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": "space",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wie lange braucht ein Lichtstrahl von der Sonne bis hierher?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wo steht die Statue der Venus von Milo?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": "cycling",
+        "predicted": null,
+        "status": "abstain",
+        "text": "What stops my handlebars wobbling on a fast descent?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": "cycling",
+        "status": "wrong",
+        "text": "Can I oil the chain of a grandfather clock?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": "ocean",
+        "predicted": "ocean",
+        "status": "correct",
+        "text": "Wie kommen Muscheln bei Niedrigwasser an Sauerstoff?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": "distribution",
+        "status": "wrong",
+        "text": "Warum rollt bei einem Konzert eine Welle durchs Publikum?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": "ceramics",
+        "predicted": "ceramics",
+        "status": "correct",
+        "text": "Can I attach a handle when the vessel is already dry?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": "ceramics",
+        "status": "wrong",
+        "text": "Can a tennis ball bounce higher on clay?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": "sound",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Weshalb höre ich beim Abspielen nur auf einer Seite etwas?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Was heißt der Ton macht die Musik als Redewendung?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": "light",
+        "predicted": null,
+        "status": "abstain",
+        "text": "How do I brighten just one cheek without washing out the wall?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Why is a feather so light?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": "weather",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wird die Sicht im Tal nach Sonnenaufgang besser?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Welche Figur spricht im Theaterstück Der Sturm zuerst?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": "sewing",
+        "predicted": null,
+        "status": "abstain",
+        "text": "How do I take in the waist of a pair of jeans?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How do I start a new thread on a forum?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": "directing",
+        "predicted": "camera",
+        "status": "wrong",
+        "text": "Wie bringe ich die beiden vor der Kamera dazu weniger zu gestikulieren?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Was bedeutet das Wort Regie in einer Hotelrechnung?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": "casting",
+        "predicted": "casting",
+        "status": "correct",
+        "text": "How do I find a convincing lead for a student short?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Which metal is best for casting miniature bells?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": "locations",
+        "predicted": "locations",
+        "status": "correct",
+        "text": "Wer erlaubt uns in dieser alten Fabrikhalle zu drehen?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie ändere ich den Standort auf einer Landkarte?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": "schedule",
+        "predicted": "schedule",
+        "status": "correct",
+        "text": "How can we fit six setups into daylight hours?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Who sets the timetable for a school day?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": "costume",
+        "predicted": "costume",
+        "status": "correct",
+        "text": "Wie sah die Kleidung eines Hafenarbeiters im Stummfilm aus?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Welche Verkleidung passt zum Kinderfasching?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": "animation",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Why does my drawn figure slide instead of walking?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How do I hang three frames on a brick wall?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": "vfx",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wie lasse ich einen Drachen glaubwürdig über der Stadt schweben?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie entferne ich eine Maske aus Tonerde vom Gesicht?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": "distribution",
+        "predicted": "distribution",
+        "status": "correct",
+        "text": "How do we get our documentary into independent theatres?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "What does a normal distribution look like in statistics?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": "software",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Warum überspringt mein Programm jedes zweite Element?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie groß wird ein Python im Terrarium?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": "design",
+        "predicted": null,
+        "status": "abstain",
+        "text": "How can I guide the eye to the caption at the bottom?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": "design",
+        "status": "wrong",
+        "text": "What is the keyboard layout in Belgium?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": "cooking",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wie bekomme ich die Klümpchen aus der Mehlschwitze?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Was bedeutet seinen Senf dazugeben?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": "running",
+        "predicted": null,
+        "status": "abstain",
+        "text": "How do I keep enough energy for the uphill finish?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Why is my fridge running all night?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": "hiking",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wie komme ich vom Grat vor Einbruch der Dunkelheit zurück ins Tal?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie finde ich den richtigen Pfad im Dateisystem?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": "languages",
+        "predicted": null,
+        "status": "abstain",
+        "text": "How can I stop mixing up masculine and feminine articles?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How can I identify a language on an ancient coin?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": "woodwork",
+        "predicted": "woodwork",
+        "status": "correct",
+        "text": "Womit bekomme ich die raue Brettkante glatt?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wofür steht der Begriff Holzweg im übertragenen Sinn?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": "chess",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Can I castle if my king was in check earlier?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": "chess",
+        "status": "wrong",
+        "text": "What duties does a bishop have in a cathedral?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "garden",
+        "predicted": "garden",
+        "status": "correct",
+        "text": "Should I add mulch around the base of my roses?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Why do artificial flowers fade behind glass?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "rail",
+        "predicted": "rail",
+        "status": "correct",
+        "text": "Wo finde ich beim Umsteigen den nächsten Regionalzug?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Was bedeutet ein guter Zug beim Kartenspiel?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": "study",
+        "predicted": "study",
+        "status": "correct",
+        "text": "How do I space out revision sessions before finals?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Can I use sticky notes to decorate a window?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "music",
+        "predicted": "music",
+        "status": "correct",
+        "text": "Wie bleibe ich beim Mitsingen im richtigen Takt?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Was bedeutet ein guter Ton bei Tisch?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": "script",
+        "predicted": "script",
+        "status": "correct",
+        "text": "Would a second plot twist confuse the audience?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How do I read a character carved into stone?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "camera",
+        "predicted": "camera",
+        "status": "correct",
+        "text": "Warum wandert die Schärfe beim Zoomen nach hinten?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Was ist eine Blende am Küchenschrank?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": "edit",
+        "predicted": "edit",
+        "status": "correct",
+        "text": "Can I trim clips without losing the transitions?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How do I fasten a clip to a stack of paper?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "baking",
+        "predicted": "baking",
+        "status": "correct",
+        "text": "Warum reißt mein Brot beim Abkühlen an der Seite?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Was ist der Unterschied zwischen Erdkruste und Erdmantel?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": "space",
+        "predicted": "space",
+        "status": "correct",
+        "text": "When is Venus visible above the horizon in spring?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Which artist painted the birth of Venus?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "cycling",
+        "predicted": "cycling",
+        "status": "correct",
+        "text": "Woran merke ich dass mein Sattel zu tief steht?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Warum hat eine Halskette einen Verschluss?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": "ocean",
+        "predicted": "ocean",
+        "status": "correct",
+        "text": "Do dolphins ever sleep near shallow reefs?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How does a wave travel along a rope?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "ceramics",
+        "predicted": "ceramics",
+        "status": "correct",
+        "text": "Warum springt die Glasur beim heißen Brand?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": "music",
+        "status": "wrong",
+        "text": "Welche Tonart hat eine Durtonleiter?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": "sound",
+        "predicted": "sound",
+        "status": "correct",
+        "text": "Can I reduce the hiss during pauses in a recording?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Why does a kettle whistle when it boils?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "light",
+        "predicted": "light",
+        "status": "correct",
+        "text": "Wie verhindere ich Schatten auf dem Gesicht beim Interview?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wieso reflektiert ein Verkehrsschild im Dunkeln?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": "weather",
+        "predicted": "weather",
+        "status": "correct",
+        "text": "Will the cold front clear the fog before sunrise?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How does a fog machine make stage smoke?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "sewing",
+        "predicted": "sewing",
+        "status": "correct",
+        "text": "Was hilft wenn der Unterfaden beim Nähen ständig reißt?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Was heißt den roten Faden verlieren?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": "directing",
+        "predicted": "directing",
+        "status": "correct",
+        "text": "How do I help the actors rehearse a difficult entrance?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": "directing",
+        "status": "wrong",
+        "text": "Who appoints the director of a museum?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "casting",
+        "predicted": "casting",
+        "status": "correct",
+        "text": "Wie finde ich passende Komparsen für eine Bahnhofsszene?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": "casting",
+        "status": "wrong",
+        "text": "Weshalb heißt ein Metallguss auf Englisch casting?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": "locations",
+        "predicted": "locations",
+        "status": "correct",
+        "text": "Who can sign a location release for an old warehouse?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How do I share my current location on a paper map?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "schedule",
+        "predicted": "schedule",
+        "status": "correct",
+        "text": "Wie verteile ich die Außenszenen auf zwei Drehtage?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wann erstellt ein Stundenplaner den Schulplan?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": "costume",
+        "predicted": "costume",
+        "status": "correct",
+        "text": "Can the wardrobe team copy the look of a worn coat?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": "costume",
+        "status": "wrong",
+        "text": "How do I fix a broken wardrobe door?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "animation",
+        "predicted": "animation",
+        "status": "correct",
+        "text": "Wie viele Zwischenbilder braucht ein flüssiger Gang?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Warum bewegen sich die Zeiger meiner Uhr ruckartig?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": "vfx",
+        "predicted": "vfx",
+        "status": "correct",
+        "text": "How do I keep hair detail when using a green screen?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How does parcel tracking work across borders?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "distribution",
+        "predicted": "distribution",
+        "status": "correct",
+        "text": "Wie finde ich einen Filmverleih für eine Dokumentation?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Was bedeutet Distribution in der Logistik?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": "software",
+        "predicted": "software",
+        "status": "correct",
+        "text": "How can I debug an empty array in Python?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Where does a python hide during the day?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "design",
+        "predicted": "design",
+        "status": "correct",
+        "text": "Wie gestalte ich eine Überschrift mit mehr Weißraum?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": "design",
+        "status": "wrong",
+        "text": "Wo befindet sich das Logo auf einer Briefmarke?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": "cooking",
+        "predicted": "cooking",
+        "status": "correct",
+        "text": "Should I simmer the broth before adding vegetables?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Why do coins turn dark in salt water?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "running",
+        "predicted": "running",
+        "status": "correct",
+        "text": "Wie halte ich auf den letzten Kilometern mein Lauftempo?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Warum läuft die Uhr zu langsam?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": "hiking",
+        "predicted": "hiking",
+        "status": "correct",
+        "text": "Can I reach the summit without crossing the snowfield?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": "hiking",
+        "status": "wrong",
+        "text": "What is a summit between two governments?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "languages",
+        "predicted": "languages",
+        "status": "correct",
+        "text": "Warum steht nach dieser Präposition der Dativ?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie nennt man die Sprache der Bienen?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": "woodwork",
+        "predicted": "woodwork",
+        "status": "correct",
+        "text": "Which blade makes a clean cut in plywood?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How do I change a razor blade?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "chess",
+        "predicted": "chess",
+        "status": "correct",
+        "text": "Wie verhindere ich ein Schachmatt durch zwei Türme?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": "chess",
+        "status": "wrong",
+        "text": "Warum trug ein König im Mittelalter eine Krone?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "garden",
+        "predicted": "garden",
+        "status": "correct",
+        "text": "Warum werden die Blätter meiner Gurken gelb?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "garden",
+        "predicted": "garden",
+        "status": "correct",
+        "text": "Will pruning help my lavender survive winter?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie pflege ich Rosen und übe Schach?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "rail",
+        "predicted": "rail",
+        "status": "correct",
+        "text": "Wo finde ich im Schlafwagen mein Abteil?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "rail",
+        "predicted": "rail",
+        "status": "correct",
+        "text": "Can I board an earlier train with this pass?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How does a drawbridge open?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": "study",
+        "predicted": "study",
+        "status": "correct",
+        "text": "Wie kann ich mir Definitionen dauerhaft einprägen?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "study",
+        "predicted": "study",
+        "status": "correct",
+        "text": "Will flashcards help me remember historical dates?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie erkenne ich echtes Perlmutt?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "music",
+        "predicted": "music",
+        "status": "correct",
+        "text": "Wie treffe ich den ersten Ton im Refrain?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "music",
+        "predicted": "music",
+        "status": "correct",
+        "text": "Can I play a melody over a changing bass line?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Can I learn guitar and prepare for exams?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": "script",
+        "predicted": "script",
+        "status": "correct",
+        "text": "Wann sollte die Hauptfigur ihr Geheimnis verraten?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "script",
+        "predicted": "script",
+        "status": "correct",
+        "text": "Can I delay the plot twist until the very end?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie plane ich eine Drehbuchlesung und einen Marathon?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "camera",
+        "predicted": "camera",
+        "status": "correct",
+        "text": "Wie bleibt der Autofokus beim Laufen ruhig?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "camera",
+        "predicted": "camera",
+        "status": "correct",
+        "text": "Why is the foreground sharp but the background fuzzy?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "What makes candles burn evenly?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": "edit",
+        "predicted": "edit",
+        "status": "correct",
+        "text": "Wie schließe ich die Lücke zwischen meinen Clips?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "edit",
+        "predicted": "edit",
+        "status": "correct",
+        "text": "Why does the playhead stop before the end?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie wird eine Glasperle geformt?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "baking",
+        "predicted": "baking",
+        "status": "correct",
+        "text": "Wieso bleibt der Hefeteig trotz Wärme flach?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "baking",
+        "predicted": "baking",
+        "status": "correct",
+        "text": "Can I freeze pastry before rolling it out?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Can I bake muffins and practise chess?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": "space",
+        "predicted": "space",
+        "status": "correct",
+        "text": "Weshalb sieht man die Venus schon am Abend?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "space",
+        "predicted": "space",
+        "status": "correct",
+        "text": "Can a comet leave its orbit permanently?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie studiere ich Astronomie und Drehbuchtechnik?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "cycling",
+        "predicted": "cycling",
+        "status": "correct",
+        "text": "Warum springt meine Kette beim Anfahren?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "cycling",
+        "predicted": "cycling",
+        "status": "correct",
+        "text": "How can I stop my pedals clicking on each turn?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How do you clean a brass bell?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": "ocean",
+        "predicted": "ocean",
+        "status": "correct",
+        "text": "Wohin ziehen die Wale im Winter?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "ocean",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Why does foam wash onto the shore?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Warum blättert Farbe von einer Wand ab?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "ceramics",
+        "predicted": "ceramics",
+        "status": "correct",
+        "text": "Wie bekomme ich kleine Blasen aus der Glasur?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "ceramics",
+        "predicted": "ceramics",
+        "status": "correct",
+        "text": "When can I remove a bowl from the kiln?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Should I try pottery or learn Italian?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": "sound",
+        "predicted": "sound",
+        "status": "correct",
+        "text": "Woher kommt das Rauschen zwischen den Sätzen?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "sound",
+        "predicted": "sound",
+        "status": "correct",
+        "text": "Can I remove an echo from the recording later?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie kombiniere ich Tonaufnahme und Klavierunterricht?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "light",
+        "predicted": "light",
+        "status": "correct",
+        "text": "Wie vermeide ich einen Schatten unter beiden Augen?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "light",
+        "predicted": "light",
+        "status": "correct",
+        "text": "Will a reflector make the face look brighter?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How does a typewriter advance the paper?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": "weather",
+        "predicted": "weather",
+        "status": "correct",
+        "text": "Wie lange bleibt der Nebel nach Sonnenaufgang?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "weather",
+        "predicted": "weather",
+        "status": "correct",
+        "text": "Why does thunder follow the flash?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Welche Form hat ein Stoppschild?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "sewing",
+        "predicted": "sewing",
+        "status": "correct",
+        "text": "Wie verhindere ich Knoten im Unterfaden?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "sewing",
+        "predicted": null,
+        "status": "abstain",
+        "text": "What makes a seam pucker at the corners?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Can I practise sewing while learning astronomy?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": "directing",
+        "predicted": "directing",
+        "status": "correct",
+        "text": "Wie motiviere ich meine Darsteller vor dem ersten Take?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "directing",
+        "predicted": "directing",
+        "status": "correct",
+        "text": "When should actors start moving during a rehearsal?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie lerne ich Regie und Holzverarbeitung?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "casting",
+        "predicted": "casting",
+        "status": "correct",
+        "text": "Woran erkenne ich beim Vorsprechen Nervosität?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "casting",
+        "predicted": "casting",
+        "status": "correct",
+        "text": "Do finalists need a separate callback for each part?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How do I untie a wet knot?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": "locations",
+        "predicted": "locations",
+        "status": "correct",
+        "text": "Wer unterschreibt die Drehgenehmigung für ein Museum?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "locations",
+        "predicted": "locations",
+        "status": "correct",
+        "text": "Can a private owner withdraw filming permission?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie wird ein Buntstift gespitzt?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "schedule",
+        "predicted": "schedule",
+        "status": "correct",
+        "text": "Wann verteile ich die Tagesdisposition ans Team?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "schedule",
+        "predicted": null,
+        "status": "abstain",
+        "text": "How much time should the crew keep between setups?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Can I plan a shooting schedule and plant tomatoes?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": "costume",
+        "predicted": "costume",
+        "status": "correct",
+        "text": "Wie dokumentiere ich die Garderobe einer Figur?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "costume",
+        "predicted": "costume",
+        "status": "correct",
+        "text": "Who labels the wardrobe before a fitting?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie plane ich eine Kostümprobe und einen Backkurs?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "animation",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Warum bewegt sich die Figur zwischen Schlüsselbildern ruckartig?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "animation",
+        "predicted": "animation",
+        "status": "correct",
+        "text": "How do I close a walk cycle smoothly?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Why do wet towels feel heavier?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": "vfx",
+        "predicted": "vfx",
+        "status": "correct",
+        "text": "Wie ersetze ich den Hintergrund beim Keying?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "vfx",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Why does the tracked mask slide off the face?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Woher kommen die Rillen am Schraubenkopf?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "distribution",
+        "predicted": "distribution",
+        "status": "correct",
+        "text": "Wann lohnt sich ein eigener Filmverleih?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "distribution",
+        "predicted": "distribution",
+        "status": "correct",
+        "text": "Can two buyers share screening rights in one country?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "What should I learn about film distribution and cycling?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": "software",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Warum liefert meine Schleife einen Eintrag zu viel?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "software",
+        "predicted": "software",
+        "status": "correct",
+        "text": "What happens when an array index is negative?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie lerne ich Python und Gitarre?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "design",
+        "predicted": "design",
+        "status": "correct",
+        "text": "Wie viel Weißraum braucht eine Überschrift?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "design",
+        "predicted": "design",
+        "status": "correct",
+        "text": "Does a wider typeface improve readability on posters?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Why do dice have rounded corners?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": "cooking",
+        "predicted": "cooking",
+        "status": "correct",
+        "text": "Warum werden Pilze in der Pfanne wässrig?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "cooking",
+        "predicted": "cooking",
+        "status": "correct",
+        "text": "Should I add herbs before the sauce thickens?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie hält man Büroklammern zusammen?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "running",
+        "predicted": "running",
+        "status": "correct",
+        "text": "Wie erhöhe ich mein Lauftempo auf kurzen Strecken?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "running",
+        "predicted": "running",
+        "status": "correct",
+        "text": "How can I avoid slowing down on the final lap?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Can I teach running and software testing?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": "hiking",
+        "predicted": "hiking",
+        "status": "correct",
+        "text": "Wie finde ich den Abstieg vom Gipfel vor Einbruch der Dunkelheit?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "hiking",
+        "predicted": "hiking",
+        "status": "correct",
+        "text": "Will I need boots on this muddy trail?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie verbinde ich Bergwandern und Tonmischung?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "languages",
+        "predicted": "languages",
+        "status": "correct",
+        "text": "Wann verwende ich bei Ortsangaben den Dativ?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "languages",
+        "predicted": "languages",
+        "status": "correct",
+        "text": "How do native speakers link two vowels?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How does a paper fan cool the air?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": "woodwork",
+        "predicted": "woodwork",
+        "status": "correct",
+        "text": "Welche Körnung braucht das Schleifpapier für Buche?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "woodwork",
+        "predicted": "woodwork",
+        "status": "correct",
+        "text": "How do I stop plywood from splitting near a screw?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie lange hält ein Gummiband?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "chess",
+        "predicted": "chess",
+        "status": "correct",
+        "text": "Wie verhindere ich dass ein Springer beide Türme bedroht?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "chess",
+        "predicted": "chess",
+        "status": "correct",
+        "text": "May a pawn move twice from its starting square?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How can I learn chess and camera lighting?",
+        "lang": "en"
+      }
+    ],
+    "stats": {
+      "fresh_topic_abstain": 29,
+      "fresh_topic_correct": 33,
+      "fresh_control_correct": 57,
+      "fresh_control_wrong": 7,
+      "fresh_topic_wrong": 2,
+      "challenge_topic_abstain": 21,
+      "challenge_control_correct": 25,
+      "challenge_control_wrong": 7,
+      "challenge_topic_correct": 9,
+      "challenge_topic_wrong": 2,
+      "final_topic_correct": 32,
+      "final_control_correct": 25,
+      "final_control_wrong": 7,
+      "targeted_topic_correct": 58,
+      "targeted_control_correct": 32,
+      "targeted_topic_abstain": 6
+    }
+  },
+  "v20": {
+    "records": [
+      {
+        "group": "fresh",
+        "expected": "garden",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wer frisst mir nachts Löcher in den Salat?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "garden",
+        "predicted": "garden",
+        "status": "correct",
+        "text": "Why are my potted herbs drooping despite regular watering?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wodurch entstehen Löcher im Käse?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Can I use a garden hose to fill a pool?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "rail",
+        "predicted": "rail",
+        "status": "correct",
+        "text": "Reichen acht Minuten für den Umstieg mit zwei Koffern?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "rail",
+        "predicted": "rail",
+        "status": "correct",
+        "text": "Can I catch my connection if the first service arrives late?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Was ist ein Anschluss beim Telefon?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": "rail",
+        "status": "wrong",
+        "text": "Why did the service charge change on my bill?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "study",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wie bleibt das Gelernte bis nächste Woche im Gedächtnis?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "study",
+        "predicted": "study",
+        "status": "correct",
+        "text": "Why do I forget facts right after cramming?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie erweitere ich den Speicher meines Telefons?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "What is a memory foam pillow made of?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "music",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wie schaffe ich es mit beiden Händen im Takt zu bleiben?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "music",
+        "predicted": "music",
+        "status": "correct",
+        "text": "Why do my fingers fall behind the beat when I speed up?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Was bedeutet ein taktvolles Auftreten?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Can a watch run fast with loose hands?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "script",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wie bleibt das Ende meiner Geschichte trotz früher Hinweise überraschend?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "script",
+        "predicted": "script",
+        "status": "correct",
+        "text": "Would revealing the motive earlier spoil the ending?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie lässt sich die Geschichte einer Stadt erforschen?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "What is the ending balance on a receipt?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "camera",
+        "predicted": "light",
+        "status": "wrong",
+        "text": "Wie kann ich beim Zoomen das Gesicht scharf halten?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "camera",
+        "predicted": null,
+        "status": "abstain",
+        "text": "How do I keep the foreground blurred when the subject moves?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": "camera",
+        "status": "wrong",
+        "text": "Warum ist der Text auf meiner Brille so unscharf?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How do I change the background of a document?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "edit",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wie schneide ich die Pause mitten aus meiner Aufnahme heraus?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "edit",
+        "predicted": "edit",
+        "status": "correct",
+        "text": "Can I trim the beginning without losing sync with the voice?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie lange dauert eine Pause beim Handball?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Can I trim the edge of a paper map?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "baking",
+        "predicted": "baking",
+        "status": "correct",
+        "text": "Weshalb ist die Mitte meiner Muffins noch roh?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "baking",
+        "predicted": "baking",
+        "status": "correct",
+        "text": "What stops a loaf rising after a second proof?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Was liegt in der Mitte eines Atoms?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How does a proof of purchase work?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "space",
+        "predicted": "space",
+        "status": "correct",
+        "text": "Wie lange ist Licht von der Erde bis zum Mond unterwegs?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "space",
+        "predicted": "space",
+        "status": "correct",
+        "text": "How can distant stars be visible from Earth?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie entsteht das Licht einer Glühbirne?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "What do the stars mean on a hotel sign?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "cycling",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Warum wackelt mein Lenker nur bergab bei höherem Tempo?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "cycling",
+        "predicted": "cycling",
+        "status": "correct",
+        "text": "Is my chain slipping because I shift gears too late?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Was hilft gegen einen wackelnden Tisch?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "What makes an automatic car shift gears?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "ocean",
+        "predicted": "ocean",
+        "status": "correct",
+        "text": "Wie überstehen Muscheln die Zeit ohne Wasser bei Ebbe?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "ocean",
+        "predicted": "ocean",
+        "status": "correct",
+        "text": "Why do crabs hide in wet sand when the water retreats?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie reinige ich Muscheln aus einer Sammlung?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How does wet sand hold a castle together?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "ceramics",
+        "predicted": "ceramics",
+        "status": "correct",
+        "text": "Wann kann ich den Henkel an die noch feuchte Tasse setzen?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "ceramics",
+        "predicted": "ceramics",
+        "status": "correct",
+        "text": "Will the handle pull away as my mug dries?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": "ceramics",
+        "status": "wrong",
+        "text": "Wie entferne ich Kaffeeflecken aus meiner Tasse?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Can I glue a broken handle back on a suitcase?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "sound",
+        "predicted": "sound",
+        "status": "correct",
+        "text": "Warum höre ich die Aufnahme nur links im Kopfhörer?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "sound",
+        "predicted": "sound",
+        "status": "correct",
+        "text": "How can I stop a faint hiss between spoken words?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Welche Seite eines Briefumschlags gehört nach oben?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Why does my radiator hiss when it heats up?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "light",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wie helle ich die Wange auf ohne die ganze Wand anzustrahlen?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "light",
+        "predicted": "light",
+        "status": "correct",
+        "text": "Can I soften the shadow on her cheek with reflected light?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie bekomme ich Flecken von einer weißen Wand?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Why does the shadow of a tree move throughout the day?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "weather",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wann klart die Sicht nach einer nebligen Nacht wieder auf?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "weather",
+        "predicted": "hiking",
+        "status": "wrong",
+        "text": "Why does the valley stay misty long after sunrise?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie funktioniert eine beschlagfreie Taucherbrille?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How does mist from a humidifier spread?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "sewing",
+        "predicted": "sewing",
+        "status": "correct",
+        "text": "Wie mache ich den Bund meiner Jeans etwas enger?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "sewing",
+        "predicted": "sewing",
+        "status": "correct",
+        "text": "Can I tighten the waist of my jeans without moving the zipper?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie entsteht das Blau einer Jeans?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Why do suitcase zippers break at the corners?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "directing",
+        "predicted": "directing",
+        "status": "correct",
+        "text": "Wie bekomme ich eine natürlichere Gestik von den beiden Darstellern?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "directing",
+        "predicted": "directing",
+        "status": "correct",
+        "text": "How do I get a quieter delivery from the lead actor?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Welche Gestik wirkt beim Bewerbungsgespräch freundlich?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": "directing",
+        "status": "wrong",
+        "text": "How can I change my parcel delivery time?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "casting",
+        "predicted": "casting",
+        "status": "correct",
+        "text": "Wie finde ich überzeugende Nachwuchsdarsteller für eine Nebenrolle?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "casting",
+        "predicted": "casting",
+        "status": "correct",
+        "text": "How do I shortlist applicants for a supporting role in my short?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie wähle ich Bewerber für eine Lehrstelle aus?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How do I apply for a supporting role in a charity?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "locations",
+        "predicted": "locations",
+        "status": "correct",
+        "text": "Wessen Erlaubnis brauche ich um in einer Werkhalle zu drehen?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "locations",
+        "predicted": "locations",
+        "status": "correct",
+        "text": "Can we film inside a factory with just the owner's permission?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wer darf eine Werkhalle vermieten?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": "camera",
+        "status": "wrong",
+        "text": "Where can I buy film for an instant camera?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "schedule",
+        "predicted": "schedule",
+        "status": "correct",
+        "text": "Wie viele Aufbauten passen in sechs Stunden Tageslicht?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "schedule",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Can we fit our remaining shots in before daylight fades?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie viele Stunden Tageslicht hat der Polarkreis?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How many shots are allowed in a penalty shootout?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "costume",
+        "predicted": "costume",
+        "status": "correct",
+        "text": "Wie lässt sich das Alter einer Figur an der Kleidung zeigen?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "costume",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Can I age the lead actor's jacket without damaging it?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie entferne ich einen Fleck aus der Jacke?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": "costume",
+        "status": "wrong",
+        "text": "How do I choose a wardrobe for a narrow hallway?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "animation",
+        "predicted": "animation",
+        "status": "correct",
+        "text": "Warum rutschen die Füße beim gezeichneten Gang über den Boden?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "animation",
+        "predicted": "animation",
+        "status": "correct",
+        "text": "How do I stop the feet sliding in a walk loop?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Warum rutschen Schuhe auf glattem Boden?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How do I walk on a slippery floor?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "vfx",
+        "predicted": "vfx",
+        "status": "correct",
+        "text": "Wie füge ich einen Drachen realistisch in den Himmel über der Stadt ein?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "vfx",
+        "predicted": null,
+        "status": "abstain",
+        "text": "How do I match a digital creature's shadow to the street?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie befestige ich die Schnur an meinem Drachen?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Why does my shadow look longer in the evening?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "distribution",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wie bekomme ich meine Doku in kleine unabhängige Kinos?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "distribution",
+        "predicted": "distribution",
+        "status": "correct",
+        "text": "How do I reach buyers for an independent documentary?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie reserviere ich gute Plätze im Kino?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How does a warehouse organise distribution of groceries?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "software",
+        "predicted": "software",
+        "status": "correct",
+        "text": "Warum überspringt die Schleife bei jedem Durchlauf ein Element?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "software",
+        "predicted": "software",
+        "status": "correct",
+        "text": "Why is the last value missing from my array?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Was bedeutet die Schleife an einem Geschenk?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How do I calculate the missing value in a triangle?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "design",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wie lenke ich den Blick zuerst auf den Titel des Plakats?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "design",
+        "predicted": "design",
+        "status": "correct",
+        "text": "Should I increase the spacing around the caption at the bottom?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie finde ich den Titel eines alten Romans?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": "vfx",
+        "status": "wrong",
+        "text": "How do I replace the bottom of a broken drawer?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "cooking",
+        "predicted": "cooking",
+        "status": "correct",
+        "text": "Wie rühre ich die Klümpchen aus einer zu dicken Soße?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "cooking",
+        "predicted": null,
+        "status": "abstain",
+        "text": "How can I get my gravy smooth after adding flour?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Warum wird Kleister beim Rühren klumpig?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "What makes a polished stone feel smooth?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "running",
+        "predicted": "running",
+        "status": "correct",
+        "text": "Wie spare ich beim Rennen genug Kraft für den Endspurt?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "running",
+        "predicted": "running",
+        "status": "correct",
+        "text": "How can I save energy for the uphill part of my last mile?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie spare ich Strom im Haushalt?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "What is the quickest car in a drag race?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "hiking",
+        "predicted": "hiking",
+        "status": "correct",
+        "text": "Wie erreiche ich vor der Dunkelheit vom Grat aus die Hütte?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "hiking",
+        "predicted": "hiking",
+        "status": "correct",
+        "text": "Is there enough daylight to descend to the valley before dark?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wann beginnt die astronomische Dunkelheit?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How does a valley form over time?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "languages",
+        "predicted": "languages",
+        "status": "correct",
+        "text": "Wie merke ich mir das Geschlecht von fremden Wörtern?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "languages",
+        "predicted": "languages",
+        "status": "correct",
+        "text": "How can I remember which nouns take feminine articles?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie findet man einen Artikel in einer Zeitung?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How many articles are in a magazine?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "woodwork",
+        "predicted": "woodwork",
+        "status": "correct",
+        "text": "Wie schleife ich eine raue Brettkante ohne Splitter glatt?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "woodwork",
+        "predicted": "woodwork",
+        "status": "correct",
+        "text": "Should I smooth the edge of this board along the grain?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie glätte ich geknicktes Papier?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How does a grain of sand turn into glass?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": "chess",
+        "predicted": "chess",
+        "status": "correct",
+        "text": "Darf ich noch rochieren wenn der König vorher bedroht war?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": "chess",
+        "predicted": "chess",
+        "status": "correct",
+        "text": "Can the rook cross a threatened square when I castle?",
+        "lang": "en"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Warum hatten Burgen hohe Türme?",
+        "lang": "de"
+      },
+      {
+        "group": "fresh",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "When is a castle open for guided tours?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": "garden",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Was hält mir die Schnecken vom Salatbeet fern?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Woher kommt der Name Kindergarten?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": "rail",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Do I have time to change at Paddington with luggage?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How do I train a rescue dog to sit?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": "study",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Weshalb kann ich nach dem Pauken nichts mehr abrufen?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie vermeide ich einen Blackout im Stromnetz?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": "music",
+        "predicted": null,
+        "status": "abstain",
+        "text": "How do I get both hands to stay on the beat?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Can I tune my car for lower fuel consumption?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": "script",
+        "predicted": "script",
+        "status": "correct",
+        "text": "Wie wirkt die Enthüllung am Schluss weniger vorhersehbar?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": "script",
+        "status": "wrong",
+        "text": "Welcher antike Held ist der Protagonist der Odyssee?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": "camera",
+        "predicted": "camera",
+        "status": "correct",
+        "text": "How do I stop the background coming into focus as I zoom?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": "camera",
+        "status": "wrong",
+        "text": "Can a lens help me read fine print?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": "edit",
+        "predicted": "sound",
+        "status": "wrong",
+        "text": "Wie entferne ich die ersten Sekunden aus der Aufnahme?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie löse ich den Clip an einem Kugelschreiber?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": "baking",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Why are the centres of my cupcakes still wet?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "What makes up the crust of the Earth?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": "space",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wie lange braucht ein Lichtstrahl von der Sonne bis hierher?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wo steht die Statue der Venus von Milo?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": "cycling",
+        "predicted": null,
+        "status": "abstain",
+        "text": "What stops my handlebars wobbling on a fast descent?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": "cycling",
+        "status": "wrong",
+        "text": "Can I oil the chain of a grandfather clock?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": "ocean",
+        "predicted": "ocean",
+        "status": "correct",
+        "text": "Wie kommen Muscheln bei Niedrigwasser an Sauerstoff?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": "distribution",
+        "status": "wrong",
+        "text": "Warum rollt bei einem Konzert eine Welle durchs Publikum?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": "ceramics",
+        "predicted": "ceramics",
+        "status": "correct",
+        "text": "Can I attach a handle when the vessel is already dry?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": "ceramics",
+        "status": "wrong",
+        "text": "Can a tennis ball bounce higher on clay?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": "sound",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Weshalb höre ich beim Abspielen nur auf einer Seite etwas?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Was heißt der Ton macht die Musik als Redewendung?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": "light",
+        "predicted": "light",
+        "status": "correct",
+        "text": "How do I brighten just one cheek without washing out the wall?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Why is a feather so light?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": "weather",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wird die Sicht im Tal nach Sonnenaufgang besser?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Welche Figur spricht im Theaterstück Der Sturm zuerst?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": "sewing",
+        "predicted": null,
+        "status": "abstain",
+        "text": "How do I take in the waist of a pair of jeans?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How do I start a new thread on a forum?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": "directing",
+        "predicted": "camera",
+        "status": "wrong",
+        "text": "Wie bringe ich die beiden vor der Kamera dazu weniger zu gestikulieren?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Was bedeutet das Wort Regie in einer Hotelrechnung?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": "casting",
+        "predicted": "casting",
+        "status": "correct",
+        "text": "How do I find a convincing lead for a student short?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Which metal is best for casting miniature bells?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": "locations",
+        "predicted": "locations",
+        "status": "correct",
+        "text": "Wer erlaubt uns in dieser alten Fabrikhalle zu drehen?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie ändere ich den Standort auf einer Landkarte?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": "schedule",
+        "predicted": "schedule",
+        "status": "correct",
+        "text": "How can we fit six setups into daylight hours?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Who sets the timetable for a school day?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": "costume",
+        "predicted": "costume",
+        "status": "correct",
+        "text": "Wie sah die Kleidung eines Hafenarbeiters im Stummfilm aus?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Welche Verkleidung passt zum Kinderfasching?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": "animation",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Why does my drawn figure slide instead of walking?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How do I hang three frames on a brick wall?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": "vfx",
+        "predicted": "vfx",
+        "status": "correct",
+        "text": "Wie lasse ich einen Drachen glaubwürdig über der Stadt schweben?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie entferne ich eine Maske aus Tonerde vom Gesicht?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": "distribution",
+        "predicted": "distribution",
+        "status": "correct",
+        "text": "How do we get our documentary into independent theatres?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "What does a normal distribution look like in statistics?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": "software",
+        "predicted": "software",
+        "status": "correct",
+        "text": "Warum überspringt mein Programm jedes zweite Element?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie groß wird ein Python im Terrarium?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": "design",
+        "predicted": null,
+        "status": "abstain",
+        "text": "How can I guide the eye to the caption at the bottom?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": "design",
+        "status": "wrong",
+        "text": "What is the keyboard layout in Belgium?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": "cooking",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Wie bekomme ich die Klümpchen aus der Mehlschwitze?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Was bedeutet seinen Senf dazugeben?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": "running",
+        "predicted": null,
+        "status": "abstain",
+        "text": "How do I keep enough energy for the uphill finish?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Why is my fridge running all night?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": "hiking",
+        "predicted": "hiking",
+        "status": "correct",
+        "text": "Wie komme ich vom Grat vor Einbruch der Dunkelheit zurück ins Tal?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie finde ich den richtigen Pfad im Dateisystem?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": "languages",
+        "predicted": null,
+        "status": "abstain",
+        "text": "How can I stop mixing up masculine and feminine articles?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How can I identify a language on an ancient coin?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": "woodwork",
+        "predicted": "woodwork",
+        "status": "correct",
+        "text": "Womit bekomme ich die raue Brettkante glatt?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wofür steht der Begriff Holzweg im übertragenen Sinn?",
+        "lang": "de"
+      },
+      {
+        "group": "challenge",
+        "expected": "chess",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Can I castle if my king was in check earlier?",
+        "lang": "en"
+      },
+      {
+        "group": "challenge",
+        "expected": null,
+        "predicted": "chess",
+        "status": "wrong",
+        "text": "What duties does a bishop have in a cathedral?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "garden",
+        "predicted": "garden",
+        "status": "correct",
+        "text": "Should I add mulch around the base of my roses?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Why do artificial flowers fade behind glass?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "rail",
+        "predicted": "rail",
+        "status": "correct",
+        "text": "Wo finde ich beim Umsteigen den nächsten Regionalzug?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Was bedeutet ein guter Zug beim Kartenspiel?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": "study",
+        "predicted": "study",
+        "status": "correct",
+        "text": "How do I space out revision sessions before finals?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Can I use sticky notes to decorate a window?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "music",
+        "predicted": "music",
+        "status": "correct",
+        "text": "Wie bleibe ich beim Mitsingen im richtigen Takt?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Was bedeutet ein guter Ton bei Tisch?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": "script",
+        "predicted": "script",
+        "status": "correct",
+        "text": "Would a second plot twist confuse the audience?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How do I read a character carved into stone?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "camera",
+        "predicted": "camera",
+        "status": "correct",
+        "text": "Warum wandert die Schärfe beim Zoomen nach hinten?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Was ist eine Blende am Küchenschrank?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": "edit",
+        "predicted": "edit",
+        "status": "correct",
+        "text": "Can I trim clips without losing the transitions?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How do I fasten a clip to a stack of paper?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "baking",
+        "predicted": "baking",
+        "status": "correct",
+        "text": "Warum reißt mein Brot beim Abkühlen an der Seite?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Was ist der Unterschied zwischen Erdkruste und Erdmantel?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": "space",
+        "predicted": "space",
+        "status": "correct",
+        "text": "When is Venus visible above the horizon in spring?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Which artist painted the birth of Venus?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "cycling",
+        "predicted": "cycling",
+        "status": "correct",
+        "text": "Woran merke ich dass mein Sattel zu tief steht?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Warum hat eine Halskette einen Verschluss?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": "ocean",
+        "predicted": "ocean",
+        "status": "correct",
+        "text": "Do dolphins ever sleep near shallow reefs?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How does a wave travel along a rope?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "ceramics",
+        "predicted": "ceramics",
+        "status": "correct",
+        "text": "Warum springt die Glasur beim heißen Brand?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": "music",
+        "status": "wrong",
+        "text": "Welche Tonart hat eine Durtonleiter?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": "sound",
+        "predicted": "sound",
+        "status": "correct",
+        "text": "Can I reduce the hiss during pauses in a recording?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Why does a kettle whistle when it boils?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "light",
+        "predicted": "light",
+        "status": "correct",
+        "text": "Wie verhindere ich Schatten auf dem Gesicht beim Interview?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wieso reflektiert ein Verkehrsschild im Dunkeln?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": "weather",
+        "predicted": "weather",
+        "status": "correct",
+        "text": "Will the cold front clear the fog before sunrise?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How does a fog machine make stage smoke?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "sewing",
+        "predicted": "sewing",
+        "status": "correct",
+        "text": "Was hilft wenn der Unterfaden beim Nähen ständig reißt?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Was heißt den roten Faden verlieren?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": "directing",
+        "predicted": "directing",
+        "status": "correct",
+        "text": "How do I help the actors rehearse a difficult entrance?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": "directing",
+        "status": "wrong",
+        "text": "Who appoints the director of a museum?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "casting",
+        "predicted": "casting",
+        "status": "correct",
+        "text": "Wie finde ich passende Komparsen für eine Bahnhofsszene?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": "casting",
+        "status": "wrong",
+        "text": "Weshalb heißt ein Metallguss auf Englisch casting?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": "locations",
+        "predicted": "locations",
+        "status": "correct",
+        "text": "Who can sign a location release for an old warehouse?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How do I share my current location on a paper map?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "schedule",
+        "predicted": "schedule",
+        "status": "correct",
+        "text": "Wie verteile ich die Außenszenen auf zwei Drehtage?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wann erstellt ein Stundenplaner den Schulplan?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": "costume",
+        "predicted": "costume",
+        "status": "correct",
+        "text": "Can the wardrobe team copy the look of a worn coat?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": "costume",
+        "status": "wrong",
+        "text": "How do I fix a broken wardrobe door?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "animation",
+        "predicted": "animation",
+        "status": "correct",
+        "text": "Wie viele Zwischenbilder braucht ein flüssiger Gang?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Warum bewegen sich die Zeiger meiner Uhr ruckartig?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": "vfx",
+        "predicted": "vfx",
+        "status": "correct",
+        "text": "How do I keep hair detail when using a green screen?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How does parcel tracking work across borders?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "distribution",
+        "predicted": "distribution",
+        "status": "correct",
+        "text": "Wie finde ich einen Filmverleih für eine Dokumentation?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Was bedeutet Distribution in der Logistik?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": "software",
+        "predicted": "software",
+        "status": "correct",
+        "text": "How can I debug an empty array in Python?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Where does a python hide during the day?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "design",
+        "predicted": "design",
+        "status": "correct",
+        "text": "Wie gestalte ich eine Überschrift mit mehr Weißraum?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": "design",
+        "status": "wrong",
+        "text": "Wo befindet sich das Logo auf einer Briefmarke?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": "cooking",
+        "predicted": "cooking",
+        "status": "correct",
+        "text": "Should I simmer the broth before adding vegetables?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Why do coins turn dark in salt water?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "running",
+        "predicted": "running",
+        "status": "correct",
+        "text": "Wie halte ich auf den letzten Kilometern mein Lauftempo?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Warum läuft die Uhr zu langsam?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": "hiking",
+        "predicted": "hiking",
+        "status": "correct",
+        "text": "Can I reach the summit without crossing the snowfield?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": "hiking",
+        "status": "wrong",
+        "text": "What is a summit between two governments?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "languages",
+        "predicted": "languages",
+        "status": "correct",
+        "text": "Warum steht nach dieser Präposition der Dativ?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie nennt man die Sprache der Bienen?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": "woodwork",
+        "predicted": "woodwork",
+        "status": "correct",
+        "text": "Which blade makes a clean cut in plywood?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How do I change a razor blade?",
+        "lang": "en"
+      },
+      {
+        "group": "final",
+        "expected": "chess",
+        "predicted": "chess",
+        "status": "correct",
+        "text": "Wie verhindere ich ein Schachmatt durch zwei Türme?",
+        "lang": "de"
+      },
+      {
+        "group": "final",
+        "expected": null,
+        "predicted": "chess",
+        "status": "wrong",
+        "text": "Warum trug ein König im Mittelalter eine Krone?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "garden",
+        "predicted": "garden",
+        "status": "correct",
+        "text": "Warum werden die Blätter meiner Gurken gelb?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "garden",
+        "predicted": "garden",
+        "status": "correct",
+        "text": "Will pruning help my lavender survive winter?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie pflege ich Rosen und übe Schach?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "rail",
+        "predicted": "rail",
+        "status": "correct",
+        "text": "Wo finde ich im Schlafwagen mein Abteil?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "rail",
+        "predicted": "rail",
+        "status": "correct",
+        "text": "Can I board an earlier train with this pass?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How does a drawbridge open?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": "study",
+        "predicted": "study",
+        "status": "correct",
+        "text": "Wie kann ich mir Definitionen dauerhaft einprägen?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "study",
+        "predicted": "study",
+        "status": "correct",
+        "text": "Will flashcards help me remember historical dates?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie erkenne ich echtes Perlmutt?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "music",
+        "predicted": "music",
+        "status": "correct",
+        "text": "Wie treffe ich den ersten Ton im Refrain?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "music",
+        "predicted": "music",
+        "status": "correct",
+        "text": "Can I play a melody over a changing bass line?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Can I learn guitar and prepare for exams?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": "script",
+        "predicted": "script",
+        "status": "correct",
+        "text": "Wann sollte die Hauptfigur ihr Geheimnis verraten?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "script",
+        "predicted": "script",
+        "status": "correct",
+        "text": "Can I delay the plot twist until the very end?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie plane ich eine Drehbuchlesung und einen Marathon?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "camera",
+        "predicted": "camera",
+        "status": "correct",
+        "text": "Wie bleibt der Autofokus beim Laufen ruhig?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "camera",
+        "predicted": "camera",
+        "status": "correct",
+        "text": "Why is the foreground sharp but the background fuzzy?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "What makes candles burn evenly?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": "edit",
+        "predicted": "edit",
+        "status": "correct",
+        "text": "Wie schließe ich die Lücke zwischen meinen Clips?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "edit",
+        "predicted": "edit",
+        "status": "correct",
+        "text": "Why does the playhead stop before the end?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie wird eine Glasperle geformt?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "baking",
+        "predicted": "baking",
+        "status": "correct",
+        "text": "Wieso bleibt der Hefeteig trotz Wärme flach?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "baking",
+        "predicted": "baking",
+        "status": "correct",
+        "text": "Can I freeze pastry before rolling it out?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Can I bake muffins and practise chess?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": "space",
+        "predicted": "space",
+        "status": "correct",
+        "text": "Weshalb sieht man die Venus schon am Abend?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "space",
+        "predicted": "space",
+        "status": "correct",
+        "text": "Can a comet leave its orbit permanently?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie studiere ich Astronomie und Drehbuchtechnik?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "cycling",
+        "predicted": "cycling",
+        "status": "correct",
+        "text": "Warum springt meine Kette beim Anfahren?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "cycling",
+        "predicted": "cycling",
+        "status": "correct",
+        "text": "How can I stop my pedals clicking on each turn?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How do you clean a brass bell?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": "ocean",
+        "predicted": "ocean",
+        "status": "correct",
+        "text": "Wohin ziehen die Wale im Winter?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "ocean",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Why does foam wash onto the shore?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Warum blättert Farbe von einer Wand ab?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "ceramics",
+        "predicted": "ceramics",
+        "status": "correct",
+        "text": "Wie bekomme ich kleine Blasen aus der Glasur?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "ceramics",
+        "predicted": "ceramics",
+        "status": "correct",
+        "text": "When can I remove a bowl from the kiln?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Should I try pottery or learn Italian?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": "sound",
+        "predicted": "sound",
+        "status": "correct",
+        "text": "Woher kommt das Rauschen zwischen den Sätzen?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "sound",
+        "predicted": "sound",
+        "status": "correct",
+        "text": "Can I remove an echo from the recording later?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie kombiniere ich Tonaufnahme und Klavierunterricht?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "light",
+        "predicted": "light",
+        "status": "correct",
+        "text": "Wie vermeide ich einen Schatten unter beiden Augen?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "light",
+        "predicted": "light",
+        "status": "correct",
+        "text": "Will a reflector make the face look brighter?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How does a typewriter advance the paper?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": "weather",
+        "predicted": "weather",
+        "status": "correct",
+        "text": "Wie lange bleibt der Nebel nach Sonnenaufgang?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "weather",
+        "predicted": "weather",
+        "status": "correct",
+        "text": "Why does thunder follow the flash?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Welche Form hat ein Stoppschild?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "sewing",
+        "predicted": "sewing",
+        "status": "correct",
+        "text": "Wie verhindere ich Knoten im Unterfaden?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "sewing",
+        "predicted": null,
+        "status": "abstain",
+        "text": "What makes a seam pucker at the corners?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Can I practise sewing while learning astronomy?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": "directing",
+        "predicted": "directing",
+        "status": "correct",
+        "text": "Wie motiviere ich meine Darsteller vor dem ersten Take?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "directing",
+        "predicted": "directing",
+        "status": "correct",
+        "text": "When should actors start moving during a rehearsal?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie lerne ich Regie und Holzverarbeitung?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "casting",
+        "predicted": "casting",
+        "status": "correct",
+        "text": "Woran erkenne ich beim Vorsprechen Nervosität?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "casting",
+        "predicted": "casting",
+        "status": "correct",
+        "text": "Do finalists need a separate callback for each part?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How do I untie a wet knot?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": "locations",
+        "predicted": "locations",
+        "status": "correct",
+        "text": "Wer unterschreibt die Drehgenehmigung für ein Museum?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "locations",
+        "predicted": "locations",
+        "status": "correct",
+        "text": "Can a private owner withdraw filming permission?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie wird ein Buntstift gespitzt?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "schedule",
+        "predicted": "schedule",
+        "status": "correct",
+        "text": "Wann verteile ich die Tagesdisposition ans Team?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "schedule",
+        "predicted": null,
+        "status": "abstain",
+        "text": "How much time should the crew keep between setups?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Can I plan a shooting schedule and plant tomatoes?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": "costume",
+        "predicted": "costume",
+        "status": "correct",
+        "text": "Wie dokumentiere ich die Garderobe einer Figur?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "costume",
+        "predicted": "costume",
+        "status": "correct",
+        "text": "Who labels the wardrobe before a fitting?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie plane ich eine Kostümprobe und einen Backkurs?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "animation",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Warum bewegt sich die Figur zwischen Schlüsselbildern ruckartig?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "animation",
+        "predicted": "animation",
+        "status": "correct",
+        "text": "How do I close a walk cycle smoothly?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Why do wet towels feel heavier?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": "vfx",
+        "predicted": "vfx",
+        "status": "correct",
+        "text": "Wie ersetze ich den Hintergrund beim Keying?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "vfx",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Why does the tracked mask slide off the face?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Woher kommen die Rillen am Schraubenkopf?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "distribution",
+        "predicted": "distribution",
+        "status": "correct",
+        "text": "Wann lohnt sich ein eigener Filmverleih?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "distribution",
+        "predicted": "distribution",
+        "status": "correct",
+        "text": "Can two buyers share screening rights in one country?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "What should I learn about film distribution and cycling?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": "software",
+        "predicted": null,
+        "status": "abstain",
+        "text": "Warum liefert meine Schleife einen Eintrag zu viel?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "software",
+        "predicted": "software",
+        "status": "correct",
+        "text": "What happens when an array index is negative?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie lerne ich Python und Gitarre?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "design",
+        "predicted": "design",
+        "status": "correct",
+        "text": "Wie viel Weißraum braucht eine Überschrift?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "design",
+        "predicted": "design",
+        "status": "correct",
+        "text": "Does a wider typeface improve readability on posters?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Why do dice have rounded corners?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": "cooking",
+        "predicted": "cooking",
+        "status": "correct",
+        "text": "Warum werden Pilze in der Pfanne wässrig?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "cooking",
+        "predicted": "cooking",
+        "status": "correct",
+        "text": "Should I add herbs before the sauce thickens?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie hält man Büroklammern zusammen?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "running",
+        "predicted": "running",
+        "status": "correct",
+        "text": "Wie erhöhe ich mein Lauftempo auf kurzen Strecken?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "running",
+        "predicted": "running",
+        "status": "correct",
+        "text": "How can I avoid slowing down on the final lap?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Can I teach running and software testing?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": "hiking",
+        "predicted": "hiking",
+        "status": "correct",
+        "text": "Wie finde ich den Abstieg vom Gipfel vor Einbruch der Dunkelheit?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "hiking",
+        "predicted": "hiking",
+        "status": "correct",
+        "text": "Will I need boots on this muddy trail?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie verbinde ich Bergwandern und Tonmischung?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "languages",
+        "predicted": "languages",
+        "status": "correct",
+        "text": "Wann verwende ich bei Ortsangaben den Dativ?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "languages",
+        "predicted": "languages",
+        "status": "correct",
+        "text": "How do native speakers link two vowels?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How does a paper fan cool the air?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": "woodwork",
+        "predicted": "woodwork",
+        "status": "correct",
+        "text": "Welche Körnung braucht das Schleifpapier für Buche?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "woodwork",
+        "predicted": "woodwork",
+        "status": "correct",
+        "text": "How do I stop plywood from splitting near a screw?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "Wie lange hält ein Gummiband?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "chess",
+        "predicted": "chess",
+        "status": "correct",
+        "text": "Wie verhindere ich dass ein Springer beide Türme bedroht?",
+        "lang": "de"
+      },
+      {
+        "group": "targeted",
+        "expected": "chess",
+        "predicted": "chess",
+        "status": "correct",
+        "text": "May a pawn move twice from its starting square?",
+        "lang": "en"
+      },
+      {
+        "group": "targeted",
+        "expected": null,
+        "predicted": null,
+        "status": "correct",
+        "text": "How can I learn chess and camera lighting?",
+        "lang": "en"
+      }
+    ],
+    "stats": {
+      "fresh_topic_abstain": 15,
+      "fresh_topic_correct": 47,
+      "fresh_control_correct": 57,
+      "fresh_control_wrong": 7,
+      "fresh_topic_wrong": 2,
+      "challenge_topic_abstain": 16,
+      "challenge_control_correct": 25,
+      "challenge_topic_correct": 14,
+      "challenge_control_wrong": 7,
+      "challenge_topic_wrong": 2,
+      "final_topic_correct": 32,
+      "final_control_correct": 25,
+      "final_control_wrong": 7,
+      "targeted_topic_correct": 58,
+      "targeted_control_correct": 32,
+      "targeted_topic_abstain": 6
+    }
+  }
+}

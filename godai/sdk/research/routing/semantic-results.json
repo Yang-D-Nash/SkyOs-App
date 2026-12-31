@@ -1,0 +1,974 @@
+[
+  {
+    "input": "0|begin|a|Wie heißt unser Film?",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "2|begin|a|Wie heißt unser Film?",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "2|set|title|Nordlicht",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "2|suggest|Filmtitel: Nordlicht",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "0|suggest|Unser Film heißt Nordlicht.",
+    "expected": "title=Nordlicht",
+    "swift": "title=Nordlicht",
+    "kotlin": "title=Nordlicht"
+  },
+  {
+    "input": "0|suggest|OUR FILM IS CALLED Sky.",
+    "expected": "title=Sky",
+    "swift": "title=Sky",
+    "kotlin": "title=Sky"
+  },
+  {
+    "input": "0|suggest|Filmtitel: Kü",
+    "expected": "title=Kü",
+    "swift": "title=Kü",
+    "kotlin": "title=Kü"
+  },
+  {
+    "input": "0|suggest|Genre: Drama",
+    "expected": "genre=Drama",
+    "swift": "genre=Drama",
+    "kotlin": "genre=Drama"
+  },
+  {
+    "input": "0|suggest|The genre is Comedy.",
+    "expected": "genre=Comedy",
+    "swift": "genre=Comedy",
+    "kotlin": "genre=Comedy"
+  },
+  {
+    "input": "0|suggest|Die Hauptfiguren sind Mia und Tom.",
+    "expected": "characters=Mia und Tom",
+    "swift": "characters=Mia und Tom",
+    "kotlin": "characters=Mia und Tom"
+  },
+  {
+    "input": "0|suggest|Main characters: Jo, Lea",
+    "expected": "characters=Jo, Lea",
+    "swift": "characters=Jo, Lea",
+    "kotlin": "characters=Jo, Lea"
+  },
+  {
+    "input": "0|suggest|Wie heißt unser Film?",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "0|suggest|Unser Film heißt nicht Licht.",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "0|suggest|Our film is called A or B.",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "0|suggest|Genre: #fact",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "0|suggest|Genre: Drama; Titel: Hallo",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "0|suggest|Hauptfiguren: ",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "0|suggest|Das Genre ist unbekannt?",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "0|suggest|Titel ändern",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "0|suggest|Genre: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "0|usage",
+    "expected": "0,0,0,0",
+    "swift": "0,0,0,0",
+    "kotlin": "0,0,0,0"
+  },
+  {
+    "input": "0|begin|a|Wie heißt unser Film?",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "0|set|title|Nordlicht",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|set|genre|Drama",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|set|characters|Mia und Tom",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|usage",
+    "expected": "0,3,25,25",
+    "swift": "0,3,25,25",
+    "kotlin": "0,3,25,25"
+  },
+  {
+    "input": "0|begin|a|Wie heißt unser Film?",
+    "expected": "ref Nordlicht|session/user/title|",
+    "swift": "ref Nordlicht|session/user/title|",
+    "kotlin": "ref Nordlicht|session/user/title|"
+  },
+  {
+    "input": "0|begin|a|What is the film title?",
+    "expected": "ref Nordlicht|session/user/title|",
+    "swift": "ref Nordlicht|session/user/title|",
+    "kotlin": "ref Nordlicht|session/user/title|"
+  },
+  {
+    "input": "0|begin|a|Was ist das Genre?",
+    "expected": "ref Drama|session/user/genre|",
+    "swift": "ref Drama|session/user/genre|",
+    "kotlin": "ref Drama|session/user/genre|"
+  },
+  {
+    "input": "0|begin|a|What genre is our film?",
+    "expected": "ref Drama|session/user/genre|",
+    "swift": "ref Drama|session/user/genre|",
+    "kotlin": "ref Drama|session/user/genre|"
+  },
+  {
+    "input": "0|begin|a|Wer sind unsere Hauptfiguren?",
+    "expected": "ref Mia und Tom|session/user/characters|",
+    "swift": "ref Mia und Tom|session/user/characters|",
+    "kotlin": "ref Mia und Tom|session/user/characters|"
+  },
+  {
+    "input": "0|begin|a|Who are the main characters?",
+    "expected": "ref Mia und Tom|session/user/characters|",
+    "swift": "ref Mia und Tom|session/user/characters|",
+    "kotlin": "ref Mia und Tom|session/user/characters|"
+  },
+  {
+    "input": "0|begin|a|Schreibe einen Dialog.",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|Unser Film heißt Falsch.",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Wie heißt unser Film?",
+    "expected": "ref Nordlicht|session/user/title|",
+    "swift": "ref Nordlicht|session/user/title|",
+    "kotlin": "ref Nordlicht|session/user/title|"
+  },
+  {
+    "input": "0|set|title|Spätlicht",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|finish|a|late",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|count",
+    "expected": "0",
+    "swift": "0",
+    "kotlin": "0"
+  },
+  {
+    "input": "0|begin|a|Erkläre das.",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "0|begin|a|Wie heißt unser Film?",
+    "expected": "ref Spätlicht|session/user/title|",
+    "swift": "ref Spätlicht|session/user/title|",
+    "kotlin": "ref Spätlicht|session/user/title|"
+  },
+  {
+    "input": "0|begin|a|Was ist das Genre?",
+    "expected": "ref Drama|session/user/genre|",
+    "swift": "ref Drama|session/user/genre|",
+    "kotlin": "ref Drama|session/user/genre|"
+  },
+  {
+    "input": "0|set|title|Spätlicht",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|finish|a|bestätigt",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|count",
+    "expected": "1",
+    "swift": "1",
+    "kotlin": "1"
+  },
+  {
+    "input": "0|set|title|",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|set|title|   ",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|set|title| #rule x",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|set|title|x\u0000y",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|set|title|äääääääääääääääääääääääääääääääääääääääääääääääää",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|set|title|A\tB",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|begin|a|Wie heißt unser Film?",
+    "expected": "ref Spätlicht|session/user/title|",
+    "swift": "ref Spätlicht|session/user/title|",
+    "kotlin": "ref Spätlicht|session/user/title|"
+  },
+  {
+    "input": "0|forget|title",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|finish|a|late",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|forget|title",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|begin|a|Wie heißt unser Film?",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "0|begin|a|Wer sind unsere Hauptfiguren?",
+    "expected": "ref Mia und Tom|session/user/characters|",
+    "swift": "ref Mia und Tom|session/user/characters|",
+    "kotlin": "ref Mia und Tom|session/user/characters|"
+  },
+  {
+    "input": "0|begin|a|Was ist die Hauptstadt von Frankreich?",
+    "expected": "fact Paris native/reference.hpp 2026-12-30.1",
+    "swift": "fact Paris native/reference.hpp 2026-12-30.1",
+    "kotlin": "fact Paris native/reference.hpp 2026-12-30.1"
+  },
+  {
+    "input": "0|begin|a|#fact Wie heißt unser Film?",
+    "expected": "command",
+    "swift": "command",
+    "kotlin": "command"
+  },
+  {
+    "input": "0|begin|a|Was ist die Hauptstadt von Ravenvale?",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "1|begin|a|Was ist das Genre?",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "1|set|genre|Thriller",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "1|begin|a|Was ist das Genre?",
+    "expected": "ref Thriller|session/user/genre|",
+    "swift": "ref Thriller|session/user/genre|",
+    "kotlin": "ref Thriller|session/user/genre|"
+  },
+  {
+    "input": "0|begin|a|Was ist das Genre?",
+    "expected": "ref Drama|session/user/genre|",
+    "swift": "ref Drama|session/user/genre|",
+    "kotlin": "ref Drama|session/user/genre|"
+  },
+  {
+    "input": "0|clear",
+    "expected": "0",
+    "swift": "0",
+    "kotlin": "0"
+  },
+  {
+    "input": "0|usage",
+    "expected": "0,0,0,0",
+    "swift": "0,0,0,0",
+    "kotlin": "0,0,0,0"
+  },
+  {
+    "input": "0|begin|a|Wer sind unsere Hauptfiguren?",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "0|clear",
+    "expected": "0",
+    "swift": "0",
+    "kotlin": "0"
+  },
+  {
+    "input": "0|set|title|ääääääääääääääääääääääääääääääääääääääääääääääää",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|set|genre|DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|set|characters|MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|usage",
+    "expected": "0,3,288,288",
+    "swift": "0,3,288,288",
+    "kotlin": "0,3,288,288"
+  },
+  {
+    "input": "0|begin|a|Hallo",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|abc",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Hallo",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz0a1b2c3d4e",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|usage",
+    "expected": "1,3,288,291",
+    "swift": "1,3,288,291",
+    "kotlin": "1,3,288,291"
+  },
+  {
+    "input": "0|begin|a|Hi",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyzabcdefghij",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|usage",
+    "expected": "1,3,288,382",
+    "swift": "1,3,288,382",
+    "kotlin": "1,3,288,382"
+  },
+  {
+    "input": "0|begin|a|Hi",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|Text0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Hi",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|Text1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Hi",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|Text2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Hi",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|Text3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Hi",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|Text4",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Hi",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|Text5",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Hi",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|Text6",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Hi",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|Text7",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Hi",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|Text8",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Hi",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|Text9",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|count",
+    "expected": "8",
+    "swift": "8",
+    "kotlin": "8"
+  },
+  {
+    "input": "0|begin|a|Wie heißt unser Film?",
+    "expected": "ref ääääääääääääääääääääääääääääääääääääääääääääääää|session/user/title|",
+    "swift": "ref ääääääääääääääääääääääääääääääääääääääääääääääää|session/user/title|",
+    "kotlin": "ref ääääääääääääääääääääääääääääääääääääääääääääääää|session/user/title|"
+  },
+  {
+    "input": "0|begin|a|                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    Wie heißt unser Film?",
+    "expected": "stop inputlimit none",
+    "swift": "stop inputlimit none",
+    "kotlin": "stop inputlimit none"
+  },
+  {
+    "input": "0|begin|a|Was ist das Genre?",
+    "expected": "ref DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD|session/user/genre|",
+    "swift": "ref DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD|session/user/genre|",
+    "kotlin": "ref DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD|session/user/genre|"
+  },
+  {
+    "input": "0|clear",
+    "expected": "0",
+    "swift": "0",
+    "kotlin": "0"
+  },
+  {
+    "input": "0|begin|a|Hello",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|set|title|Nordlicht",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|count",
+    "expected": "1",
+    "swift": "1",
+    "kotlin": "1"
+  },
+  {
+    "input": "0|begin|a|Wie heißt unser Film?",
+    "expected": "ref Nordlicht|session/user/title|",
+    "swift": "ref Nordlicht|session/user/title|",
+    "kotlin": "ref Nordlicht|session/user/title|"
+  },
+  {
+    "input": "0|close",
+    "expected": "0",
+    "swift": "0",
+    "kotlin": "0"
+  },
+  {
+    "input": "0|usage",
+    "expected": "0,0,0,0",
+    "swift": "0,0,0,0",
+    "kotlin": "0,0,0,0"
+  },
+  {
+    "input": "0|set|title|New",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|suggest|Genre: Drama",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "0|begin|a|Wie heißt unser Film?",
+    "expected": "stop closed none",
+    "swift": "stop closed none",
+    "kotlin": "stop closed none"
+  },
+  {
+    "input": "1|clear",
+    "expected": "0",
+    "swift": "0",
+    "kotlin": "0"
+  },
+  {
+    "input": "1|set|title|ääääääääääääääääääääääääääääääääääääääääääääääää",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "1|set|genre|DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "1|set|characters|MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "1|usage",
+    "expected": "0,3,288,288",
+    "swift": "0,3,288,288",
+    "kotlin": "0,3,288,288"
+  },
+  {
+    "input": "1|begin|a|Hallo",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "1|finish|a|abc",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "1|begin|a|Hallo",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "1|finish|a|!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz0a1b2c3d4e",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "1|usage",
+    "expected": "1,3,288,291",
+    "swift": "1,3,288,291",
+    "kotlin": "1,3,288,291"
+  },
+  {
+    "input": "1|begin|a|Hi",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "1|finish|a|!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyzabcdefghij",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "1|usage",
+    "expected": "1,3,288,291",
+    "swift": "1,3,288,291",
+    "kotlin": "1,3,288,291"
+  },
+  {
+    "input": "1|begin|a|Hi",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "1|finish|a|Text0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "1|begin|a|Hi",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "1|finish|a|Text1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "1|begin|a|Hi",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "1|finish|a|Text2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "1|begin|a|Hi",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "1|finish|a|Text3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "1|begin|a|Hi",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "1|finish|a|Text4",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "1|begin|a|Hi",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "1|finish|a|Text5",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "1|begin|a|Hi",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "1|finish|a|Text6",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "1|begin|a|Hi",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "1|finish|a|Text7",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "1|begin|a|Hi",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "1|finish|a|Text8",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "1|begin|a|Hi",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "1|finish|a|Text9",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "1|count",
+    "expected": "8",
+    "swift": "8",
+    "kotlin": "8"
+  },
+  {
+    "input": "1|begin|a|Wie heißt unser Film?",
+    "expected": "ref ääääääääääääääääääääääääääääääääääääääääääääääää|session/user/title|",
+    "swift": "ref ääääääääääääääääääääääääääääääääääääääääääääääää|session/user/title|",
+    "kotlin": "ref ääääääääääääääääääääääääääääääääääääääääääääääää|session/user/title|"
+  },
+  {
+    "input": "1|begin|a|                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    Wie heißt unser Film?",
+    "expected": "stop inputlimit none",
+    "swift": "stop inputlimit none",
+    "kotlin": "stop inputlimit none"
+  },
+  {
+    "input": "1|begin|a|Was ist das Genre?",
+    "expected": "ref DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD|session/user/genre|",
+    "swift": "ref DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD|session/user/genre|",
+    "kotlin": "ref DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD|session/user/genre|"
+  },
+  {
+    "input": "1|clear",
+    "expected": "0",
+    "swift": "0",
+    "kotlin": "0"
+  },
+  {
+    "input": "1|begin|a|Hello",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "1|finish|a|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "1|set|title|Nordlicht",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "1|count",
+    "expected": "0",
+    "swift": "0",
+    "kotlin": "0"
+  },
+  {
+    "input": "1|begin|a|Wie heißt unser Film?",
+    "expected": "ref Nordlicht|session/user/title|",
+    "swift": "ref Nordlicht|session/user/title|",
+    "kotlin": "ref Nordlicht|session/user/title|"
+  },
+  {
+    "input": "1|close",
+    "expected": "0",
+    "swift": "0",
+    "kotlin": "0"
+  },
+  {
+    "input": "1|usage",
+    "expected": "0,0,0,0",
+    "swift": "0,0,0,0",
+    "kotlin": "0,0,0,0"
+  },
+  {
+    "input": "1|set|title|New",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "1|suggest|Genre: Drama",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "1|begin|a|Wie heißt unser Film?",
+    "expected": "stop closed none",
+    "swift": "stop closed none",
+    "kotlin": "stop closed none"
+  }
+]

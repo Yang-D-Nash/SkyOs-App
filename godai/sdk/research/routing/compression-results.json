@@ -1,0 +1,398 @@
+{
+  "film": {
+    "compressed": [
+      8,
+      672,
+      125
+    ],
+    "plain": [
+      4,
+      336,
+      336
+    ]
+  },
+  "mixed": {
+    "compressed": [
+      8,
+      37,
+      37
+    ],
+    "plain": [
+      8,
+      37,
+      37
+    ]
+  },
+  "max": {
+    "compressed": [
+      8,
+      3072,
+      56
+    ],
+    "plain": [
+      1,
+      384,
+      384
+    ]
+  },
+  "eviction": {
+    "compressed": [
+      8,
+      1588,
+      56
+    ],
+    "plain": [
+      1,
+      199,
+      199
+    ]
+  },
+  "noise": {
+    "compressed": [
+      3,
+      300,
+      300
+    ],
+    "plain": [
+      3,
+      300,
+      300
+    ]
+  },
+  "decomposed": {
+    "compressed": [
+      8,
+      69,
+      65
+    ],
+    "plain": [
+      8,
+      69,
+      69
+    ]
+  },
+  "distance": {
+    "compressed": [
+      3,
+      660,
+      304
+    ],
+    "plain": [
+      2,
+      370,
+      370
+    ]
+  },
+  "boundary": {
+    "compressed": [
+      3,
+      768,
+      20
+    ],
+    "plain": [
+      2,
+      384,
+      384
+    ]
+  },
+  "random0": {
+    "compressed": [
+      7,
+      1536,
+      349
+    ],
+    "plain": [
+      2,
+      337,
+      337
+    ]
+  },
+  "random1": {
+    "compressed": [
+      8,
+      1453,
+      266
+    ],
+    "plain": [
+      2,
+      257,
+      257
+    ]
+  },
+  "random2": {
+    "compressed": [
+      8,
+      1558,
+      81
+    ],
+    "plain": [
+      2,
+      377,
+      377
+    ]
+  },
+  "random3": {
+    "compressed": [
+      4,
+      994,
+      384
+    ],
+    "plain": [
+      1,
+      271,
+      271
+    ]
+  },
+  "random4": {
+    "compressed": [
+      8,
+      1243,
+      384
+    ],
+    "plain": [
+      2,
+      302,
+      302
+    ]
+  },
+  "random5": {
+    "compressed": [
+      8,
+      1262,
+      118
+    ],
+    "plain": [
+      2,
+      337,
+      337
+    ]
+  },
+  "random6": {
+    "compressed": [
+      8,
+      1529,
+      313
+    ],
+    "plain": [
+      2,
+      382,
+      382
+    ]
+  },
+  "random7": {
+    "compressed": [
+      8,
+      1478,
+      81
+    ],
+    "plain": [
+      2,
+      337,
+      337
+    ]
+  },
+  "random8": {
+    "compressed": [
+      8,
+      1605,
+      277
+    ],
+    "plain": [
+      1,
+      271,
+      271
+    ]
+  },
+  "random9": {
+    "compressed": [
+      5,
+      915,
+      238
+    ],
+    "plain": [
+      2,
+      222,
+      222
+    ]
+  },
+  "random10": {
+    "compressed": [
+      3,
+      689,
+      329
+    ],
+    "plain": [
+      1,
+      312,
+      312
+    ]
+  },
+  "random11": {
+    "compressed": [
+      8,
+      1587,
+      332
+    ],
+    "plain": [
+      2,
+      337,
+      337
+    ]
+  },
+  "random12": {
+    "compressed": [
+      5,
+      635,
+      243
+    ],
+    "plain": [
+      3,
+      366,
+      366
+    ]
+  },
+  "random13": {
+    "compressed": [
+      5,
+      1035,
+      313
+    ],
+    "plain": [
+      2,
+      284,
+      284
+    ]
+  },
+  "random14": {
+    "compressed": [
+      8,
+      1503,
+      209
+    ],
+    "plain": [
+      2,
+      382,
+      382
+    ]
+  },
+  "random15": {
+    "compressed": [
+      8,
+      1215,
+      107
+    ],
+    "plain": [
+      2,
+      309,
+      309
+    ]
+  },
+  "random16": {
+    "compressed": [
+      2,
+      283,
+      67
+    ],
+    "plain": [
+      2,
+      283,
+      283
+    ]
+  },
+  "random17": {
+    "compressed": [
+      8,
+      1468,
+      244
+    ],
+    "plain": [
+      1,
+      181,
+      181
+    ]
+  },
+  "random18": {
+    "compressed": [
+      1,
+      272,
+      272
+    ],
+    "plain": [
+      1,
+      272,
+      272
+    ]
+  },
+  "random19": {
+    "compressed": [
+      8,
+      1247,
+      176
+    ],
+    "plain": [
+      1,
+      115,
+      115
+    ]
+  },
+  "random20": {
+    "compressed": [
+      8,
+      1438,
+      68
+    ],
+    "plain": [
+      2,
+      302,
+      302
+    ]
+  },
+  "random21": {
+    "compressed": [
+      8,
+      1323,
+      66
+    ],
+    "plain": [
+      2,
+      377,
+      377
+    ]
+  },
+  "random22": {
+    "compressed": [
+      8,
+      1443,
+      152
+    ],
+    "plain": [
+      2,
+      187,
+      187
+    ]
+  },
+  "random23": {
+    "compressed": [
+      8,
+      1343,
+      302
+    ],
+    "plain": [
+      2,
+      382,
+      382
+    ]
+  },
+  "random24": {
+    "compressed": [
+      8,
+      1323,
+      66
+    ],
+    "plain": [
+      1,
+      271,
+      271
+    ]
+  }
+}

@@ -1,0 +1,1946 @@
+{
+  "v16": {
+    "compound": {
+      "records": [
+        {
+          "label": "study",
+          "anchor": "And with those revision cards?",
+          "valid": "Could I review them again tomorrow?",
+          "invalid": "Could I review it again tomorrow?",
+          "start": "A|standard|seed|1",
+          "validResult": "A|standard|first|2",
+          "invalidResult": "A|standard|first|2"
+        },
+        {
+          "label": "study",
+          "anchor": "What about my revision material?",
+          "valid": "Should I review it tonight?",
+          "invalid": "Should I review them tonight?",
+          "start": "A|standard|seed|1",
+          "validResult": "A|standard|first|2",
+          "invalidResult": "A|standard|first|2"
+        },
+        {
+          "label": "woodwork",
+          "anchor": "And with that older saw blade?",
+          "valid": "Can I replace it instead?",
+          "invalid": "Can I replace them instead?",
+          "start": "A|standard|seed|1",
+          "validResult": "A|standard|-|0",
+          "invalidResult": "A|standard|-|0"
+        },
+        {
+          "label": "light",
+          "anchor": "How about the spotlight lamps?",
+          "valid": "Should I reposition them now?",
+          "invalid": "Should I reposition it now?",
+          "start": "A|standard|seed|1",
+          "validResult": "A|standard|first|2",
+          "invalidResult": "A|standard|first|2"
+        },
+        {
+          "label": "software",
+          "anchor": "What about the program variables?",
+          "valid": "Could I modify them separately?",
+          "invalid": "Could I modify it separately?",
+          "start": "A|standard|seed|1",
+          "validResult": "A|standard|-|0",
+          "invalidResult": "A|standard|-|0"
+        },
+        {
+          "label": "software",
+          "anchor": "How about the application code?",
+          "valid": "Could I change it tomorrow?",
+          "invalid": "Could I change them tomorrow?",
+          "start": "A|standard|seed|1",
+          "validResult": "A|standard|first|2",
+          "invalidResult": "A|standard|first|2"
+        },
+        {
+          "label": "animation",
+          "anchor": "And for the animation frames?",
+          "valid": "Can I move them together?",
+          "invalid": "Can I move it together?",
+          "start": "A|standard|seed|1",
+          "validResult": "A|clarify",
+          "invalidResult": "A|clarify"
+        },
+        {
+          "label": "animation",
+          "anchor": "What about the animation keyframe?",
+          "valid": "Could I reposition it now?",
+          "invalid": "Could I reposition them now?",
+          "start": "A|standard|seed|1",
+          "validResult": "A|standard|-|0",
+          "invalidResult": "A|standard|-|0"
+        },
+        {
+          "label": "design",
+          "anchor": "And with those logo fonts?",
+          "valid": "Can I adjust them again?",
+          "invalid": "Can I adjust it again?",
+          "start": "A|standard|seed|1",
+          "validResult": "A|standard|first|2",
+          "invalidResult": "A|standard|first|2"
+        },
+        {
+          "label": "design",
+          "anchor": "And with the logo layout?",
+          "valid": "Should I resize it now?",
+          "invalid": "Should I resize them now?",
+          "start": "A|standard|seed|1",
+          "validResult": "A|standard|first|2",
+          "invalidResult": "A|standard|first|2"
+        },
+        {
+          "label": "camera",
+          "anchor": "What about both camera lenses?",
+          "valid": "Should I replace them now?",
+          "invalid": "Should I replace it now?",
+          "start": "A|standard|seed|1",
+          "validResult": "A|standard|-|0",
+          "invalidResult": "A|standard|-|0"
+        },
+        {
+          "label": "camera",
+          "anchor": "What about the other camera lens?",
+          "valid": "Can I swap it tonight?",
+          "invalid": "Can I swap them tonight?",
+          "start": "A|standard|seed|1",
+          "validResult": "A|standard|first|2",
+          "invalidResult": "A|standard|first|2"
+        }
+      ],
+      "stats": {
+        "anchor": 12,
+        "valid": 7,
+        "invalid": 7
+      }
+    },
+    "natural": {
+      "stats": {
+        "opened": 51,
+        "first": 41,
+        "complete": 34,
+        "anchored": 8,
+        "validLinked": 3
+      },
+      "dialogs": [
+        {
+          "topic": "garden",
+          "lang": "de",
+          "opener": "Kann ich Rosen und Lavendel im selben Beet pflanzen?",
+          "first": "Und bei der jungen Pflanze am Fenster?",
+          "second": "Was wenn sie plötzlich welkt?",
+          "trace": [
+            "T0|standard|-|0",
+            "T0|standard|-|0",
+            "T0|standard|-|0"
+          ]
+        },
+        {
+          "topic": "garden",
+          "lang": "en",
+          "opener": "How much compost should I spread around my tomato plants?",
+          "first": "And for the other seedlings too?",
+          "second": "What if they start to wither?",
+          "trace": [
+            "T0|standard|-|0",
+            "T0|standard|seed|1",
+            "T0|standard|first|2"
+          ]
+        },
+        {
+          "topic": "rail",
+          "lang": "de",
+          "opener": "Wie ändere ich am Bahnhof die Reservierung für meinen Zug?",
+          "first": "Gilt das für meinen früheren Anschlusszug?",
+          "second": "Und falls er heute entfällt?",
+          "trace": [
+            "T1|standard|-|0",
+            "T1|standard|-|0",
+            "T1|standard|-|0"
+          ]
+        },
+        {
+          "topic": "rail",
+          "lang": "en",
+          "opener": "Is my return ticket valid on a later departure?",
+          "first": "And with the last departure tonight?",
+          "second": "What happens if it is delayed again?",
+          "trace": [
+            "T3|standard|-|0",
+            "T3|standard|-|0",
+            "T3|standard|-|0"
+          ]
+        },
+        {
+          "topic": "study",
+          "lang": "de",
+          "opener": "Wie verteile ich die Wiederholung der Lernkarten bis zur Prüfung?",
+          "first": "Und mit meinen eigenen Notizen?",
+          "second": "Sollte ich sie öfter wiederholen?",
+          "trace": [
+            "T2|standard|-|0",
+            "T2|standard|seed|1",
+            "T2|standard|first|2"
+          ]
+        },
+        {
+          "topic": "study",
+          "lang": "en",
+          "opener": "How can I juggle coursework and exams in one semester?",
+          "first": "How about my own revision cards?",
+          "second": "Could I revise them tomorrow?",
+          "trace": [
+            "T2|standard|-|0",
+            "T2|standard|seed|1",
+            "T2|clarify"
+          ]
+        },
+        {
+          "topic": "music",
+          "lang": "de",
+          "opener": "Soll ich am Klavier erst die rechte Hand allein üben?",
+          "first": "Und bei den beiden Melodien?",
+          "second": "Kann ich sie zusammen spielen?",
+          "trace": [
+            "T3|standard|-|0",
+            "T3|clarify",
+            "T3|standard|-|0"
+          ]
+        },
+        {
+          "topic": "music",
+          "lang": "en",
+          "opener": "Why do the low notes on my piano buzz?",
+          "first": "And for the first two notes?",
+          "second": "Should I transpose them separately?",
+          "trace": [
+            "T3|standard|-|0",
+            "T3|clarify",
+            "T3|standard|-|0"
+          ]
+        },
+        {
+          "topic": "script",
+          "lang": "de",
+          "opener": "Wie schreibe ich Dialoge und Regieanweisungen ins Drehbuch?",
+          "first": "Und mit dem neuen Dialog?",
+          "second": "Könnte ich ihn noch umformulieren?",
+          "trace": [
+            "T4|standard|-|0",
+            "T4|standard|seed|1",
+            "T4|standard|first|2"
+          ]
+        },
+        {
+          "topic": "script",
+          "lang": "en",
+          "opener": "Does the ending of my screenplay need a final twist?",
+          "first": "How about that other ending?",
+          "second": "Could I shorten it slightly?",
+          "trace": [
+            "T4|standard|-|0",
+            "T4|standard|seed|1",
+            "T4|standard|-|0"
+          ]
+        },
+        {
+          "topic": "camera",
+          "lang": "de",
+          "opener": "Welche Brennweite ist in einem engen Zimmer sinnvoll?",
+          "first": "Wie wäre es mit einem neuen Objektiv?",
+          "second": "Darf ich es selbst austauschen?",
+          "trace": [
+            "T5|standard|-|0",
+            "T5|standard|seed|1",
+            "T5|standard|-|0"
+          ]
+        },
+        {
+          "topic": "camera",
+          "lang": "en",
+          "opener": "Can I change focus and aperture during a shot?",
+          "first": "And with a second lens too?",
+          "second": "What if it gets fuzzy?",
+          "trace": [
+            "T5|standard|-|0",
+            "T5|standard|seed|1",
+            "T5|standard|first|2"
+          ]
+        },
+        {
+          "topic": "edit",
+          "lang": "de",
+          "opener": "Wie verlängere ich einen Clip in der Zeitleiste?",
+          "first": "Was ist mit der dritten Tonspur?",
+          "second": "Kann ich sie einzeln verschieben?",
+          "trace": [
+            "T7|clarify",
+            "T7|standard|-|0",
+            "T7|clarify"
+          ]
+        },
+        {
+          "topic": "edit",
+          "lang": "en",
+          "opener": "Can I rearrange clips without losing my transitions?",
+          "first": "What about these clips here?",
+          "second": "Can we trim them together?",
+          "trace": [
+            "T7|standard|-|0",
+            "T6|standard|-|0",
+            "T6|standard|-|0"
+          ]
+        },
+        {
+          "topic": "baking",
+          "lang": "de",
+          "opener": "Kann ich das Brot nach dem Backen direkt anschneiden?",
+          "first": "Und bei dem alten Sauerteig?",
+          "second": "Und wenn er austrocknet?",
+          "trace": [
+            "T7|standard|-|0",
+            "T7|standard|seed|1",
+            "T7|standard|first|2"
+          ]
+        },
+        {
+          "topic": "baking",
+          "lang": "en",
+          "opener": "Do I need to add more flour if my dough sticks to the bowl?",
+          "first": "And for the crust on top?",
+          "second": "What if it is still soggy?",
+          "trace": [
+            "T7|standard|-|0",
+            "T7|clarify",
+            "T7|standard|-|0"
+          ]
+        },
+        {
+          "topic": "space",
+          "lang": "de",
+          "opener": "Wie suche ich mit dem Teleskop nach dem Orionnebel?",
+          "first": "Und bei den anderen Monden?",
+          "second": "Was wenn sie langsam rotieren?",
+          "trace": [
+            "T8|standard|-|0",
+            "T8|standard|seed|1",
+            "T8|standard|first|2"
+          ]
+        },
+        {
+          "topic": "space",
+          "lang": "en",
+          "opener": "Can I observe Saturn and Jupiter from my balcony tonight?",
+          "first": "What about the smaller moon too?",
+          "second": "What if it starts to spin?",
+          "trace": [
+            "T8|standard|-|0",
+            "T8|standard|seed|1",
+            "T8|standard|first|2"
+          ]
+        },
+        {
+          "topic": "cycling",
+          "lang": "de",
+          "opener": "Wie reinige ich Kette und Ritzel nach einer Tour?",
+          "first": "Und bei der neuen Kette?",
+          "second": "Soll ich sie schon ersetzen?",
+          "trace": [
+            "T9|standard|-|0",
+            "T9|standard|seed|1",
+            "T9|standard|first|2"
+          ]
+        },
+        {
+          "topic": "cycling",
+          "lang": "en",
+          "opener": "Why does the saddle on my bicycle keep sliding down?",
+          "first": "How about both tyres together?",
+          "second": "Could I swap them now?",
+          "trace": [
+            "T9|standard|-|0",
+            "T9|standard|seed|1",
+            "T9|standard|first|2"
+          ]
+        },
+        {
+          "topic": "ocean",
+          "lang": "de",
+          "opener": "Wann ist die Strömung bei Flut am stärksten?",
+          "first": "Gilt das auch bei der nächsten Flut?",
+          "second": "Und wenn sie plötzlich sinkt?",
+          "trace": [
+            "T10|standard|-|0",
+            "T10|standard|seed|1",
+            "T10|standard|first|2"
+          ]
+        },
+        {
+          "topic": "ocean",
+          "lang": "en",
+          "opener": "What makes waves break earlier near a shallow shore?",
+          "first": "What about those waves at night?",
+          "second": "What if they keep rising?",
+          "trace": [
+            "T10|standard|-|0",
+            "T10|standard|seed|1",
+            "T10|standard|first|2"
+          ]
+        },
+        {
+          "topic": "ceramics",
+          "lang": "de",
+          "opener": "Muss ich meine Keramik vor dem Glasieren abwischen?",
+          "first": "Und mit einer kleinen Schale?",
+          "second": "Und wenn sie zerbricht?",
+          "trace": [
+            "T11|standard|-|0",
+            "T11|standard|seed|1",
+            "T11|standard|first|2"
+          ]
+        },
+        {
+          "topic": "ceramics",
+          "lang": "en",
+          "opener": "Why are small cracks appearing on my handmade bowl?",
+          "first": "How about the second glaze too?",
+          "second": "What if it cracks overnight?",
+          "trace": [
+            "T11|standard|-|0",
+            "T11|standard|seed|1",
+            "T11|standard|first|2"
+          ]
+        },
+        {
+          "topic": "sound",
+          "lang": "de",
+          "opener": "Wie vermeide ich ein Echo im Mikrofon bei Interviews?",
+          "first": "Und beim linken Mikrofon?",
+          "second": "Kann ich es woanders aufstellen?",
+          "trace": [
+            "T12|standard|-|0",
+            "T12|standard|seed|1",
+            "T12|standard|-|0"
+          ]
+        },
+        {
+          "topic": "sound",
+          "lang": "en",
+          "opener": "Can the same microphone record both speech and singing?",
+          "first": "And with both microphones together?",
+          "second": "What if they hiss again?",
+          "trace": [
+            "T15|clarify",
+            "T15|standard|-|0",
+            "T15|standard|-|0"
+          ]
+        },
+        {
+          "topic": "light",
+          "lang": "de",
+          "opener": "Wie richte ich Scheinwerfer und Reflektor auf das Gesicht aus?",
+          "first": "Und bei den beiden Lampen?",
+          "second": "Was passiert wenn sie flimmern?",
+          "trace": [
+            "T13|standard|-|0",
+            "T13|standard|seed|1",
+            "T13|standard|first|2"
+          ]
+        },
+        {
+          "topic": "light",
+          "lang": "en",
+          "opener": "What angle works best for a softbox above a table?",
+          "first": "How about that other spotlight?",
+          "second": "Can I reposition it now?",
+          "trace": [
+            "T13|standard|-|0",
+            "T13|standard|seed|1",
+            "T13|standard|first|2"
+          ]
+        },
+        {
+          "topic": "weather",
+          "lang": "de",
+          "opener": "Wird aus den dunklen Wolken bald ein Gewitter?",
+          "first": "Und beim Wind morgen früh?",
+          "second": "Und wenn er nachlässt?",
+          "trace": [
+            "T14|standard|-|0",
+            "T14|clarify",
+            "T14|standard|-|0"
+          ]
+        },
+        {
+          "topic": "weather",
+          "lang": "en",
+          "opener": "Does a sharp drop in temperature mean snow is coming?",
+          "first": "And for the temperature at night?",
+          "second": "What if it drops suddenly?",
+          "trace": [
+            "T15|standard|-|0",
+            "T15|standard|-|0",
+            "T15|standard|-|0"
+          ]
+        },
+        {
+          "topic": "sewing",
+          "lang": "de",
+          "opener": "Wie nähe ich einen geraden Saum ohne Stecknadeln?",
+          "first": "Geht das bei einer dünnen Nadel auch?",
+          "second": "Muss ich sie dann austauschen?",
+          "trace": [
+            "T12|standard|-|0",
+            "T15|standard|-|0",
+            "T15|standard|-|0"
+          ]
+        },
+        {
+          "topic": "sewing",
+          "lang": "en",
+          "opener": "Which thread and needle should I use on thick fabric?",
+          "first": "How about my old thread?",
+          "second": "What happens if it breaks again?",
+          "trace": [
+            "T15|standard|-|0",
+            "T15|standard|-|0",
+            "T15|standard|-|0"
+          ]
+        },
+        {
+          "topic": "directing",
+          "lang": "de",
+          "opener": "Wie führt die Regie unerfahrene Darsteller durch eine Streitprobe?",
+          "first": "Und vor der nächsten Probe?",
+          "second": "Könnte ich sie auf morgen verschieben?",
+          "trace": [
+            "T16|standard|-|0",
+            "T16|standard|seed|1",
+            "T16|standard|-|0"
+          ]
+        },
+        {
+          "topic": "directing",
+          "lang": "en",
+          "opener": "How do I get a less theatrical performance from the actors?",
+          "first": "What about the first rehearsal too?",
+          "second": "Could we postpone it until tomorrow?",
+          "trace": [
+            "T19|clarify",
+            "T16|standard|-|0",
+            "T16|clarify"
+          ]
+        },
+        {
+          "topic": "casting",
+          "lang": "de",
+          "opener": "Welche Szene eignet sich für das Vorsprechen einer Nebenrolle?",
+          "first": "Gilt das für das zweite Vorsprechen?",
+          "second": "Und wenn es abgesagt wird?",
+          "trace": [
+            "T17|standard|-|0",
+            "T17|standard|seed|1",
+            "T17|standard|first|2"
+          ]
+        },
+        {
+          "topic": "casting",
+          "lang": "en",
+          "opener": "When should I call someone back for another audition?",
+          "first": "And with the callback tomorrow?",
+          "second": "Should I reschedule it again?",
+          "trace": [
+            "T17|standard|-|0",
+            "T17|standard|seed|1",
+            "T17|clarify"
+          ]
+        },
+        {
+          "topic": "locations",
+          "lang": "de",
+          "opener": "Darf ich den Drehort vor Vertragsabschluss fotografieren?",
+          "first": "Und mit meiner bisherigen Genehmigung?",
+          "second": "Kann ich sie nochmals verlängern?",
+          "trace": [
+            "T18|standard|-|0",
+            "T18|standard|seed|1",
+            "T18|standard|first|2"
+          ]
+        },
+        {
+          "topic": "locations",
+          "lang": "en",
+          "opener": "Can we get permission to film on an empty station platform?",
+          "first": "What about those other permits?",
+          "second": "What if they expire tomorrow?",
+          "trace": [
+            "T19|standard|-|0",
+            "T19|standard|-|0",
+            "T19|clarify"
+          ]
+        },
+        {
+          "topic": "schedule",
+          "lang": "de",
+          "opener": "Was gehört neben den Uhrzeiten noch in den Drehplan?",
+          "first": "Was ist mit unserem neuen Drehplan?",
+          "second": "Darf ich ihn noch anpassen?",
+          "trace": [
+            "T19|standard|-|0",
+            "T19|standard|seed|1",
+            "T19|standard|first|2"
+          ]
+        },
+        {
+          "topic": "schedule",
+          "lang": "en",
+          "opener": "Can the crew finish three more setups before lunch?",
+          "first": "And with the usual schedule?",
+          "second": "Could I adjust it slightly?",
+          "trace": [
+            "T19|standard|-|0",
+            "T19|standard|seed|1",
+            "T19|standard|first|2"
+          ]
+        },
+        {
+          "topic": "costume",
+          "lang": "de",
+          "opener": "Wie bewahre ich empfindliche Kostüme zwischen zwei Drehtagen auf?",
+          "first": "Und bei dem anderen Kostüm?",
+          "second": "Was wenn es zu eng ist?",
+          "trace": [
+            "T20|standard|-|0",
+            "T20|standard|seed|1",
+            "T20|standard|first|2"
+          ]
+        },
+        {
+          "topic": "costume",
+          "lang": "en",
+          "opener": "How does wardrobe keep track of every change of clothing?",
+          "first": "How about these outfits too?",
+          "second": "Could I modify them separately?",
+          "trace": [
+            "T20|standard|-|0",
+            "T20|standard|seed|1",
+            "T20|standard|first|2"
+          ]
+        },
+        {
+          "topic": "animation",
+          "lang": "de",
+          "opener": "Wie verhindere ich ein Ruckeln zwischen zwei Keyframes?",
+          "first": "Und mit den beiden Schlüsselbildern?",
+          "second": "Könnte ich sie zusammen bewegen?",
+          "trace": [
+            "T21|standard|-|0",
+            "T21|standard|seed|1",
+            "T21|standard|first|2"
+          ]
+        },
+        {
+          "topic": "animation",
+          "lang": "en",
+          "opener": "How do I animate a character lifting a heavy box?",
+          "first": "What about the first keyframe?",
+          "second": "What if it suddenly vanishes?",
+          "trace": [
+            "T21|standard|-|0",
+            "T21|standard|seed|1",
+            "T21|standard|first|2"
+          ]
+        },
+        {
+          "topic": "vfx",
+          "lang": "de",
+          "opener": "Wie bekomme ich die grünen Ränder beim Compositing weg?",
+          "first": "Und bei meiner ersten Maske?",
+          "second": "Soll ich sie etwas vergrößern?",
+          "trace": [
+            "T22|standard|-|0",
+            "T22|standard|seed|1",
+            "T22|standard|first|2"
+          ]
+        },
+        {
+          "topic": "vfx",
+          "lang": "en",
+          "opener": "How do I match the digital explosion to the live footage?",
+          "first": "And for the smaller mask too?",
+          "second": "Can I scale it separately?",
+          "trace": [
+            "T22|standard|-|0",
+            "T22|standard|seed|1",
+            "T22|standard|first|2"
+          ]
+        },
+        {
+          "topic": "distribution",
+          "lang": "de",
+          "opener": "Wie lange vor dem Kinostart sollte der Verleih feststehen?",
+          "first": "Klappt das auch mit der bisherigen Lizenz?",
+          "second": "Und falls sie bald verfällt?",
+          "trace": [
+            "T23|standard|-|0",
+            "T23|standard|seed|1",
+            "T23|standard|-|0"
+          ]
+        },
+        {
+          "topic": "distribution",
+          "lang": "en",
+          "opener": "Do independent cinemas require a minimum number of screenings?",
+          "first": "How about the other contract?",
+          "second": "Could I extend it again?",
+          "trace": [
+            "T23|standard|-|0",
+            "T23|standard|seed|1",
+            "T23|standard|first|2"
+          ]
+        },
+        {
+          "topic": "software",
+          "lang": "de",
+          "opener": "Warum reagiert das Programm nach dem letzten Funktionsaufruf nicht mehr?",
+          "first": "Und in meiner neuen Funktion?",
+          "second": "Kann ich sie noch verändern?",
+          "trace": [
+            "T27|standard|-|0",
+            "T27|clarify",
+            "T27|standard|-|0"
+          ]
+        },
+        {
+          "topic": "software",
+          "lang": "en",
+          "opener": "How can I debug a loop that occasionally skips a value?",
+          "first": "What about those two variables?",
+          "second": "What if they suddenly disappear?",
+          "trace": [
+            "T27|standard|-|0",
+            "T27|clarify",
+            "T27|standard|-|0"
+          ]
+        },
+        {
+          "topic": "design",
+          "lang": "de",
+          "opener": "Wie kombiniere ich Schrift und Farbpalette für ein Titelbild?",
+          "first": "Und bei der größeren Schriftart?",
+          "second": "Könnte ich sie wieder verkleinern?",
+          "trace": [
+            "T25|standard|-|0",
+            "T25|standard|seed|1",
+            "T25|standard|first|2"
+          ]
+        },
+        {
+          "topic": "design",
+          "lang": "en",
+          "opener": "Does the logo need more space around the lettering?",
+          "first": "And with the same logo too?",
+          "second": "May I resize it later?",
+          "trace": [
+            "T27|standard|-|0",
+            "T27|standard|-|0",
+            "T27|standard|-|0"
+          ]
+        },
+        {
+          "topic": "cooking",
+          "lang": "de",
+          "opener": "Kann ich die Zutaten für die Suppe am Vorabend vorbereiten?",
+          "first": "Und mit der Suppe von gestern?",
+          "second": "Und wenn sie schon kocht?",
+          "trace": [
+            "T26|standard|-|0",
+            "T26|standard|-|0",
+            "T26|standard|-|0"
+          ]
+        },
+        {
+          "topic": "cooking",
+          "lang": "en",
+          "opener": "Should I add the onions before the pan gets hot?",
+          "first": "What about that broth instead?",
+          "second": "What if it starts boiling?",
+          "trace": [
+            "T26|standard|-|0",
+            "T26|standard|seed|1",
+            "T26|standard|first|2"
+          ]
+        },
+        {
+          "topic": "running",
+          "lang": "de",
+          "opener": "Welche Strecke eignet sich zum Aufbau meiner Kondition?",
+          "first": "Und bei meinem normalen Lauftempo?",
+          "second": "Sollte ich es etwas senken?",
+          "trace": [
+            "T27|standard|-|0",
+            "T27|standard|-|0",
+            "T27|standard|-|0"
+          ]
+        },
+        {
+          "topic": "running",
+          "lang": "en",
+          "opener": "How do I adjust my running pace on long hills?",
+          "first": "And with a higher pace too?",
+          "second": "Can I lower it again?",
+          "trace": [
+            "T27|standard|-|0",
+            "T27|standard|seed|1",
+            "T27|standard|first|2"
+          ]
+        },
+        {
+          "topic": "hiking",
+          "lang": "de",
+          "opener": "Wie steil ist der letzte Abschnitt der Wanderung zum Gipfel?",
+          "first": "Und bei meiner nächsten Wanderung?",
+          "second": "Könnte ich sie noch verkürzen?",
+          "trace": [
+            "T31|standard|-|0",
+            "T31|clarify",
+            "T31|standard|-|0"
+          ]
+        },
+        {
+          "topic": "hiking",
+          "lang": "en",
+          "opener": "Where can I find a hiking trail suitable for beginners?",
+          "first": "How about the old backpack instead?",
+          "second": "What if it is much heavier?",
+          "trace": [
+            "T28|standard|-|0",
+            "T28|standard|-|0",
+            "T28|standard|-|0"
+          ]
+        },
+        {
+          "topic": "languages",
+          "lang": "de",
+          "opener": "Wie übe ich Grammatik und Vokabeln gemeinsam?",
+          "first": "Und bei den beiden Verben?",
+          "second": "Soll ich sie einzeln üben?",
+          "trace": [
+            "T29|standard|-|0",
+            "T29|standard|seed|1",
+            "T29|standard|first|2"
+          ]
+        },
+        {
+          "topic": "languages",
+          "lang": "en",
+          "opener": "Can you explain when to use an irregular past tense?",
+          "first": "What about these words together?",
+          "second": "Should I review them again tomorrow?",
+          "trace": [
+            "T29|standard|-|0",
+            "T29|standard|seed|1",
+            "T29|standard|first|2"
+          ]
+        },
+        {
+          "topic": "woodwork",
+          "lang": "de",
+          "opener": "Welche Werkbank eignet sich für eine kleine Werkstatt?",
+          "first": "Klappt das mit einer anderen Säge?",
+          "second": "Was wenn sie plötzlich blockiert?",
+          "trace": [
+            "T30|standard|-|0",
+            "T30|standard|seed|1",
+            "T30|standard|first|2"
+          ]
+        },
+        {
+          "topic": "woodwork",
+          "lang": "en",
+          "opener": "What grit should I use to sand rough oak?",
+          "first": "And with that older saw blade?",
+          "second": "What if it gets stuck again?",
+          "trace": [
+            "T31|standard|-|0",
+            "T31|standard|-|0",
+            "T31|clarify"
+          ]
+        },
+        {
+          "topic": "chess",
+          "lang": "de",
+          "opener": "Darf man beim Schach mit dem König eine Figur schlagen?",
+          "first": "Gilt das auch bei meiner Dame?",
+          "second": "Und wenn sie angegriffen wird?",
+          "trace": [
+            "T31|standard|-|0",
+            "T31|standard|seed|1",
+            "T31|standard|first|2"
+          ]
+        },
+        {
+          "topic": "chess",
+          "lang": "en",
+          "opener": "Can a knight and king force checkmate alone?",
+          "first": "How about my second knight?",
+          "second": "What if it is threatened now?",
+          "trace": [
+            "T31|standard|-|0",
+            "T31|standard|seed|1",
+            "T31|standard|first|2"
+          ]
+        }
+      ],
+      "probes": [
+        {
+          "anchor": "And with the young seedlings too?",
+          "q": "What if they wilt again?",
+          "expected": true,
+          "trace": [
+            "A|standard|seed|1",
+            "A|standard|first|2"
+          ]
+        },
+        {
+          "anchor": "And with the young seedlings too?",
+          "q": "What if it dries again?",
+          "expected": false,
+          "trace": [
+            "A|standard|seed|1",
+            "A|standard|-|0"
+          ]
+        },
+        {
+          "anchor": "Und mit der neuen Blumenerde?",
+          "q": "Und wenn sie austrocknet?",
+          "expected": true,
+          "trace": [
+            "A|standard|seed|1",
+            "A|standard|first|2"
+          ]
+        },
+        {
+          "anchor": "Und mit der neuen Blumenerde?",
+          "q": "Und wenn sie faulen?",
+          "expected": false,
+          "trace": [
+            "A|standard|seed|1",
+            "A|standard|-|0"
+          ]
+        },
+        {
+          "anchor": "And for my other character?",
+          "q": "What if he disappears?",
+          "expected": true,
+          "trace": [
+            "A|standard|seed|1",
+            "A|standard|first|2"
+          ]
+        },
+        {
+          "anchor": "And for my other character?",
+          "q": "Can I shorten it?",
+          "expected": false,
+          "trace": [
+            "A|standard|seed|1",
+            "A|standard|-|0"
+          ]
+        },
+        {
+          "anchor": "Und bei meiner zweiten Szene?",
+          "q": "Kann ich sie kürzen?",
+          "expected": true,
+          "trace": [
+            "A|standard|seed|1",
+            "A|standard|-|0"
+          ]
+        },
+        {
+          "anchor": "Und bei meiner zweiten Szene?",
+          "q": "Und wenn sie stirbt?",
+          "expected": false,
+          "trace": [
+            "A|standard|seed|1",
+            "A|standard|-|0"
+          ]
+        }
+      ]
+    }
+  },
+  "v17": {
+    "compound": {
+      "records": [
+        {
+          "label": "study",
+          "anchor": "And with those revision cards?",
+          "valid": "Could I review them again tomorrow?",
+          "invalid": "Could I review it again tomorrow?",
+          "start": "A|standard|seed|1",
+          "validResult": "A|standard|first|2",
+          "invalidResult": "A|clarify"
+        },
+        {
+          "label": "study",
+          "anchor": "What about my revision material?",
+          "valid": "Should I review it tonight?",
+          "invalid": "Should I review them tonight?",
+          "start": "A|standard|seed|1",
+          "validResult": "A|standard|first|2",
+          "invalidResult": "A|clarify"
+        },
+        {
+          "label": "woodwork",
+          "anchor": "And with that older saw blade?",
+          "valid": "Can I replace it instead?",
+          "invalid": "Can I replace them instead?",
+          "start": "A|standard|seed|1",
+          "validResult": "A|standard|-|0",
+          "invalidResult": "A|standard|-|0"
+        },
+        {
+          "label": "light",
+          "anchor": "How about the spotlight lamps?",
+          "valid": "Should I reposition them now?",
+          "invalid": "Should I reposition it now?",
+          "start": "A|standard|seed|1",
+          "validResult": "A|standard|first|2",
+          "invalidResult": "A|clarify"
+        },
+        {
+          "label": "software",
+          "anchor": "What about the program variables?",
+          "valid": "Could I modify them separately?",
+          "invalid": "Could I modify it separately?",
+          "start": "A|standard|seed|1",
+          "validResult": "A|standard|-|0",
+          "invalidResult": "A|standard|-|0"
+        },
+        {
+          "label": "software",
+          "anchor": "How about the application code?",
+          "valid": "Could I change it tomorrow?",
+          "invalid": "Could I change them tomorrow?",
+          "start": "A|standard|seed|1",
+          "validResult": "A|standard|first|2",
+          "invalidResult": "A|clarify"
+        },
+        {
+          "label": "animation",
+          "anchor": "And for the animation frames?",
+          "valid": "Can I move them together?",
+          "invalid": "Can I move it together?",
+          "start": "A|standard|seed|1",
+          "validResult": "A|clarify",
+          "invalidResult": "A|clarify"
+        },
+        {
+          "label": "animation",
+          "anchor": "What about the animation keyframe?",
+          "valid": "Could I reposition it now?",
+          "invalid": "Could I reposition them now?",
+          "start": "A|standard|seed|1",
+          "validResult": "A|standard|-|0",
+          "invalidResult": "A|standard|-|0"
+        },
+        {
+          "label": "design",
+          "anchor": "And with those logo fonts?",
+          "valid": "Can I adjust them again?",
+          "invalid": "Can I adjust it again?",
+          "start": "A|standard|seed|1",
+          "validResult": "A|standard|first|2",
+          "invalidResult": "A|clarify"
+        },
+        {
+          "label": "design",
+          "anchor": "And with the logo layout?",
+          "valid": "Should I resize it now?",
+          "invalid": "Should I resize them now?",
+          "start": "A|standard|seed|1",
+          "validResult": "A|standard|first|2",
+          "invalidResult": "A|clarify"
+        },
+        {
+          "label": "camera",
+          "anchor": "What about both camera lenses?",
+          "valid": "Should I replace them now?",
+          "invalid": "Should I replace it now?",
+          "start": "A|standard|seed|1",
+          "validResult": "A|standard|-|0",
+          "invalidResult": "A|standard|-|0"
+        },
+        {
+          "label": "camera",
+          "anchor": "What about the other camera lens?",
+          "valid": "Can I swap it tonight?",
+          "invalid": "Can I swap them tonight?",
+          "start": "A|standard|seed|1",
+          "validResult": "A|standard|first|2",
+          "invalidResult": "A|clarify"
+        }
+      ],
+      "stats": {
+        "anchor": 12,
+        "valid": 7,
+        "invalid": 0
+      }
+    },
+    "natural": {
+      "stats": {
+        "opened": 51,
+        "first": 41,
+        "complete": 34,
+        "anchored": 8,
+        "validLinked": 3
+      },
+      "dialogs": [
+        {
+          "topic": "garden",
+          "lang": "de",
+          "opener": "Kann ich Rosen und Lavendel im selben Beet pflanzen?",
+          "first": "Und bei der jungen Pflanze am Fenster?",
+          "second": "Was wenn sie plötzlich welkt?",
+          "trace": [
+            "T0|standard|-|0",
+            "T0|standard|-|0",
+            "T0|standard|-|0"
+          ]
+        },
+        {
+          "topic": "garden",
+          "lang": "en",
+          "opener": "How much compost should I spread around my tomato plants?",
+          "first": "And for the other seedlings too?",
+          "second": "What if they start to wither?",
+          "trace": [
+            "T0|standard|-|0",
+            "T0|standard|seed|1",
+            "T0|standard|first|2"
+          ]
+        },
+        {
+          "topic": "rail",
+          "lang": "de",
+          "opener": "Wie ändere ich am Bahnhof die Reservierung für meinen Zug?",
+          "first": "Gilt das für meinen früheren Anschlusszug?",
+          "second": "Und falls er heute entfällt?",
+          "trace": [
+            "T1|standard|-|0",
+            "T1|standard|-|0",
+            "T1|standard|-|0"
+          ]
+        },
+        {
+          "topic": "rail",
+          "lang": "en",
+          "opener": "Is my return ticket valid on a later departure?",
+          "first": "And with the last departure tonight?",
+          "second": "What happens if it is delayed again?",
+          "trace": [
+            "T3|standard|-|0",
+            "T3|standard|-|0",
+            "T3|standard|-|0"
+          ]
+        },
+        {
+          "topic": "study",
+          "lang": "de",
+          "opener": "Wie verteile ich die Wiederholung der Lernkarten bis zur Prüfung?",
+          "first": "Und mit meinen eigenen Notizen?",
+          "second": "Sollte ich sie öfter wiederholen?",
+          "trace": [
+            "T2|standard|-|0",
+            "T2|standard|seed|1",
+            "T2|standard|first|2"
+          ]
+        },
+        {
+          "topic": "study",
+          "lang": "en",
+          "opener": "How can I juggle coursework and exams in one semester?",
+          "first": "How about my own revision cards?",
+          "second": "Could I revise them tomorrow?",
+          "trace": [
+            "T2|standard|-|0",
+            "T2|standard|seed|1",
+            "T2|clarify"
+          ]
+        },
+        {
+          "topic": "music",
+          "lang": "de",
+          "opener": "Soll ich am Klavier erst die rechte Hand allein üben?",
+          "first": "Und bei den beiden Melodien?",
+          "second": "Kann ich sie zusammen spielen?",
+          "trace": [
+            "T3|standard|-|0",
+            "T3|clarify",
+            "T3|standard|-|0"
+          ]
+        },
+        {
+          "topic": "music",
+          "lang": "en",
+          "opener": "Why do the low notes on my piano buzz?",
+          "first": "And for the first two notes?",
+          "second": "Should I transpose them separately?",
+          "trace": [
+            "T3|standard|-|0",
+            "T3|clarify",
+            "T3|standard|-|0"
+          ]
+        },
+        {
+          "topic": "script",
+          "lang": "de",
+          "opener": "Wie schreibe ich Dialoge und Regieanweisungen ins Drehbuch?",
+          "first": "Und mit dem neuen Dialog?",
+          "second": "Könnte ich ihn noch umformulieren?",
+          "trace": [
+            "T4|standard|-|0",
+            "T4|standard|seed|1",
+            "T4|standard|first|2"
+          ]
+        },
+        {
+          "topic": "script",
+          "lang": "en",
+          "opener": "Does the ending of my screenplay need a final twist?",
+          "first": "How about that other ending?",
+          "second": "Could I shorten it slightly?",
+          "trace": [
+            "T4|standard|-|0",
+            "T4|standard|seed|1",
+            "T4|standard|-|0"
+          ]
+        },
+        {
+          "topic": "camera",
+          "lang": "de",
+          "opener": "Welche Brennweite ist in einem engen Zimmer sinnvoll?",
+          "first": "Wie wäre es mit einem neuen Objektiv?",
+          "second": "Darf ich es selbst austauschen?",
+          "trace": [
+            "T5|standard|-|0",
+            "T5|standard|seed|1",
+            "T5|standard|-|0"
+          ]
+        },
+        {
+          "topic": "camera",
+          "lang": "en",
+          "opener": "Can I change focus and aperture during a shot?",
+          "first": "And with a second lens too?",
+          "second": "What if it gets fuzzy?",
+          "trace": [
+            "T5|standard|-|0",
+            "T5|standard|seed|1",
+            "T5|standard|first|2"
+          ]
+        },
+        {
+          "topic": "edit",
+          "lang": "de",
+          "opener": "Wie verlängere ich einen Clip in der Zeitleiste?",
+          "first": "Was ist mit der dritten Tonspur?",
+          "second": "Kann ich sie einzeln verschieben?",
+          "trace": [
+            "T7|clarify",
+            "T7|standard|-|0",
+            "T7|clarify"
+          ]
+        },
+        {
+          "topic": "edit",
+          "lang": "en",
+          "opener": "Can I rearrange clips without losing my transitions?",
+          "first": "What about these clips here?",
+          "second": "Can we trim them together?",
+          "trace": [
+            "T7|standard|-|0",
+            "T6|standard|-|0",
+            "T6|standard|-|0"
+          ]
+        },
+        {
+          "topic": "baking",
+          "lang": "de",
+          "opener": "Kann ich das Brot nach dem Backen direkt anschneiden?",
+          "first": "Und bei dem alten Sauerteig?",
+          "second": "Und wenn er austrocknet?",
+          "trace": [
+            "T7|standard|-|0",
+            "T7|standard|seed|1",
+            "T7|standard|first|2"
+          ]
+        },
+        {
+          "topic": "baking",
+          "lang": "en",
+          "opener": "Do I need to add more flour if my dough sticks to the bowl?",
+          "first": "And for the crust on top?",
+          "second": "What if it is still soggy?",
+          "trace": [
+            "T7|standard|-|0",
+            "T7|clarify",
+            "T7|standard|-|0"
+          ]
+        },
+        {
+          "topic": "space",
+          "lang": "de",
+          "opener": "Wie suche ich mit dem Teleskop nach dem Orionnebel?",
+          "first": "Und bei den anderen Monden?",
+          "second": "Was wenn sie langsam rotieren?",
+          "trace": [
+            "T8|standard|-|0",
+            "T8|standard|seed|1",
+            "T8|standard|first|2"
+          ]
+        },
+        {
+          "topic": "space",
+          "lang": "en",
+          "opener": "Can I observe Saturn and Jupiter from my balcony tonight?",
+          "first": "What about the smaller moon too?",
+          "second": "What if it starts to spin?",
+          "trace": [
+            "T8|standard|-|0",
+            "T8|standard|seed|1",
+            "T8|standard|first|2"
+          ]
+        },
+        {
+          "topic": "cycling",
+          "lang": "de",
+          "opener": "Wie reinige ich Kette und Ritzel nach einer Tour?",
+          "first": "Und bei der neuen Kette?",
+          "second": "Soll ich sie schon ersetzen?",
+          "trace": [
+            "T9|standard|-|0",
+            "T9|standard|seed|1",
+            "T9|standard|first|2"
+          ]
+        },
+        {
+          "topic": "cycling",
+          "lang": "en",
+          "opener": "Why does the saddle on my bicycle keep sliding down?",
+          "first": "How about both tyres together?",
+          "second": "Could I swap them now?",
+          "trace": [
+            "T9|standard|-|0",
+            "T9|standard|seed|1",
+            "T9|standard|first|2"
+          ]
+        },
+        {
+          "topic": "ocean",
+          "lang": "de",
+          "opener": "Wann ist die Strömung bei Flut am stärksten?",
+          "first": "Gilt das auch bei der nächsten Flut?",
+          "second": "Und wenn sie plötzlich sinkt?",
+          "trace": [
+            "T10|standard|-|0",
+            "T10|standard|seed|1",
+            "T10|standard|first|2"
+          ]
+        },
+        {
+          "topic": "ocean",
+          "lang": "en",
+          "opener": "What makes waves break earlier near a shallow shore?",
+          "first": "What about those waves at night?",
+          "second": "What if they keep rising?",
+          "trace": [
+            "T10|standard|-|0",
+            "T10|standard|seed|1",
+            "T10|standard|first|2"
+          ]
+        },
+        {
+          "topic": "ceramics",
+          "lang": "de",
+          "opener": "Muss ich meine Keramik vor dem Glasieren abwischen?",
+          "first": "Und mit einer kleinen Schale?",
+          "second": "Und wenn sie zerbricht?",
+          "trace": [
+            "T11|standard|-|0",
+            "T11|standard|seed|1",
+            "T11|standard|first|2"
+          ]
+        },
+        {
+          "topic": "ceramics",
+          "lang": "en",
+          "opener": "Why are small cracks appearing on my handmade bowl?",
+          "first": "How about the second glaze too?",
+          "second": "What if it cracks overnight?",
+          "trace": [
+            "T11|standard|-|0",
+            "T11|standard|seed|1",
+            "T11|standard|first|2"
+          ]
+        },
+        {
+          "topic": "sound",
+          "lang": "de",
+          "opener": "Wie vermeide ich ein Echo im Mikrofon bei Interviews?",
+          "first": "Und beim linken Mikrofon?",
+          "second": "Kann ich es woanders aufstellen?",
+          "trace": [
+            "T12|standard|-|0",
+            "T12|standard|seed|1",
+            "T12|standard|-|0"
+          ]
+        },
+        {
+          "topic": "sound",
+          "lang": "en",
+          "opener": "Can the same microphone record both speech and singing?",
+          "first": "And with both microphones together?",
+          "second": "What if they hiss again?",
+          "trace": [
+            "T15|clarify",
+            "T15|standard|-|0",
+            "T15|standard|-|0"
+          ]
+        },
+        {
+          "topic": "light",
+          "lang": "de",
+          "opener": "Wie richte ich Scheinwerfer und Reflektor auf das Gesicht aus?",
+          "first": "Und bei den beiden Lampen?",
+          "second": "Was passiert wenn sie flimmern?",
+          "trace": [
+            "T13|standard|-|0",
+            "T13|standard|seed|1",
+            "T13|standard|first|2"
+          ]
+        },
+        {
+          "topic": "light",
+          "lang": "en",
+          "opener": "What angle works best for a softbox above a table?",
+          "first": "How about that other spotlight?",
+          "second": "Can I reposition it now?",
+          "trace": [
+            "T13|standard|-|0",
+            "T13|standard|seed|1",
+            "T13|standard|first|2"
+          ]
+        },
+        {
+          "topic": "weather",
+          "lang": "de",
+          "opener": "Wird aus den dunklen Wolken bald ein Gewitter?",
+          "first": "Und beim Wind morgen früh?",
+          "second": "Und wenn er nachlässt?",
+          "trace": [
+            "T14|standard|-|0",
+            "T14|clarify",
+            "T14|standard|-|0"
+          ]
+        },
+        {
+          "topic": "weather",
+          "lang": "en",
+          "opener": "Does a sharp drop in temperature mean snow is coming?",
+          "first": "And for the temperature at night?",
+          "second": "What if it drops suddenly?",
+          "trace": [
+            "T15|standard|-|0",
+            "T15|standard|-|0",
+            "T15|standard|-|0"
+          ]
+        },
+        {
+          "topic": "sewing",
+          "lang": "de",
+          "opener": "Wie nähe ich einen geraden Saum ohne Stecknadeln?",
+          "first": "Geht das bei einer dünnen Nadel auch?",
+          "second": "Muss ich sie dann austauschen?",
+          "trace": [
+            "T12|standard|-|0",
+            "T15|standard|-|0",
+            "T15|standard|-|0"
+          ]
+        },
+        {
+          "topic": "sewing",
+          "lang": "en",
+          "opener": "Which thread and needle should I use on thick fabric?",
+          "first": "How about my old thread?",
+          "second": "What happens if it breaks again?",
+          "trace": [
+            "T15|standard|-|0",
+            "T15|standard|-|0",
+            "T15|standard|-|0"
+          ]
+        },
+        {
+          "topic": "directing",
+          "lang": "de",
+          "opener": "Wie führt die Regie unerfahrene Darsteller durch eine Streitprobe?",
+          "first": "Und vor der nächsten Probe?",
+          "second": "Könnte ich sie auf morgen verschieben?",
+          "trace": [
+            "T16|standard|-|0",
+            "T16|standard|seed|1",
+            "T16|standard|-|0"
+          ]
+        },
+        {
+          "topic": "directing",
+          "lang": "en",
+          "opener": "How do I get a less theatrical performance from the actors?",
+          "first": "What about the first rehearsal too?",
+          "second": "Could we postpone it until tomorrow?",
+          "trace": [
+            "T19|clarify",
+            "T16|standard|-|0",
+            "T16|clarify"
+          ]
+        },
+        {
+          "topic": "casting",
+          "lang": "de",
+          "opener": "Welche Szene eignet sich für das Vorsprechen einer Nebenrolle?",
+          "first": "Gilt das für das zweite Vorsprechen?",
+          "second": "Und wenn es abgesagt wird?",
+          "trace": [
+            "T17|standard|-|0",
+            "T17|standard|seed|1",
+            "T17|standard|first|2"
+          ]
+        },
+        {
+          "topic": "casting",
+          "lang": "en",
+          "opener": "When should I call someone back for another audition?",
+          "first": "And with the callback tomorrow?",
+          "second": "Should I reschedule it again?",
+          "trace": [
+            "T17|standard|-|0",
+            "T17|standard|seed|1",
+            "T17|clarify"
+          ]
+        },
+        {
+          "topic": "locations",
+          "lang": "de",
+          "opener": "Darf ich den Drehort vor Vertragsabschluss fotografieren?",
+          "first": "Und mit meiner bisherigen Genehmigung?",
+          "second": "Kann ich sie nochmals verlängern?",
+          "trace": [
+            "T18|standard|-|0",
+            "T18|standard|seed|1",
+            "T18|standard|first|2"
+          ]
+        },
+        {
+          "topic": "locations",
+          "lang": "en",
+          "opener": "Can we get permission to film on an empty station platform?",
+          "first": "What about those other permits?",
+          "second": "What if they expire tomorrow?",
+          "trace": [
+            "T19|standard|-|0",
+            "T19|standard|-|0",
+            "T19|clarify"
+          ]
+        },
+        {
+          "topic": "schedule",
+          "lang": "de",
+          "opener": "Was gehört neben den Uhrzeiten noch in den Drehplan?",
+          "first": "Was ist mit unserem neuen Drehplan?",
+          "second": "Darf ich ihn noch anpassen?",
+          "trace": [
+            "T19|standard|-|0",
+            "T19|standard|seed|1",
+            "T19|standard|first|2"
+          ]
+        },
+        {
+          "topic": "schedule",
+          "lang": "en",
+          "opener": "Can the crew finish three more setups before lunch?",
+          "first": "And with the usual schedule?",
+          "second": "Could I adjust it slightly?",
+          "trace": [
+            "T19|standard|-|0",
+            "T19|standard|seed|1",
+            "T19|standard|first|2"
+          ]
+        },
+        {
+          "topic": "costume",
+          "lang": "de",
+          "opener": "Wie bewahre ich empfindliche Kostüme zwischen zwei Drehtagen auf?",
+          "first": "Und bei dem anderen Kostüm?",
+          "second": "Was wenn es zu eng ist?",
+          "trace": [
+            "T20|standard|-|0",
+            "T20|standard|seed|1",
+            "T20|standard|first|2"
+          ]
+        },
+        {
+          "topic": "costume",
+          "lang": "en",
+          "opener": "How does wardrobe keep track of every change of clothing?",
+          "first": "How about these outfits too?",
+          "second": "Could I modify them separately?",
+          "trace": [
+            "T20|standard|-|0",
+            "T20|standard|seed|1",
+            "T20|standard|first|2"
+          ]
+        },
+        {
+          "topic": "animation",
+          "lang": "de",
+          "opener": "Wie verhindere ich ein Ruckeln zwischen zwei Keyframes?",
+          "first": "Und mit den beiden Schlüsselbildern?",
+          "second": "Könnte ich sie zusammen bewegen?",
+          "trace": [
+            "T21|standard|-|0",
+            "T21|standard|seed|1",
+            "T21|standard|first|2"
+          ]
+        },
+        {
+          "topic": "animation",
+          "lang": "en",
+          "opener": "How do I animate a character lifting a heavy box?",
+          "first": "What about the first keyframe?",
+          "second": "What if it suddenly vanishes?",
+          "trace": [
+            "T21|standard|-|0",
+            "T21|standard|seed|1",
+            "T21|standard|first|2"
+          ]
+        },
+        {
+          "topic": "vfx",
+          "lang": "de",
+          "opener": "Wie bekomme ich die grünen Ränder beim Compositing weg?",
+          "first": "Und bei meiner ersten Maske?",
+          "second": "Soll ich sie etwas vergrößern?",
+          "trace": [
+            "T22|standard|-|0",
+            "T22|standard|seed|1",
+            "T22|standard|first|2"
+          ]
+        },
+        {
+          "topic": "vfx",
+          "lang": "en",
+          "opener": "How do I match the digital explosion to the live footage?",
+          "first": "And for the smaller mask too?",
+          "second": "Can I scale it separately?",
+          "trace": [
+            "T22|standard|-|0",
+            "T22|standard|seed|1",
+            "T22|standard|first|2"
+          ]
+        },
+        {
+          "topic": "distribution",
+          "lang": "de",
+          "opener": "Wie lange vor dem Kinostart sollte der Verleih feststehen?",
+          "first": "Klappt das auch mit der bisherigen Lizenz?",
+          "second": "Und falls sie bald verfällt?",
+          "trace": [
+            "T23|standard|-|0",
+            "T23|standard|seed|1",
+            "T23|standard|-|0"
+          ]
+        },
+        {
+          "topic": "distribution",
+          "lang": "en",
+          "opener": "Do independent cinemas require a minimum number of screenings?",
+          "first": "How about the other contract?",
+          "second": "Could I extend it again?",
+          "trace": [
+            "T23|standard|-|0",
+            "T23|standard|seed|1",
+            "T23|standard|first|2"
+          ]
+        },
+        {
+          "topic": "software",
+          "lang": "de",
+          "opener": "Warum reagiert das Programm nach dem letzten Funktionsaufruf nicht mehr?",
+          "first": "Und in meiner neuen Funktion?",
+          "second": "Kann ich sie noch verändern?",
+          "trace": [
+            "T27|standard|-|0",
+            "T27|clarify",
+            "T27|standard|-|0"
+          ]
+        },
+        {
+          "topic": "software",
+          "lang": "en",
+          "opener": "How can I debug a loop that occasionally skips a value?",
+          "first": "What about those two variables?",
+          "second": "What if they suddenly disappear?",
+          "trace": [
+            "T27|standard|-|0",
+            "T27|clarify",
+            "T27|standard|-|0"
+          ]
+        },
+        {
+          "topic": "design",
+          "lang": "de",
+          "opener": "Wie kombiniere ich Schrift und Farbpalette für ein Titelbild?",
+          "first": "Und bei der größeren Schriftart?",
+          "second": "Könnte ich sie wieder verkleinern?",
+          "trace": [
+            "T25|standard|-|0",
+            "T25|standard|seed|1",
+            "T25|standard|first|2"
+          ]
+        },
+        {
+          "topic": "design",
+          "lang": "en",
+          "opener": "Does the logo need more space around the lettering?",
+          "first": "And with the same logo too?",
+          "second": "May I resize it later?",
+          "trace": [
+            "T27|standard|-|0",
+            "T27|standard|-|0",
+            "T27|standard|-|0"
+          ]
+        },
+        {
+          "topic": "cooking",
+          "lang": "de",
+          "opener": "Kann ich die Zutaten für die Suppe am Vorabend vorbereiten?",
+          "first": "Und mit der Suppe von gestern?",
+          "second": "Und wenn sie schon kocht?",
+          "trace": [
+            "T26|standard|-|0",
+            "T26|standard|-|0",
+            "T26|standard|-|0"
+          ]
+        },
+        {
+          "topic": "cooking",
+          "lang": "en",
+          "opener": "Should I add the onions before the pan gets hot?",
+          "first": "What about that broth instead?",
+          "second": "What if it starts boiling?",
+          "trace": [
+            "T26|standard|-|0",
+            "T26|standard|seed|1",
+            "T26|standard|first|2"
+          ]
+        },
+        {
+          "topic": "running",
+          "lang": "de",
+          "opener": "Welche Strecke eignet sich zum Aufbau meiner Kondition?",
+          "first": "Und bei meinem normalen Lauftempo?",
+          "second": "Sollte ich es etwas senken?",
+          "trace": [
+            "T27|standard|-|0",
+            "T27|standard|-|0",
+            "T27|standard|-|0"
+          ]
+        },
+        {
+          "topic": "running",
+          "lang": "en",
+          "opener": "How do I adjust my running pace on long hills?",
+          "first": "And with a higher pace too?",
+          "second": "Can I lower it again?",
+          "trace": [
+            "T27|standard|-|0",
+            "T27|standard|seed|1",
+            "T27|standard|first|2"
+          ]
+        },
+        {
+          "topic": "hiking",
+          "lang": "de",
+          "opener": "Wie steil ist der letzte Abschnitt der Wanderung zum Gipfel?",
+          "first": "Und bei meiner nächsten Wanderung?",
+          "second": "Könnte ich sie noch verkürzen?",
+          "trace": [
+            "T31|standard|-|0",
+            "T31|clarify",
+            "T31|standard|-|0"
+          ]
+        },
+        {
+          "topic": "hiking",
+          "lang": "en",
+          "opener": "Where can I find a hiking trail suitable for beginners?",
+          "first": "How about the old backpack instead?",
+          "second": "What if it is much heavier?",
+          "trace": [
+            "T28|standard|-|0",
+            "T28|standard|-|0",
+            "T28|standard|-|0"
+          ]
+        },
+        {
+          "topic": "languages",
+          "lang": "de",
+          "opener": "Wie übe ich Grammatik und Vokabeln gemeinsam?",
+          "first": "Und bei den beiden Verben?",
+          "second": "Soll ich sie einzeln üben?",
+          "trace": [
+            "T29|standard|-|0",
+            "T29|standard|seed|1",
+            "T29|standard|first|2"
+          ]
+        },
+        {
+          "topic": "languages",
+          "lang": "en",
+          "opener": "Can you explain when to use an irregular past tense?",
+          "first": "What about these words together?",
+          "second": "Should I review them again tomorrow?",
+          "trace": [
+            "T29|standard|-|0",
+            "T29|standard|seed|1",
+            "T29|standard|first|2"
+          ]
+        },
+        {
+          "topic": "woodwork",
+          "lang": "de",
+          "opener": "Welche Werkbank eignet sich für eine kleine Werkstatt?",
+          "first": "Klappt das mit einer anderen Säge?",
+          "second": "Was wenn sie plötzlich blockiert?",
+          "trace": [
+            "T30|standard|-|0",
+            "T30|standard|seed|1",
+            "T30|standard|first|2"
+          ]
+        },
+        {
+          "topic": "woodwork",
+          "lang": "en",
+          "opener": "What grit should I use to sand rough oak?",
+          "first": "And with that older saw blade?",
+          "second": "What if it gets stuck again?",
+          "trace": [
+            "T31|standard|-|0",
+            "T31|standard|-|0",
+            "T31|clarify"
+          ]
+        },
+        {
+          "topic": "chess",
+          "lang": "de",
+          "opener": "Darf man beim Schach mit dem König eine Figur schlagen?",
+          "first": "Gilt das auch bei meiner Dame?",
+          "second": "Und wenn sie angegriffen wird?",
+          "trace": [
+            "T31|standard|-|0",
+            "T31|standard|seed|1",
+            "T31|standard|first|2"
+          ]
+        },
+        {
+          "topic": "chess",
+          "lang": "en",
+          "opener": "Can a knight and king force checkmate alone?",
+          "first": "How about my second knight?",
+          "second": "What if it is threatened now?",
+          "trace": [
+            "T31|standard|-|0",
+            "T31|standard|seed|1",
+            "T31|standard|first|2"
+          ]
+        }
+      ],
+      "probes": [
+        {
+          "anchor": "And with the young seedlings too?",
+          "q": "What if they wilt again?",
+          "expected": true,
+          "trace": [
+            "A|standard|seed|1",
+            "A|standard|first|2"
+          ]
+        },
+        {
+          "anchor": "And with the young seedlings too?",
+          "q": "What if it dries again?",
+          "expected": false,
+          "trace": [
+            "A|standard|seed|1",
+            "A|standard|-|0"
+          ]
+        },
+        {
+          "anchor": "Und mit der neuen Blumenerde?",
+          "q": "Und wenn sie austrocknet?",
+          "expected": true,
+          "trace": [
+            "A|standard|seed|1",
+            "A|standard|first|2"
+          ]
+        },
+        {
+          "anchor": "Und mit der neuen Blumenerde?",
+          "q": "Und wenn sie faulen?",
+          "expected": false,
+          "trace": [
+            "A|standard|seed|1",
+            "A|standard|-|0"
+          ]
+        },
+        {
+          "anchor": "And for my other character?",
+          "q": "What if he disappears?",
+          "expected": true,
+          "trace": [
+            "A|standard|seed|1",
+            "A|standard|first|2"
+          ]
+        },
+        {
+          "anchor": "And for my other character?",
+          "q": "Can I shorten it?",
+          "expected": false,
+          "trace": [
+            "A|standard|seed|1",
+            "A|standard|-|0"
+          ]
+        },
+        {
+          "anchor": "Und bei meiner zweiten Szene?",
+          "q": "Kann ich sie kürzen?",
+          "expected": true,
+          "trace": [
+            "A|standard|seed|1",
+            "A|standard|-|0"
+          ]
+        },
+        {
+          "anchor": "Und bei meiner zweiten Szene?",
+          "q": "Und wenn sie stirbt?",
+          "expected": false,
+          "trace": [
+            "A|standard|seed|1",
+            "A|standard|-|0"
+          ]
+        }
+      ]
+    }
+  }
+}

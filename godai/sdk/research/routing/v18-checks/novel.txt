@@ -1,0 +1,32 @@
+design|de|Und bei einem kleineren Logo?|Kann ich [es/ihn] jetzt hochskalieren?|Kann ich es jetzt transponieren?
+design|en|And with those logo fonts?|Could I manually rescale [them/it] today?|Could I manually rehearse them today?
+camera|de|Wie wäre es mit einem anderen Objektiv?|Darf ich [es/sie] probeweise auswechseln?|Darf ich es probeweise kürzen?
+camera|en|What about the camera shutter?|Can I temporarily adjust [it/them] now?|Can I temporarily postpone it now?
+software|de|Und in meiner neuen Funktion?|Sollte ich [sie/es] vorsichtig modifizieren?|Sollte ich sie vorsichtig transponieren?
+software|en|What about the program variables?|Could I independently tweak [them/it] later?|Could I independently renew them later?
+edit|de|Und auf meiner dritten Videospur?|Kann ich [sie/ihn] zunächst einkürzen?|Kann ich sie zunächst üben?
+edit|en|What about these clips here?|Should I individually truncate [them/it] first?|Should I individually rehearse them first?
+script|de|Und mit dem neuen Dialog?|Darf ich [ihn/er] anschließend kürzen?|Darf ich ihn anschließend skalieren?
+script|en|What about the opening scene instead?|Could I gently shorten [it/them] afterwards?|Could I gently resize it afterwards?
+distribution|de|Gilt das bei einer anderen Lizenz?|Soll ich [sie/es] vorsorglich verlängern?|Soll ich sie vorsorglich trimmen?
+distribution|en|What about the streaming rights then?|May I temporarily prolong [them/it] instead?|May I temporarily resize them instead?
+sewing|de|Und bei der neuen Nadel?|Muss ich [sie/es] gleich auswechseln?|Muss ich sie gleich verlegen?
+sewing|en|And with heavier thread?|Should I carefully replace [it/them] tomorrow?|Should I carefully revise it tomorrow?
+animation|de|Und mit den beiden Schlüsselbildern?|Könnte ich [sie/ihn] gemeinsam umplatzieren?|Könnte ich sie gemeinsam kochen?
+animation|en|And with those animation keyframes?|Can I manually reposition [them/it] afterwards?|Can I manually transpose them afterwards?
+vfx|de|Und bei meiner ersten Maske?|Soll ich [sie/es] vorerst herunterskalieren?|Soll ich sie vorerst vertagen?
+vfx|en|And for the smaller mask too?|May I gently rescale [it/them] again?|May I gently rehearse it again?
+schedule|de|Was ist mit unserem neuen Drehplan?|Kann ich [ihn/er] heute noch abändern?|Kann ich ihn heute noch kochen?
+schedule|en|And with the usual schedule?|Should I temporarily postpone [it/them] instead?|Should I temporarily transpose it instead?
+cycling|de|Und bei der neuen Kette?|Soll ich [sie/es] sofort austauschen?|Soll ich sie sofort transponieren?
+cycling|en|How about both tyres together?|Can I safely replace [them/it] individually?|Can I safely rehearse them individually?
+light|de|Und bei den beiden Lampen?|Was wenn sie erneut [flackern/flackert]?|Was wenn sie erneut welken?
+light|en|How about that other spotlight?|What if it suddenly [flickers/flicker] again?|What if it suddenly expires again?
+garden|de|Und bei meinen jungen Pflanzen?|Und wenn sie weiterhin [welken/welkt]?|Und wenn sie weiterhin flimmern?
+garden|en|And for the other seedlings too?|What if they suddenly [wilt/wilts] overnight?|What if they suddenly flicker overnight?
+locations|de|Und mit meiner bisherigen Genehmigung?|Und falls sie übermorgen [abläuft/ablaufen]?|Und falls sie übermorgen kocht?
+locations|en|How about the other permit?|What if it eventually [expires/expire] today?|What if it eventually cracks today?
+woodwork|de|Gilt das auch beim neuen Sägeblatt?|Darf ich [es/sie] gleich wechseln?|Darf ich es gleich proben?
+woodwork|en|And with that older saw blade?|Could I safely replace [it/them] today?|Could I safely transpose it today?
+study|de|Und mit meinen eigenen Notizen?|Sollte ich [sie/ihn] zunächst wiederholen?|Sollte ich sie zunächst skalieren?
+study|en|And with those revision cards?|Can I revisit [them/it] individually later?|Can I resize them individually later?

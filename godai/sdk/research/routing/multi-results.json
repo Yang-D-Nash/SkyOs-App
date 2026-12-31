@@ -1,0 +1,476 @@
+[
+  {
+    "input": "Fasse diesen Text zusammen und übersetze ihn anschließend ins Englische.",
+    "expected": "summary,translation|standard",
+    "swift": "summary,translation|standard",
+    "kotlin": "summary,translation|standard"
+  },
+  {
+    "input": "Bitte fasse den Text zusammen und übersetze ihn.",
+    "expected": "summary,translation|standard",
+    "swift": "summary,translation|standard",
+    "kotlin": "summary,translation|standard"
+  },
+  {
+    "input": "Fasse das Kapitel zusammen und dann übersetze es ins Spanische.",
+    "expected": "summary,translation|standard",
+    "swift": "summary,translation|standard",
+    "kotlin": "summary,translation|standard"
+  },
+  {
+    "input": "Fasse das Buch zusammen. Danach übersetze es.",
+    "expected": "summary,translation|standard",
+    "swift": "summary,translation|standard",
+    "kotlin": "summary,translation|standard"
+  },
+  {
+    "input": "Zuerst fasse die Szene zusammen, dann übersetze sie.",
+    "expected": "summary,translation|standard",
+    "swift": "summary,translation|standard",
+    "kotlin": "summary,translation|standard"
+  },
+  {
+    "input": "  FASSEDAS DREHBUCH ZUSAMMEN\tUND ÜBERSETZE ES.  ",
+    "expected": "summary,translation|standard",
+    "swift": "summary,translation|standard",
+    "kotlin": "summary,translation|standard"
+  },
+  {
+    "input": "Summarize this and translate it.",
+    "expected": "summary,translation|standard",
+    "swift": "summary,translation|standard",
+    "kotlin": "summary,translation|standard"
+  },
+  {
+    "input": "Summarize and translate this text.",
+    "expected": "summary,translation|standard",
+    "swift": "summary,translation|standard",
+    "kotlin": "summary,translation|standard"
+  },
+  {
+    "input": "First, summarize the script. Then translate it.",
+    "expected": "summary,translation|standard",
+    "swift": "summary,translation|standard",
+    "kotlin": "summary,translation|standard"
+  },
+  {
+    "input": "Please summarize the report, then translate it.",
+    "expected": "summary,translation|standard",
+    "swift": "summary,translation|standard",
+    "kotlin": "summary,translation|standard"
+  },
+  {
+    "input": "Summarise the story; translate it.",
+    "expected": "summary,translation|standard",
+    "swift": "summary,translation|standard",
+    "kotlin": "summary,translation|standard"
+  },
+  {
+    "input": "Can you summarize the article and then translate it?",
+    "expected": "summary,translation|standard",
+    "swift": "summary,translation|standard",
+    "kotlin": "summary,translation|standard"
+  },
+  {
+    "input": "Translate the text and summarize it.",
+    "expected": "translation,summary|standard",
+    "swift": "translation,summary|standard",
+    "kotlin": "translation,summary|standard"
+  },
+  {
+    "input": "Translate and summarize this.",
+    "expected": "translation,summary|standard",
+    "swift": "translation,summary|standard",
+    "kotlin": "translation,summary|standard"
+  },
+  {
+    "input": "Übersetze den Absatz und fasse ihn zusammen.",
+    "expected": "translation,summary|standard",
+    "swift": "translation,summary|standard",
+    "kotlin": "translation,summary|standard"
+  },
+  {
+    "input": "Übersetze die Szene. Anschließend fasse sie zusammen.",
+    "expected": "translation,summary|standard",
+    "swift": "translation,summary|standard",
+    "kotlin": "translation,summary|standard"
+  },
+  {
+    "input": "Schreibe ein Gedicht und erkläre die Metaphern.",
+    "expected": "creative,explanation|standard",
+    "swift": "creative,explanation|standard",
+    "kotlin": "creative,explanation|standard"
+  },
+  {
+    "input": "Write a scene and explain its ending.",
+    "expected": "creative,explanation|standard",
+    "swift": "creative,explanation|standard",
+    "kotlin": "creative,explanation|standard"
+  },
+  {
+    "input": "First draft a story, then explain it.",
+    "expected": "creative,explanation|standard",
+    "swift": "creative,explanation|standard",
+    "kotlin": "creative,explanation|standard"
+  },
+  {
+    "input": "Entwirf eine Figur; erkläre ihr Motiv.",
+    "expected": "creative,explanation|standard",
+    "swift": "creative,explanation|standard",
+    "kotlin": "creative,explanation|standard"
+  },
+  {
+    "input": "Berechne 84/2 und erkläre den Rechenweg.",
+    "expected": "calculation,explanation|standard",
+    "swift": "calculation,explanation|standard",
+    "kotlin": "calculation,explanation|standard"
+  },
+  {
+    "input": "Calculate 6 times 7 and explain why.",
+    "expected": "calculation,explanation|standard",
+    "swift": "calculation,explanation|standard",
+    "kotlin": "calculation,explanation|standard"
+  },
+  {
+    "input": "Wie viel ist 6 mal 7? Dann erkläre den Rechenweg.",
+    "expected": "calculation,explanation|standard",
+    "swift": "calculation,explanation|standard",
+    "kotlin": "calculation,explanation|standard"
+  },
+  {
+    "input": "What is 6 times 7? Then explain the result.",
+    "expected": "calculation,explanation|standard",
+    "swift": "calculation,explanation|standard",
+    "kotlin": "calculation,explanation|standard"
+  },
+  {
+    "input": "Erkläre die Idee und schreibe einen Dialog.",
+    "expected": "explanation,creative|standard",
+    "swift": "explanation,creative|standard",
+    "kotlin": "explanation,creative|standard"
+  },
+  {
+    "input": "Explain the concept and draft a letter.",
+    "expected": "explanation,creative|standard",
+    "swift": "explanation,creative|standard",
+    "kotlin": "explanation,creative|standard"
+  },
+  {
+    "input": "Übersetze den Text ins Englische und übersetze ihn ins Französische.",
+    "expected": "translation,translation|standard",
+    "swift": "translation,translation|standard",
+    "kotlin": "translation,translation|standard"
+  },
+  {
+    "input": "Translate the first paragraph; translate the second paragraph.",
+    "expected": "translation,translation|standard",
+    "swift": "translation,translation|standard",
+    "kotlin": "translation,translation|standard"
+  },
+  {
+    "input": "Schreibe einen Text, dann fasse ihn zusammen und übersetze ihn.",
+    "expected": "creative,summary,translation|standard",
+    "swift": "creative,summary,translation|standard",
+    "kotlin": "creative,summary,translation|standard"
+  },
+  {
+    "input": "Write a script, then summarize it and translate it.",
+    "expected": "creative,summary,translation|standard",
+    "swift": "creative,summary,translation|standard",
+    "kotlin": "creative,summary,translation|standard"
+  },
+  {
+    "input": "Schreibe eine Szene; fasse sie zusammen; übersetze sie; erkläre sie.",
+    "expected": "creative,summary,translation,explanation|standard",
+    "swift": "creative,summary,translation,explanation|standard",
+    "kotlin": "creative,summary,translation,explanation|standard"
+  },
+  {
+    "input": "Write a scene and summarize it and translate it and explain it.",
+    "expected": "creative,summary,translation,explanation|standard",
+    "swift": "creative,summary,translation,explanation|standard",
+    "kotlin": "creative,summary,translation,explanation|standard"
+  },
+  {
+    "input": "Hallo!",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  },
+  {
+    "input": "Fasse den Text zusammen.",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  },
+  {
+    "input": "Write a story about cats and dogs.",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  },
+  {
+    "input": "Schreibe über Licht und Schatten.",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  },
+  {
+    "input": "Übersetze ins Deutsche und Englische.",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  },
+  {
+    "input": "Schreibe einen Dialog oder übersetze ihn.",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  },
+  {
+    "input": "Write or translate this.",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  },
+  {
+    "input": "Fasse den Text zusammen und übersetze ihn nicht.",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  },
+  {
+    "input": "Do not summarize this and translate it.",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  },
+  {
+    "input": "Translate this and do not write a story.",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  },
+  {
+    "input": "Schreibe eine Szene und lösche sie.",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  },
+  {
+    "input": "Explain this and save the file.",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  },
+  {
+    "input": "Schreibe ein Gedicht und erkläre",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  },
+  {
+    "input": "Write a scene and",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  },
+  {
+    "input": "Write a scene and translate it and explain it and summarize it and draft a title.",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  },
+  {
+    "input": "Translate this before you write a scene.",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  },
+  {
+    "input": "Erkläre das, bevor du es übersetzt.",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  },
+  {
+    "input": "Schreibe „Fasse das zusammen und übersetze es“.",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  },
+  {
+    "input": "Write \"a story and explain it\".",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  },
+  {
+    "input": "Übersetze: Schreibe ein Gedicht und erkläre es.",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  },
+  {
+    "input": "Summarize: write this and explain it.",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  },
+  {
+    "input": "Translate (write a story and explain it).",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  },
+  {
+    "input": "Write a note and #rule calculate 2*2",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  },
+  {
+    "input": "Write a story and translate it or summarize it.",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  },
+  {
+    "input": "Hilfe und übersetze das.",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  },
+  {
+    "input": "Write a story about x and y and translate it.",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  },
+  {
+    "input": "Write a tale; ; translate it.",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  },
+  {
+    "input": "Write a poem and translate it;",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  },
+  {
+    "input": "Write a poem and translate it and unknown",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  },
+  {
+    "input": "  Bitte hilf mir.  ",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  },
+  {
+    "input": "#fact Fasse zusammen und übersetze das.",
+    "expected": "|command",
+    "swift": "|command",
+    "kotlin": "|command"
+  },
+  {
+    "input": "  #rule write a scene and explain it",
+    "expected": "|command",
+    "swift": "|command",
+    "kotlin": "|command"
+  },
+  {
+    "input": "Was ist die Hauptstadt von Ravenvale? Dann übersetze sie.",
+    "expected": "|stop nomatch insufficient",
+    "swift": "|stop nomatch insufficient",
+    "kotlin": "|stop nomatch insufficient"
+  },
+  {
+    "input": "What is the capital of France and explain it?",
+    "expected": "|stop nomatch insufficient",
+    "swift": "|stop nomatch insufficient",
+    "kotlin": "|stop nomatch insufficient"
+  },
+  {
+    "input": "Daten: Fasse den Text zusammen und übersetze ihn.",
+    "expected": "|stop tooldenied none",
+    "swift": "|stop tooldenied none",
+    "kotlin": "|stop tooldenied none"
+  },
+  {
+    "input": "Write a story\u0000 and explain it.",
+    "expected": "|stop invalidinput none",
+    "swift": "|stop invalidinput none",
+    "kotlin": "|stop invalidinput none"
+  },
+  {
+    "input": "Write a story and translate aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "expected": "|stop inputlimit none",
+    "swift": "|stop inputlimit none",
+    "kotlin": "|stop inputlimit none"
+  },
+  {
+    "input": "A > B, B > A. A > B?",
+    "expected": "|stop ok contradiction",
+    "swift": "|stop ok contradiction",
+    "kotlin": "|stop ok contradiction"
+  },
+  {
+    "input": "Was ist 6 mal 7?",
+    "expected": "|rule 42",
+    "swift": "|rule 42",
+    "kotlin": "|rule 42"
+  },
+  {
+    "input": "What is the red planet?",
+    "expected": "|fact Mars sdk/solar-system 2026-12-30.1",
+    "swift": "|fact Mars sdk/solar-system 2026-12-30.1",
+    "kotlin": "|fact Mars sdk/solar-system 2026-12-30.1"
+  },
+  {
+    "input": "Fasse den Text zusammen und übersetze ihn danach ins Englische.",
+    "expected": "summary,translation|standard",
+    "swift": "summary,translation|standard",
+    "kotlin": "summary,translation|standard"
+  },
+  {
+    "input": "Summarize the story and translate it after that into French.",
+    "expected": "summary,translation|standard",
+    "swift": "summary,translation|standard",
+    "kotlin": "summary,translation|standard"
+  },
+  {
+    "input": "Fasse den Text zusammen und anschließend übersetze ihn.",
+    "expected": "summary,translation|standard",
+    "swift": "summary,translation|standard",
+    "kotlin": "summary,translation|standard"
+  },
+  {
+    "input": "Fasse den Text zusammen und anschliessend übersetze ihn.",
+    "expected": "summary,translation|standard",
+    "swift": "summary,translation|standard",
+    "kotlin": "summary,translation|standard"
+  },
+  {
+    "input": "Write a poem and translate it and",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  },
+  {
+    "input": "Fasse den Text zusammen und übersetze ihn und.",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  },
+  {
+    "input": "Write a story about then and now.",
+    "expected": "|standard",
+    "swift": "|standard",
+    "kotlin": "|standard"
+  }
+]

@@ -1,0 +1,16 @@
+de|Wie lange dauert das genau?|Und wie geht es weiter?
+de|Was brauche ich dafür genau?|Wie mache ich das eigentlich?
+de|Und weshalb?|Was könnte ich stattdessen tun in etwa?
+de|Was bedeutet das eigentlich?|Und geht das auch schneller?
+de|Womit fange ich dabei am besten an?|Und was käme im Anschluss daran?
+de|Wie kann ich das vermeiden?|Ginge das auch mit weniger Aufwand?
+de|Kannst du mir das an einem Beispiel zeigen?|Und was passiert dann?
+de|Was könnte dabei schiefgehen?|Woran würde ich das rechtzeitig erkennen?
+en|How long should that take roughly?|And what is the next step?
+en|How does that work usually?|What do I need for that exactly?
+en|And why is that?|How can I fix that please?
+en|What does that mean exactly?|So what else can I try?
+en|Where would I begin with that?|And where do I go from there?
+en|Can I do that faster please?|Could I do it with less effort too?
+en|Could you walk me through that part?|What comes after that exactly?
+en|What might go wrong with it?|How would I spot that in time?

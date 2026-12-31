@@ -1,0 +1,84 @@
+    private static func groups(_ raw: String) -> [Set<String>] {
+        raw.split(separator: ",").map { Set($0.split(separator: " ").map(String.init)) }
+    }
+    private static let otherSenses = groups("@REJECT@")
+    private struct Domain {
+        let vector: [Double]
+        let strong, weak: Set<String>
+        let pairs: [Set<String>]
+    }
+    private static let domains: [Domain] = """
+@DATA@
+""".split(separator: "\n").map { line in
+        let f = line.components(separatedBy: "|")
+        return Domain(vector: GodaiLocalEmbedding.encode(f[0])!,
+                      strong: Set(f[1].components(separatedBy: " ")),
+                      weak: Set(f[2].components(separatedBy: " ")), pairs: groups(f[3]))
+    }
+
+    private struct Evidence {
+        let vector: [Double]?
+        let conflict: Bool
+        init(_ value: [Double]? = nil, conflict: Bool = false) {
+            vector = value
+            self.conflict = conflict
+        }
+    }
+
+    public static func encode(_ text: String) -> [Double]? { resolve(text).vector }
+
+    private static func resolve(_ text: String) -> Evidence {
+        guard text.utf8.count <= 384, !text.utf8.contains(0) else { return Evidence() }
+        if case .cue = link(text) { return Evidence() }
+        var line = text.lowercased().precomposedStringWithCanonicalMapping
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !line.contains(where: { "#„“\"".contains($0) }) else { return Evidence() }
+        let question = line.contains("?")
+        while let last = line.last, "!?.".contains(last) { line.removeLast() }
+        if line.contains("?") { return Evidence(conflict: true) }
+        let words = Set(line.split { !$0.isLetter }.map(String.init))
+        if otherSenses.contains(where: { $0.isSubset(of: words) }) { return Evidence(conflict: true) }
+        let joined = domains.contains { !words.isDisjoint(with: $0.strong) } && !words.isDisjoint(with: ["und","and","or","oder","versus","between","zwischen"])
+        var best = 0, second = 0
+        var winner: [Double]?
+        for domain in domains {
+            let pair = domain.pairs.contains { $0.isSubset(of: words) }
+            let strong = words.intersection(domain.strong).count
+            let weak = words.intersection(domain.weak)
+            let competing = joined && !weak.isDisjoint(with: ["train","zug","running","audio"])
+            let score = max(pair || competing ? 3 : 0, 3 * strong + weak.count)
+            if score > best {
+                second = best
+                best = score
+                winner = domain.vector
+            } else { second = max(second, score) }
+        }
+        if second >= 3 || (best >= 3 && second >= best - 1) { return Evidence(conflict: true) }
+        if !words.isDisjoint(with: excluded) { return Evidence() }
+        if best < 3 && words.contains("zug") { return Evidence(conflict: true) }
+        if question && words.count >= 3 && best >= 3 { return Evidence(winner) }
+        return Evidence(GodaiLocalEmbedding.encode(question ? line + "?" : text))
+    }
+
+    // Only the candidate selection sees a normalized suffix. Never rewrite a turn.
+    private func selectForRepeatedEnding(_ text: String, _ vector: [Double],
+                                         _ language: GodaiClarifier.Language) {
+        var line = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let suffix = line.reversed().prefix { "!?.".contains($0) }
+        guard suffix.count > 1, suffix.contains("?"), let active = topics.current,
+              case .standard = GodaiRouter.route(text) else { return }
+        line.removeLast(suffix.count)
+        line += "?"
+        let probe = GodaiTopics()
+        defer { probe.close() }
+        for name in topics.names.reversed() {
+            guard case .switched = probe.begin("New topic: " + name, language: language) else { return }
+            if let profile = profiles[name.lowercased()] {
+                guard probe.setProfile(name, space: GodaiLocalEmbedding.space, vector: profile) else { return }
+            }
+        }
+        let step = probe.beginSemantic(line, language: language, space: GodaiLocalEmbedding.space, vector: vector)
+        guard case .dialogue(.ready(let work)) = step, case .standard = work.turn.decision,
+              let name = probe.current, name != active else { return }
+        _ = topics.begin("Back to " + name, language: language)
+    }

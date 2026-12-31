@@ -1,0 +1,25 @@
+    // Only the candidate selection sees a normalized suffix. Never rewrite a turn.
+    private fun selectForRepeatedEnding(text: String, vector: List<Double>, language: GodaiClarifier.Language) {
+        val line = text.trim()
+        val suffix = line.takeLastWhile { it in "!?." }
+        if (suffix.length < 2 || '?' !in suffix) return
+        val active = topics.current ?: return
+        if (GodaiRouter.route(text) !is GodaiRouter.Decision.Standard) return
+        val probe = GodaiTopics()
+        try {
+            for (name in topics.names.reversed()) {
+                if (probe.begin("New topic: " + name,language) !is Step.Switched) return
+                profiles[name.lowercase()]?.let {
+                    if (!probe.setProfile(name, space = GodaiLocalEmbedding.space, vector = it)) return
+                }
+            }
+            val step = probe.beginSemantic(line.dropLast(suffix.length) + "?", language, GodaiLocalEmbedding.space, vector)
+            val work = ((step as? Step.Dialogue)?.step as? Dialogue.Ready)?.work ?: return
+            val name = probe.current ?: return
+            if (work.turn.decision is GodaiRouter.Decision.Standard && name != active)
+                topics.begin("Back to " + name, language)
+        } finally {
+            probe.close()
+        }
+    }
+

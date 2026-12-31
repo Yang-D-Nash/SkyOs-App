@@ -1,0 +1,24 @@
+design|en|compound|What about the logo typeface?|Could I modify [it/them] now?
+design|en|compound|What about the layout fonts?|May I change [them/it] later?
+animation|en|compound|And with those animation keyframes?|Can I move [them/it] separately?
+camera|en|compound|What about the camera shutter?|Should I adjust [it/them] again?
+software|en|compound|How about the application variables?|Could I change [them/it] now?
+light|en|compound|And with the reflector lamp?|May I replace [it/them] tomorrow?
+distribution|en|number|And with those other rights?|Could I renew [them/it] tomorrow?
+costume|en|number|What about my first outfit?|Can I alter [it/them] later?
+garden|en|case|What about the new seedlings too?|What if [they/them] droop again?
+cycling|en|case|How about the rear brakes now?|Could I replace [them/they] instead?
+rail|en|verb|What about that last train today?|What if it [gets/get] delayed overnight?
+software|en|verb|What about both variables now?|What if they [disappear/disappears] tomorrow?
+camera|de|gender|Und bei meinem neuen Objektiv?|Soll ich [es/ihn] morgen wechseln?
+sewing|de|gender|Und bei der neuen Nadel?|Darf ich [sie/es] heute austauschen?
+design|de|gender|Und mit dem größeren Logo?|Kann ich [es/sie] noch verkleinern?
+light|de|gender|Und bei der zweiten Lampe?|Und wenn [sie/er] morgen flackert?
+script|de|case|Und bei dem zweiten Dialog?|Kann ich [ihn/er] noch umschreiben?
+schedule|de|case|Und mit dem bisherigen Zeitplan?|Darf ich [ihn/er] etwas verändern?
+rail|de|case|Und wenn der nächste Zug ausfällt?|Und falls [er/ihn] verspätet ist?
+chess|de|case|Und bei dem anderen König?|Und wenn [er/ihn] bedroht wird?
+garden|de|verb|Und mit meinen neuen Pflanzen?|Und wenn sie plötzlich [welken/welkt]?
+locations|de|verb|Und bei der bisherigen Genehmigung?|Und wenn sie heute [abläuft/ablaufen]?
+light|de|verb|Und mit den beiden neuen Lampen?|Was wenn sie morgen [flackern/flackert]?
+animation|de|verb|Und bei den beiden Keyframes?|Und wenn sie plötzlich [fehlen/fehlt]?

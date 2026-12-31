@@ -1,0 +1,32 @@
+garden|de|Was hält mir die Schnecken vom Salatbeet fern|Woher kommt der Name Kindergarten
+rail|en|Do I have time to change at Paddington with luggage|How do I train a rescue dog to sit
+study|de|Weshalb kann ich nach dem Pauken nichts mehr abrufen|Wie vermeide ich einen Blackout im Stromnetz
+music|en|How do I get both hands to stay on the beat|Can I tune my car for lower fuel consumption
+script|de|Wie wirkt die Enthüllung am Schluss weniger vorhersehbar|Welcher antike Held ist der Protagonist der Odyssee
+camera|en|How do I stop the background coming into focus as I zoom|Can a lens help me read fine print
+edit|de|Wie entferne ich die ersten Sekunden aus der Aufnahme|Wie löse ich den Clip an einem Kugelschreiber
+baking|en|Why are the centres of my cupcakes still wet|What makes up the crust of the Earth
+space|de|Wie lange braucht ein Lichtstrahl von der Sonne bis hierher|Wo steht die Statue der Venus von Milo
+cycling|en|What stops my handlebars wobbling on a fast descent|Can I oil the chain of a grandfather clock
+ocean|de|Wie kommen Muscheln bei Niedrigwasser an Sauerstoff|Warum rollt bei einem Konzert eine Welle durchs Publikum
+ceramics|en|Can I attach a handle when the vessel is already dry|Can a tennis ball bounce higher on clay
+sound|de|Weshalb höre ich beim Abspielen nur auf einer Seite etwas|Was heißt der Ton macht die Musik als Redewendung
+light|en|How do I brighten just one cheek without washing out the wall|Why is a feather so light
+weather|de|Wird die Sicht im Tal nach Sonnenaufgang besser|Welche Figur spricht im Theaterstück Der Sturm zuerst
+sewing|en|How do I take in the waist of a pair of jeans|How do I start a new thread on a forum
+directing|de|Wie bringe ich die beiden vor der Kamera dazu weniger zu gestikulieren|Was bedeutet das Wort Regie in einer Hotelrechnung
+casting|en|How do I find a convincing lead for a student short|Which metal is best for casting miniature bells
+locations|de|Wer erlaubt uns in dieser alten Fabrikhalle zu drehen|Wie ändere ich den Standort auf einer Landkarte
+schedule|en|How can we fit six setups into daylight hours|Who sets the timetable for a school day
+costume|de|Wie sah die Kleidung eines Hafenarbeiters im Stummfilm aus|Welche Verkleidung passt zum Kinderfasching
+animation|en|Why does my drawn figure slide instead of walking|How do I hang three frames on a brick wall
+vfx|de|Wie lasse ich einen Drachen glaubwürdig über der Stadt schweben|Wie entferne ich eine Maske aus Tonerde vom Gesicht
+distribution|en|How do we get our documentary into independent theatres|What does a normal distribution look like in statistics
+software|de|Warum überspringt mein Programm jedes zweite Element|Wie groß wird ein Python im Terrarium
+design|en|How can I guide the eye to the caption at the bottom|What is the keyboard layout in Belgium
+cooking|de|Wie bekomme ich die Klümpchen aus der Mehlschwitze|Was bedeutet seinen Senf dazugeben
+running|en|How do I keep enough energy for the uphill finish|Why is my fridge running all night
+hiking|de|Wie komme ich vom Grat vor Einbruch der Dunkelheit zurück ins Tal|Wie finde ich den richtigen Pfad im Dateisystem
+languages|en|How can I stop mixing up masculine and feminine articles|How can I identify a language on an ancient coin
+woodwork|de|Womit bekomme ich die raue Brettkante glatt|Wofür steht der Begriff Holzweg im übertragenen Sinn
+chess|en|Can I castle if my king was in check earlier|What duties does a bishop have in a cathedral

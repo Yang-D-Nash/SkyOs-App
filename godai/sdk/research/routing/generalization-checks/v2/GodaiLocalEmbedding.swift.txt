@@ -1,0 +1,50 @@
+import Foundation
+
+/// Small supervised word encoder for private topic routing. No runtime model loading.
+public enum GodaiLocalEmbedding {
+    public static let space = "godai-de-en-topic24-v2"
+    public static let dimensions = 24
+    private static let table: [String: [Int]] = {
+        var result: [String: [Int]] = [:]
+        for row in GodaiEmbeddingWeights.data.split(separator: "\n") {
+            let fields = row.split(separator: " ")
+            let vector = fields.dropFirst().compactMap { Int($0) }
+            precondition(vector.count == dimensions)
+            result[String(fields[0])] = vector
+        }
+        return result
+    }()
+
+    /// No vector for weak or internally conflicting evidence.
+    public static func encode(_ text: String) -> [Double]? {
+        guard text.utf8.count <= 384, !text.utf8.contains(0) else { return nil }
+        let tokens = text.lowercased().split { !$0.isLetter && !$0.isNumber }
+        let rows = Set(tokens.map(String.init)).sorted().compactMap { table[$0] }
+        guard rows.count >= 2 else { return nil }
+        var sum = Array(repeating: 0.0, count: dimensions)
+        for (i, row) in rows.enumerated() {
+            for other in rows.prefix(i) {
+                let dot = zip(row, other).reduce(0) { $0 + $1.0 * $1.1 }
+                // Unit rows are quantized at scale 127. Require approximate cosine >= 0.5.
+                if 2 * dot < 127 * 127 { return nil }
+            }
+            for j in row.indices { sum[j] += Double(row[j]) }
+        }
+        let norm = sum.reduce(0.0) { $0 + $1 * $1 }.squareRoot()
+        return sum.map { $0 / norm }
+    }
+}
+
+public extension GodaiTopics {
+    func setEmbeddedProfile(_ name: String, description: String, concepts: [[String]] = []) -> Bool {
+        guard let vector = GodaiLocalEmbedding.encode(description) else { return false }
+        return setProfile(name, concepts: concepts, space: GodaiLocalEmbedding.space, vector: vector)
+    }
+
+    func beginEmbedded(_ text: String, language: GodaiClarifier.Language) -> Step {
+        guard let vector = GodaiLocalEmbedding.encode(text) else {
+            return beginSemantic(text, language: language)
+        }
+        return beginSemantic(text, language: language, space: GodaiLocalEmbedding.space, vector: vector)
+    }
+}

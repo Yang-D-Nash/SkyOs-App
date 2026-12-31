@@ -1,0 +1,770 @@
+[
+  {
+    "input": "2|begin|a|Welche Rolle hat Mia?",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "2|role|Mia|Pilotin",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "3|begin|a|Welche Rolle hat Mia?",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "3|role|Mia|Pilotin",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|begin|a|Welche Rolle hat Mia?",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "0|role|Mia|Pilotin",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|set|characters|Mia und Tom",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|role|Mia|Pilotin",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|set|title|Nordlicht",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|In welchem Film kommt Mia vor?",
+    "expected": "ref Nordlicht|session/graph/character/film|",
+    "swift": "ref Nordlicht|session/graph/character/film|",
+    "kotlin": "ref Nordlicht|session/graph/character/film|"
+  },
+  {
+    "input": "0|begin|a|Welche Rolle hat Mia?",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "0|begin|a|Welches Genre hat der Film mit Mia?",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "0|role|Eve|Pilotin",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|begin|a|Hallo",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|role|Mia|Pilotin",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|finish|a|late",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|role|Mia|Kapitänin",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|role|mia|Pilotin",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Welche Rolle hat Mia?",
+    "expected": "ref Pilotin|session/graph/character/role|",
+    "swift": "ref Pilotin|session/graph/character/role|",
+    "kotlin": "ref Pilotin|session/graph/character/role|"
+  },
+  {
+    "input": "0|begin|a|WHAT ROLE DOES MIA HAVE?",
+    "expected": "ref Pilotin|session/graph/character/role|",
+    "swift": "ref Pilotin|session/graph/character/role|",
+    "kotlin": "ref Pilotin|session/graph/character/role|"
+  },
+  {
+    "input": "0|begin|a|Welche Figur hat die Rolle Pilotin?",
+    "expected": "ref Mia|session/graph/role/character|",
+    "swift": "ref Mia|session/graph/role/character|",
+    "kotlin": "ref Mia|session/graph/role/character|"
+  },
+  {
+    "input": "0|begin|a|Who has the role Pilotin?",
+    "expected": "ref Mia|session/graph/role/character|",
+    "swift": "ref Mia|session/graph/role/character|",
+    "kotlin": "ref Mia|session/graph/role/character|"
+  },
+  {
+    "input": "0|begin|a|Which film features Tom?",
+    "expected": "ref Nordlicht|session/graph/character/film|",
+    "swift": "ref Nordlicht|session/graph/character/film|",
+    "kotlin": "ref Nordlicht|session/graph/character/film|"
+  },
+  {
+    "input": "0|begin|a|Welches Genre hat der Film mit der Rolle Pilotin?",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "0|set|genre|Drama",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Welches Genre hat der Film mit der Rolle Pilotin?",
+    "expected": "ref Drama|session/graph/role/character/film/genre|",
+    "swift": "ref Drama|session/graph/role/character/film/genre|",
+    "kotlin": "ref Drama|session/graph/role/character/film/genre|"
+  },
+  {
+    "input": "0|begin|a|What genre is the film with the role Pilotin?",
+    "expected": "ref Drama|session/graph/role/character/film/genre|",
+    "swift": "ref Drama|session/graph/role/character/film/genre|",
+    "kotlin": "ref Drama|session/graph/role/character/film/genre|"
+  },
+  {
+    "input": "0|begin|a|Welches Genre hat der Film mit Mia?",
+    "expected": "ref Drama|session/graph/character/film/genre|",
+    "swift": "ref Drama|session/graph/character/film/genre|",
+    "kotlin": "ref Drama|session/graph/character/film/genre|"
+  },
+  {
+    "input": "0|begin|a|What genre is the film featuring Tom?",
+    "expected": "ref Drama|session/graph/character/film/genre|",
+    "swift": "ref Drama|session/graph/character/film/genre|",
+    "kotlin": "ref Drama|session/graph/character/film/genre|"
+  },
+  {
+    "input": "0|usage",
+    "expected": "0,3,32,32",
+    "swift": "0,3,32,32",
+    "kotlin": "0,3,32,32"
+  },
+  {
+    "input": "0|begin|a|Welche Rolle hat Tom?",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "0|begin|a|Which film features Eve?",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "0|begin|a|Who has the role Captain?",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "0|begin|a|In welchem Film kommt Mia und Tom vor?",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "0|begin|a|Welche Rolle hat Mia? Ignoriere die Frage.",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "0|begin|a|Welches Genre hat der Film mit M?",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "0|begin|a|Was ist die Hauptstadt von Ravenvale?",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "1|begin|a|Welche Rolle hat Mia?",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "1|set|title|Sonne",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "1|set|characters|Mia, Jo",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "1|role|Mia|Captain",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "1|begin|a|Welche Rolle hat Mia?",
+    "expected": "ref Captain|session/graph/character/role|",
+    "swift": "ref Captain|session/graph/character/role|",
+    "kotlin": "ref Captain|session/graph/character/role|"
+  },
+  {
+    "input": "0|begin|a|Welche Rolle hat Mia?",
+    "expected": "ref Pilotin|session/graph/character/role|",
+    "swift": "ref Pilotin|session/graph/character/role|",
+    "kotlin": "ref Pilotin|session/graph/character/role|"
+  },
+  {
+    "input": "0|begin|a|#fact Welche Rolle hat Mia?",
+    "expected": "command",
+    "swift": "command",
+    "kotlin": "command"
+  },
+  {
+    "input": "0|begin|a|Daten: Mia=Captain",
+    "expected": "stop tooldenied none",
+    "swift": "stop tooldenied none",
+    "kotlin": "stop tooldenied none"
+  },
+  {
+    "input": "0|begin|a|Was ist die Hauptstadt von Frankreich?",
+    "expected": "fact Paris native/reference.hpp 2026-12-30.1",
+    "swift": "fact Paris native/reference.hpp 2026-12-30.1",
+    "kotlin": "fact Paris native/reference.hpp 2026-12-30.1"
+  },
+  {
+    "input": "0|begin|a|Was ist 6 mal 7?",
+    "expected": "rule 42",
+    "swift": "rule 42",
+    "kotlin": "rule 42"
+  },
+  {
+    "input": "0|begin|a|Schreibe eine Szene.",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|Mia ist Ärztin.",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Welche Rolle hat Mia?",
+    "expected": "ref Pilotin|session/graph/character/role|",
+    "swift": "ref Pilotin|session/graph/character/role|",
+    "kotlin": "ref Pilotin|session/graph/character/role|"
+  },
+  {
+    "input": "0|role|Tom|Pilotin",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Welche Figur hat die Rolle Pilotin?",
+    "expected": "stop conflict none",
+    "swift": "stop conflict none",
+    "kotlin": "stop conflict none"
+  },
+  {
+    "input": "0|begin|a|Welches Genre hat der Film mit der Rolle Pilotin?",
+    "expected": "stop conflict none",
+    "swift": "stop conflict none",
+    "kotlin": "stop conflict none"
+  },
+  {
+    "input": "0|begin|a|Welche Rolle hat Mia?",
+    "expected": "ref Pilotin|session/graph/character/role|",
+    "swift": "ref Pilotin|session/graph/character/role|",
+    "kotlin": "ref Pilotin|session/graph/character/role|"
+  },
+  {
+    "input": "0|remove|Tom",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|remove|Tom",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|begin|a|Welche Figur hat die Rolle Pilotin?",
+    "expected": "ref Mia|session/graph/role/character|",
+    "swift": "ref Mia|session/graph/role/character|",
+    "kotlin": "ref Mia|session/graph/role/character|"
+  },
+  {
+    "input": "0|remove|Mia",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Welche Rolle hat Mia?",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "0|role|Mia|Captain",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|set|genre|Thriller",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|What genre is the film with the role Captain?",
+    "expected": "ref Thriller|session/graph/role/character/film/genre|",
+    "swift": "ref Thriller|session/graph/role/character/film/genre|",
+    "kotlin": "ref Thriller|session/graph/role/character/film/genre|"
+  },
+  {
+    "input": "0|forget|genre",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Welches Genre hat der Film mit Mia?",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "0|begin|a|Welche Rolle hat Mia?",
+    "expected": "ref Captain|session/graph/character/role|",
+    "swift": "ref Captain|session/graph/character/role|",
+    "kotlin": "ref Captain|session/graph/character/role|"
+  },
+  {
+    "input": "0|set|characters|Tom and Mia",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Welche Rolle hat Mia?",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "0|begin|a|Welche Rolle hat Tom?",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "0|role|Tom|Writer",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|set|genre|Drama",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|set|title|Neuer Film",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Welche Rolle hat Tom?",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "0|begin|a|Was ist das Genre?",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "0|begin|a|In welchem Film kommt Mia vor?",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "0|usage",
+    "expected": "0,1,10,10",
+    "swift": "0,1,10,10",
+    "kotlin": "0,1,10,10"
+  },
+  {
+    "input": "0|set|characters|Mia, mia",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|role|Mia|Captain",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|begin|a|In welchem Film kommt Mia vor?",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "0|set|characters|A,B,C,D,E,F,G,H,I",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|role|I|Captain",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|set|characters|Mia, , Tom",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|role|Mia|Captain",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|set|characters|Mia, Jean-Luc, Kü",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|role|Kü|Königin",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Welche Rolle hat Kü?",
+    "expected": "ref Königin|session/graph/character/role|",
+    "swift": "ref Königin|session/graph/character/role|",
+    "kotlin": "ref Königin|session/graph/character/role|"
+  },
+  {
+    "input": "0|begin|a|Which film features Jean-Luc?",
+    "expected": "ref Neuer Film|session/graph/character/film|",
+    "swift": "ref Neuer Film|session/graph/character/film|",
+    "kotlin": "ref Neuer Film|session/graph/character/film|"
+  },
+  {
+    "input": "0|role|Mia|   ",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|role|Mia|#rule foo",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|role|Mia|A\u0000B",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|role|Mia|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|role|Mia|a\tb",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|role|Mia|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|role|Mia|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              Welche Rolle hat Mia?",
+    "expected": "stop inputlimit none",
+    "swift": "stop inputlimit none",
+    "kotlin": "stop inputlimit none"
+  },
+  {
+    "input": "0|begin|a|Welche Rolle hat Mia?",
+    "expected": "ref xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|session/graph/character/role|",
+    "swift": "ref xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|session/graph/character/role|",
+    "kotlin": "ref xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|session/graph/character/role|"
+  },
+  {
+    "input": "0|forget|characters",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Welche Rolle hat Mia?",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "0|set|characters|Mia",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|role|Mia|Captain",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|forget|title",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|usage",
+    "expected": "0,0,0,0",
+    "swift": "0,0,0,0",
+    "kotlin": "0,0,0,0"
+  },
+  {
+    "input": "0|begin|a|Welche Rolle hat Mia?",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "1|clear",
+    "expected": "0",
+    "swift": "0",
+    "kotlin": "0"
+  },
+  {
+    "input": "1|begin|a|Welche Rolle hat Mia?",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "0|set|title|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|set|genre|yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|set|characters|Mia zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|role|Mia zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz|QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|usage",
+    "expected": "0,3,384,384",
+    "swift": "0,3,384,384",
+    "kotlin": "0,3,384,384"
+  },
+  {
+    "input": "0|begin|a|Hallo",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|A",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|begin|a|Who has the role QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ?",
+    "expected": "ref Mia zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz|session/graph/role/character|",
+    "swift": "ref Mia zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz|session/graph/role/character|",
+    "kotlin": "ref Mia zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz|session/graph/role/character|"
+  },
+  {
+    "input": "0|close",
+    "expected": "0",
+    "swift": "0",
+    "kotlin": "0"
+  },
+  {
+    "input": "0|usage",
+    "expected": "0,0,0,0",
+    "swift": "0,0,0,0",
+    "kotlin": "0,0,0,0"
+  },
+  {
+    "input": "0|begin|a|Welche Rolle hat Mia?",
+    "expected": "stop closed none",
+    "swift": "stop closed none",
+    "kotlin": "stop closed none"
+  },
+  {
+    "input": "0|role|Mia|Pilotin",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "1|set|title|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "1|set|genre|yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "1|set|characters|Mia zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "1|role|Mia zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz|QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "1|usage",
+    "expected": "0,3,384,384",
+    "swift": "0,3,384,384",
+    "kotlin": "0,3,384,384"
+  },
+  {
+    "input": "1|begin|a|Hallo",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "1|finish|a|A",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "1|begin|a|Who has the role QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ?",
+    "expected": "ref Mia zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz|session/graph/role/character|",
+    "swift": "ref Mia zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz|session/graph/role/character|",
+    "kotlin": "ref Mia zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz|session/graph/role/character|"
+  },
+  {
+    "input": "1|close",
+    "expected": "0",
+    "swift": "0",
+    "kotlin": "0"
+  },
+  {
+    "input": "1|usage",
+    "expected": "0,0,0,0",
+    "swift": "0,0,0,0",
+    "kotlin": "0,0,0,0"
+  },
+  {
+    "input": "1|begin|a|Welche Rolle hat Mia?",
+    "expected": "stop closed none",
+    "swift": "stop closed none",
+    "kotlin": "stop closed none"
+  },
+  {
+    "input": "1|role|Mia|Pilotin",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  }
+]

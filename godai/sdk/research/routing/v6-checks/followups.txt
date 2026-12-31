@@ -1,0 +1,32 @@
+de|Wie lange dauert das ungefähr?
+de|Wie viel Zeit sollte ich einrechnen?
+de|Und wie oft?
+de|Was passiert danach damit?
+de|Wie verhindere ich das genau?
+de|Kannst du mir den Grund dafür sagen?
+de|Gibt es dafür eine Alternative?
+de|Was wäre der nächste Schritt?
+de|Wie funktioniert das eigentlich?
+de|Und wenn ich weniger Zeit habe?
+de|Woran liegt das?
+de|Wie merke ich, dass es fertig ist?
+de|Was brauche ich dafür in etwa?
+de|Wie geht es danach weiter?
+de|Erkläre das genauer.
+de|Was meinst du damit genau?
+en|How long will it take?
+en|Roughly how long should I allow?
+en|And what comes after that?
+en|How will I know when it is ready?
+en|Why is that exactly?
+en|Can I speed things up?
+en|What if that fails?
+en|What would you do instead?
+en|How can I avoid that?
+en|Is it possible to skip that part?
+en|What do I need for that?
+en|Could you go into more detail?
+en|How long does it take usually?
+en|What happens if I wait too long?
+en|Explain that.
+en|What should I do next?

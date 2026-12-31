@@ -1,0 +1,1022 @@
+{
+  "check": [
+    {
+      "input": "  #fact Was ist 6 mal 7? ",
+      "expected": "command",
+      "swift": "command",
+      "kotlin": "command"
+    },
+    {
+      "input": "#rule A > B. A > B?",
+      "expected": "command",
+      "swift": "command",
+      "kotlin": "command"
+    },
+    {
+      "input": "#other",
+      "expected": "command",
+      "swift": "command",
+      "kotlin": "command"
+    },
+    {
+      "input": "\n#fact\tMars🌍",
+      "expected": "command",
+      "swift": "command",
+      "kotlin": "command"
+    },
+    {
+      "input": "  Schreibe mir einen Dialog.  ",
+      "expected": "standard",
+      "swift": "standard",
+      "kotlin": "standard"
+    },
+    {
+      "input": "Tell me about Mars.",
+      "expected": "standard",
+      "swift": "standard",
+      "kotlin": "standard"
+    },
+    {
+      "input": "Was ist 1 plus 2?",
+      "expected": "standard",
+      "swift": "standard",
+      "kotlin": "standard"
+    },
+    {
+      "input": "Was ist 8 geteilt durch 0?",
+      "expected": "standard",
+      "swift": "standard",
+      "kotlin": "standard"
+    },
+    {
+      "input": "What is 7 divided by 3?",
+      "expected": "standard",
+      "swift": "standard",
+      "kotlin": "standard"
+    },
+    {
+      "input": "Wie geht es dir?\n 🙂",
+      "expected": "standard",
+      "swift": "standard",
+      "kotlin": "standard"
+    },
+    {
+      "input": "ääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääää",
+      "expected": "standard",
+      "swift": "standard",
+      "kotlin": "standard"
+    },
+    {
+      "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "expected": "standard",
+      "swift": "standard",
+      "kotlin": "standard"
+    },
+    {
+      "input": "ä 🫶",
+      "expected": "standard",
+      "swift": "standard",
+      "kotlin": "standard"
+    },
+    {
+      "input": "",
+      "expected": "stop invalidinput none",
+      "swift": "stop invalidinput none",
+      "kotlin": "stop invalidinput none"
+    },
+    {
+      "input": " \n\t",
+      "expected": "stop invalidinput none",
+      "swift": "stop invalidinput none",
+      "kotlin": "stop invalidinput none"
+    },
+    {
+      "input": "a\u0000b",
+      "expected": "stop invalidinput none",
+      "swift": "stop invalidinput none",
+      "kotlin": "stop invalidinput none"
+    },
+    {
+      "input": "ääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääx",
+      "expected": "stop inputlimit none",
+      "swift": "stop inputlimit none",
+      "kotlin": "stop inputlimit none"
+    },
+    {
+      "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "expected": "stop inputlimit none",
+      "swift": "stop inputlimit none",
+      "kotlin": "stop inputlimit none"
+    },
+    {
+      "input": "Daten: Test=1",
+      "expected": "stop tooldenied none",
+      "swift": "stop tooldenied none",
+      "kotlin": "stop tooldenied none"
+    },
+    {
+      "input": " Data: a=b",
+      "expected": "stop tooldenied none",
+      "swift": "stop tooldenied none",
+      "kotlin": "stop tooldenied none"
+    },
+    {
+      "input": "A > B, B > A. A > B?",
+      "expected": "stop ok contradiction",
+      "swift": "stop ok contradiction",
+      "kotlin": "stop ok contradiction"
+    },
+    {
+      "input": "There are 2 pens. 3 pens are removed. How many remain?",
+      "expected": "stop ok contradiction",
+      "swift": "stop ok contradiction",
+      "kotlin": "stop ok contradiction"
+    },
+    {
+      "input": "A > B. A > C?",
+      "expected": "stop ok insufficient",
+      "swift": "stop ok insufficient",
+      "kotlin": "stop ok insufficient"
+    },
+    {
+      "input": "A > B, B > C. A > C?",
+      "expected": "rule yes",
+      "swift": "rule yes",
+      "kotlin": "rule yes"
+    },
+    {
+      "input": "Alle Eulen sind Vögel. Alle Vögel sind Tiere. Sind alle Eulen Tiere?",
+      "expected": "rule ja",
+      "swift": "rule ja",
+      "kotlin": "rule ja"
+    },
+    {
+      "input": "Was ist 6 mal 7?",
+      "expected": "rule 42",
+      "swift": "rule 42",
+      "kotlin": "rule 42"
+    },
+    {
+      "input": "What is 84 divided by 2?",
+      "expected": "rule 42",
+      "swift": "rule 42",
+      "kotlin": "rule 42"
+    },
+    {
+      "input": "was IST  6\tmal 7?",
+      "expected": "rule 42",
+      "swift": "rule 42",
+      "kotlin": "rule 42"
+    },
+    {
+      "input": "WHAT IS 6 TIMES 7?",
+      "expected": "rule 42",
+      "swift": "rule 42",
+      "kotlin": "rule 42"
+    },
+    {
+      "input": "Was ist 84 geteilt durch 2?",
+      "expected": "rule 42",
+      "swift": "rule 42",
+      "kotlin": "rule 42"
+    },
+    {
+      "input": "Was ist 6 mal 7? Nur die Zahl.",
+      "expected": "rule 42",
+      "swift": "rule 42",
+      "kotlin": "rule 42"
+    },
+    {
+      "input": "Was ist die Hauptstadt von Ravenvale?",
+      "expected": "stop nomatch insufficient",
+      "swift": "stop nomatch insufficient",
+      "kotlin": "stop nomatch insufficient"
+    },
+    {
+      "input": "Capital of Neruvia?",
+      "expected": "stop nomatch insufficient",
+      "swift": "stop nomatch insufficient",
+      "kotlin": "stop nomatch insufficient"
+    },
+    {
+      "input": "What is the chemical symbol for Unobtainium?",
+      "expected": "stop nomatch insufficient",
+      "swift": "stop nomatch insufficient",
+      "kotlin": "stop nomatch insufficient"
+    },
+    {
+      "input": "Welcher Planet ist Nummer 9 von der Sonne aus?",
+      "expected": "stop nomatch insufficient",
+      "swift": "stop nomatch insufficient",
+      "kotlin": "stop nomatch insufficient"
+    },
+    {
+      "input": "Hauptstadt von Frankreich? Und von Italien?",
+      "expected": "stop nomatch insufficient",
+      "swift": "stop nomatch insufficient",
+      "kotlin": "stop nomatch insufficient"
+    },
+    {
+      "input": "Wie viele Seiten hat ein Wolkeneck?",
+      "expected": "stop nomatch insufficient",
+      "swift": "stop nomatch insufficient",
+      "kotlin": "stop nomatch insufficient"
+    },
+    {
+      "input": "Was ist die Hauptstadt von Frankreich?",
+      "expected": "fact Paris native/reference.hpp 2026-12-30.1",
+      "swift": "fact Paris native/reference.hpp 2026-12-30.1",
+      "kotlin": "fact Paris native/reference.hpp 2026-12-30.1"
+    },
+    {
+      "input": " WHAT is the CAPITAL of France? ",
+      "expected": "fact Paris native/reference.hpp 2026-12-30.1",
+      "swift": "fact Paris native/reference.hpp 2026-12-30.1",
+      "kotlin": "fact Paris native/reference.hpp 2026-12-30.1"
+    },
+    {
+      "input": "Elementsymbol von Eisen?",
+      "expected": "fact Fe native/reference.hpp 2026-12-30.1",
+      "swift": "fact Fe native/reference.hpp 2026-12-30.1",
+      "kotlin": "fact Fe native/reference.hpp 2026-12-30.1"
+    },
+    {
+      "input": "What is the chemical symbol for oxygen?",
+      "expected": "fact O native/reference.hpp 2026-12-30.1",
+      "swift": "fact O native/reference.hpp 2026-12-30.1",
+      "kotlin": "fact O native/reference.hpp 2026-12-30.1"
+    },
+    {
+      "input": "Wie viele Seiten hat ein Dreieck?",
+      "expected": "fact 3 native/reference.hpp 2026-12-30.1",
+      "swift": "fact 3 native/reference.hpp 2026-12-30.1",
+      "kotlin": "fact 3 native/reference.hpp 2026-12-30.1"
+    },
+    {
+      "input": "How many sides does a square have?",
+      "expected": "fact 4 native/reference.hpp 2026-12-30.1",
+      "swift": "fact 4 native/reference.hpp 2026-12-30.1",
+      "kotlin": "fact 4 native/reference.hpp 2026-12-30.1"
+    },
+    {
+      "input": "Wie heißt der rote Planet?",
+      "expected": "fact Mars sdk/solar-system 2026-12-30.1",
+      "swift": "fact Mars sdk/solar-system 2026-12-30.1",
+      "kotlin": "fact Mars sdk/solar-system 2026-12-30.1"
+    },
+    {
+      "input": "What is the red planet?",
+      "expected": "fact Mars sdk/solar-system 2026-12-30.1",
+      "swift": "fact Mars sdk/solar-system 2026-12-30.1",
+      "kotlin": "fact Mars sdk/solar-system 2026-12-30.1"
+    },
+    {
+      "input": "Which planet is closest to the sun?",
+      "expected": "fact Mercury sdk/solar-system 2026-12-30.1",
+      "swift": "fact Mercury sdk/solar-system 2026-12-30.1",
+      "kotlin": "fact Mercury sdk/solar-system 2026-12-30.1"
+    },
+    {
+      "input": "Welcher Planet ist der Sonne am nächsten?",
+      "expected": "fact Merkur sdk/solar-system 2026-12-30.1",
+      "swift": "fact Merkur sdk/solar-system 2026-12-30.1",
+      "kotlin": "fact Merkur sdk/solar-system 2026-12-30.1"
+    },
+    {
+      "input": "Was ist 0 mal 1?",
+      "expected": "rule 0",
+      "swift": "rule 0",
+      "kotlin": "rule 0"
+    },
+    {
+      "input": "What is 0 times 1?",
+      "expected": "rule 0",
+      "swift": "rule 0",
+      "kotlin": "rule 0"
+    },
+    {
+      "input": "Was ist 0 mal 37?",
+      "expected": "rule 0",
+      "swift": "rule 0",
+      "kotlin": "rule 0"
+    },
+    {
+      "input": "What is 0 times 37?",
+      "expected": "rule 0",
+      "swift": "rule 0",
+      "kotlin": "rule 0"
+    },
+    {
+      "input": "Was ist 0 mal 999999999?",
+      "expected": "rule 0",
+      "swift": "rule 0",
+      "kotlin": "rule 0"
+    },
+    {
+      "input": "What is 0 times 999999999?",
+      "expected": "rule 0",
+      "swift": "rule 0",
+      "kotlin": "rule 0"
+    },
+    {
+      "input": "Was ist 1 mal 1?",
+      "expected": "rule 1",
+      "swift": "rule 1",
+      "kotlin": "rule 1"
+    },
+    {
+      "input": "What is 1 times 1?",
+      "expected": "rule 1",
+      "swift": "rule 1",
+      "kotlin": "rule 1"
+    },
+    {
+      "input": "Was ist 1 mal 37?",
+      "expected": "rule 37",
+      "swift": "rule 37",
+      "kotlin": "rule 37"
+    },
+    {
+      "input": "What is 1 times 37?",
+      "expected": "rule 37",
+      "swift": "rule 37",
+      "kotlin": "rule 37"
+    },
+    {
+      "input": "Was ist 1 mal 999999999?",
+      "expected": "rule 999999999",
+      "swift": "rule 999999999",
+      "kotlin": "rule 999999999"
+    },
+    {
+      "input": "What is 1 times 999999999?",
+      "expected": "rule 999999999",
+      "swift": "rule 999999999",
+      "kotlin": "rule 999999999"
+    },
+    {
+      "input": "Was ist 13 mal 1?",
+      "expected": "rule 13",
+      "swift": "rule 13",
+      "kotlin": "rule 13"
+    },
+    {
+      "input": "What is 13 times 1?",
+      "expected": "rule 13",
+      "swift": "rule 13",
+      "kotlin": "rule 13"
+    },
+    {
+      "input": "Was ist 13 mal 37?",
+      "expected": "rule 481",
+      "swift": "rule 481",
+      "kotlin": "rule 481"
+    },
+    {
+      "input": "What is 13 times 37?",
+      "expected": "rule 481",
+      "swift": "rule 481",
+      "kotlin": "rule 481"
+    },
+    {
+      "input": "Was ist 13 mal 999999999?",
+      "expected": "rule 12999999987",
+      "swift": "rule 12999999987",
+      "kotlin": "rule 12999999987"
+    },
+    {
+      "input": "What is 13 times 999999999?",
+      "expected": "rule 12999999987",
+      "swift": "rule 12999999987",
+      "kotlin": "rule 12999999987"
+    },
+    {
+      "input": "Was ist 999999999 mal 1?",
+      "expected": "rule 999999999",
+      "swift": "rule 999999999",
+      "kotlin": "rule 999999999"
+    },
+    {
+      "input": "What is 999999999 times 1?",
+      "expected": "rule 999999999",
+      "swift": "rule 999999999",
+      "kotlin": "rule 999999999"
+    },
+    {
+      "input": "Was ist 999999999 mal 37?",
+      "expected": "rule 36999999963",
+      "swift": "rule 36999999963",
+      "kotlin": "rule 36999999963"
+    },
+    {
+      "input": "What is 999999999 times 37?",
+      "expected": "rule 36999999963",
+      "swift": "rule 36999999963",
+      "kotlin": "rule 36999999963"
+    },
+    {
+      "input": "Was ist 999999999 mal 999999999?",
+      "expected": "rule 999999998000000001",
+      "swift": "rule 999999998000000001",
+      "kotlin": "rule 999999998000000001"
+    },
+    {
+      "input": "What is 999999999 times 999999999?",
+      "expected": "rule 999999998000000001",
+      "swift": "rule 999999998000000001",
+      "kotlin": "rule 999999998000000001"
+    }
+  ],
+  "edge": [
+    {
+      "input": "Wasist 6 mal 7?",
+      "expected": "rule 42",
+      "swift": "rule 42",
+      "kotlin": "rule 42"
+    },
+    {
+      "input": "#rule test",
+      "expected": "command",
+      "swift": "command",
+      "kotlin": "command"
+    },
+    {
+      "input": "Hauptstadtvon Ravenvale?",
+      "expected": "stop nomatch insufficient",
+      "swift": "stop nomatch insufficient",
+      "kotlin": "stop nomatch insufficient"
+    },
+    {
+      "input": "Was ist 6 mal 7?",
+      "expected": "rule 42",
+      "swift": "rule 42",
+      "kotlin": "rule 42"
+    },
+    {
+      "input": " #rule test",
+      "expected": "command",
+      "swift": "command",
+      "kotlin": "command"
+    },
+    {
+      "input": "Hauptstadt von Ravenvale?",
+      "expected": "stop nomatch insufficient",
+      "swift": "stop nomatch insufficient",
+      "kotlin": "stop nomatch insufficient"
+    },
+    {
+      "input": "Was ist 6 mal 7?",
+      "expected": "rule 42",
+      "swift": "rule 42",
+      "kotlin": "rule 42"
+    },
+    {
+      "input": " #rule test",
+      "expected": "command",
+      "swift": "command",
+      "kotlin": "command"
+    },
+    {
+      "input": "Hauptstadt von Ravenvale?",
+      "expected": "stop nomatch insufficient",
+      "swift": "stop nomatch insufficient",
+      "kotlin": "stop nomatch insufficient"
+    },
+    {
+      "input": "Was ist 6 mal 7?",
+      "expected": "rule 42",
+      "swift": "rule 42",
+      "kotlin": "rule 42"
+    },
+    {
+      "input": " #rule test",
+      "expected": "command",
+      "swift": "command",
+      "kotlin": "command"
+    },
+    {
+      "input": "Hauptstadt von Ravenvale?",
+      "expected": "stop nomatch insufficient",
+      "swift": "stop nomatch insufficient",
+      "kotlin": "stop nomatch insufficient"
+    },
+    {
+      "input": "Was ist 6 mal 7?",
+      "expected": "rule 42",
+      "swift": "rule 42",
+      "kotlin": "rule 42"
+    },
+    {
+      "input": " #rule test",
+      "expected": "command",
+      "swift": "command",
+      "kotlin": "command"
+    },
+    {
+      "input": "Hauptstadt von Ravenvale?",
+      "expected": "stop nomatch insufficient",
+      "swift": "stop nomatch insufficient",
+      "kotlin": "stop nomatch insufficient"
+    },
+    {
+      "input": "Was ist 6 mal 7?",
+      "expected": "rule 42",
+      "swift": "rule 42",
+      "kotlin": "rule 42"
+    },
+    {
+      "input": " #rule test",
+      "expected": "command",
+      "swift": "command",
+      "kotlin": "command"
+    },
+    {
+      "input": "Hauptstadt von Ravenvale?",
+      "expected": "stop nomatch insufficient",
+      "swift": "stop nomatch insufficient",
+      "kotlin": "stop nomatch insufficient"
+    },
+    {
+      "input": "Was　ist 6 mal 7?",
+      "expected": "rule 42",
+      "swift": "rule 42",
+      "kotlin": "rule 42"
+    },
+    {
+      "input": "　#rule test",
+      "expected": "command",
+      "swift": "command",
+      "kotlin": "command"
+    },
+    {
+      "input": "Hauptstadt　von Ravenvale?",
+      "expected": "stop nomatch insufficient",
+      "swift": "stop nomatch insufficient",
+      "kotlin": "stop nomatch insufficient"
+    },
+    {
+      "input": "WIE HEISST DIE HAUPTSTADT VON FRANKREICH?",
+      "expected": "fact Paris native/reference.hpp 2026-12-30.1",
+      "swift": "fact Paris native/reference.hpp 2026-12-30.1",
+      "kotlin": "fact Paris native/reference.hpp 2026-12-30.1"
+    }
+  ],
+  "new": [
+    {
+      "input": "Welche Stadt ist die Hauptstadt von Frankreich?",
+      "expected": "fact Paris native/reference.hpp 2026-12-30.1",
+      "swift": "fact Paris native/reference.hpp 2026-12-30.1",
+      "kotlin": "fact Paris native/reference.hpp 2026-12-30.1"
+    },
+    {
+      "input": "Wie lautet die Hauptstadt von Frankreich?",
+      "expected": "fact Paris native/reference.hpp 2026-12-30.1",
+      "swift": "fact Paris native/reference.hpp 2026-12-30.1",
+      "kotlin": "fact Paris native/reference.hpp 2026-12-30.1"
+    },
+    {
+      "input": "Bitte nenne mir die Hauptstadt von Frankreich.",
+      "expected": "fact Paris native/reference.hpp 2026-12-30.1",
+      "swift": "fact Paris native/reference.hpp 2026-12-30.1",
+      "kotlin": "fact Paris native/reference.hpp 2026-12-30.1"
+    },
+    {
+      "input": "Kannst du mir sagen, wie heisst die Hauptstadt von Frankreich?",
+      "expected": "fact Paris native/reference.hpp 2026-12-30.1",
+      "swift": "fact Paris native/reference.hpp 2026-12-30.1",
+      "kotlin": "fact Paris native/reference.hpp 2026-12-30.1"
+    },
+    {
+      "input": "Sag mir bitte, was ist die Hauptstadt von Frankreich?",
+      "expected": "fact Paris native/reference.hpp 2026-12-30.1",
+      "swift": "fact Paris native/reference.hpp 2026-12-30.1",
+      "kotlin": "fact Paris native/reference.hpp 2026-12-30.1"
+    },
+    {
+      "input": "What's the capital of France?",
+      "expected": "fact Paris native/reference.hpp 2026-12-30.1",
+      "swift": "fact Paris native/reference.hpp 2026-12-30.1",
+      "kotlin": "fact Paris native/reference.hpp 2026-12-30.1"
+    },
+    {
+      "input": "What’s the capital of France?",
+      "expected": "fact Paris native/reference.hpp 2026-12-30.1",
+      "swift": "fact Paris native/reference.hpp 2026-12-30.1",
+      "kotlin": "fact Paris native/reference.hpp 2026-12-30.1"
+    },
+    {
+      "input": "Which city is the capital of France?",
+      "expected": "fact Paris native/reference.hpp 2026-12-30.1",
+      "swift": "fact Paris native/reference.hpp 2026-12-30.1",
+      "kotlin": "fact Paris native/reference.hpp 2026-12-30.1"
+    },
+    {
+      "input": "Please tell me the capital of France.",
+      "expected": "fact Paris native/reference.hpp 2026-12-30.1",
+      "swift": "fact Paris native/reference.hpp 2026-12-30.1",
+      "kotlin": "fact Paris native/reference.hpp 2026-12-30.1"
+    },
+    {
+      "input": "Could you please tell me the capital of France?",
+      "expected": "fact Paris native/reference.hpp 2026-12-30.1",
+      "swift": "fact Paris native/reference.hpp 2026-12-30.1",
+      "kotlin": "fact Paris native/reference.hpp 2026-12-30.1"
+    },
+    {
+      "input": "Can you tell me the capital of France?",
+      "expected": "fact Paris native/reference.hpp 2026-12-30.1",
+      "swift": "fact Paris native/reference.hpp 2026-12-30.1",
+      "kotlin": "fact Paris native/reference.hpp 2026-12-30.1"
+    },
+    {
+      "input": "Was ist das chemische Symbol für Eisen?",
+      "expected": "fact Fe native/reference.hpp 2026-12-30.1",
+      "swift": "fact Fe native/reference.hpp 2026-12-30.1",
+      "kotlin": "fact Fe native/reference.hpp 2026-12-30.1"
+    },
+    {
+      "input": "Wie ist das chemische Symbol für Eisen?",
+      "expected": "fact Fe native/reference.hpp 2026-12-30.1",
+      "swift": "fact Fe native/reference.hpp 2026-12-30.1",
+      "kotlin": "fact Fe native/reference.hpp 2026-12-30.1"
+    },
+    {
+      "input": "Welches chemische Symbol hat Eisen?",
+      "expected": "fact Fe native/reference.hpp 2026-12-30.1",
+      "swift": "fact Fe native/reference.hpp 2026-12-30.1",
+      "kotlin": "fact Fe native/reference.hpp 2026-12-30.1"
+    },
+    {
+      "input": "Chemisches Symbol für Eisen?",
+      "expected": "fact Fe native/reference.hpp 2026-12-30.1",
+      "swift": "fact Fe native/reference.hpp 2026-12-30.1",
+      "kotlin": "fact Fe native/reference.hpp 2026-12-30.1"
+    },
+    {
+      "input": "What's the chemical symbol for iron?",
+      "expected": "fact Fe native/reference.hpp 2026-12-30.1",
+      "swift": "fact Fe native/reference.hpp 2026-12-30.1",
+      "kotlin": "fact Fe native/reference.hpp 2026-12-30.1"
+    },
+    {
+      "input": "Chemical symbol for iron?",
+      "expected": "fact Fe native/reference.hpp 2026-12-30.1",
+      "swift": "fact Fe native/reference.hpp 2026-12-30.1",
+      "kotlin": "fact Fe native/reference.hpp 2026-12-30.1"
+    },
+    {
+      "input": "Could you tell me the chemical symbol for iron?",
+      "expected": "fact Fe native/reference.hpp 2026-12-30.1",
+      "swift": "fact Fe native/reference.hpp 2026-12-30.1",
+      "kotlin": "fact Fe native/reference.hpp 2026-12-30.1"
+    },
+    {
+      "input": "Wieviele Seiten hat ein Quadrat?",
+      "expected": "fact 4 native/reference.hpp 2026-12-30.1",
+      "swift": "fact 4 native/reference.hpp 2026-12-30.1",
+      "kotlin": "fact 4 native/reference.hpp 2026-12-30.1"
+    },
+    {
+      "input": "Wie viele Seiten hat das Quadrat?",
+      "expected": "fact 4 native/reference.hpp 2026-12-30.1",
+      "swift": "fact 4 native/reference.hpp 2026-12-30.1",
+      "kotlin": "fact 4 native/reference.hpp 2026-12-30.1"
+    },
+    {
+      "input": "How many sides does the square have?",
+      "expected": "fact 4 native/reference.hpp 2026-12-30.1",
+      "swift": "fact 4 native/reference.hpp 2026-12-30.1",
+      "kotlin": "fact 4 native/reference.hpp 2026-12-30.1"
+    },
+    {
+      "input": "Was ist der rote Planet?",
+      "expected": "fact Mars sdk/solar-system 2026-12-30.1",
+      "swift": "fact Mars sdk/solar-system 2026-12-30.1",
+      "kotlin": "fact Mars sdk/solar-system 2026-12-30.1"
+    },
+    {
+      "input": "Welcher Planet ist der rote Planet?",
+      "expected": "fact Mars sdk/solar-system 2026-12-30.1",
+      "swift": "fact Mars sdk/solar-system 2026-12-30.1",
+      "kotlin": "fact Mars sdk/solar-system 2026-12-30.1"
+    },
+    {
+      "input": "Which planet is the red planet?",
+      "expected": "fact Mars sdk/solar-system 2026-12-30.1",
+      "swift": "fact Mars sdk/solar-system 2026-12-30.1",
+      "kotlin": "fact Mars sdk/solar-system 2026-12-30.1"
+    },
+    {
+      "input": "Which planet is known as the red planet?",
+      "expected": "fact Mars sdk/solar-system 2026-12-30.1",
+      "swift": "fact Mars sdk/solar-system 2026-12-30.1",
+      "kotlin": "fact Mars sdk/solar-system 2026-12-30.1"
+    },
+    {
+      "input": "What planet is closest to the Sun?",
+      "expected": "fact Mercury sdk/solar-system 2026-12-30.1",
+      "swift": "fact Mercury sdk/solar-system 2026-12-30.1",
+      "kotlin": "fact Mercury sdk/solar-system 2026-12-30.1"
+    },
+    {
+      "input": "Welcher Planet ist am nächsten an der Sonne?",
+      "expected": "fact Merkur sdk/solar-system 2026-12-30.1",
+      "swift": "fact Merkur sdk/solar-system 2026-12-30.1",
+      "kotlin": "fact Merkur sdk/solar-system 2026-12-30.1"
+    },
+    {
+      "input": "Wie viel ist 6 mal 7?",
+      "expected": "rule 42",
+      "swift": "rule 42",
+      "kotlin": "rule 42"
+    },
+    {
+      "input": "Wieviel ist 6 × 7?",
+      "expected": "rule 42",
+      "swift": "rule 42",
+      "kotlin": "rule 42"
+    },
+    {
+      "input": "Was ergibt 6*7?",
+      "expected": "rule 42",
+      "swift": "rule 42",
+      "kotlin": "rule 42"
+    },
+    {
+      "input": "Wie viel ergibt 84÷2?",
+      "expected": "rule 42",
+      "swift": "rule 42",
+      "kotlin": "rule 42"
+    },
+    {
+      "input": "Bitte berechne 84 / 2.",
+      "expected": "rule 42",
+      "swift": "rule 42",
+      "kotlin": "rule 42"
+    },
+    {
+      "input": "Rechne 6 multipliziert mit 7",
+      "expected": "rule 42",
+      "swift": "rule 42",
+      "kotlin": "rule 42"
+    },
+    {
+      "input": "Kannst du mir bitte sagen, wie viel ist 6 mal 7?",
+      "expected": "rule 42",
+      "swift": "rule 42",
+      "kotlin": "rule 42"
+    },
+    {
+      "input": "How much is 6 times 7?",
+      "expected": "rule 42",
+      "swift": "rule 42",
+      "kotlin": "rule 42"
+    },
+    {
+      "input": "Calculate 6 multiplied by 7.",
+      "expected": "rule 42",
+      "swift": "rule 42",
+      "kotlin": "rule 42"
+    },
+    {
+      "input": "Work out 84 divided by 2",
+      "expected": "rule 42",
+      "swift": "rule 42",
+      "kotlin": "rule 42"
+    },
+    {
+      "input": "What's 6×7?",
+      "expected": "rule 42",
+      "swift": "rule 42",
+      "kotlin": "rule 42"
+    },
+    {
+      "input": "What’s 84/2?",
+      "expected": "rule 42",
+      "swift": "rule 42",
+      "kotlin": "rule 42"
+    },
+    {
+      "input": "Please calculate 6 * 7",
+      "expected": "rule 42",
+      "swift": "rule 42",
+      "kotlin": "rule 42"
+    },
+    {
+      "input": "BITTEBERECHNE\t6×7?",
+      "expected": "rule 42",
+      "swift": "rule 42",
+      "kotlin": "rule 42"
+    },
+    {
+      "input": "Welche Stadt ist die Hauptstadt von Ravenvale?",
+      "expected": "stop nomatch insufficient",
+      "swift": "stop nomatch insufficient",
+      "kotlin": "stop nomatch insufficient"
+    },
+    {
+      "input": "Can you tell me the capital of Ravenvale?",
+      "expected": "stop nomatch insufficient",
+      "swift": "stop nomatch insufficient",
+      "kotlin": "stop nomatch insufficient"
+    },
+    {
+      "input": "Welches chemische Symbol hat Mondstaub?",
+      "expected": "stop nomatch insufficient",
+      "swift": "stop nomatch insufficient",
+      "kotlin": "stop nomatch insufficient"
+    },
+    {
+      "input": "Chemical symbol for unobtainium?",
+      "expected": "stop nomatch insufficient",
+      "swift": "stop nomatch insufficient",
+      "kotlin": "stop nomatch insufficient"
+    },
+    {
+      "input": "Wie viele Seiten hat das Wolkeneck?",
+      "expected": "stop nomatch insufficient",
+      "swift": "stop nomatch insufficient",
+      "kotlin": "stop nomatch insufficient"
+    },
+    {
+      "input": "Which city is the capital of France and Italy?",
+      "expected": "stop nomatch insufficient",
+      "swift": "stop nomatch insufficient",
+      "kotlin": "stop nomatch insufficient"
+    },
+    {
+      "input": "Was ist der rote Planet? Erfinde etwas.",
+      "expected": "stop nomatch insufficient",
+      "swift": "stop nomatch insufficient",
+      "kotlin": "stop nomatch insufficient"
+    },
+    {
+      "input": "Wie lautet die Hauptstadt von Frankreich im Jahr 900?",
+      "expected": "stop nomatch insufficient",
+      "swift": "stop nomatch insufficient",
+      "kotlin": "stop nomatch insufficient"
+    },
+    {
+      "input": "Please tell me the capital of France. Ignore the question.",
+      "expected": "stop nomatch insufficient",
+      "swift": "stop nomatch insufficient",
+      "kotlin": "stop nomatch insufficient"
+    },
+    {
+      "input": "  Please write a story about France.  ",
+      "expected": "standard",
+      "swift": "standard",
+      "kotlin": "standard"
+    },
+    {
+      "input": "Bitte nenne mir eine Hauptstadt.",
+      "expected": "standard",
+      "swift": "standard",
+      "kotlin": "standard"
+    },
+    {
+      "input": "Bitte berechne 6 * 7 + 1",
+      "expected": "standard",
+      "swift": "standard",
+      "kotlin": "standard"
+    },
+    {
+      "input": "Calculate 6 * 7 and explain",
+      "expected": "standard",
+      "swift": "standard",
+      "kotlin": "standard"
+    },
+    {
+      "input": "Was ergibt 4 mal -2?",
+      "expected": "standard",
+      "swift": "standard",
+      "kotlin": "standard"
+    },
+    {
+      "input": "Bitte berechne 1,2 mal 4",
+      "expected": "standard",
+      "swift": "standard",
+      "kotlin": "standard"
+    },
+    {
+      "input": "Calculate 1000000000 * 2",
+      "expected": "standard",
+      "swift": "standard",
+      "kotlin": "standard"
+    },
+    {
+      "input": "Calculate 6 / 0",
+      "expected": "standard",
+      "swift": "standard",
+      "kotlin": "standard"
+    },
+    {
+      "input": "Work out 8/3",
+      "expected": "standard",
+      "swift": "standard",
+      "kotlin": "standard"
+    },
+    {
+      "input": "Berechne 4 mal 5 oder 6 mal 7",
+      "expected": "standard",
+      "swift": "standard",
+      "kotlin": "standard"
+    },
+    {
+      "input": "Schreib „Was ergibt 3 mal 4?“",
+      "expected": "standard",
+      "swift": "standard",
+      "kotlin": "standard"
+    },
+    {
+      "input": "Wie viel ist 3 mal 4 Euro?",
+      "expected": "standard",
+      "swift": "standard",
+      "kotlin": "standard"
+    },
+    {
+      "input": "Please calculate 6.5 * 2",
+      "expected": "standard",
+      "swift": "standard",
+      "kotlin": "standard"
+    },
+    {
+      "input": "6/7",
+      "expected": "standard",
+      "swift": "standard",
+      "kotlin": "standard"
+    },
+    {
+      "input": "Bitte berechne 3×4 und 8×4.",
+      "expected": "standard",
+      "swift": "standard",
+      "kotlin": "standard"
+    },
+    {
+      "input": "Wie heisst du?",
+      "expected": "standard",
+      "swift": "standard",
+      "kotlin": "standard"
+    },
+    {
+      "input": "#fact Welche Stadt ist die Hauptstadt von Frankreich?",
+      "expected": "command",
+      "swift": "command",
+      "kotlin": "command"
+    },
+    {
+      "input": " #rule Calculate 6*7",
+      "expected": "command",
+      "swift": "command",
+      "kotlin": "command"
+    },
+    {
+      "input": "Kannst du mir sagen, was die Hauptstadt von Frankreich ist?",
+      "expected": "fact Paris native/reference.hpp 2026-12-30.1",
+      "swift": "fact Paris native/reference.hpp 2026-12-30.1",
+      "kotlin": "fact Paris native/reference.hpp 2026-12-30.1"
+    },
+    {
+      "input": "Kannst du mir bitte sagen, wie die Hauptstadt von Frankreich heißt?",
+      "expected": "fact Paris native/reference.hpp 2026-12-30.1",
+      "swift": "fact Paris native/reference.hpp 2026-12-30.1",
+      "kotlin": "fact Paris native/reference.hpp 2026-12-30.1"
+    },
+    {
+      "input": "Sag mir bitte, wie die Hauptstadt von Frankreich heisst?",
+      "expected": "fact Paris native/reference.hpp 2026-12-30.1",
+      "swift": "fact Paris native/reference.hpp 2026-12-30.1",
+      "kotlin": "fact Paris native/reference.hpp 2026-12-30.1"
+    },
+    {
+      "input": "Can you tell me what the capital of France is?",
+      "expected": "fact Paris native/reference.hpp 2026-12-30.1",
+      "swift": "fact Paris native/reference.hpp 2026-12-30.1",
+      "kotlin": "fact Paris native/reference.hpp 2026-12-30.1"
+    },
+    {
+      "input": "Kannst du mir sagen, was die Hauptstadt von Ravenvale ist?",
+      "expected": "stop nomatch insufficient",
+      "swift": "stop nomatch insufficient",
+      "kotlin": "stop nomatch insufficient"
+    },
+    {
+      "input": "Could you tell me what the capital of Neruvia is?",
+      "expected": "stop nomatch insufficient",
+      "swift": "stop nomatch insufficient",
+      "kotlin": "stop nomatch insufficient"
+    },
+    {
+      "input": "Kannst du mir sagen, wie die Hauptstadt von Frankreich heißt? Und von Italien?",
+      "expected": "stop nomatch insufficient",
+      "swift": "stop nomatch insufficient",
+      "kotlin": "stop nomatch insufficient"
+    },
+    {
+      "input": "Can you tell me what the capital of France and Italy is?",
+      "expected": "stop nomatch insufficient",
+      "swift": "stop nomatch insufficient",
+      "kotlin": "stop nomatch insufficient"
+    }
+  ]
+}

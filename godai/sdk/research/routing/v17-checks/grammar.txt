@@ -1,0 +1,6 @@
+deModal|kann darf soll muss sollte dürfte könnte möchte würde
+enModal|can could should may would must
+deSingular|ist wird bleibt hat passt fehlt bricht reißt klemmt welkt fault wächst steigt fällt kippt dreht rotiert verschwindet flackert flimmert verschiebt trocknet austrocknet absagt ausfällt abläuft verfällt blockiert hängt ruckelt kocht rauscht verrutscht scheitert
+dePlural|sind werden bleiben haben passen fehlen brechen reißen klemmen welken faulen wachsen steigen fallen kippen drehen rotieren verschwinden flackern flimmern verschieben trocknen austrocknen absagen ausfallen ablaufen verfallen blockieren hängen ruckeln kochen rauschen verrutschen scheitern
+enSingular|is was has does gets starts keeps becomes breaks snaps jams wilts rots rises drops expires disappears vanishes fails flickers shifts moves drifts fits dries slips stops cracks boils squeaks
+enPlural|are were have do get start keep become break snap jam wilt rot rise drop expire disappear vanish fail flicker shift move drift fit dry slip stop crack boil squeak

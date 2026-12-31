@@ -1,0 +1,16 @@
+de|Kannst du mir das neue Drehbuch erklären?
+de|Wie kann ich das Mikrofon selbst überprüfen?
+de|Gibt es dafür einen Tipp zur Grammatik?
+de|Was muss ich dabei beim Nähen beachten?
+de|Wie kann ich das Passwort meiner Schwester ändern?
+de|Wie oft sollte ich das Fahrrad prüfen?
+de|Wie viel Zeit brauche ich für den Zug?
+de|Könntest du mir das an einem Beispiel aus der Musik zeigen?
+en|How can I verify that phone number?
+en|Can you explain this weather forecast?
+en|Could you show me an example of a camera lens?
+en|How do I fix this bike quickly?
+en|Can I repeat that piano lesson?
+en|Is there an alternative to this train?
+en|Could you break that contract down for me?
+en|What if I skip this rehearsal?

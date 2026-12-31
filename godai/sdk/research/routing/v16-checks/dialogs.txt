@@ -1,0 +1,32 @@
+garden|Und bei der jungen Pflanze am Fenster?|Was wenn sie plötzlich welkt?|And for the other seedlings too?|What if they start to wither?
+rail|Gilt das für meinen früheren Anschlusszug?|Und falls er heute entfällt?|And with the last departure tonight?|What happens if it is delayed again?
+study|Und mit meinen eigenen Notizen?|Sollte ich sie öfter wiederholen?|How about my own revision cards?|Could I revise them tomorrow?
+music|Und bei den beiden Melodien?|Kann ich sie zusammen spielen?|And for the first two notes?|Should I transpose them separately?
+script|Und mit dem neuen Dialog?|Könnte ich ihn noch umformulieren?|How about that other ending?|Could I shorten it slightly?
+camera|Wie wäre es mit einem neuen Objektiv?|Darf ich es selbst austauschen?|And with a second lens too?|What if it gets fuzzy?
+edit|Was ist mit der dritten Tonspur?|Kann ich sie einzeln verschieben?|What about these clips here?|Can we trim them together?
+baking|Und bei dem alten Sauerteig?|Und wenn er austrocknet?|And for the crust on top?|What if it is still soggy?
+space|Und bei den anderen Monden?|Was wenn sie langsam rotieren?|What about the smaller moon too?|What if it starts to spin?
+cycling|Und bei der neuen Kette?|Soll ich sie schon ersetzen?|How about both tyres together?|Could I swap them now?
+ocean|Gilt das auch bei der nächsten Flut?|Und wenn sie plötzlich sinkt?|What about those waves at night?|What if they keep rising?
+ceramics|Und mit einer kleinen Schale?|Und wenn sie zerbricht?|How about the second glaze too?|What if it cracks overnight?
+sound|Und beim linken Mikrofon?|Kann ich es woanders aufstellen?|And with both microphones together?|What if they hiss again?
+light|Und bei den beiden Lampen?|Was passiert wenn sie flimmern?|How about that other spotlight?|Can I reposition it now?
+weather|Und beim Wind morgen früh?|Und wenn er nachlässt?|And for the temperature at night?|What if it drops suddenly?
+sewing|Geht das bei einer dünnen Nadel auch?|Muss ich sie dann austauschen?|How about my old thread?|What happens if it breaks again?
+directing|Und vor der nächsten Probe?|Könnte ich sie auf morgen verschieben?|What about the first rehearsal too?|Could we postpone it until tomorrow?
+casting|Gilt das für das zweite Vorsprechen?|Und wenn es abgesagt wird?|And with the callback tomorrow?|Should I reschedule it again?
+locations|Und mit meiner bisherigen Genehmigung?|Kann ich sie nochmals verlängern?|What about those other permits?|What if they expire tomorrow?
+schedule|Was ist mit unserem neuen Drehplan?|Darf ich ihn noch anpassen?|And with the usual schedule?|Could I adjust it slightly?
+costume|Und bei dem anderen Kostüm?|Was wenn es zu eng ist?|How about these outfits too?|Could I modify them separately?
+animation|Und mit den beiden Schlüsselbildern?|Könnte ich sie zusammen bewegen?|What about the first keyframe?|What if it suddenly vanishes?
+vfx|Und bei meiner ersten Maske?|Soll ich sie etwas vergrößern?|And for the smaller mask too?|Can I scale it separately?
+distribution|Klappt das auch mit der bisherigen Lizenz?|Und falls sie bald verfällt?|How about the other contract?|Could I extend it again?
+software|Und in meiner neuen Funktion?|Kann ich sie noch verändern?|What about those two variables?|What if they suddenly disappear?
+design|Und bei der größeren Schriftart?|Könnte ich sie wieder verkleinern?|And with the same logo too?|May I resize it later?
+cooking|Und mit der Suppe von gestern?|Und wenn sie schon kocht?|What about that broth instead?|What if it starts boiling?
+running|Und bei meinem normalen Lauftempo?|Sollte ich es etwas senken?|And with a higher pace too?|Can I lower it again?
+hiking|Und bei meiner nächsten Wanderung?|Könnte ich sie noch verkürzen?|How about the old backpack instead?|What if it is much heavier?
+languages|Und bei den beiden Verben?|Soll ich sie einzeln üben?|What about these words together?|Should I review them again tomorrow?
+woodwork|Klappt das mit einer anderen Säge?|Was wenn sie plötzlich blockiert?|And with that older saw blade?|What if it gets stuck again?
+chess|Gilt das auch bei meiner Dame?|Und wenn sie angegriffen wird?|How about my second knight?|What if it is threatened now?

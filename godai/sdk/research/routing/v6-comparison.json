@@ -1,0 +1,514 @@
+[
+  {
+    "topic": "A",
+    "language": "de",
+    "query": "Wie lange dauert das ungefähr?",
+    "expected": "Lass den Teig ruhen.",
+    "v5": false,
+    "v6": true
+  },
+  {
+    "topic": "B",
+    "language": "de",
+    "query": "Wie lange dauert das ungefähr?",
+    "expected": "Lass die Vase trocknen.",
+    "v5": false,
+    "v6": true
+  },
+  {
+    "topic": "A",
+    "language": "de",
+    "query": "Wie viel Zeit sollte ich einrechnen?",
+    "expected": "Lass den Teig ruhen.",
+    "v5": false,
+    "v6": false
+  },
+  {
+    "topic": "B",
+    "language": "de",
+    "query": "Wie viel Zeit sollte ich einrechnen?",
+    "expected": "Lass die Vase trocknen.",
+    "v5": false,
+    "v6": false
+  },
+  {
+    "topic": "A",
+    "language": "de",
+    "query": "Und wie oft?",
+    "expected": "Lass den Teig ruhen.",
+    "v5": false,
+    "v6": true
+  },
+  {
+    "topic": "B",
+    "language": "de",
+    "query": "Und wie oft?",
+    "expected": "Lass die Vase trocknen.",
+    "v5": false,
+    "v6": true
+  },
+  {
+    "topic": "A",
+    "language": "de",
+    "query": "Was passiert danach damit?",
+    "expected": "Lass den Teig ruhen.",
+    "v5": false,
+    "v6": false
+  },
+  {
+    "topic": "B",
+    "language": "de",
+    "query": "Was passiert danach damit?",
+    "expected": "Lass die Vase trocknen.",
+    "v5": false,
+    "v6": false
+  },
+  {
+    "topic": "A",
+    "language": "de",
+    "query": "Wie verhindere ich das genau?",
+    "expected": "Lass den Teig ruhen.",
+    "v5": false,
+    "v6": true
+  },
+  {
+    "topic": "B",
+    "language": "de",
+    "query": "Wie verhindere ich das genau?",
+    "expected": "Lass die Vase trocknen.",
+    "v5": false,
+    "v6": true
+  },
+  {
+    "topic": "A",
+    "language": "de",
+    "query": "Kannst du mir den Grund dafür sagen?",
+    "expected": "Lass den Teig ruhen.",
+    "v5": false,
+    "v6": false
+  },
+  {
+    "topic": "B",
+    "language": "de",
+    "query": "Kannst du mir den Grund dafür sagen?",
+    "expected": "Lass die Vase trocknen.",
+    "v5": false,
+    "v6": false
+  },
+  {
+    "topic": "A",
+    "language": "de",
+    "query": "Gibt es dafür eine Alternative?",
+    "expected": "Lass den Teig ruhen.",
+    "v5": false,
+    "v6": true
+  },
+  {
+    "topic": "B",
+    "language": "de",
+    "query": "Gibt es dafür eine Alternative?",
+    "expected": "Lass die Vase trocknen.",
+    "v5": false,
+    "v6": true
+  },
+  {
+    "topic": "A",
+    "language": "de",
+    "query": "Was wäre der nächste Schritt?",
+    "expected": "Lass den Teig ruhen.",
+    "v5": false,
+    "v6": false
+  },
+  {
+    "topic": "B",
+    "language": "de",
+    "query": "Was wäre der nächste Schritt?",
+    "expected": "Lass die Vase trocknen.",
+    "v5": false,
+    "v6": false
+  },
+  {
+    "topic": "A",
+    "language": "de",
+    "query": "Wie funktioniert das eigentlich?",
+    "expected": "Lass den Teig ruhen.",
+    "v5": false,
+    "v6": true
+  },
+  {
+    "topic": "B",
+    "language": "de",
+    "query": "Wie funktioniert das eigentlich?",
+    "expected": "Lass die Vase trocknen.",
+    "v5": false,
+    "v6": true
+  },
+  {
+    "topic": "A",
+    "language": "de",
+    "query": "Und wenn ich weniger Zeit habe?",
+    "expected": "Lass den Teig ruhen.",
+    "v5": false,
+    "v6": false
+  },
+  {
+    "topic": "B",
+    "language": "de",
+    "query": "Und wenn ich weniger Zeit habe?",
+    "expected": "Lass die Vase trocknen.",
+    "v5": false,
+    "v6": false
+  },
+  {
+    "topic": "A",
+    "language": "de",
+    "query": "Woran liegt das?",
+    "expected": "Lass den Teig ruhen.",
+    "v5": false,
+    "v6": true
+  },
+  {
+    "topic": "B",
+    "language": "de",
+    "query": "Woran liegt das?",
+    "expected": "Lass die Vase trocknen.",
+    "v5": false,
+    "v6": true
+  },
+  {
+    "topic": "A",
+    "language": "de",
+    "query": "Wie merke ich, dass es fertig ist?",
+    "expected": "Lass den Teig ruhen.",
+    "v5": false,
+    "v6": false
+  },
+  {
+    "topic": "B",
+    "language": "de",
+    "query": "Wie merke ich, dass es fertig ist?",
+    "expected": "Lass die Vase trocknen.",
+    "v5": false,
+    "v6": false
+  },
+  {
+    "topic": "A",
+    "language": "de",
+    "query": "Was brauche ich dafür in etwa?",
+    "expected": "Lass den Teig ruhen.",
+    "v5": false,
+    "v6": true
+  },
+  {
+    "topic": "B",
+    "language": "de",
+    "query": "Was brauche ich dafür in etwa?",
+    "expected": "Lass die Vase trocknen.",
+    "v5": false,
+    "v6": true
+  },
+  {
+    "topic": "A",
+    "language": "de",
+    "query": "Wie geht es danach weiter?",
+    "expected": "Lass den Teig ruhen.",
+    "v5": false,
+    "v6": false
+  },
+  {
+    "topic": "B",
+    "language": "de",
+    "query": "Wie geht es danach weiter?",
+    "expected": "Lass die Vase trocknen.",
+    "v5": false,
+    "v6": false
+  },
+  {
+    "topic": "A",
+    "language": "de",
+    "query": "Erkläre das genauer.",
+    "expected": "Lass den Teig ruhen.",
+    "v5": true,
+    "v6": true
+  },
+  {
+    "topic": "B",
+    "language": "de",
+    "query": "Erkläre das genauer.",
+    "expected": "Lass die Vase trocknen.",
+    "v5": true,
+    "v6": true
+  },
+  {
+    "topic": "A",
+    "language": "de",
+    "query": "Was meinst du damit genau?",
+    "expected": "Lass den Teig ruhen.",
+    "v5": false,
+    "v6": true
+  },
+  {
+    "topic": "B",
+    "language": "de",
+    "query": "Was meinst du damit genau?",
+    "expected": "Lass die Vase trocknen.",
+    "v5": false,
+    "v6": true
+  },
+  {
+    "topic": "A",
+    "language": "en",
+    "query": "How long will it take?",
+    "expected": "Leave the dough to rest.",
+    "v5": false,
+    "v6": true
+  },
+  {
+    "topic": "B",
+    "language": "en",
+    "query": "How long will it take?",
+    "expected": "Let the vase dry.",
+    "v5": false,
+    "v6": true
+  },
+  {
+    "topic": "A",
+    "language": "en",
+    "query": "Roughly how long should I allow?",
+    "expected": "Leave the dough to rest.",
+    "v5": false,
+    "v6": false
+  },
+  {
+    "topic": "B",
+    "language": "en",
+    "query": "Roughly how long should I allow?",
+    "expected": "Let the vase dry.",
+    "v5": false,
+    "v6": false
+  },
+  {
+    "topic": "A",
+    "language": "en",
+    "query": "And what comes after that?",
+    "expected": "Leave the dough to rest.",
+    "v5": false,
+    "v6": true
+  },
+  {
+    "topic": "B",
+    "language": "en",
+    "query": "And what comes after that?",
+    "expected": "Let the vase dry.",
+    "v5": false,
+    "v6": true
+  },
+  {
+    "topic": "A",
+    "language": "en",
+    "query": "How will I know when it is ready?",
+    "expected": "Leave the dough to rest.",
+    "v5": false,
+    "v6": false
+  },
+  {
+    "topic": "B",
+    "language": "en",
+    "query": "How will I know when it is ready?",
+    "expected": "Let the vase dry.",
+    "v5": false,
+    "v6": false
+  },
+  {
+    "topic": "A",
+    "language": "en",
+    "query": "Why is that exactly?",
+    "expected": "Leave the dough to rest.",
+    "v5": false,
+    "v6": true
+  },
+  {
+    "topic": "B",
+    "language": "en",
+    "query": "Why is that exactly?",
+    "expected": "Let the vase dry.",
+    "v5": false,
+    "v6": true
+  },
+  {
+    "topic": "A",
+    "language": "en",
+    "query": "Can I speed things up?",
+    "expected": "Leave the dough to rest.",
+    "v5": false,
+    "v6": false
+  },
+  {
+    "topic": "B",
+    "language": "en",
+    "query": "Can I speed things up?",
+    "expected": "Let the vase dry.",
+    "v5": false,
+    "v6": false
+  },
+  {
+    "topic": "A",
+    "language": "en",
+    "query": "What if that fails?",
+    "expected": "Leave the dough to rest.",
+    "v5": false,
+    "v6": true
+  },
+  {
+    "topic": "B",
+    "language": "en",
+    "query": "What if that fails?",
+    "expected": "Let the vase dry.",
+    "v5": false,
+    "v6": true
+  },
+  {
+    "topic": "A",
+    "language": "en",
+    "query": "What would you do instead?",
+    "expected": "Leave the dough to rest.",
+    "v5": false,
+    "v6": false
+  },
+  {
+    "topic": "B",
+    "language": "en",
+    "query": "What would you do instead?",
+    "expected": "Let the vase dry.",
+    "v5": false,
+    "v6": false
+  },
+  {
+    "topic": "A",
+    "language": "en",
+    "query": "How can I avoid that?",
+    "expected": "Leave the dough to rest.",
+    "v5": false,
+    "v6": true
+  },
+  {
+    "topic": "B",
+    "language": "en",
+    "query": "How can I avoid that?",
+    "expected": "Let the vase dry.",
+    "v5": false,
+    "v6": true
+  },
+  {
+    "topic": "A",
+    "language": "en",
+    "query": "Is it possible to skip that part?",
+    "expected": "Leave the dough to rest.",
+    "v5": false,
+    "v6": false
+  },
+  {
+    "topic": "B",
+    "language": "en",
+    "query": "Is it possible to skip that part?",
+    "expected": "Let the vase dry.",
+    "v5": false,
+    "v6": false
+  },
+  {
+    "topic": "A",
+    "language": "en",
+    "query": "What do I need for that?",
+    "expected": "Leave the dough to rest.",
+    "v5": false,
+    "v6": true
+  },
+  {
+    "topic": "B",
+    "language": "en",
+    "query": "What do I need for that?",
+    "expected": "Let the vase dry.",
+    "v5": false,
+    "v6": true
+  },
+  {
+    "topic": "A",
+    "language": "en",
+    "query": "Could you go into more detail?",
+    "expected": "Leave the dough to rest.",
+    "v5": false,
+    "v6": false
+  },
+  {
+    "topic": "B",
+    "language": "en",
+    "query": "Could you go into more detail?",
+    "expected": "Let the vase dry.",
+    "v5": false,
+    "v6": false
+  },
+  {
+    "topic": "A",
+    "language": "en",
+    "query": "How long does it take usually?",
+    "expected": "Leave the dough to rest.",
+    "v5": false,
+    "v6": true
+  },
+  {
+    "topic": "B",
+    "language": "en",
+    "query": "How long does it take usually?",
+    "expected": "Let the vase dry.",
+    "v5": false,
+    "v6": true
+  },
+  {
+    "topic": "A",
+    "language": "en",
+    "query": "What happens if I wait too long?",
+    "expected": "Leave the dough to rest.",
+    "v5": false,
+    "v6": false
+  },
+  {
+    "topic": "B",
+    "language": "en",
+    "query": "What happens if I wait too long?",
+    "expected": "Let the vase dry.",
+    "v5": false,
+    "v6": false
+  },
+  {
+    "topic": "A",
+    "language": "en",
+    "query": "Explain that.",
+    "expected": "Leave the dough to rest.",
+    "v5": true,
+    "v6": true
+  },
+  {
+    "topic": "B",
+    "language": "en",
+    "query": "Explain that.",
+    "expected": "Let the vase dry.",
+    "v5": true,
+    "v6": true
+  },
+  {
+    "topic": "A",
+    "language": "en",
+    "query": "What should I do next?",
+    "expected": "Leave the dough to rest.",
+    "v5": false,
+    "v6": true
+  },
+  {
+    "topic": "B",
+    "language": "en",
+    "query": "What should I do next?",
+    "expected": "Let the vase dry.",
+    "v5": false,
+    "v6": true
+  }
+]

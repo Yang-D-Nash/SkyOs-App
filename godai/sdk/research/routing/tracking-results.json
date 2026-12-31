@@ -1,0 +1,854 @@
+[
+  {
+    "input": "0|begin|de|Erkläre das.|w",
+    "expected": "-|select",
+    "swift": "-|select",
+    "kotlin": "-|select"
+  },
+  {
+    "input": "0|begin|de|#fact Back to Film|w",
+    "expected": "-|command",
+    "swift": "-|command",
+    "kotlin": "-|command"
+  },
+  {
+    "input": "0|begin|de|#rule New topic: Musik|w",
+    "expected": "-|command",
+    "swift": "-|command",
+    "kotlin": "-|command"
+  },
+  {
+    "input": "0|begin|de|Hauptstadt von Ravenvale?|w",
+    "expected": "-|abstain",
+    "swift": "-|abstain",
+    "kotlin": "-|abstain"
+  },
+  {
+    "input": "0|begin|de|Neues Thema: Drehbuch.|w",
+    "expected": "Drehbuch|switch|Drehbuch",
+    "swift": "Drehbuch|switch|Drehbuch",
+    "kotlin": "Drehbuch|switch|Drehbuch"
+  },
+  {
+    "input": "0|begin|de|Zurück zu?|w",
+    "expected": "-|invalid",
+    "swift": "-|invalid",
+    "kotlin": "-|invalid"
+  },
+  {
+    "input": "0|begin|de|Back to Drehbuch!|w",
+    "expected": "Drehbuch|switch|Drehbuch",
+    "swift": "Drehbuch|switch|Drehbuch",
+    "kotlin": "Drehbuch|switch|Drehbuch"
+  },
+  {
+    "input": "0|begin|de|Switch to|w",
+    "expected": "-|invalid",
+    "swift": "-|invalid",
+    "kotlin": "-|invalid"
+  },
+  {
+    "input": "0|begin|de|Zurück zu Drehbuch.|w",
+    "expected": "Drehbuch|switch|Drehbuch",
+    "swift": "Drehbuch|switch|Drehbuch",
+    "kotlin": "Drehbuch|switch|Drehbuch"
+  },
+  {
+    "input": "0|begin|de|Write a poem.|w",
+    "expected": "Drehbuch|creative|Write a poem.",
+    "swift": "Drehbuch|creative|Write a poem.",
+    "kotlin": "Drehbuch|creative|Write a poem."
+  },
+  {
+    "input": "0|finish|w|Szene",
+    "expected": "Drehbuch|true",
+    "swift": "Drehbuch|true",
+    "kotlin": "Drehbuch|true"
+  },
+  {
+    "input": "0|suggest|x|Mia arbeitet bei Nova",
+    "expected": "Drehbuch|true",
+    "swift": "Drehbuch|true",
+    "kotlin": "Drehbuch|true"
+  },
+  {
+    "input": "0|confirm|x",
+    "expected": "Drehbuch|true",
+    "swift": "Drehbuch|true",
+    "kotlin": "Drehbuch|true"
+  },
+  {
+    "input": "0|begin|de|New topic: Musik|w",
+    "expected": "Musik|switch|Musik",
+    "swift": "Musik|switch|Musik",
+    "kotlin": "Musik|switch|Musik"
+  },
+  {
+    "input": "0|begin|de|Erkläre das.|w",
+    "expected": "Musik|abstain",
+    "swift": "Musik|abstain",
+    "kotlin": "Musik|abstain"
+  },
+  {
+    "input": "0|begin|de|Wo arbeitet sie?|w",
+    "expected": "Musik|missing",
+    "swift": "Musik|missing",
+    "kotlin": "Musik|missing"
+  },
+  {
+    "input": "0|begin|de|Write a poem.|w",
+    "expected": "Musik|creative|Write a poem.",
+    "swift": "Musik|creative|Write a poem.",
+    "kotlin": "Musik|creative|Write a poem."
+  },
+  {
+    "input": "0|finish|w|Takt",
+    "expected": "Musik|true",
+    "swift": "Musik|true",
+    "kotlin": "Musik|true"
+  },
+  {
+    "input": "0|suggest|x|Mia arbeitet bei Nord",
+    "expected": "Musik|true",
+    "swift": "Musik|true",
+    "kotlin": "Musik|true"
+  },
+  {
+    "input": "0|confirm|x",
+    "expected": "Musik|true",
+    "swift": "Musik|true",
+    "kotlin": "Musik|true"
+  },
+  {
+    "input": "0|begin|de|Zurück zu drehbuch|w",
+    "expected": "Drehbuch|switch|Drehbuch",
+    "swift": "Drehbuch|switch|Drehbuch",
+    "kotlin": "Drehbuch|switch|Drehbuch"
+  },
+  {
+    "input": "0|begin|de|Wo arbeitet sie?|w",
+    "expected": "Drehbuch|Nova|session/user/employer",
+    "swift": "Drehbuch|Nova|session/user/employer",
+    "kotlin": "Drehbuch|Nova|session/user/employer"
+  },
+  {
+    "input": "0|begin|de|Erkläre das.|w",
+    "expected": "Drehbuch|ref|Szene|",
+    "swift": "Drehbuch|ref|Szene|",
+    "kotlin": "Drehbuch|ref|Szene|"
+  },
+  {
+    "input": "0|finish|w|Szene",
+    "expected": "Drehbuch|true",
+    "swift": "Drehbuch|true",
+    "kotlin": "Drehbuch|true"
+  },
+  {
+    "input": "0|begin|de|Wo arbeitet Mia?|w",
+    "expected": "Drehbuch|Nova|session/user/employer",
+    "swift": "Drehbuch|Nova|session/user/employer",
+    "kotlin": "Drehbuch|Nova|session/user/employer"
+  },
+  {
+    "input": "0|begin|de|Previous topic.|w",
+    "expected": "Musik|switch|Musik",
+    "swift": "Musik|switch|Musik",
+    "kotlin": "Musik|switch|Musik"
+  },
+  {
+    "input": "0|begin|de|Wo arbeitet sie?|w",
+    "expected": "Musik|Nord|session/user/employer",
+    "swift": "Musik|Nord|session/user/employer",
+    "kotlin": "Musik|Nord|session/user/employer"
+  },
+  {
+    "input": "0|begin|de|Erkläre das.|w",
+    "expected": "Musik|ref|Takt|",
+    "swift": "Musik|ref|Takt|",
+    "kotlin": "Musik|ref|Takt|"
+  },
+  {
+    "input": "0|finish|w|Takt",
+    "expected": "Musik|true",
+    "swift": "Musik|true",
+    "kotlin": "Musik|true"
+  },
+  {
+    "input": "0|begin|de|Wo arbeitet Mia?|w",
+    "expected": "Musik|Nord|session/user/employer",
+    "swift": "Musik|Nord|session/user/employer",
+    "kotlin": "Musik|Nord|session/user/employer"
+  },
+  {
+    "input": "0|begin|de|  WECHSLE   ZU  Drehbuch |w",
+    "expected": "Drehbuch|switch|Drehbuch",
+    "swift": "Drehbuch|switch|Drehbuch",
+    "kotlin": "Drehbuch|switch|Drehbuch"
+  },
+  {
+    "input": "0|begin|de|Wo arbeitet sie?|w",
+    "expected": "Drehbuch|Nova|session/user/employer",
+    "swift": "Drehbuch|Nova|session/user/employer",
+    "kotlin": "Drehbuch|Nova|session/user/employer"
+  },
+  {
+    "input": "0|begin|de|Erkläre das.|w",
+    "expected": "Drehbuch|ref|Szene|",
+    "swift": "Drehbuch|ref|Szene|",
+    "kotlin": "Drehbuch|ref|Szene|"
+  },
+  {
+    "input": "0|finish|w|Szene",
+    "expected": "Drehbuch|true",
+    "swift": "Drehbuch|true",
+    "kotlin": "Drehbuch|true"
+  },
+  {
+    "input": "0|begin|de|Wo arbeitet Mia?|w",
+    "expected": "Drehbuch|Nova|session/user/employer",
+    "swift": "Drehbuch|Nova|session/user/employer",
+    "kotlin": "Drehbuch|Nova|session/user/employer"
+  },
+  {
+    "input": "0|begin|de|Switch to MUSIK|w",
+    "expected": "Musik|switch|Musik",
+    "swift": "Musik|switch|Musik",
+    "kotlin": "Musik|switch|Musik"
+  },
+  {
+    "input": "0|begin|de|Wo arbeitet sie?|w",
+    "expected": "Musik|Nord|session/user/employer",
+    "swift": "Musik|Nord|session/user/employer",
+    "kotlin": "Musik|Nord|session/user/employer"
+  },
+  {
+    "input": "0|begin|de|Erkläre das.|w",
+    "expected": "Musik|ref|Takt|",
+    "swift": "Musik|ref|Takt|",
+    "kotlin": "Musik|ref|Takt|"
+  },
+  {
+    "input": "0|finish|w|Takt",
+    "expected": "Musik|true",
+    "swift": "Musik|true",
+    "kotlin": "Musik|true"
+  },
+  {
+    "input": "0|begin|de|Wo arbeitet Mia?|w",
+    "expected": "Musik|Nord|session/user/employer",
+    "swift": "Musik|Nord|session/user/employer",
+    "kotlin": "Musik|Nord|session/user/employer"
+  },
+  {
+    "input": "0|list",
+    "expected": "Musik|Musik,Drehbuch",
+    "swift": "Musik|Musik,Drehbuch",
+    "kotlin": "Musik|Musik,Drehbuch"
+  },
+  {
+    "input": "0|begin|de|Edit this text.|p",
+    "expected": "Musik|ask",
+    "swift": "Musik|ask",
+    "kotlin": "Musik|ask"
+  },
+  {
+    "input": "0|begin|de|Vorheriges Thema|w",
+    "expected": "Drehbuch|switch|Drehbuch",
+    "swift": "Drehbuch|switch|Drehbuch",
+    "kotlin": "Drehbuch|switch|Drehbuch"
+  },
+  {
+    "input": "0|reply|p|1|q",
+    "expected": "Drehbuch|stale",
+    "swift": "Drehbuch|stale",
+    "kotlin": "Drehbuch|stale"
+  },
+  {
+    "input": "0|begin|de|Back to Musik|w",
+    "expected": "Musik|switch|Musik",
+    "swift": "Musik|switch|Musik",
+    "kotlin": "Musik|switch|Musik"
+  },
+  {
+    "input": "0|reply|p|1|q",
+    "expected": "Musik|stale",
+    "swift": "Musik|stale",
+    "kotlin": "Musik|stale"
+  },
+  {
+    "input": "0|begin|de|Edit this text.|p",
+    "expected": "Musik|ask",
+    "swift": "Musik|ask",
+    "kotlin": "Musik|ask"
+  },
+  {
+    "input": "0|reply|p|?|q",
+    "expected": "Musik|retry",
+    "swift": "Musik|retry",
+    "kotlin": "Musik|retry"
+  },
+  {
+    "input": "0|reply|q|1|x",
+    "expected": "Musik|summary|Edit this text.",
+    "swift": "Musik|summary|Edit this text.",
+    "kotlin": "Musik|summary|Edit this text."
+  },
+  {
+    "input": "0|begin|de|Back to Drehbuch|w",
+    "expected": "Drehbuch|switch|Drehbuch",
+    "swift": "Drehbuch|switch|Drehbuch",
+    "kotlin": "Drehbuch|switch|Drehbuch"
+  },
+  {
+    "input": "0|finish|x|wrong",
+    "expected": "Drehbuch|false",
+    "swift": "Drehbuch|false",
+    "kotlin": "Drehbuch|false"
+  },
+  {
+    "input": "0|begin|de|Back to Musik|w",
+    "expected": "Musik|switch|Musik",
+    "swift": "Musik|switch|Musik",
+    "kotlin": "Musik|switch|Musik"
+  },
+  {
+    "input": "0|finish|x|late",
+    "expected": "Musik|false",
+    "swift": "Musik|false",
+    "kotlin": "Musik|false"
+  },
+  {
+    "input": "0|cancel|x",
+    "expected": "Musik|false",
+    "swift": "Musik|false",
+    "kotlin": "Musik|false"
+  },
+  {
+    "input": "0|begin|de|Was ist 6 mal 7?|w",
+    "expected": "Musik|rule|42",
+    "swift": "Musik|rule|42",
+    "kotlin": "Musik|rule|42"
+  },
+  {
+    "input": "0|finish|w",
+    "expected": "Musik|true",
+    "swift": "Musik|true",
+    "kotlin": "Musik|true"
+  },
+  {
+    "input": "0|begin|de|Back to Drehbuch|w",
+    "expected": "Drehbuch|switch|Drehbuch",
+    "swift": "Drehbuch|switch|Drehbuch",
+    "kotlin": "Drehbuch|switch|Drehbuch"
+  },
+  {
+    "input": "0|begin|de|Hauptstadt von Frankreich?|w",
+    "expected": "Drehbuch|fact|Paris",
+    "swift": "Drehbuch|fact|Paris",
+    "kotlin": "Drehbuch|fact|Paris"
+  },
+  {
+    "input": "0|finish|w",
+    "expected": "Drehbuch|true",
+    "swift": "Drehbuch|true",
+    "kotlin": "Drehbuch|true"
+  },
+  {
+    "input": "0|begin|de|Previous topic|w",
+    "expected": "Musik|switch|Musik",
+    "swift": "Musik|switch|Musik",
+    "kotlin": "Musik|switch|Musik"
+  },
+  {
+    "input": "0|begin|de|Explain that.|w",
+    "expected": "Musik|ref|42|sdk/arithmetic",
+    "swift": "Musik|ref|42|sdk/arithmetic",
+    "kotlin": "Musik|ref|42|sdk/arithmetic"
+  },
+  {
+    "input": "0|finish|w|ok",
+    "expected": "Musik|true",
+    "swift": "Musik|true",
+    "kotlin": "Musik|true"
+  },
+  {
+    "input": "0|begin|de|Previous topic|w",
+    "expected": "Drehbuch|switch|Drehbuch",
+    "swift": "Drehbuch|switch|Drehbuch",
+    "kotlin": "Drehbuch|switch|Drehbuch"
+  },
+  {
+    "input": "0|begin|de|Und von Italien?|w",
+    "expected": "Drehbuch|fact|Rom",
+    "swift": "Drehbuch|fact|Rom",
+    "kotlin": "Drehbuch|fact|Rom"
+  },
+  {
+    "input": "0|finish|w",
+    "expected": "Drehbuch|true",
+    "swift": "Drehbuch|true",
+    "kotlin": "Drehbuch|true"
+  },
+  {
+    "input": "0|begin|de|#fact New topic: Test|w",
+    "expected": "Drehbuch|command",
+    "swift": "Drehbuch|command",
+    "kotlin": "Drehbuch|command"
+  },
+  {
+    "input": "0|begin|de|#rule Back to Musik|w",
+    "expected": "Drehbuch|command",
+    "swift": "Drehbuch|command",
+    "kotlin": "Drehbuch|command"
+  },
+  {
+    "input": "0|begin|de|Hauptstadt von Ravenvale?|w",
+    "expected": "Drehbuch|abstain",
+    "swift": "Drehbuch|abstain",
+    "kotlin": "Drehbuch|abstain"
+  },
+  {
+    "input": "0|begin|de|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|w",
+    "expected": "Drehbuch|abstain",
+    "swift": "Drehbuch|abstain",
+    "kotlin": "Drehbuch|abstain"
+  },
+  {
+    "input": "0|begin|de|Write a poem about Musik.|w",
+    "expected": "Drehbuch|creative|Write a poem about Musik.",
+    "swift": "Drehbuch|creative|Write a poem about Musik.",
+    "kotlin": "Drehbuch|creative|Write a poem about Musik."
+  },
+  {
+    "input": "0|cancel|w",
+    "expected": "Drehbuch|true",
+    "swift": "Drehbuch|true",
+    "kotlin": "Drehbuch|true"
+  },
+  {
+    "input": "0|suggest|y|Person: Tom",
+    "expected": "Drehbuch|true",
+    "swift": "Drehbuch|true",
+    "kotlin": "Drehbuch|true"
+  },
+  {
+    "input": "0|begin|de|Previous topic|w",
+    "expected": "Musik|switch|Musik",
+    "swift": "Musik|switch|Musik",
+    "kotlin": "Musik|switch|Musik"
+  },
+  {
+    "input": "0|confirm|y",
+    "expected": "Musik|false",
+    "swift": "Musik|false",
+    "kotlin": "Musik|false"
+  },
+  {
+    "input": "0|begin|de|Previous topic|w",
+    "expected": "Drehbuch|switch|Drehbuch",
+    "swift": "Drehbuch|switch|Drehbuch",
+    "kotlin": "Drehbuch|switch|Drehbuch"
+  },
+  {
+    "input": "0|confirm|y",
+    "expected": "Drehbuch|false",
+    "swift": "Drehbuch|false",
+    "kotlin": "Drehbuch|false"
+  },
+  {
+    "input": "0|suggest|x|Tom works at Sky",
+    "expected": "Drehbuch|true",
+    "swift": "Drehbuch|true",
+    "kotlin": "Drehbuch|true"
+  },
+  {
+    "input": "0|confirm|x",
+    "expected": "Drehbuch|true",
+    "swift": "Drehbuch|true",
+    "kotlin": "Drehbuch|true"
+  },
+  {
+    "input": "0|select|Mia,Tom",
+    "expected": "Drehbuch|true",
+    "swift": "Drehbuch|true",
+    "kotlin": "Drehbuch|true"
+  },
+  {
+    "input": "0|begin|de|Wo arbeitet sie?|c",
+    "expected": "Drehbuch|Mia,Tom",
+    "swift": "Drehbuch|Mia,Tom",
+    "kotlin": "Drehbuch|Mia,Tom"
+  },
+  {
+    "input": "0|begin|de|Previous topic|w",
+    "expected": "Musik|switch|Musik",
+    "swift": "Musik|switch|Musik",
+    "kotlin": "Musik|switch|Musik"
+  },
+  {
+    "input": "0|choose|c|Mia",
+    "expected": "Musik|stale",
+    "swift": "Musik|stale",
+    "kotlin": "Musik|stale"
+  },
+  {
+    "input": "0|begin|de|Previous topic|w",
+    "expected": "Drehbuch|switch|Drehbuch",
+    "swift": "Drehbuch|switch|Drehbuch",
+    "kotlin": "Drehbuch|switch|Drehbuch"
+  },
+  {
+    "input": "0|choose|c|Mia",
+    "expected": "Drehbuch|stale",
+    "swift": "Drehbuch|stale",
+    "kotlin": "Drehbuch|stale"
+  },
+  {
+    "input": "0|select|Mia,Tom",
+    "expected": "Drehbuch|true",
+    "swift": "Drehbuch|true",
+    "kotlin": "Drehbuch|true"
+  },
+  {
+    "input": "0|begin|de|Wo arbeitet sie?|d",
+    "expected": "Drehbuch|Mia,Tom",
+    "swift": "Drehbuch|Mia,Tom",
+    "kotlin": "Drehbuch|Mia,Tom"
+  },
+  {
+    "input": "0|choose|d|Tom",
+    "expected": "Drehbuch|Sky|session/user/employer",
+    "swift": "Drehbuch|Sky|session/user/employer",
+    "kotlin": "Drehbuch|Sky|session/user/employer"
+  },
+  {
+    "input": "0|begin|de|Back to Dreh|w",
+    "expected": "-|unknown",
+    "swift": "-|unknown",
+    "kotlin": "-|unknown"
+  },
+  {
+    "input": "0|begin|de|Erkläre das.|w",
+    "expected": "-|select",
+    "swift": "-|select",
+    "kotlin": "-|select"
+  },
+  {
+    "input": "0|list",
+    "expected": "-|Drehbuch,Musik",
+    "swift": "-|Drehbuch,Musik",
+    "kotlin": "-|Drehbuch,Musik"
+  },
+  {
+    "input": "0|begin|de|Previous topic|w",
+    "expected": "Drehbuch|switch|Drehbuch",
+    "swift": "Drehbuch|switch|Drehbuch",
+    "kotlin": "Drehbuch|switch|Drehbuch"
+  },
+  {
+    "input": "0|begin|de|New topic: musik|w",
+    "expected": "-|duplicate",
+    "swift": "-|duplicate",
+    "kotlin": "-|duplicate"
+  },
+  {
+    "input": "0|begin|de|Erkläre das.|w",
+    "expected": "-|select",
+    "swift": "-|select",
+    "kotlin": "-|select"
+  },
+  {
+    "input": "0|list",
+    "expected": "-|Drehbuch,Musik",
+    "swift": "-|Drehbuch,Musik",
+    "kotlin": "-|Drehbuch,Musik"
+  },
+  {
+    "input": "0|begin|de|Previous topic|w",
+    "expected": "Drehbuch|switch|Drehbuch",
+    "swift": "Drehbuch|switch|Drehbuch",
+    "kotlin": "Drehbuch|switch|Drehbuch"
+  },
+  {
+    "input": "0|begin|de|New topic:|w",
+    "expected": "-|invalid",
+    "swift": "-|invalid",
+    "kotlin": "-|invalid"
+  },
+  {
+    "input": "0|begin|de|Erkläre das.|w",
+    "expected": "-|select",
+    "swift": "-|select",
+    "kotlin": "-|select"
+  },
+  {
+    "input": "0|list",
+    "expected": "-|Drehbuch,Musik",
+    "swift": "-|Drehbuch,Musik",
+    "kotlin": "-|Drehbuch,Musik"
+  },
+  {
+    "input": "0|begin|de|Previous topic|w",
+    "expected": "Drehbuch|switch|Drehbuch",
+    "swift": "Drehbuch|switch|Drehbuch",
+    "kotlin": "Drehbuch|switch|Drehbuch"
+  },
+  {
+    "input": "0|begin|de|Neues Thema: A/B|w",
+    "expected": "-|invalid",
+    "swift": "-|invalid",
+    "kotlin": "-|invalid"
+  },
+  {
+    "input": "0|begin|de|Erkläre das.|w",
+    "expected": "-|select",
+    "swift": "-|select",
+    "kotlin": "-|select"
+  },
+  {
+    "input": "0|list",
+    "expected": "-|Drehbuch,Musik",
+    "swift": "-|Drehbuch,Musik",
+    "kotlin": "-|Drehbuch,Musik"
+  },
+  {
+    "input": "0|begin|de|Previous topic|w",
+    "expected": "Drehbuch|switch|Drehbuch",
+    "swift": "Drehbuch|switch|Drehbuch",
+    "kotlin": "Drehbuch|switch|Drehbuch"
+  },
+  {
+    "input": "0|begin|de|New topic: üüüüüüüüüüüüüüüüüüüüüüüüü|w",
+    "expected": "-|invalid",
+    "swift": "-|invalid",
+    "kotlin": "-|invalid"
+  },
+  {
+    "input": "0|begin|de|Erkläre das.|w",
+    "expected": "-|select",
+    "swift": "-|select",
+    "kotlin": "-|select"
+  },
+  {
+    "input": "0|list",
+    "expected": "-|Drehbuch,Musik",
+    "swift": "-|Drehbuch,Musik",
+    "kotlin": "-|Drehbuch,Musik"
+  },
+  {
+    "input": "0|begin|de|Previous topic|w",
+    "expected": "Drehbuch|switch|Drehbuch",
+    "swift": "Drehbuch|switch|Drehbuch",
+    "kotlin": "Drehbuch|switch|Drehbuch"
+  },
+  {
+    "input": "0|begin|de|New topic:   Bühne   2|w",
+    "expected": "Bühne 2|switch|Bühne 2",
+    "swift": "Bühne 2|switch|Bühne 2",
+    "kotlin": "Bühne 2|switch|Bühne 2"
+  },
+  {
+    "input": "0|begin|de|New topic: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|w",
+    "expected": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|switch|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "swift": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|switch|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "kotlin": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|switch|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  {
+    "input": "0|begin|de|New topic: Extra|w",
+    "expected": "-|full",
+    "swift": "-|full",
+    "kotlin": "-|full"
+  },
+  {
+    "input": "0|list",
+    "expected": "-|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,Bühne 2,Drehbuch,Musik",
+    "swift": "-|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,Bühne 2,Drehbuch,Musik",
+    "kotlin": "-|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,Bühne 2,Drehbuch,Musik"
+  },
+  {
+    "input": "0|begin|de|Back to Musik|w",
+    "expected": "Musik|switch|Musik",
+    "swift": "Musik|switch|Musik",
+    "kotlin": "Musik|switch|Musik"
+  },
+  {
+    "input": "0|begin|de|Wo arbeitet Mia?|w",
+    "expected": "Musik|Nord|session/user/employer",
+    "swift": "Musik|Nord|session/user/employer",
+    "kotlin": "Musik|Nord|session/user/employer"
+  },
+  {
+    "input": "0|forget|Bühne 2",
+    "expected": "Musik|true",
+    "swift": "Musik|true",
+    "kotlin": "Musik|true"
+  },
+  {
+    "input": "0|forget|Bühne 2",
+    "expected": "Musik|false",
+    "swift": "Musik|false",
+    "kotlin": "Musik|false"
+  },
+  {
+    "input": "0|begin|de|Write a poem.|old",
+    "expected": "Musik|creative|Write a poem.",
+    "swift": "Musik|creative|Write a poem.",
+    "kotlin": "Musik|creative|Write a poem."
+  },
+  {
+    "input": "0|forget|musik",
+    "expected": "-|true",
+    "swift": "-|true",
+    "kotlin": "-|true"
+  },
+  {
+    "input": "0|begin|de|New topic: Musik|w",
+    "expected": "Musik|switch|Musik",
+    "swift": "Musik|switch|Musik",
+    "kotlin": "Musik|switch|Musik"
+  },
+  {
+    "input": "0|finish|old|Late",
+    "expected": "Musik|false",
+    "swift": "Musik|false",
+    "kotlin": "Musik|false"
+  },
+  {
+    "input": "0|begin|de|Erkläre das.|w",
+    "expected": "Musik|abstain",
+    "swift": "Musik|abstain",
+    "kotlin": "Musik|abstain"
+  },
+  {
+    "input": "0|begin|de|Wo arbeitet sie?|w",
+    "expected": "Musik|missing",
+    "swift": "Musik|missing",
+    "kotlin": "Musik|missing"
+  },
+  {
+    "input": "0|begin|de|Wo arbeitet Mia?|w",
+    "expected": "Musik|missing",
+    "swift": "Musik|missing",
+    "kotlin": "Musik|missing"
+  },
+  {
+    "input": "1|begin|de|New topic: Musik|w",
+    "expected": "Musik|switch|Musik",
+    "swift": "Musik|switch|Musik",
+    "kotlin": "Musik|switch|Musik"
+  },
+  {
+    "input": "1|begin|de|Write a poem.|w",
+    "expected": "Musik|creative|Write a poem.",
+    "swift": "Musik|creative|Write a poem.",
+    "kotlin": "Musik|creative|Write a poem."
+  },
+  {
+    "input": "1|finish|w|Private",
+    "expected": "Musik|true",
+    "swift": "Musik|true",
+    "kotlin": "Musik|true"
+  },
+  {
+    "input": "0|begin|de|Write a poem.|outside",
+    "expected": "Musik|creative|Write a poem.",
+    "swift": "Musik|creative|Write a poem.",
+    "kotlin": "Musik|creative|Write a poem."
+  },
+  {
+    "input": "1|finish|outside|Foreign",
+    "expected": "Musik|false",
+    "swift": "Musik|false",
+    "kotlin": "Musik|false"
+  },
+  {
+    "input": "0|race|outside",
+    "expected": "Musik|1",
+    "swift": "Musik|1",
+    "kotlin": "Musik|1"
+  },
+  {
+    "input": "0|begin|de|Erkläre das.|w",
+    "expected": "Musik|ref|once|",
+    "swift": "Musik|ref|once|",
+    "kotlin": "Musik|ref|once|"
+  },
+  {
+    "input": "1|begin|de|Erkläre das.|w",
+    "expected": "Musik|ref|Private|",
+    "swift": "Musik|ref|Private|",
+    "kotlin": "Musik|ref|Private|"
+  },
+  {
+    "input": "0|clear",
+    "expected": "-|ok",
+    "swift": "-|ok",
+    "kotlin": "-|ok"
+  },
+  {
+    "input": "0|list",
+    "expected": "-|",
+    "swift": "-|",
+    "kotlin": "-|"
+  },
+  {
+    "input": "0|begin|de|Previous topic|w",
+    "expected": "-|unknown",
+    "swift": "-|unknown",
+    "kotlin": "-|unknown"
+  },
+  {
+    "input": "0|begin|de|New topic: Musik|w",
+    "expected": "Musik|switch|Musik",
+    "swift": "Musik|switch|Musik",
+    "kotlin": "Musik|switch|Musik"
+  },
+  {
+    "input": "0|begin|de|Erkläre das.|w",
+    "expected": "Musik|abstain",
+    "swift": "Musik|abstain",
+    "kotlin": "Musik|abstain"
+  },
+  {
+    "input": "0|begin|de|Edit this text.|p",
+    "expected": "Musik|ask",
+    "swift": "Musik|ask",
+    "kotlin": "Musik|ask"
+  },
+  {
+    "input": "0|close",
+    "expected": "-|ok",
+    "swift": "-|ok",
+    "kotlin": "-|ok"
+  },
+  {
+    "input": "0|reply|p|1|z",
+    "expected": "-|closed",
+    "swift": "-|closed",
+    "kotlin": "-|closed"
+  },
+  {
+    "input": "0|clear",
+    "expected": "-|ok",
+    "swift": "-|ok",
+    "kotlin": "-|ok"
+  },
+  {
+    "input": "0|begin|de|New topic: Film|w",
+    "expected": "-|closed",
+    "swift": "-|closed",
+    "kotlin": "-|closed"
+  },
+  {
+    "input": "0|suggest|x|Person: Mia",
+    "expected": "-|false",
+    "swift": "-|false",
+    "kotlin": "-|false"
+  },
+  {
+    "input": "1|finish|w|Still here",
+    "expected": "Musik|true",
+    "swift": "Musik|true",
+    "kotlin": "Musik|true"
+  }
+]

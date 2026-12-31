@@ -1,0 +1,42 @@
+package de.skydown.godai.sdk.routing
+
+/** Small supervised word encoder for private topic routing. No runtime model loading. */
+object GodaiLocalEmbedding {
+    const val space = "godai-de-en-topic24-v2"
+    const val dimensions = 24
+    private val table = GodaiEmbeddingWeights.data.lineSequence().filter { it.isNotEmpty() }.associate { row ->
+        val fields = row.split(' ')
+        val vector = fields.drop(1).map { it.toInt() }
+        require(vector.size == dimensions)
+        fields.first() to vector
+    }
+    private val separator = Regex("""[^\p{L}\p{N}]+""")
+
+    /** No vector for weak or internally conflicting evidence. */
+    fun encode(text: String): List<Double>? {
+        if (text.length > 384 || text.encodeToByteArray().size > 384 || '\u0000' in text) return null
+        val rows = text.lowercase().split(separator).distinct().sorted().mapNotNull { table[it] }
+        if (rows.size < 2) return null
+        val sum = DoubleArray(dimensions)
+        for ((i, row) in rows.withIndex()) {
+            for (k in 0 until i) {
+                val dot = row.indices.sumOf { row[it] * rows[k][it] }
+                // Unit rows are quantized at scale 127. Require approximate cosine >= 0.5.
+                if (2 * dot < 127 * 127) return null
+            }
+            for (j in row.indices) sum[j] += row[j].toDouble()
+        }
+        val norm = kotlin.math.sqrt(sum.sumOf { it * it })
+        return sum.map { it / norm }
+    }
+}
+
+fun GodaiTopics.setEmbeddedProfile(name: String, description: String, concepts: List<List<String>> = emptyList()): Boolean {
+    val vector = GodaiLocalEmbedding.encode(description) ?: return false
+    return setProfile(name, concepts, GodaiLocalEmbedding.space, vector)
+}
+
+fun GodaiTopics.beginEmbedded(text: String, language: GodaiClarifier.Language): GodaiTopics.Step {
+    val vector = GodaiLocalEmbedding.encode(text) ?: return beginSemantic(text, language)
+    return beginSemantic(text, language, GodaiLocalEmbedding.space, vector)
+}

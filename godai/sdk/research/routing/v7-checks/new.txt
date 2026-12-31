@@ -1,0 +1,48 @@
+garden|de|Wann dürfen meine Jungpflanzen nach dem Umtopfen wieder ans Fenster?
+rail|en|Is my railcard valid on the express to Leeds?
+study|de|Kann ich eine verpatzte Klausur im nächsten Jahr nachholen?
+music|en|Why does my left hand lag behind when practising arpeggios?
+script|de|Wie löse ich den Konflikt im letzten Akt meines Drehbuchs auf?
+camera|en|Will a wider aperture make the background blurrier?
+edit|de|Wie blende ich zwei Videospuren sanft ineinander?
+baking|en|How can I tell if my sourdough needs more time to rise?
+space|de|Wann erkenne ich die Ringe des Saturn am besten?
+cycling|en|Why does the chain skip when shifting to a smaller cog?
+ocean|de|Wie weit zieht sich das Wasser bei Ebbe zurück?
+ceramics|en|Is the glaze supposed to bubble in the kiln?
+sound|de|Wie dämpfe ich den Nachhall bei einem Interview im Treppenhaus?
+light|en|Will a reflector soften the shadow under her chin?
+weather|de|Sagen dicke Wolken immer Regen voraus?
+sewing|en|Which needle works best on slippery silk?
+directing|de|Wie gebe ich den Darstellern während der Probe bessere Anweisungen?
+casting|en|Should everyone on the shortlist attend a second audition?
+locations|de|Brauchen wir für das Rathaus eine Drehgenehmigung?
+schedule|en|How many setups can we fit into one shooting day?
+costume|de|Wie markiere ich die Kostüme für mehrere Statisten?
+animation|en|Why does my character slide between keyframes?
+vfx|de|Wie baue ich eine glaubwürdige Simulation von Funken?
+distribution|en|How far ahead do cinemas usually book an indie release?
+software|de|Wie finde ich den Fehler in einer verschachtelten Schleife?
+design|en|Can I pair two serif fonts on the same poster?
+cooking|de|Womit binde ich eine zu dünne Suppe?
+running|en|How can I keep an even pace in my first marathon?
+hiking|de|Ist der Aufstieg zur Hütte im Oktober noch möglich?
+languages|en|Does this verb require a different tense in reported speech?
+woodwork|de|Wie verhindere ich Ausrisse beim Sägen von Sperrholz?
+chess|en|Can I promote a pawn to a second knight?
+outside|en|How do I train my puppy to stay?
+outside|de|Welche Bedeutung hat das Wort Holz im Familiennamen?
+outside|en|How do I remove a coffee stain from my shirt?
+outside|de|Wie unterscheiden sich Bienen und Wespen?
+outside|en|Could you explain that tax form?
+outside|de|Wie kann ich das Passwort meines Kontos ändern?
+outside|en|What happens next in the election?
+outside|de|Was könnte dabei im Straßenverkehr schiefgehen?
+mixed|de|Wie verbinde ich Klavier und Schach in einem Kurs?
+mixed|en|Should I pack my camera and my telescope?
+mixed|de|Wie viel Platz brauchen Fahrrad und Werkbank zusammen?
+mixed|en|Can we discuss wardrobe and casting tomorrow?
+mixed|de|Was haben Grammatik und Musik gemeinsam?
+mixed|en|Can I bring my bike on the train tomorrow?
+mixed|de|Wie passen Drehbuch und Drehplan zueinander?
+mixed|en|Could I study pottery and gardening together?

@@ -1,0 +1,37 @@
+        // Integer word and subword log-lift weights. Row 32 represents rejection.
+        private val learned by lazy {
+            val chunks = listOf("""
+@DATA@
+""")
+            chunks.asSequence().flatMap { it.lineSequence() }.filter { it.isNotEmpty() }.associate { line ->
+                val fields = line.split(' ')
+                fields.first() to fields.drop(1).map {
+                    it.substringBefore(':').toInt() to it.substringAfter(':').toInt()
+                }
+            }
+        }
+        internal fun learnedScores(text: String): IntArray {
+            val scores = IntArray(33)
+            if (text.length > 384 || text.encodeToByteArray().size > 384 || '\u0000' in text) return scores
+            val line = java.text.Normalizer.normalize(text.lowercase(), java.text.Normalizer.Form.NFC)
+            for (word in line.split(Regex("[^a-zäöüß]+")).toSet()) {
+                if (word.length < 3) continue
+                for ((i,w) in learned[word].orEmpty()) scores[i] += 2*w
+                if (word.length <= 4) continue
+                val parts = IntArray(33)
+                for (key in word.windowed(4).toSet()) {
+                    for ((i,w) in learned["~"+key].orEmpty()) parts[i] += w
+                }
+                for (i in parts.indices) scores[i] += minOf(170,parts[i]/2)
+            }
+            return scores
+        }
+
+        internal fun learnedClass(text: String): Int? {
+            val scores = learnedScores(text)
+            val i = scores.indices.maxBy { scores[it] }
+            val second = scores.indices.filter { it != i }.maxOf { scores[it] }
+            if (i >= 32 || scores[i] < @MIN@ || second >= @MIN@ || scores[i]-second < @GAP@) return null
+            return i
+        }
+

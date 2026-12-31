@@ -1,0 +1,33 @@
+    private fun linguistic(text: String, confidence: Confidence, link: Link): Boolean {
+        if (text.length > 160 || text.encodeToByteArray().size > 160) return false
+        val key = topics.current?.lowercase() ?: return false
+        val frame = frames[key] ?: return false
+        val profile = profiles[key] ?: return false
+        if (recentKey != key || frame.depth >= 2) return false
+        when (link) {
+            Link.None -> Unit
+            is Link.Cue -> if (contextWord(link.word) != null) return false
+            else -> return false
+        }
+        val line = java.text.Normalizer.normalize(text.lowercase(), java.text.Normalizer.Form.NFC)
+            .replace("’", "'").replace(Regex("""[\s\p{Z}\u0085]+"""), " ").trim()
+        if (!line.endsWith('?')) return false
+        val tokens = line.dropLast(1).trimEnd().replace(", ", " ").split(' ').flatMap { expand(it) }
+        if (tokens.size !in 3..16 || tokens.any { token -> !token.all { it.isLetter() } }) return false
+        val explicit = phrase.matches(tokens.joinToString(" "))
+        val words = tokens.toSet()
+        if (words.any { it in excluded } || tokens.drop(1).any { it == "and" || it == "und" }) return false
+        val raw = candidate(text)
+        if (raw.conflict) return false
+        val i = domains.indices.singleOrNull {
+            similarity(domains[it].vector,profile) >= .80 && similarity(domains[it].vector,frame.vector) >= .80
+        } ?: return false
+        if (raw.vector != null && similarity(raw.vector,domains[i].vector) < .80) return false
+        if (!explicit && (confidence == Confidence.STRONG || confidence == Confidence.SUPPORTED ||
+                words.none { it in actions })) return false
+        val content = (words - functional - qualifiers).let { if (explicit) it else it - actions }
+        if (content.isEmpty() || !vocabulary[i].containsAll(content) || generic.containsAll(content)) return false
+        if (!explicit && content.size < 2 && content.first() !in hints[i]) return false
+        return vocabulary.indices.none { it != i && vocabulary[it].containsAll(content) }
+    }
+

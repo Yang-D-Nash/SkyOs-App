@@ -1,0 +1,788 @@
+{
+  "v19": {
+    "records": [
+      {
+        "text": "Weshalb lassen meine Balkonkräuter nach dem Umtopfen die Spitzen hängen?",
+        "lang": "de",
+        "expected": "garden",
+        "predicted": "garden"
+      },
+      {
+        "text": "Should I pinch out side shoots on young tomatoes?",
+        "lang": "en",
+        "expected": "garden",
+        "predicted": null
+      },
+      {
+        "text": "Gilt die Sparfahrkarte noch nach einer verpassten Verbindung?",
+        "lang": "de",
+        "expected": "rail",
+        "predicted": "rail"
+      },
+      {
+        "text": "Will my reserved berth still be available if I board at the next stop?",
+        "lang": "en",
+        "expected": "rail",
+        "predicted": "rail"
+      },
+      {
+        "text": "Bringt mir lautes Abfragen vor der mündlichen Prüfung mehr als Durchlesen?",
+        "lang": "de",
+        "expected": "study",
+        "predicted": "study"
+      },
+      {
+        "text": "How do I space out practice tests across a semester?",
+        "lang": "en",
+        "expected": "study",
+        "predicted": "study"
+      },
+      {
+        "text": "Wie schaffe ich den Wechsel von G nach C ohne Unterbrechung?",
+        "lang": "de",
+        "expected": "music",
+        "predicted": null
+      },
+      {
+        "text": "Why does the bass sound out of tune against the vocal line?",
+        "lang": "en",
+        "expected": "music",
+        "predicted": "music"
+      },
+      {
+        "text": "Wie gebe ich einer Nebenfigur einen glaubwürdigen Grund zum Verrat?",
+        "lang": "de",
+        "expected": "script",
+        "predicted": null
+      },
+      {
+        "text": "Does the audience need to know why the hero lies in the opening scene?",
+        "lang": "en",
+        "expected": "script",
+        "predicted": "script"
+      },
+      {
+        "text": "Warum wirkt die Person vor dem hellen Fenster wie ein Scherenschnitt?",
+        "lang": "de",
+        "expected": "camera",
+        "predicted": null
+      },
+      {
+        "text": "How can I isolate a subject from a busy background with a longer lens?",
+        "lang": "en",
+        "expected": "camera",
+        "predicted": "camera"
+      },
+      {
+        "text": "Wie lasse ich den Ton der nächsten Szene schon vor dem Bild beginnen?",
+        "lang": "de",
+        "expected": "edit",
+        "predicted": null
+      },
+      {
+        "text": "Where should I splice two takes to hide a continuity mistake?",
+        "lang": "en",
+        "expected": "edit",
+        "predicted": null
+      },
+      {
+        "text": "Wieso bleibt der Boden meines Apfelkuchens matschig?",
+        "lang": "de",
+        "expected": "baking",
+        "predicted": null
+      },
+      {
+        "text": "What makes my rolls turn out heavy despite a long rise?",
+        "lang": "en",
+        "expected": "baking",
+        "predicted": "baking"
+      },
+      {
+        "text": "Kann ein Himmelskörper zwei Sonnen umkreisen?",
+        "lang": "de",
+        "expected": "space",
+        "predicted": "space"
+      },
+      {
+        "text": "How soon would we notice if a distant star stopped shining?",
+        "lang": "en",
+        "expected": "space",
+        "predicted": "space"
+      },
+      {
+        "text": "Wie verhindere ich dass beim Treten die Füße von den Pedalen rutschen?",
+        "lang": "de",
+        "expected": "cycling",
+        "predicted": null
+      },
+      {
+        "text": "Why do the brakes rub after putting the front wheel back on?",
+        "lang": "en",
+        "expected": "cycling",
+        "predicted": "cycling"
+      },
+      {
+        "text": "Warum liegen nach einem Sturm so viele Quallen am Strand?",
+        "lang": "de",
+        "expected": "ocean",
+        "predicted": "ocean"
+      },
+      {
+        "text": "How do small fish shelter from strong currents among the corals?",
+        "lang": "en",
+        "expected": "ocean",
+        "predicted": "ocean"
+      },
+      {
+        "text": "Wie bekomme ich eine gleichmäßige Wandstärke auf der Drehscheibe?",
+        "lang": "de",
+        "expected": "ceramics",
+        "predicted": null
+      },
+      {
+        "text": "How long can a freshly thrown vase sit before trimming the foot?",
+        "lang": "en",
+        "expected": "ceramics",
+        "predicted": "edit"
+      },
+      {
+        "text": "Wie vermeide ich das Knacken beim Zusammenschneiden zweier Sprachaufnahmen?",
+        "lang": "de",
+        "expected": "sound",
+        "predicted": "sound"
+      },
+      {
+        "text": "Why is the interview much quieter on one side of my headphones?",
+        "lang": "en",
+        "expected": "sound",
+        "predicted": "sound"
+      },
+      {
+        "text": "Wie verhindere ich dass die Brille meines Interviewpartners spiegelt?",
+        "lang": "de",
+        "expected": "light",
+        "predicted": null
+      },
+      {
+        "text": "Where can I place a softbox to avoid a second catchlight?",
+        "lang": "en",
+        "expected": "light",
+        "predicted": "light"
+      },
+      {
+        "text": "Woran erkenne ich am Himmel eine heranziehende Kaltfront?",
+        "lang": "de",
+        "expected": "weather",
+        "predicted": "space"
+      },
+      {
+        "text": "Why is there a patch of ice on the grass after a clear night?",
+        "lang": "en",
+        "expected": "weather",
+        "predicted": null
+      },
+      {
+        "text": "Wie ändere ich ein zu weites Kleid ohne die seitlichen Taschen zu versetzen?",
+        "lang": "de",
+        "expected": "sewing",
+        "predicted": null
+      },
+      {
+        "text": "Why do the stitches unravel at the end of a seam?",
+        "lang": "en",
+        "expected": "sewing",
+        "predicted": "sewing"
+      },
+      {
+        "text": "Wie bekomme ich bei der nächsten Einstellung eine zurückhaltendere Reaktion vom Darsteller?",
+        "lang": "de",
+        "expected": "directing",
+        "predicted": "directing"
+      },
+      {
+        "text": "What can I tell a performer who keeps glancing at the crew?",
+        "lang": "en",
+        "expected": "directing",
+        "predicted": null
+      },
+      {
+        "text": "Wie erkenne ich anhand der eingereichten Videos ob jemand zur Rolle passt?",
+        "lang": "de",
+        "expected": "casting",
+        "predicted": "casting"
+      },
+      {
+        "text": "Should two potential leads read opposite each other before we choose?",
+        "lang": "en",
+        "expected": "casting",
+        "predicted": null
+      },
+      {
+        "text": "Wie kläre ich ob unser Team nachts im Innenhof Aufnahmen machen darf?",
+        "lang": "de",
+        "expected": "locations",
+        "predicted": null
+      },
+      {
+        "text": "What should we ask the owner before filming in an empty hotel?",
+        "lang": "en",
+        "expected": "locations",
+        "predicted": "locations"
+      },
+      {
+        "text": "Wann müssen wir mit den Außenaufnahmen fertig sein um den Ortswechsel zu schaffen?",
+        "lang": "de",
+        "expected": "schedule",
+        "predicted": "schedule"
+      },
+      {
+        "text": "Can I put all the scenes with the child actors on one shooting day?",
+        "lang": "en",
+        "expected": "schedule",
+        "predicted": null
+      },
+      {
+        "text": "Wie dokumentiere ich die verschiedenen Verschmutzungsgrade der Jacke für Anschlussfehler?",
+        "lang": "de",
+        "expected": "costume",
+        "predicted": null
+      },
+      {
+        "text": "How can we keep the hero's clothes consistent across reshoots?",
+        "lang": "en",
+        "expected": "costume",
+        "predicted": null
+      },
+      {
+        "text": "Warum schwebt die gezeichnete Figur nach jedem Schritt kurz über dem Boden?",
+        "lang": "de",
+        "expected": "animation",
+        "predicted": "animation"
+      },
+      {
+        "text": "Will adding an extra pose make the landing feel heavier?",
+        "lang": "en",
+        "expected": "animation",
+        "predicted": null
+      },
+      {
+        "text": "Wie bekomme ich die gespiegelt sichtbare Crew aus der Fensterscheibe im Video?",
+        "lang": "de",
+        "expected": "vfx",
+        "predicted": null
+      },
+      {
+        "text": "How can I make artificial rain follow a moving shot?",
+        "lang": "en",
+        "expected": "vfx",
+        "predicted": null
+      },
+      {
+        "text": "Wie gewinne ich Kinobetreiber für meinen Debütfilm?",
+        "lang": "de",
+        "expected": "distribution",
+        "predicted": null
+      },
+      {
+        "text": "Can we show a documentary abroad after selling the domestic rights?",
+        "lang": "en",
+        "expected": "distribution",
+        "predicted": "distribution"
+      },
+      {
+        "text": "Warum hängt sich die Anwendung bei einer leeren Eingabe auf?",
+        "lang": "de",
+        "expected": "software",
+        "predicted": "software"
+      },
+      {
+        "text": "How do I handle a null argument before calling the method?",
+        "lang": "en",
+        "expected": "software",
+        "predicted": null
+      },
+      {
+        "text": "Wie ordne ich Text und Bild so an dass man zuerst die Überschrift liest?",
+        "lang": "de",
+        "expected": "design",
+        "predicted": null
+      },
+      {
+        "text": "Does the spacing between letters make a sign harder to read at a distance?",
+        "lang": "en",
+        "expected": "design",
+        "predicted": null
+      },
+      {
+        "text": "Wie binde ich die Flüssigkeit im Schmortopf ohne Stärke?",
+        "lang": "de",
+        "expected": "cooking",
+        "predicted": null
+      },
+      {
+        "text": "When should I add the garlic so it won't burn in the pan?",
+        "lang": "en",
+        "expected": "cooking",
+        "predicted": "cooking"
+      },
+      {
+        "text": "Wie kann ich auf den letzten Metern noch beschleunigen ohne vorher einzubrechen?",
+        "lang": "de",
+        "expected": "running",
+        "predicted": null
+      },
+      {
+        "text": "What pace should I aim for during the opening mile of a race?",
+        "lang": "en",
+        "expected": "running",
+        "predicted": "running"
+      },
+      {
+        "text": "Reicht die Zeit noch für den letzten Anstieg zur Berghütte?",
+        "lang": "de",
+        "expected": "hiking",
+        "predicted": "hiking"
+      },
+      {
+        "text": "How do I recognise the correct path above the tree line?",
+        "lang": "en",
+        "expected": "hiking",
+        "predicted": null
+      },
+      {
+        "text": "Wie trainiere ich den Unterschied zwischen langen und kurzen Vokalen?",
+        "lang": "de",
+        "expected": "languages",
+        "predicted": null
+      },
+      {
+        "text": "When should I use a masculine article before a noun ending in a vowel?",
+        "lang": "en",
+        "expected": "languages",
+        "predicted": "languages"
+      },
+      {
+        "text": "Wie verhindere ich dass das Brett beim Bohren auf der Rückseite ausfranst?",
+        "lang": "de",
+        "expected": "woodwork",
+        "predicted": "woodwork"
+      },
+      {
+        "text": "Can I plane down a sticking oak door without chipping the edge?",
+        "lang": "en",
+        "expected": "woodwork",
+        "predicted": null
+      },
+      {
+        "text": "Darf ich einen Bauern auch in einen zweiten Springer umwandeln?",
+        "lang": "de",
+        "expected": "chess",
+        "predicted": "chess"
+      },
+      {
+        "text": "Can I put the enemy king in check while getting out of check myself?",
+        "lang": "en",
+        "expected": "chess",
+        "predicted": null
+      }
+    ],
+    "stats": {
+      "correct": 31,
+      "abstain": 31,
+      "wrong": 2
+    }
+  },
+  "v20": {
+    "records": [
+      {
+        "text": "Weshalb lassen meine Balkonkräuter nach dem Umtopfen die Spitzen hängen?",
+        "lang": "de",
+        "expected": "garden",
+        "predicted": "garden"
+      },
+      {
+        "text": "Should I pinch out side shoots on young tomatoes?",
+        "lang": "en",
+        "expected": "garden",
+        "predicted": null
+      },
+      {
+        "text": "Gilt die Sparfahrkarte noch nach einer verpassten Verbindung?",
+        "lang": "de",
+        "expected": "rail",
+        "predicted": "rail"
+      },
+      {
+        "text": "Will my reserved berth still be available if I board at the next stop?",
+        "lang": "en",
+        "expected": "rail",
+        "predicted": "rail"
+      },
+      {
+        "text": "Bringt mir lautes Abfragen vor der mündlichen Prüfung mehr als Durchlesen?",
+        "lang": "de",
+        "expected": "study",
+        "predicted": "study"
+      },
+      {
+        "text": "How do I space out practice tests across a semester?",
+        "lang": "en",
+        "expected": "study",
+        "predicted": "study"
+      },
+      {
+        "text": "Wie schaffe ich den Wechsel von G nach C ohne Unterbrechung?",
+        "lang": "de",
+        "expected": "music",
+        "predicted": null
+      },
+      {
+        "text": "Why does the bass sound out of tune against the vocal line?",
+        "lang": "en",
+        "expected": "music",
+        "predicted": "music"
+      },
+      {
+        "text": "Wie gebe ich einer Nebenfigur einen glaubwürdigen Grund zum Verrat?",
+        "lang": "de",
+        "expected": "script",
+        "predicted": null
+      },
+      {
+        "text": "Does the audience need to know why the hero lies in the opening scene?",
+        "lang": "en",
+        "expected": "script",
+        "predicted": "script"
+      },
+      {
+        "text": "Warum wirkt die Person vor dem hellen Fenster wie ein Scherenschnitt?",
+        "lang": "de",
+        "expected": "camera",
+        "predicted": null
+      },
+      {
+        "text": "How can I isolate a subject from a busy background with a longer lens?",
+        "lang": "en",
+        "expected": "camera",
+        "predicted": "camera"
+      },
+      {
+        "text": "Wie lasse ich den Ton der nächsten Szene schon vor dem Bild beginnen?",
+        "lang": "de",
+        "expected": "edit",
+        "predicted": null
+      },
+      {
+        "text": "Where should I splice two takes to hide a continuity mistake?",
+        "lang": "en",
+        "expected": "edit",
+        "predicted": null
+      },
+      {
+        "text": "Wieso bleibt der Boden meines Apfelkuchens matschig?",
+        "lang": "de",
+        "expected": "baking",
+        "predicted": null
+      },
+      {
+        "text": "What makes my rolls turn out heavy despite a long rise?",
+        "lang": "en",
+        "expected": "baking",
+        "predicted": "baking"
+      },
+      {
+        "text": "Kann ein Himmelskörper zwei Sonnen umkreisen?",
+        "lang": "de",
+        "expected": "space",
+        "predicted": "space"
+      },
+      {
+        "text": "How soon would we notice if a distant star stopped shining?",
+        "lang": "en",
+        "expected": "space",
+        "predicted": "space"
+      },
+      {
+        "text": "Wie verhindere ich dass beim Treten die Füße von den Pedalen rutschen?",
+        "lang": "de",
+        "expected": "cycling",
+        "predicted": null
+      },
+      {
+        "text": "Why do the brakes rub after putting the front wheel back on?",
+        "lang": "en",
+        "expected": "cycling",
+        "predicted": "cycling"
+      },
+      {
+        "text": "Warum liegen nach einem Sturm so viele Quallen am Strand?",
+        "lang": "de",
+        "expected": "ocean",
+        "predicted": "ocean"
+      },
+      {
+        "text": "How do small fish shelter from strong currents among the corals?",
+        "lang": "en",
+        "expected": "ocean",
+        "predicted": "ocean"
+      },
+      {
+        "text": "Wie bekomme ich eine gleichmäßige Wandstärke auf der Drehscheibe?",
+        "lang": "de",
+        "expected": "ceramics",
+        "predicted": null
+      },
+      {
+        "text": "How long can a freshly thrown vase sit before trimming the foot?",
+        "lang": "en",
+        "expected": "ceramics",
+        "predicted": "edit"
+      },
+      {
+        "text": "Wie vermeide ich das Knacken beim Zusammenschneiden zweier Sprachaufnahmen?",
+        "lang": "de",
+        "expected": "sound",
+        "predicted": "sound"
+      },
+      {
+        "text": "Why is the interview much quieter on one side of my headphones?",
+        "lang": "en",
+        "expected": "sound",
+        "predicted": "sound"
+      },
+      {
+        "text": "Wie verhindere ich dass die Brille meines Interviewpartners spiegelt?",
+        "lang": "de",
+        "expected": "light",
+        "predicted": null
+      },
+      {
+        "text": "Where can I place a softbox to avoid a second catchlight?",
+        "lang": "en",
+        "expected": "light",
+        "predicted": "light"
+      },
+      {
+        "text": "Woran erkenne ich am Himmel eine heranziehende Kaltfront?",
+        "lang": "de",
+        "expected": "weather",
+        "predicted": "space"
+      },
+      {
+        "text": "Why is there a patch of ice on the grass after a clear night?",
+        "lang": "en",
+        "expected": "weather",
+        "predicted": null
+      },
+      {
+        "text": "Wie ändere ich ein zu weites Kleid ohne die seitlichen Taschen zu versetzen?",
+        "lang": "de",
+        "expected": "sewing",
+        "predicted": null
+      },
+      {
+        "text": "Why do the stitches unravel at the end of a seam?",
+        "lang": "en",
+        "expected": "sewing",
+        "predicted": "sewing"
+      },
+      {
+        "text": "Wie bekomme ich bei der nächsten Einstellung eine zurückhaltendere Reaktion vom Darsteller?",
+        "lang": "de",
+        "expected": "directing",
+        "predicted": "directing"
+      },
+      {
+        "text": "What can I tell a performer who keeps glancing at the crew?",
+        "lang": "en",
+        "expected": "directing",
+        "predicted": null
+      },
+      {
+        "text": "Wie erkenne ich anhand der eingereichten Videos ob jemand zur Rolle passt?",
+        "lang": "de",
+        "expected": "casting",
+        "predicted": "casting"
+      },
+      {
+        "text": "Should two potential leads read opposite each other before we choose?",
+        "lang": "en",
+        "expected": "casting",
+        "predicted": null
+      },
+      {
+        "text": "Wie kläre ich ob unser Team nachts im Innenhof Aufnahmen machen darf?",
+        "lang": "de",
+        "expected": "locations",
+        "predicted": null
+      },
+      {
+        "text": "What should we ask the owner before filming in an empty hotel?",
+        "lang": "en",
+        "expected": "locations",
+        "predicted": "locations"
+      },
+      {
+        "text": "Wann müssen wir mit den Außenaufnahmen fertig sein um den Ortswechsel zu schaffen?",
+        "lang": "de",
+        "expected": "schedule",
+        "predicted": "schedule"
+      },
+      {
+        "text": "Can I put all the scenes with the child actors on one shooting day?",
+        "lang": "en",
+        "expected": "schedule",
+        "predicted": "schedule"
+      },
+      {
+        "text": "Wie dokumentiere ich die verschiedenen Verschmutzungsgrade der Jacke für Anschlussfehler?",
+        "lang": "de",
+        "expected": "costume",
+        "predicted": null
+      },
+      {
+        "text": "How can we keep the hero's clothes consistent across reshoots?",
+        "lang": "en",
+        "expected": "costume",
+        "predicted": null
+      },
+      {
+        "text": "Warum schwebt die gezeichnete Figur nach jedem Schritt kurz über dem Boden?",
+        "lang": "de",
+        "expected": "animation",
+        "predicted": "animation"
+      },
+      {
+        "text": "Will adding an extra pose make the landing feel heavier?",
+        "lang": "en",
+        "expected": "animation",
+        "predicted": null
+      },
+      {
+        "text": "Wie bekomme ich die gespiegelt sichtbare Crew aus der Fensterscheibe im Video?",
+        "lang": "de",
+        "expected": "vfx",
+        "predicted": null
+      },
+      {
+        "text": "How can I make artificial rain follow a moving shot?",
+        "lang": "en",
+        "expected": "vfx",
+        "predicted": null
+      },
+      {
+        "text": "Wie gewinne ich Kinobetreiber für meinen Debütfilm?",
+        "lang": "de",
+        "expected": "distribution",
+        "predicted": null
+      },
+      {
+        "text": "Can we show a documentary abroad after selling the domestic rights?",
+        "lang": "en",
+        "expected": "distribution",
+        "predicted": "distribution"
+      },
+      {
+        "text": "Warum hängt sich die Anwendung bei einer leeren Eingabe auf?",
+        "lang": "de",
+        "expected": "software",
+        "predicted": "software"
+      },
+      {
+        "text": "How do I handle a null argument before calling the method?",
+        "lang": "en",
+        "expected": "software",
+        "predicted": "software"
+      },
+      {
+        "text": "Wie ordne ich Text und Bild so an dass man zuerst die Überschrift liest?",
+        "lang": "de",
+        "expected": "design",
+        "predicted": null
+      },
+      {
+        "text": "Does the spacing between letters make a sign harder to read at a distance?",
+        "lang": "en",
+        "expected": "design",
+        "predicted": null
+      },
+      {
+        "text": "Wie binde ich die Flüssigkeit im Schmortopf ohne Stärke?",
+        "lang": "de",
+        "expected": "cooking",
+        "predicted": null
+      },
+      {
+        "text": "When should I add the garlic so it won't burn in the pan?",
+        "lang": "en",
+        "expected": "cooking",
+        "predicted": "cooking"
+      },
+      {
+        "text": "Wie kann ich auf den letzten Metern noch beschleunigen ohne vorher einzubrechen?",
+        "lang": "de",
+        "expected": "running",
+        "predicted": null
+      },
+      {
+        "text": "What pace should I aim for during the opening mile of a race?",
+        "lang": "en",
+        "expected": "running",
+        "predicted": "running"
+      },
+      {
+        "text": "Reicht die Zeit noch für den letzten Anstieg zur Berghütte?",
+        "lang": "de",
+        "expected": "hiking",
+        "predicted": "hiking"
+      },
+      {
+        "text": "How do I recognise the correct path above the tree line?",
+        "lang": "en",
+        "expected": "hiking",
+        "predicted": null
+      },
+      {
+        "text": "Wie trainiere ich den Unterschied zwischen langen und kurzen Vokalen?",
+        "lang": "de",
+        "expected": "languages",
+        "predicted": null
+      },
+      {
+        "text": "When should I use a masculine article before a noun ending in a vowel?",
+        "lang": "en",
+        "expected": "languages",
+        "predicted": "languages"
+      },
+      {
+        "text": "Wie verhindere ich dass das Brett beim Bohren auf der Rückseite ausfranst?",
+        "lang": "de",
+        "expected": "woodwork",
+        "predicted": "woodwork"
+      },
+      {
+        "text": "Can I plane down a sticking oak door without chipping the edge?",
+        "lang": "en",
+        "expected": "woodwork",
+        "predicted": null
+      },
+      {
+        "text": "Darf ich einen Bauern auch in einen zweiten Springer umwandeln?",
+        "lang": "de",
+        "expected": "chess",
+        "predicted": "chess"
+      },
+      {
+        "text": "Can I put the enemy king in check while getting out of check myself?",
+        "lang": "en",
+        "expected": "chess",
+        "predicted": null
+      }
+    ],
+    "stats": {
+      "correct": 33,
+      "abstain": 29,
+      "wrong": 2
+    }
+  }
+}

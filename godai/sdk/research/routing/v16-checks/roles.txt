@@ -1,0 +1,43 @@
+garden|setzling setzlinge setzlingen keimling keimlinge keimlingen pflanzen pflanze blätter blättern triebe trieben wurzeln roots seedlings leaves plants shoots sprouts seedling plant|wilt rot
+garden|erde blumenerde boden kompost substrate soil compost|dry damp
+rail|anschluss anschlusszug zug züge zügen abfahrt verbindung train trains departure connection service|cancel delay
+study|notizen lernkarten karteikarten vokabelkarten lernstoff stoff flashcards cards notes revision material|repeat modify
+music|akkorde akkorden töne tönen melodie refrain noten chords notes chorus melody tune harmonies|pitch perform repeat
+script|figur figuren protagonist protagonisten hauptfigur nebenfigur antagonist character characters protagonist villain|vanish
+script|handlung szene szenen akt drehbuch dialog dialoge scene scenes plot script screenplay dialogue ending|rewrite shorten extend
+camera|objektiv objektiven linse linsen kamera lens lenses camera|replace blur fail
+camera|fokus blende brennweite schärfe focus aperture shutter|modify blur
+edit|videospur videospuren tonspur spur spuren clips clip schnitt übergang übergänge track tracks transitions clips clip markers timeline|reposition shorten extend
+baking|teig sauerteig hefe brot kruste dough yeast crust bread|dry damp grow
+space|planet planeten mond monde monden sterne sternen umlaufbahn planet planets moon moons stars orbit|tilt
+cycling|reifen hinterrad vorderrad bremsen bremsbeläge kette bremse pedal pedale tyre tyres tire tires wheel wheels brakes chain brake pedals|replace squeak jam
+ocean|gezeiten ebbe flut wellengang tides tide waves|grow fall
+ocean|korallen riff korallenriff reef coral reefs|vanish
+ceramics|ton glasur glasuren henkel schale gefäß glaze glazes clay bowl pottery|dry break
+sound|mikrofon mikrofone mikrofonen mikro microphone microphones mic|fail reposition replace mute
+sound|pegel lautstärke volume levels level gain|changeup changedown modify
+light|lampe lampen scheinwerfer scheinwerfern reflektor lamp lamps reflector lights softbox spotlight|replace reposition flicker fail
+weather|regen schnee wind nebel windböen gewitter temperaturen temperatur rain fog wind storm snow temperatures temperature|grow fall
+sewing|nadel nadeln garn faden nähte nähten needle needles thread stitches seams|replace break jam
+directing|probe proben inszenierung rehearsal rehearsals blocking|postpone repeat
+casting|vorsprechen rückruf casting audition auditions callback callbacks|postpone cancel repeat
+locations|drehgenehmigung genehmigung erlaubnis permits permit permission|expires extend vanish
+schedule|drehplan drehtage drehtag drehtagen tagesdisposition zeitplan schedule schedules timetable|postpone delay modify
+costume|kostüme kostüm kostümen kleidung garderobe outfit wardrobe costume costumes outfits|modify fit replace
+animation|keyframes keyframe schlüsselbilder schlüsselbildern einzelbilder zwischenbilder frames inbetweens|reposition vanish
+animation|animation bewegung movement animation|stutter
+vfx|maske masken mask masks|drift reposition scale
+vfx|tracking compositing keying greenscreen|flicker fail
+distribution|lizenz rechte rechten lizenzvertrag rights licence license contract|expires extend
+distribution|premiere kinostart release|postpone cancel
+software|schleife schleifen funktion funktionen code programm app loop loops function functions program application|fail modify
+software|variable variablen wert werte variables variable value values|vanish modify
+design|schriftart schriftarten schrift logo layout typeface font fonts typography|modify scale replace
+cooking|soße sauce suppe brühe soup broth stock|boil
+running|tempo lauftempo geschwindigkeit pace speed|changeup changedown modify
+running|training intervalle intervallen lauftraining intervals workout|repeat shorten extend
+hiking|rucksack rucksäcken gepäck pack backpack luggage|weight replace
+hiking|wanderung wanderungen wanderweg route trail hike hikes route|shorten extend postpone
+languages|aussprache vokabeln verben grammatik wörter pronunciation vocabulary verbs grammar words|repeat
+woodwork|säge sägeblatt klinge saw blade|replace jam break
+chess|springer läufer dame könig turm bauern figur knight bishop queen king pawn rook piece|threat reposition

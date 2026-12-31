@@ -1,0 +1,1732 @@
+{
+  "sha256": "9ea96c1c7f44e5e24095d689830f176c6c7f7931a26aef2774908ba8a6dd644a",
+  "model_version": "v3",
+  "questions": [
+    {
+      "text": "Wann sollte ich die Erde im Blumentopf wechseln?",
+      "expected": "garden",
+      "style": "direct",
+      "language": "de",
+      "start": "music",
+      "prediction": null,
+      "model": "abstain",
+      "end": "music",
+      "router": "abstain"
+    },
+    {
+      "text": "Warum rollt meine Zimmerpflanze neuerdings die Blätter ein?",
+      "expected": "garden",
+      "style": "indirect",
+      "language": "de",
+      "start": "music",
+      "prediction": "garden",
+      "model": "correct",
+      "end": "garden",
+      "router": "correct"
+    },
+    {
+      "text": "Can I grow tomatoes in a small garden?",
+      "expected": "garden",
+      "style": "direct",
+      "language": "en",
+      "start": "music",
+      "prediction": "garden",
+      "model": "correct",
+      "end": "garden",
+      "router": "correct"
+    },
+    {
+      "text": "Will my seedlings survive a week without anyone watering them?",
+      "expected": "garden",
+      "style": "indirect",
+      "language": "en",
+      "start": "music",
+      "prediction": "garden",
+      "model": "correct",
+      "end": "music",
+      "router": "abstain"
+    },
+    {
+      "text": "Wie prüfe ich die Abfahrt am richtigen Bahnsteig?",
+      "expected": "rail",
+      "style": "direct",
+      "language": "de",
+      "start": "music",
+      "prediction": "rail",
+      "model": "correct",
+      "end": "rail",
+      "router": "correct"
+    },
+    {
+      "text": "Wo steige ich ein, wenn mein reservierter Wagen fehlt?",
+      "expected": "rail",
+      "style": "indirect",
+      "language": "de",
+      "start": "music",
+      "prediction": "rail",
+      "model": "correct",
+      "end": "rail",
+      "router": "correct"
+    },
+    {
+      "text": "Can I use a different train if my connection is delayed?",
+      "expected": "rail",
+      "style": "direct",
+      "language": "en",
+      "start": "music",
+      "prediction": "rail",
+      "model": "correct",
+      "end": "rail",
+      "router": "correct"
+    },
+    {
+      "text": "How far ahead should I book to sit by the window?",
+      "expected": "rail",
+      "style": "indirect",
+      "language": "en",
+      "start": "music",
+      "prediction": null,
+      "model": "abstain",
+      "end": "music",
+      "router": "abstain"
+    },
+    {
+      "text": "Wie kann ich Notizen aus der Vorlesung zum Lernen nutzen?",
+      "expected": "study",
+      "style": "direct",
+      "language": "de",
+      "start": "music",
+      "prediction": "study",
+      "model": "correct",
+      "end": "study",
+      "router": "correct"
+    },
+    {
+      "text": "Was hilft mir, kurz vor der Klausur einen Blackout zu vermeiden?",
+      "expected": "study",
+      "style": "indirect",
+      "language": "de",
+      "start": "music",
+      "prediction": null,
+      "model": "abstain",
+      "end": "music",
+      "router": "abstain"
+    },
+    {
+      "text": "How many flashcards should I review before the exam?",
+      "expected": "study",
+      "style": "direct",
+      "language": "en",
+      "start": "music",
+      "prediction": "study",
+      "model": "correct",
+      "end": "study",
+      "router": "correct"
+    },
+    {
+      "text": "Why does nothing stick in my head after a whole evening of revision?",
+      "expected": "study",
+      "style": "indirect",
+      "language": "en",
+      "start": "music",
+      "prediction": null,
+      "model": "abstain",
+      "end": "music",
+      "router": "abstain"
+    },
+    {
+      "text": "Welche Tonart passt zu diesen Akkorden am Klavier?",
+      "expected": "music",
+      "style": "direct",
+      "language": "de",
+      "start": "garden",
+      "prediction": "music",
+      "model": "correct",
+      "end": "music",
+      "router": "correct"
+    },
+    {
+      "text": "Wie mache ich aus dem kleinen Motiv einen Ohrwurm zum Mitsingen?",
+      "expected": "music",
+      "style": "indirect",
+      "language": "de",
+      "start": "garden",
+      "prediction": null,
+      "model": "abstain",
+      "end": "garden",
+      "router": "abstain"
+    },
+    {
+      "text": "Which chords would fit a slower rhythm?",
+      "expected": "music",
+      "style": "direct",
+      "language": "en",
+      "start": "garden",
+      "prediction": "music",
+      "model": "correct",
+      "end": "music",
+      "router": "correct"
+    },
+    {
+      "text": "How do I stop the last verse sounding exactly like the first?",
+      "expected": "music",
+      "style": "indirect",
+      "language": "en",
+      "start": "garden",
+      "prediction": null,
+      "model": "abstain",
+      "end": "garden",
+      "router": "abstain"
+    },
+    {
+      "text": "Wie schreibe ich einen Dialog für die letzte Szene im Drehbuch?",
+      "expected": "script",
+      "style": "direct",
+      "language": "de",
+      "start": "baking",
+      "prediction": "script",
+      "model": "correct",
+      "end": "baking",
+      "router": "abstain"
+    },
+    {
+      "text": "Wie deute ich die überraschende Wendung schon im ersten Akt an?",
+      "expected": "script",
+      "style": "indirect",
+      "language": "de",
+      "start": "baking",
+      "prediction": null,
+      "model": "abstain",
+      "end": "baking",
+      "router": "abstain"
+    },
+    {
+      "text": "Does the plot need a second flashback?",
+      "expected": "script",
+      "style": "direct",
+      "language": "en",
+      "start": "baking",
+      "prediction": "script",
+      "model": "correct",
+      "end": "script",
+      "router": "correct"
+    },
+    {
+      "text": "Why would the villain reveal his secret so early?",
+      "expected": "script",
+      "style": "indirect",
+      "language": "en",
+      "start": "baking",
+      "prediction": null,
+      "model": "abstain",
+      "end": "baking",
+      "router": "abstain"
+    },
+    {
+      "text": "Wie wirkt sich die Blende auf die Schärfentiefe aus?",
+      "expected": "camera",
+      "style": "direct",
+      "language": "de",
+      "start": "baking",
+      "prediction": "camera",
+      "model": "correct",
+      "end": "camera",
+      "router": "correct"
+    },
+    {
+      "text": "Warum wird das Foto bei wenig Licht so körnig?",
+      "expected": "camera",
+      "style": "indirect",
+      "language": "de",
+      "start": "baking",
+      "prediction": null,
+      "model": "abstain",
+      "end": "baking",
+      "router": "abstain"
+    },
+    {
+      "text": "Should I lock the shutter speed before changing the lens?",
+      "expected": "camera",
+      "style": "direct",
+      "language": "en",
+      "start": "baking",
+      "prediction": null,
+      "model": "abstain",
+      "end": "baking",
+      "router": "abstain"
+    },
+    {
+      "text": "Why is the person in front blurry while the trees behind are sharp?",
+      "expected": "camera",
+      "style": "indirect",
+      "language": "en",
+      "start": "baking",
+      "prediction": "camera",
+      "model": "correct",
+      "end": "camera",
+      "router": "correct"
+    },
+    {
+      "text": "Wie verschiebe ich den Schnitt zwischen zwei Clips auf der Timeline?",
+      "expected": "edit",
+      "style": "direct",
+      "language": "de",
+      "start": "baking",
+      "prediction": "edit",
+      "model": "correct",
+      "end": "edit",
+      "router": "correct"
+    },
+    {
+      "text": "Kann ich die ersten Sekunden kürzen, ohne dass man den Sprung sieht?",
+      "expected": "edit",
+      "style": "indirect",
+      "language": "de",
+      "start": "baking",
+      "prediction": null,
+      "model": "abstain",
+      "end": "baking",
+      "router": "abstain"
+    },
+    {
+      "text": "How do I trim the footage before adding transitions?",
+      "expected": "edit",
+      "style": "direct",
+      "language": "en",
+      "start": "baking",
+      "prediction": "edit",
+      "model": "correct",
+      "end": "edit",
+      "router": "correct"
+    },
+    {
+      "text": "Why does the picture jump between these two shots?",
+      "expected": "edit",
+      "style": "indirect",
+      "language": "en",
+      "start": "baking",
+      "prediction": null,
+      "model": "abstain",
+      "end": "baking",
+      "router": "abstain"
+    },
+    {
+      "text": "Wie viel Hefe kommt in den Teig für die Brötchen?",
+      "expected": "baking",
+      "style": "direct",
+      "language": "de",
+      "start": "script",
+      "prediction": "baking",
+      "model": "correct",
+      "end": "baking",
+      "router": "correct"
+    },
+    {
+      "text": "Warum ist mein Brot am nächsten Morgen schon steinhart?",
+      "expected": "baking",
+      "style": "indirect",
+      "language": "de",
+      "start": "script",
+      "prediction": null,
+      "model": "abstain",
+      "end": "script",
+      "router": "abstain"
+    },
+    {
+      "text": "Can I bake a cake with less flour?",
+      "expected": "baking",
+      "style": "direct",
+      "language": "en",
+      "start": "script",
+      "prediction": "baking",
+      "model": "correct",
+      "end": "baking",
+      "router": "correct"
+    },
+    {
+      "text": "What keeps my loaf from rising in the middle?",
+      "expected": "baking",
+      "style": "indirect",
+      "language": "en",
+      "start": "script",
+      "prediction": null,
+      "model": "abstain",
+      "end": "script",
+      "router": "abstain"
+    },
+    {
+      "text": "Wie erkenne ich mit einem Teleskop die Planeten neben dem Mond?",
+      "expected": "space",
+      "style": "direct",
+      "language": "de",
+      "start": "ceramics",
+      "prediction": "space",
+      "model": "correct",
+      "end": "space",
+      "router": "correct"
+    },
+    {
+      "text": "Warum funkeln manche Punkte am Himmel und andere nicht?",
+      "expected": "space",
+      "style": "indirect",
+      "language": "de",
+      "start": "ceramics",
+      "prediction": "space",
+      "model": "correct",
+      "end": "ceramics",
+      "router": "abstain"
+    },
+    {
+      "text": "Which stars are visible near the moon tonight?",
+      "expected": "space",
+      "style": "direct",
+      "language": "en",
+      "start": "ceramics",
+      "prediction": "space",
+      "model": "correct",
+      "end": "space",
+      "router": "correct"
+    },
+    {
+      "text": "How long would sunlight take to reach the edge of our galaxy?",
+      "expected": "space",
+      "style": "indirect",
+      "language": "en",
+      "start": "ceramics",
+      "prediction": null,
+      "model": "abstain",
+      "end": "ceramics",
+      "router": "abstain"
+    },
+    {
+      "text": "Wie stelle ich beim Fahrrad den Sattel und den Lenker ein?",
+      "expected": "cycling",
+      "style": "direct",
+      "language": "de",
+      "start": "ceramics",
+      "prediction": "cycling",
+      "model": "correct",
+      "end": "cycling",
+      "router": "correct"
+    },
+    {
+      "text": "Warum knackt es hinten bei jedem Tritt in die Pedale?",
+      "expected": "cycling",
+      "style": "indirect",
+      "language": "de",
+      "start": "ceramics",
+      "prediction": null,
+      "model": "abstain",
+      "end": "ceramics",
+      "router": "abstain"
+    },
+    {
+      "text": "Should I replace the bicycle chain before changing the gears?",
+      "expected": "cycling",
+      "style": "direct",
+      "language": "en",
+      "start": "ceramics",
+      "prediction": null,
+      "model": "abstain",
+      "end": "ceramics",
+      "router": "abstain"
+    },
+    {
+      "text": "How can I stop the front wheel wobbling downhill?",
+      "expected": "cycling",
+      "style": "indirect",
+      "language": "en",
+      "start": "ceramics",
+      "prediction": null,
+      "model": "abstain",
+      "end": "ceramics",
+      "router": "abstain"
+    },
+    {
+      "text": "Wie verändern sich die Wellen an der Küste bei Ebbe?",
+      "expected": "ocean",
+      "style": "direct",
+      "language": "de",
+      "start": "ceramics",
+      "prediction": "ocean",
+      "model": "correct",
+      "end": "ocean",
+      "router": "correct"
+    },
+    {
+      "text": "Warum steht der Steg zweimal täglich auf dem Trockenen?",
+      "expected": "ocean",
+      "style": "indirect",
+      "language": "de",
+      "start": "ceramics",
+      "prediction": null,
+      "model": "abstain",
+      "end": "ceramics",
+      "router": "abstain"
+    },
+    {
+      "text": "Are the tides stronger on the open sea?",
+      "expected": "ocean",
+      "style": "direct",
+      "language": "en",
+      "start": "ceramics",
+      "prediction": "ocean",
+      "model": "correct",
+      "end": "ocean",
+      "router": "correct"
+    },
+    {
+      "text": "How far can the water retreat before the beach floods again?",
+      "expected": "ocean",
+      "style": "indirect",
+      "language": "en",
+      "start": "ceramics",
+      "prediction": null,
+      "model": "abstain",
+      "end": "ceramics",
+      "router": "abstain"
+    },
+    {
+      "text": "Wann darf die Glasur auf die Keramik im Brennofen?",
+      "expected": "ceramics",
+      "style": "direct",
+      "language": "de",
+      "start": "space",
+      "prediction": "ceramics",
+      "model": "correct",
+      "end": "ceramics",
+      "router": "correct"
+    },
+    {
+      "text": "Wieso verzieht sich der Rand meiner Schale beim Trocknen?",
+      "expected": "ceramics",
+      "style": "indirect",
+      "language": "de",
+      "start": "space",
+      "prediction": "ceramics",
+      "model": "correct",
+      "end": "ceramics",
+      "router": "correct"
+    },
+    {
+      "text": "Does this clay need a second firing in the kiln?",
+      "expected": "ceramics",
+      "style": "direct",
+      "language": "en",
+      "start": "space",
+      "prediction": "ceramics",
+      "model": "correct",
+      "end": "space",
+      "router": "abstain"
+    },
+    {
+      "text": "How do I attach the handle so it stays on the mug?",
+      "expected": "ceramics",
+      "style": "indirect",
+      "language": "en",
+      "start": "space",
+      "prediction": null,
+      "model": "abstain",
+      "end": "space",
+      "router": "abstain"
+    },
+    {
+      "text": "Wie nehme ich eine Stimme mit weniger Rauschen am Mikrofon auf?",
+      "expected": "sound",
+      "style": "direct",
+      "language": "de",
+      "start": "sewing",
+      "prediction": "sound",
+      "model": "correct",
+      "end": "sound",
+      "router": "correct"
+    },
+    {
+      "text": "Warum ist bei jeder Sprechpause ein leises Brummen zu hören?",
+      "expected": "sound",
+      "style": "indirect",
+      "language": "de",
+      "start": "sewing",
+      "prediction": "sound",
+      "model": "correct",
+      "end": "sound",
+      "router": "correct"
+    },
+    {
+      "text": "How do I set the recording levels on my microphone?",
+      "expected": "sound",
+      "style": "direct",
+      "language": "en",
+      "start": "sewing",
+      "prediction": null,
+      "model": "abstain",
+      "end": "sewing",
+      "router": "abstain"
+    },
+    {
+      "text": "Why do I hear my own voice twice in the headphones?",
+      "expected": "sound",
+      "style": "indirect",
+      "language": "en",
+      "start": "sewing",
+      "prediction": "sound",
+      "model": "correct",
+      "end": "sound",
+      "router": "correct"
+    },
+    {
+      "text": "Welche Farbtemperatur wähle ich für die Beleuchtung mit zwei Lampen?",
+      "expected": "light",
+      "style": "direct",
+      "language": "de",
+      "start": "sewing",
+      "prediction": "light",
+      "model": "correct",
+      "end": "light",
+      "router": "correct"
+    },
+    {
+      "text": "Was mache ich gegen die harte Kante im Gesicht auf der dunklen Seite?",
+      "expected": "light",
+      "style": "indirect",
+      "language": "de",
+      "start": "sewing",
+      "prediction": null,
+      "model": "abstain",
+      "end": "sewing",
+      "router": "abstain"
+    },
+    {
+      "text": "Can I use a reflector instead of a second spotlight?",
+      "expected": "light",
+      "style": "direct",
+      "language": "en",
+      "start": "sewing",
+      "prediction": "light",
+      "model": "correct",
+      "end": "sewing",
+      "router": "abstain"
+    },
+    {
+      "text": "How do I keep reflections off the glasses without leaving the eyes in shadow?",
+      "expected": "light",
+      "style": "indirect",
+      "language": "en",
+      "start": "sewing",
+      "prediction": "light",
+      "model": "correct",
+      "end": "sewing",
+      "router": "abstain"
+    },
+    {
+      "text": "Wann ziehen die Wolken nach dem Regen ab?",
+      "expected": "weather",
+      "style": "direct",
+      "language": "de",
+      "start": "sewing",
+      "prediction": null,
+      "model": "abstain",
+      "end": "sewing",
+      "router": "abstain"
+    },
+    {
+      "text": "Soll ich morgen früh lieber einen Schirm mitnehmen?",
+      "expected": "weather",
+      "style": "indirect",
+      "language": "de",
+      "start": "sewing",
+      "prediction": null,
+      "model": "abstain",
+      "end": "sewing",
+      "router": "abstain"
+    },
+    {
+      "text": "Does the forecast show wind before the storm?",
+      "expected": "weather",
+      "style": "direct",
+      "language": "en",
+      "start": "sewing",
+      "prediction": "weather",
+      "model": "correct",
+      "end": "weather",
+      "router": "correct"
+    },
+    {
+      "text": "Will I get wet walking home this evening?",
+      "expected": "weather",
+      "style": "indirect",
+      "language": "en",
+      "start": "sewing",
+      "prediction": null,
+      "model": "abstain",
+      "end": "sewing",
+      "router": "abstain"
+    },
+    {
+      "text": "Welchen Faden brauche ich für die Naht an diesem Stoff?",
+      "expected": "sewing",
+      "style": "direct",
+      "language": "de",
+      "start": "sound",
+      "prediction": "sewing",
+      "model": "correct",
+      "end": "sewing",
+      "router": "correct"
+    },
+    {
+      "text": "Wie verhindere ich, dass der Saum unten wieder aufgeht?",
+      "expected": "sewing",
+      "style": "indirect",
+      "language": "de",
+      "start": "sound",
+      "prediction": null,
+      "model": "abstain",
+      "end": "sound",
+      "router": "abstain"
+    },
+    {
+      "text": "What needle should I use to sew a zipper into denim?",
+      "expected": "sewing",
+      "style": "direct",
+      "language": "en",
+      "start": "sound",
+      "prediction": "sewing",
+      "model": "correct",
+      "end": "sewing",
+      "router": "correct"
+    },
+    {
+      "text": "Why do the edges unravel after the first wash?",
+      "expected": "sewing",
+      "style": "indirect",
+      "language": "en",
+      "start": "sound",
+      "prediction": "sewing",
+      "model": "correct",
+      "end": "sewing",
+      "router": "correct"
+    },
+    {
+      "text": "Wie führt die Regie die Darsteller durch eine schwierige Probe?",
+      "expected": "directing",
+      "style": "direct",
+      "language": "de",
+      "start": "schedule",
+      "prediction": "directing",
+      "model": "correct",
+      "end": "directing",
+      "router": "correct"
+    },
+    {
+      "text": "Wie bringe ich ihn dazu, die Wut nur mit den Augen zu zeigen?",
+      "expected": "directing",
+      "style": "indirect",
+      "language": "de",
+      "start": "schedule",
+      "prediction": null,
+      "model": "abstain",
+      "end": "schedule",
+      "router": "abstain"
+    },
+    {
+      "text": "Can the director change the staging during rehearsal?",
+      "expected": "directing",
+      "style": "direct",
+      "language": "en",
+      "start": "schedule",
+      "prediction": "directing",
+      "model": "correct",
+      "end": "directing",
+      "router": "correct"
+    },
+    {
+      "text": "What could make their delivery feel more natural?",
+      "expected": "directing",
+      "style": "indirect",
+      "language": "en",
+      "start": "schedule",
+      "prediction": "directing",
+      "model": "correct",
+      "end": "directing",
+      "router": "correct"
+    },
+    {
+      "text": "Welche Angaben gehören zur Bewerbung für das Casting der Hauptrolle?",
+      "expected": "casting",
+      "style": "direct",
+      "language": "de",
+      "start": "schedule",
+      "prediction": "casting",
+      "model": "correct",
+      "end": "casting",
+      "router": "correct"
+    },
+    {
+      "text": "Soll ich nach dem Vorsprechen noch weitere Leute einladen?",
+      "expected": "casting",
+      "style": "indirect",
+      "language": "de",
+      "start": "schedule",
+      "prediction": null,
+      "model": "abstain",
+      "end": "schedule",
+      "router": "abstain"
+    },
+    {
+      "text": "Does an audition require a headshot and a showreel?",
+      "expected": "casting",
+      "style": "direct",
+      "language": "en",
+      "start": "schedule",
+      "prediction": "casting",
+      "model": "correct",
+      "end": "casting",
+      "router": "correct"
+    },
+    {
+      "text": "How do we choose between two equally convincing candidates?",
+      "expected": "casting",
+      "style": "indirect",
+      "language": "en",
+      "start": "schedule",
+      "prediction": "casting",
+      "model": "correct",
+      "end": "casting",
+      "router": "correct"
+    },
+    {
+      "text": "Welche Genehmigung brauche ich für den Drehort auf privatem Gelände?",
+      "expected": "locations",
+      "style": "direct",
+      "language": "de",
+      "start": "schedule",
+      "prediction": "locations",
+      "model": "correct",
+      "end": "locations",
+      "router": "correct"
+    },
+    {
+      "text": "Kann ich einfach in einem leer stehenden Laden drehen?",
+      "expected": "locations",
+      "style": "indirect",
+      "language": "de",
+      "start": "schedule",
+      "prediction": null,
+      "model": "abstain",
+      "end": "schedule",
+      "router": "abstain"
+    },
+    {
+      "text": "Who issues the permit for a new filming location?",
+      "expected": "locations",
+      "style": "direct",
+      "language": "en",
+      "start": "schedule",
+      "prediction": "locations",
+      "model": "correct",
+      "end": "locations",
+      "router": "correct"
+    },
+    {
+      "text": "Can the owner let us use the factory after closing time?",
+      "expected": "locations",
+      "style": "indirect",
+      "language": "en",
+      "start": "schedule",
+      "prediction": null,
+      "model": "abstain",
+      "end": "schedule",
+      "router": "abstain"
+    },
+    {
+      "text": "Wie plane ich einen weiteren Drehtag im aktuellen Drehplan?",
+      "expected": "schedule",
+      "style": "direct",
+      "language": "de",
+      "start": "directing",
+      "prediction": "schedule",
+      "model": "correct",
+      "end": "schedule",
+      "router": "correct"
+    },
+    {
+      "text": "Wann soll die ganze Crew am Freitag am Set sein?",
+      "expected": "schedule",
+      "style": "indirect",
+      "language": "de",
+      "start": "directing",
+      "prediction": "schedule",
+      "model": "correct",
+      "end": "schedule",
+      "router": "correct"
+    },
+    {
+      "text": "Can we change the shooting schedule to allow longer breaks?",
+      "expected": "schedule",
+      "style": "direct",
+      "language": "en",
+      "start": "directing",
+      "prediction": "schedule",
+      "model": "correct",
+      "end": "schedule",
+      "router": "correct"
+    },
+    {
+      "text": "How much extra time do we need if everyone arrives late?",
+      "expected": "schedule",
+      "style": "indirect",
+      "language": "en",
+      "start": "directing",
+      "prediction": null,
+      "model": "abstain",
+      "end": "directing",
+      "router": "abstain"
+    },
+    {
+      "text": "Welche Kostüme müssen vor der Anprobe in die Garderobe?",
+      "expected": "costume",
+      "style": "direct",
+      "language": "de",
+      "start": "distribution",
+      "prediction": "costume",
+      "model": "correct",
+      "end": "costume",
+      "router": "correct"
+    },
+    {
+      "text": "Was zieht der Vater beim festlichen Empfang an?",
+      "expected": "costume",
+      "style": "indirect",
+      "language": "de",
+      "start": "distribution",
+      "prediction": null,
+      "model": "abstain",
+      "end": "distribution",
+      "router": "abstain"
+    },
+    {
+      "text": "Should the shoes match the costume at the fitting?",
+      "expected": "costume",
+      "style": "direct",
+      "language": "en",
+      "start": "distribution",
+      "prediction": "costume",
+      "model": "correct",
+      "end": "costume",
+      "router": "correct"
+    },
+    {
+      "text": "How can a coat make the same person look ten years older?",
+      "expected": "costume",
+      "style": "indirect",
+      "language": "en",
+      "start": "distribution",
+      "prediction": null,
+      "model": "abstain",
+      "end": "distribution",
+      "router": "abstain"
+    },
+    {
+      "text": "Wie ändere ich das Timing der Schlüsselbilder in der Animation?",
+      "expected": "animation",
+      "style": "direct",
+      "language": "de",
+      "start": "distribution",
+      "prediction": null,
+      "model": "abstain",
+      "end": "distribution",
+      "router": "abstain"
+    },
+    {
+      "text": "Wie bekommt die gezeichnete Katze beim Laufen mehr Schwung?",
+      "expected": "animation",
+      "style": "indirect",
+      "language": "de",
+      "start": "distribution",
+      "prediction": null,
+      "model": "abstain",
+      "end": "distribution",
+      "router": "abstain"
+    },
+    {
+      "text": "Can I animate the joints before setting keyframes?",
+      "expected": "animation",
+      "style": "direct",
+      "language": "en",
+      "start": "distribution",
+      "prediction": "animation",
+      "model": "correct",
+      "end": "animation",
+      "router": "correct"
+    },
+    {
+      "text": "Why does the ball look weightless when it lands?",
+      "expected": "animation",
+      "style": "indirect",
+      "language": "en",
+      "start": "distribution",
+      "prediction": null,
+      "model": "abstain",
+      "end": "distribution",
+      "router": "abstain"
+    },
+    {
+      "text": "Wie kombiniere ich Greenscreen und Maske mit digitalen Effekten?",
+      "expected": "vfx",
+      "style": "direct",
+      "language": "de",
+      "start": "distribution",
+      "prediction": "vfx",
+      "model": "correct",
+      "end": "vfx",
+      "router": "correct"
+    },
+    {
+      "text": "Wie bekomme ich die Halterung nachträglich aus dem Bild?",
+      "expected": "vfx",
+      "style": "indirect",
+      "language": "de",
+      "start": "distribution",
+      "prediction": null,
+      "model": "abstain",
+      "end": "distribution",
+      "router": "abstain"
+    },
+    {
+      "text": "How can I add particles to a digital explosion?",
+      "expected": "vfx",
+      "style": "direct",
+      "language": "en",
+      "start": "distribution",
+      "prediction": "vfx",
+      "model": "correct",
+      "end": "vfx",
+      "router": "correct"
+    },
+    {
+      "text": "Can we make the wires disappear after filming?",
+      "expected": "vfx",
+      "style": "indirect",
+      "language": "en",
+      "start": "distribution",
+      "prediction": null,
+      "model": "abstain",
+      "end": "distribution",
+      "router": "abstain"
+    },
+    {
+      "text": "Wie finde ich für den Kinostart einen Verleih mit passenden Kinos?",
+      "expected": "distribution",
+      "style": "direct",
+      "language": "de",
+      "start": "costume",
+      "prediction": "distribution",
+      "model": "correct",
+      "end": "distribution",
+      "router": "correct"
+    },
+    {
+      "text": "Wie bekommen wir den fertigen Film auch im Ausland auf die Leinwand?",
+      "expected": "distribution",
+      "style": "indirect",
+      "language": "de",
+      "start": "costume",
+      "prediction": "distribution",
+      "model": "correct",
+      "end": "distribution",
+      "router": "correct"
+    },
+    {
+      "text": "Can a distributor arrange a festival premiere?",
+      "expected": "distribution",
+      "style": "direct",
+      "language": "en",
+      "start": "costume",
+      "prediction": "distribution",
+      "model": "correct",
+      "end": "distribution",
+      "router": "correct"
+    },
+    {
+      "text": "Who should we approach to get our movie shown to a wider audience?",
+      "expected": "distribution",
+      "style": "indirect",
+      "language": "en",
+      "start": "costume",
+      "prediction": "distribution",
+      "model": "correct",
+      "end": "distribution",
+      "router": "correct"
+    },
+    {
+      "text": "Wie behebe ich einen Fehler in der Syntax meiner Funktion?",
+      "expected": "software",
+      "style": "direct",
+      "language": "de",
+      "start": "running",
+      "prediction": "software",
+      "model": "correct",
+      "end": "software",
+      "router": "correct"
+    },
+    {
+      "text": "Warum reagiert die Anwendung nicht mehr, sobald ich etwas speichern will?",
+      "expected": "software",
+      "style": "indirect",
+      "language": "de",
+      "start": "running",
+      "prediction": null,
+      "model": "abstain",
+      "end": "running",
+      "router": "abstain"
+    },
+    {
+      "text": "How do automated tests help me find bugs in the code?",
+      "expected": "software",
+      "style": "direct",
+      "language": "en",
+      "start": "running",
+      "prediction": "software",
+      "model": "correct",
+      "end": "software",
+      "router": "correct"
+    },
+    {
+      "text": "Why does the window close immediately after I click save?",
+      "expected": "software",
+      "style": "indirect",
+      "language": "en",
+      "start": "running",
+      "prediction": null,
+      "model": "abstain",
+      "end": "running",
+      "router": "abstain"
+    },
+    {
+      "text": "Wie passe ich das Layout und die Schriftgröße für Mobilgeräte an?",
+      "expected": "design",
+      "style": "direct",
+      "language": "de",
+      "start": "running",
+      "prediction": null,
+      "model": "abstain",
+      "end": "running",
+      "router": "abstain"
+    },
+    {
+      "text": "Wie sehen Besucher auf der Startseite sofort, wo sie drücken sollen?",
+      "expected": "design",
+      "style": "indirect",
+      "language": "de",
+      "start": "running",
+      "prediction": null,
+      "model": "abstain",
+      "end": "running",
+      "router": "abstain"
+    },
+    {
+      "text": "Can a different font improve the readability of the menu?",
+      "expected": "design",
+      "style": "direct",
+      "language": "en",
+      "start": "running",
+      "prediction": "design",
+      "model": "correct",
+      "end": "design",
+      "router": "correct"
+    },
+    {
+      "text": "How do I make the main action easy to spot on a small screen?",
+      "expected": "design",
+      "style": "indirect",
+      "language": "en",
+      "start": "running",
+      "prediction": null,
+      "model": "abstain",
+      "end": "running",
+      "router": "abstain"
+    },
+    {
+      "text": "Wie bereite ich die Sauce mit Knoblauch und Zwiebeln zu?",
+      "expected": "cooking",
+      "style": "direct",
+      "language": "de",
+      "start": "running",
+      "prediction": "cooking",
+      "model": "correct",
+      "end": "cooking",
+      "router": "correct"
+    },
+    {
+      "text": "Wie bekomme ich die Schärfe aus dem Essen, ohne es zu verdünnen?",
+      "expected": "cooking",
+      "style": "indirect",
+      "language": "de",
+      "start": "running",
+      "prediction": null,
+      "model": "abstain",
+      "end": "running",
+      "router": "abstain"
+    },
+    {
+      "text": "How long should I cook the rice before adding the vegetables?",
+      "expected": "cooking",
+      "style": "direct",
+      "language": "en",
+      "start": "running",
+      "prediction": "cooking",
+      "model": "correct",
+      "end": "cooking",
+      "router": "correct"
+    },
+    {
+      "text": "What can I make from the leftovers for dinner tonight?",
+      "expected": "cooking",
+      "style": "indirect",
+      "language": "en",
+      "start": "running",
+      "prediction": "cooking",
+      "model": "correct",
+      "end": "cooking",
+      "router": "correct"
+    },
+    {
+      "text": "Wie oft sollte ich beim Lauftraining einen Sprint einbauen?",
+      "expected": "running",
+      "style": "direct",
+      "language": "de",
+      "start": "software",
+      "prediction": "running",
+      "model": "correct",
+      "end": "running",
+      "router": "correct"
+    },
+    {
+      "text": "Wie halte ich endlich fünf Kilometer am Stück durch?",
+      "expected": "running",
+      "style": "indirect",
+      "language": "de",
+      "start": "software",
+      "prediction": null,
+      "model": "abstain",
+      "end": "software",
+      "router": "abstain"
+    },
+    {
+      "text": "How do I build endurance before my first marathon?",
+      "expected": "running",
+      "style": "direct",
+      "language": "en",
+      "start": "software",
+      "prediction": "running",
+      "model": "correct",
+      "end": "running",
+      "router": "correct"
+    },
+    {
+      "text": "How can I keep a steady pace without getting out of breath?",
+      "expected": "running",
+      "style": "indirect",
+      "language": "en",
+      "start": "software",
+      "prediction": "running",
+      "model": "correct",
+      "end": "software",
+      "router": "abstain"
+    },
+    {
+      "text": "Welcher Wanderweg führt vom Tal zur nächsten Hütte?",
+      "expected": "hiking",
+      "style": "direct",
+      "language": "de",
+      "start": "chess",
+      "prediction": "hiking",
+      "model": "correct",
+      "end": "hiking",
+      "router": "correct"
+    },
+    {
+      "text": "Schaffe ich den steilen Anstieg mit einem schweren Rucksack?",
+      "expected": "hiking",
+      "style": "indirect",
+      "language": "de",
+      "start": "chess",
+      "prediction": "hiking",
+      "model": "correct",
+      "end": "hiking",
+      "router": "correct"
+    },
+    {
+      "text": "How do I plan a hiking route around the summit?",
+      "expected": "hiking",
+      "style": "direct",
+      "language": "en",
+      "start": "chess",
+      "prediction": "hiking",
+      "model": "correct",
+      "end": "hiking",
+      "router": "correct"
+    },
+    {
+      "text": "Is there somewhere to stay overnight before the final climb?",
+      "expected": "hiking",
+      "style": "indirect",
+      "language": "en",
+      "start": "chess",
+      "prediction": "hiking",
+      "model": "correct",
+      "end": "hiking",
+      "router": "correct"
+    },
+    {
+      "text": "Wie übe ich die Aussprache der Verben auf Englisch?",
+      "expected": "languages",
+      "style": "direct",
+      "language": "de",
+      "start": "chess",
+      "prediction": "languages",
+      "model": "correct",
+      "end": "languages",
+      "router": "correct"
+    },
+    {
+      "text": "Warum ändert sich die Endung, wenn ich von mehreren Dingen rede?",
+      "expected": "languages",
+      "style": "indirect",
+      "language": "de",
+      "start": "chess",
+      "prediction": null,
+      "model": "abstain",
+      "end": "chess",
+      "router": "abstain"
+    },
+    {
+      "text": "Which tense is correct for this sentence in French?",
+      "expected": "languages",
+      "style": "direct",
+      "language": "en",
+      "start": "chess",
+      "prediction": "languages",
+      "model": "correct",
+      "end": "languages",
+      "router": "correct"
+    },
+    {
+      "text": "Why do these two words sound alike but mean different things?",
+      "expected": "languages",
+      "style": "indirect",
+      "language": "en",
+      "start": "chess",
+      "prediction": null,
+      "model": "abstain",
+      "end": "chess",
+      "router": "abstain"
+    },
+    {
+      "text": "Welche Säge brauche ich zum Zuschneiden der Holzbretter auf der Werkbank?",
+      "expected": "woodwork",
+      "style": "direct",
+      "language": "de",
+      "start": "chess",
+      "prediction": null,
+      "model": "abstain",
+      "end": "chess",
+      "router": "abstain"
+    },
+    {
+      "text": "Wie bekomme ich die Tischplatte wieder ganz glatt?",
+      "expected": "woodwork",
+      "style": "indirect",
+      "language": "de",
+      "start": "chess",
+      "prediction": null,
+      "model": "abstain",
+      "end": "chess",
+      "router": "abstain"
+    },
+    {
+      "text": "Can I attach the wooden board with screws instead of nails?",
+      "expected": "woodwork",
+      "style": "direct",
+      "language": "en",
+      "start": "chess",
+      "prediction": "woodwork",
+      "model": "correct",
+      "end": "chess",
+      "router": "abstain"
+    },
+    {
+      "text": "How do I stop this chair from rocking on a flat floor?",
+      "expected": "woodwork",
+      "style": "indirect",
+      "language": "en",
+      "start": "chess",
+      "prediction": null,
+      "model": "abstain",
+      "end": "chess",
+      "router": "abstain"
+    },
+    {
+      "text": "Wie gewinne ich beim Schach mit Turm und König gegen den König?",
+      "expected": "chess",
+      "style": "direct",
+      "language": "de",
+      "start": "hiking",
+      "prediction": "chess",
+      "model": "correct",
+      "end": "chess",
+      "router": "correct"
+    },
+    {
+      "text": "Darf die Dame quer über das ganze Feld ziehen?",
+      "expected": "chess",
+      "style": "indirect",
+      "language": "de",
+      "start": "hiking",
+      "prediction": "chess",
+      "model": "correct",
+      "end": "chess",
+      "router": "correct"
+    },
+    {
+      "text": "Can I capture a knight with a pawn in chess?",
+      "expected": "chess",
+      "style": "direct",
+      "language": "en",
+      "start": "hiking",
+      "prediction": "chess",
+      "model": "correct",
+      "end": "chess",
+      "router": "correct"
+    },
+    {
+      "text": "Can my opponent move twice if I skip a turn?",
+      "expected": "chess",
+      "style": "indirect",
+      "language": "en",
+      "start": "hiking",
+      "prediction": "chess",
+      "model": "correct",
+      "end": "chess",
+      "router": "correct"
+    },
+    {
+      "text": "Wo kann ich die Adresse für meine Bestellung ändern?",
+      "expected": "outside",
+      "style": "outside",
+      "language": "de",
+      "prediction": null,
+      "model": "abstain"
+    },
+    {
+      "text": "Wie lange gilt mein Personalausweis noch?",
+      "expected": "outside",
+      "style": "outside",
+      "language": "de",
+      "prediction": null,
+      "model": "abstain"
+    },
+    {
+      "text": "How do I renew a parking pass?",
+      "expected": "outside",
+      "style": "outside",
+      "language": "en",
+      "prediction": null,
+      "model": "abstain"
+    },
+    {
+      "text": "When will my parcel be delivered?",
+      "expected": "outside",
+      "style": "outside",
+      "language": "en",
+      "prediction": null,
+      "model": "abstain"
+    },
+    {
+      "text": "Was muss ich beachten, wenn ich zwei Katzen adoptiere?",
+      "expected": "outside",
+      "style": "outside",
+      "language": "de",
+      "prediction": null,
+      "model": "abstain"
+    },
+    {
+      "text": "Wann braucht mein Hund eine neue Leine?",
+      "expected": "outside",
+      "style": "outside",
+      "language": "de",
+      "prediction": null,
+      "model": "abstain"
+    },
+    {
+      "text": "Can I bring my dog into the hotel?",
+      "expected": "outside",
+      "style": "outside",
+      "language": "en",
+      "prediction": null,
+      "model": "abstain"
+    },
+    {
+      "text": "How do I clean a fish tank safely?",
+      "expected": "outside",
+      "style": "outside",
+      "language": "en",
+      "prediction": null,
+      "model": "abstain"
+    },
+    {
+      "text": "Kann ich die Schuhe in einer anderen Größe bekommen?",
+      "expected": "outside",
+      "style": "outside",
+      "language": "de",
+      "prediction": null,
+      "model": "abstain"
+    },
+    {
+      "text": "An wen wende ich mich bei einer falschen Rechnung?",
+      "expected": "outside",
+      "style": "outside",
+      "language": "de",
+      "prediction": null,
+      "model": "abstain"
+    },
+    {
+      "text": "Can I swap a jacket for a smaller size?",
+      "expected": "outside",
+      "style": "outside",
+      "language": "en",
+      "prediction": null,
+      "model": "abstain"
+    },
+    {
+      "text": "How can I check the balance on a gift card?",
+      "expected": "outside",
+      "style": "outside",
+      "language": "en",
+      "prediction": null,
+      "model": "abstain"
+    },
+    {
+      "text": "Wo ist die nächste Apotheke am Bahnhof?",
+      "expected": "outside",
+      "style": "outside",
+      "language": "de",
+      "prediction": null,
+      "model": "abstain"
+    },
+    {
+      "text": "Wie kann ich mein Handy auf Werkseinstellungen setzen?",
+      "expected": "outside",
+      "style": "outside",
+      "language": "de",
+      "prediction": null,
+      "model": "abstain"
+    },
+    {
+      "text": "How much does luggage storage cost near the station?",
+      "expected": "outside",
+      "style": "outside",
+      "language": "en",
+      "prediction": null,
+      "model": "abstain"
+    },
+    {
+      "text": "Do I need a permit to park in this street?",
+      "expected": "outside",
+      "style": "outside",
+      "language": "en",
+      "prediction": null,
+      "model": "abstain"
+    },
+    {
+      "text": "Kann ich mit dem Zug zum Start der Wanderung fahren?",
+      "expected": "mixed",
+      "style": "mixed",
+      "language": "de",
+      "prediction": null,
+      "model": "abstain"
+    },
+    {
+      "text": "Wie verbinde ich die Tonaufnahme mit der Animation?",
+      "expected": "mixed",
+      "style": "mixed",
+      "language": "de",
+      "prediction": null,
+      "model": "abstain"
+    },
+    {
+      "text": "Can I bring my bicycle on the train to the coast?",
+      "expected": "mixed",
+      "style": "mixed",
+      "language": "en",
+      "prediction": null,
+      "model": "abstain"
+    },
+    {
+      "text": "How should I plan the rehearsal around the weather?",
+      "expected": "mixed",
+      "style": "mixed",
+      "language": "en",
+      "prediction": null,
+      "model": "abstain"
+    },
+    {
+      "text": "Wie kann ich die Kamera und das Mikrofon gleichzeitig testen?",
+      "expected": "mixed",
+      "style": "mixed",
+      "language": "de",
+      "prediction": null,
+      "model": "abstain"
+    },
+    {
+      "text": "Wie stimmen wir das Casting mit dem Drehplan ab?",
+      "expected": "mixed",
+      "style": "mixed",
+      "language": "de",
+      "prediction": null,
+      "model": "abstain"
+    },
+    {
+      "text": "What lighting works best for filming a cooking lesson?",
+      "expected": "mixed",
+      "style": "mixed",
+      "language": "en",
+      "prediction": null,
+      "model": "abstain"
+    },
+    {
+      "text": "Can I practice French while jogging?",
+      "expected": "mixed",
+      "style": "mixed",
+      "language": "en",
+      "prediction": null,
+      "model": "abstain"
+    },
+    {
+      "text": "Wie baue ich die Musik beim Schnitt in die Timeline ein?",
+      "expected": "mixed",
+      "style": "mixed",
+      "language": "de",
+      "prediction": null,
+      "model": "abstain"
+    },
+    {
+      "text": "Wie kombiniere ich das Nähen mit dem Entwurf eines Kostüms?",
+      "expected": "mixed",
+      "style": "mixed",
+      "language": "de",
+      "prediction": null,
+      "model": "abstain"
+    },
+    {
+      "text": "How should I combine a garden tour and a baking class?",
+      "expected": "mixed",
+      "style": "mixed",
+      "language": "en",
+      "prediction": null,
+      "model": "abstain"
+    },
+    {
+      "text": "Can we show a chess lesson using animation?",
+      "expected": "mixed",
+      "style": "mixed",
+      "language": "en",
+      "prediction": null,
+      "model": "abstain"
+    },
+    {
+      "text": "Wie beeinflusst der Regen das Licht am Drehort?",
+      "expected": "mixed",
+      "style": "mixed",
+      "language": "de",
+      "prediction": null,
+      "model": "abstain"
+    },
+    {
+      "text": "Kann ich beim Wandern mit dem Teleskop Sterne beobachten?",
+      "expected": "mixed",
+      "style": "mixed",
+      "language": "de",
+      "prediction": null,
+      "model": "abstain"
+    },
+    {
+      "text": "Can I record a song while testing the new microphone?",
+      "expected": "mixed",
+      "style": "mixed",
+      "language": "en",
+      "prediction": null,
+      "model": "abstain"
+    },
+    {
+      "text": "How does the script affect the choice of filming location?",
+      "expected": "mixed",
+      "style": "mixed",
+      "language": "en",
+      "prediction": null,
+      "model": "abstain"
+    }
+  ],
+  "summary": {
+    "all": {
+      "model": {
+        "abstain": 51,
+        "correct": 77
+      },
+      "router": {
+        "abstain": 59,
+        "correct": 69
+      }
+    },
+    "direct": {
+      "model": {
+        "abstain": 8,
+        "correct": 56
+      },
+      "router": {
+        "abstain": 12,
+        "correct": 52
+      }
+    },
+    "indirect": {
+      "model": {
+        "correct": 21,
+        "abstain": 43
+      },
+      "router": {
+        "correct": 17,
+        "abstain": 47
+      }
+    },
+    "de": {
+      "model": {
+        "abstain": 28,
+        "correct": 36
+      },
+      "router": {
+        "abstain": 30,
+        "correct": 34
+      }
+    },
+    "en": {
+      "model": {
+        "correct": 41,
+        "abstain": 23
+      },
+      "router": {
+        "correct": 35,
+        "abstain": 29
+      }
+    },
+    "mixed": {
+      "model": {
+        "abstain": 16
+      }
+    },
+    "outside": {
+      "model": {
+        "abstain": 16
+      }
+    }
+  }
+}

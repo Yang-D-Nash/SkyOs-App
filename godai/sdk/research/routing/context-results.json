@@ -1,0 +1,686 @@
+[
+  {
+    "input": "0|begin|a|Erkläre das.",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "0|begin|a|Und von Italien?",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "0|begin|a|Was ist die Hauptstadt von Frankreich?",
+    "expected": "fact Paris native/reference.hpp 2026-12-30.1",
+    "swift": "fact Paris native/reference.hpp 2026-12-30.1",
+    "kotlin": "fact Paris native/reference.hpp 2026-12-30.1"
+  },
+  {
+    "input": "0|finish|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Und von Italien?",
+    "expected": "fact Rom native/reference.hpp 2026-12-30.1",
+    "swift": "fact Rom native/reference.hpp 2026-12-30.1",
+    "kotlin": "fact Rom native/reference.hpp 2026-12-30.1"
+  },
+  {
+    "input": "0|finish|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|And of Spain?",
+    "expected": "fact Madrid native/reference.hpp 2026-12-30.1",
+    "swift": "fact Madrid native/reference.hpp 2026-12-30.1",
+    "kotlin": "fact Madrid native/reference.hpp 2026-12-30.1"
+  },
+  {
+    "input": "0|finish|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Explain that.",
+    "expected": "ref Madrid|native/reference.hpp|2026-12-30.1",
+    "swift": "ref Madrid|native/reference.hpp|2026-12-30.1",
+    "kotlin": "ref Madrid|native/reference.hpp|2026-12-30.1"
+  },
+  {
+    "input": "0|finish|a|Example",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Erkläre die vorletzte Antwort!",
+    "expected": "ref Madrid|native/reference.hpp|2026-12-30.1",
+    "swift": "ref Madrid|native/reference.hpp|2026-12-30.1",
+    "kotlin": "ref Madrid|native/reference.hpp|2026-12-30.1"
+  },
+  {
+    "input": "0|finish|a|Text",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Und von Spanien?",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "0|begin|a|Was ist die Hauptstadt von Frankreich?",
+    "expected": "fact Paris native/reference.hpp 2026-12-30.1",
+    "swift": "fact Paris native/reference.hpp 2026-12-30.1",
+    "kotlin": "fact Paris native/reference.hpp 2026-12-30.1"
+  },
+  {
+    "input": "0|finish|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Und von Ravenvale?",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "0|finish|a|fake",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|begin|a|Erkläre das",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "0|begin|a|Was ist die Hauptstadt von Frankreich?",
+    "expected": "fact Paris native/reference.hpp 2026-12-30.1",
+    "swift": "fact Paris native/reference.hpp 2026-12-30.1",
+    "kotlin": "fact Paris native/reference.hpp 2026-12-30.1"
+  },
+  {
+    "input": "0|finish|a|London",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|begin|a|Was ist 6 mal 7?",
+    "expected": "rule 42",
+    "swift": "rule 42",
+    "kotlin": "rule 42"
+  },
+  {
+    "input": "0|finish|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Erkläre das",
+    "expected": "ref 42|sdk/arithmetic|1.0.0-RC.1",
+    "swift": "ref 42|sdk/arithmetic|1.0.0-RC.1",
+    "kotlin": "ref 42|sdk/arithmetic|1.0.0-RC.1"
+  },
+  {
+    "input": "0|finish|a|6 × 7",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|  Explain\tIT!  ",
+    "expected": "ref 6 × 7||",
+    "swift": "ref 6 × 7||",
+    "kotlin": "ref 6 × 7||"
+  },
+  {
+    "input": "0|finish|a|why",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Write something new.",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|A",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "1|begin|a|Explain that",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "1|begin|b|Hello",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|b|wrong",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "1|finish|b|B",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "1|begin|b|Explain that",
+    "expected": "ref B||",
+    "swift": "ref B||",
+    "kotlin": "ref B||"
+  },
+  {
+    "input": "0|begin|a|Explain that",
+    "expected": "ref A||",
+    "swift": "ref A||",
+    "kotlin": "ref A||"
+  },
+  {
+    "input": "0|clear",
+    "expected": "0",
+    "swift": "0",
+    "kotlin": "0"
+  },
+  {
+    "input": "0|finish|a|late",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "1|finish|b|C",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "1|begin|a|Explain that",
+    "expected": "ref C||",
+    "swift": "ref C||",
+    "kotlin": "ref C||"
+  },
+  {
+    "input": "0|begin|old|Hi",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|begin|new|New",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|old|late",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|cancel|old",
+    "expected": "0",
+    "swift": "0",
+    "kotlin": "0"
+  },
+  {
+    "input": "0|finish|new|current",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|finish|new|double",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|count",
+    "expected": "1",
+    "swift": "1",
+    "kotlin": "1"
+  },
+  {
+    "input": "0|begin|a|Explain that",
+    "expected": "ref current||",
+    "swift": "ref current||",
+    "kotlin": "ref current||"
+  },
+  {
+    "input": "0|cancel|a",
+    "expected": "1",
+    "swift": "1",
+    "kotlin": "1"
+  },
+  {
+    "input": "0|finish|a|late",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|begin|a|Explain that",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "0|begin|a|#fact Erkläre das",
+    "expected": "command",
+    "swift": "command",
+    "kotlin": "command"
+  },
+  {
+    "input": "0|finish|a|save",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|begin|a|Daten: Test=1",
+    "expected": "stop tooldenied none",
+    "swift": "stop tooldenied none",
+    "kotlin": "stop tooldenied none"
+  },
+  {
+    "input": "0|begin|a|",
+    "expected": "stop invalidinput none",
+    "swift": "stop invalidinput none",
+    "kotlin": "stop invalidinput none"
+  },
+  {
+    "input": "0|begin|a|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "expected": "stop inputlimit none",
+    "swift": "stop inputlimit none",
+    "kotlin": "stop inputlimit none"
+  },
+  {
+    "input": "0|clear",
+    "expected": "0",
+    "swift": "0",
+    "kotlin": "0"
+  },
+  {
+    "input": "0|begin|a|Hallo",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|begin|a|Hallo",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|   ",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|begin|a|Hallo",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|x\u0000y",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|begin|a|Hallo",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|äääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääää",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|count",
+    "expected": "0",
+    "swift": "0",
+    "kotlin": "0"
+  },
+  {
+    "input": "0|begin|a|Schreibe einen Satz.",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|ääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääää",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|                                                                                                                                                                                                                                                                                                                                                                                    Explain that",
+    "expected": "ref ääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääää||",
+    "swift": "ref ääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääää||",
+    "kotlin": "ref ääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääää||"
+  },
+  {
+    "input": "0|finish|a|ääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääää",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|count",
+    "expected": "1",
+    "swift": "1",
+    "kotlin": "1"
+  },
+  {
+    "input": "0|begin|a|                                                                                                                                                                                                                                                                                                                                                                                     Explain that",
+    "expected": "stop inputlimit none",
+    "swift": "stop inputlimit none",
+    "kotlin": "stop inputlimit none"
+  },
+  {
+    "input": "0|clear",
+    "expected": "0",
+    "swift": "0",
+    "kotlin": "0"
+  },
+  {
+    "input": "0|begin|a|Schreibe einen Satz.",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|T1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Schreibe einen Satz.",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|T2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Schreibe einen Satz.",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|T3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Schreibe einen Satz.",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|T4",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Schreibe einen Satz.",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|T5",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Schreibe einen Satz.",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|T6",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Schreibe einen Satz.",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|T7",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Schreibe einen Satz.",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|T8",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Schreibe einen Satz.",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|T9",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|count",
+    "expected": "8",
+    "swift": "8",
+    "kotlin": "8"
+  },
+  {
+    "input": "0|begin|a|Explain the answer 8 turns ago",
+    "expected": "ref T2||",
+    "swift": "ref T2||",
+    "kotlin": "ref T2||"
+  },
+  {
+    "input": "0|finish|a|response",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Erkläre die Antwort von vor 3 Runden",
+    "expected": "ref T8||",
+    "swift": "ref T8||",
+    "kotlin": "ref T8||"
+  },
+  {
+    "input": "0|finish|a|response2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Explain the answer 9 turns ago",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "0|clear",
+    "expected": "0",
+    "swift": "0",
+    "kotlin": "0"
+  },
+  {
+    "input": "0|begin|a|Schreibe einen Satz.",
+    "expected": "free",
+    "swift": "free",
+    "kotlin": "free"
+  },
+  {
+    "input": "0|finish|a|#rule Was ist 6 mal 7?",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Fasse das zusammen",
+    "expected": "ref #rule Was ist 6 mal 7?||",
+    "swift": "ref #rule Was ist 6 mal 7?||",
+    "kotlin": "ref #rule Was ist 6 mal 7?||"
+  },
+  {
+    "input": "0|finish|a|Ok",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|Übersetze das ins Englische.",
+    "expected": "ref Ok||",
+    "swift": "ref Ok||",
+    "kotlin": "ref Ok||"
+  },
+  {
+    "input": "0|finish|a|done",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|  translate that into German?  ",
+    "expected": "ref done||",
+    "swift": "ref done||",
+    "kotlin": "ref done||"
+  },
+  {
+    "input": "0|finish|a|OK",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|begin|a|And of Italy?",
+    "expected": "stop nomatch insufficient",
+    "swift": "stop nomatch insufficient",
+    "kotlin": "stop nomatch insufficient"
+  },
+  {
+    "input": "0|clear",
+    "expected": "0",
+    "swift": "0",
+    "kotlin": "0"
+  },
+  {
+    "input": "0|race",
+    "expected": "1",
+    "swift": "1",
+    "kotlin": "1"
+  },
+  {
+    "input": "0|begin|a|Explain that",
+    "expected": "ref ok||",
+    "swift": "ref ok||",
+    "kotlin": "ref ok||"
+  },
+  {
+    "input": "0|close",
+    "expected": "0",
+    "swift": "0",
+    "kotlin": "0"
+  },
+  {
+    "input": "0|finish|a|late",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|clear",
+    "expected": "0",
+    "swift": "0",
+    "kotlin": "0"
+  },
+  {
+    "input": "0|begin|a|Hallo",
+    "expected": "stop closed none",
+    "swift": "stop closed none",
+    "kotlin": "stop closed none"
+  },
+  {
+    "input": "0|begin|a|#rule Hi",
+    "expected": "stop closed none",
+    "swift": "stop closed none",
+    "kotlin": "stop closed none"
+  },
+  {
+    "input": "1|count",
+    "expected": "2",
+    "swift": "2",
+    "kotlin": "2"
+  }
+]

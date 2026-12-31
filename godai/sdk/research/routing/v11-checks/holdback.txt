@@ -1,0 +1,56 @@
+garden|Kann ich Rosen und Lavendel im selben Beet pflanzen?|How much compost should I spread around my tomato plants?
+rail|Wie ändere ich am Bahnhof die Reservierung für meinen Zug?|Is my return ticket valid on a later departure?
+study|Wie verteile ich die Wiederholung der Lernkarten bis zur Prüfung?|How can I juggle coursework and exams in one semester?
+music|Soll ich am Klavier erst die rechte Hand allein üben?|Why do the low notes on my piano buzz?
+script|Wie schreibe ich Dialoge und Regieanweisungen ins Drehbuch?|Does the ending of my screenplay need a final twist?
+camera|Welche Brennweite ist in einem engen Zimmer sinnvoll?|Can I change focus and aperture during a shot?
+edit|Wie verlängere ich einen Clip in der Zeitleiste?|Can I rearrange clips without losing my transitions?
+baking|Kann ich das Brot nach dem Backen direkt anschneiden?|Do I need to add more flour if my dough sticks to the bowl?
+space|Wie suche ich mit dem Teleskop nach dem Orionnebel?|Can I observe Saturn and Jupiter from my balcony tonight?
+cycling|Wie reinige ich Kette und Ritzel nach einer Tour?|Why does the saddle on my bicycle keep sliding down?
+ocean|Wann ist die Strömung bei Flut am stärksten?|What makes waves break earlier near a shallow shore?
+ceramics|Muss ich meine Keramik vor dem Glasieren abwischen?|Why are small cracks appearing on my handmade bowl?
+sound|Wie vermeide ich ein Echo im Mikrofon bei Interviews?|Can the same microphone record both speech and singing?
+light|Wie richte ich Scheinwerfer und Reflektor auf das Gesicht aus?|What angle works best for a softbox above a table?
+weather|Wird aus den dunklen Wolken bald ein Gewitter?|Does a sharp drop in temperature mean snow is coming?
+sewing|Wie nähe ich einen geraden Saum ohne Stecknadeln?|Which thread and needle should I use on thick fabric?
+directing|Wie führt die Regie unerfahrene Darsteller durch eine Streitprobe?|How do I get a less theatrical performance from the actors?
+casting|Welche Szene eignet sich für das Vorsprechen einer Nebenrolle?|When should I call someone back for another audition?
+locations|Darf ich den Drehort vor Vertragsabschluss fotografieren?|Can we get permission to film on an empty station platform?
+schedule|Was gehört neben den Uhrzeiten noch in den Drehplan?|Can the crew finish three more setups before lunch?
+costume|Wie bewahre ich empfindliche Kostüme zwischen zwei Drehtagen auf?|How does wardrobe keep track of every change of clothing?
+animation|Wie verhindere ich ein Ruckeln zwischen zwei Keyframes?|How do I animate a character lifting a heavy box?
+vfx|Wie bekomme ich die grünen Ränder beim Compositing weg?|How do I match the digital explosion to the live footage?
+distribution|Wie lange vor dem Kinostart sollte der Verleih feststehen?|Do independent cinemas require a minimum number of screenings?
+software|Warum reagiert das Programm nach dem letzten Funktionsaufruf nicht mehr?|How can I debug a loop that occasionally skips a value?
+design|Wie kombiniere ich Schrift und Farbpalette für ein Titelbild?|Does the logo need more space around the lettering?
+cooking|Kann ich die Zutaten für die Suppe am Vorabend vorbereiten?|Should I add the onions before the pan gets hot?
+running|Welche Strecke eignet sich zum Aufbau meiner Kondition?|How do I adjust my running pace on long hills?
+hiking|Wie steil ist der letzte Abschnitt der Wanderung zum Gipfel?|Where can I find a hiking trail suitable for beginners?
+languages|Wie übe ich Grammatik und Vokabeln gemeinsam?|Can you explain when to use an irregular past tense?
+woodwork|Welche Werkbank eignet sich für eine kleine Werkstatt?|What grit should I use to sand rough oak?
+chess|Darf man beim Schach mit dem König eine Figur schlagen?|Can a knight and king force checkmate alone?
+outside|Wie reinige ich eine alte Messingmünze?|Can I redeem a gift voucher after the expiry date?
+outside|Warum rostet der Verschluss meiner Trinkflasche?|How do I train a kitten to use a litter box?
+outside|Was ist der Unterschied zwischen einem Verein und einer Stiftung?|Why do some metal objects feel warmer than others?
+outside|Wie bekomme ich den Geruch aus einem leeren Glas?|What makes my voice sound different when I have a cold?
+outside|Wann muss die Hausverwaltung den Flur streichen?|Where can I get a spare key for my apartment?
+outside|Wie oft sollte ich die Bettwäsche wechseln?|How do I stop a wooden door from squeaking?
+outside|Was zeigen die kleinen Zeichen auf dem Pflegeetikett an?|Why is the water inside my bottle turning cloudy?
+outside|Wie wird der Vorstand eines Vereins gewählt?|How do I replace a wheel on my suitcase?
+outside|Wie viel Platz braucht ein Kaninchen im Gehege?|Can I use a phone to scan a receipt?
+outside|Wann beginnt die nächste Sitzung des Stadtrats?|Can a lost parcel be sent to a different address?
+outside|Was bedeutet der Ausdruck den Ton angeben?|How can I improve my credit score over time?
+outside|Wie lange hält der Akku einer elektrischen Zahnbürste?|What is the easiest way to open a stuck jar?
+mixed|Wie kombiniere ich Radfahren und Schach bei einem Ausflug?|Can I plan a garden and a hiking trip in the same week?
+mixed|Wie organisiere ich die Kostüme und die Besetzung gemeinsam?|Should we discuss the screenplay and filming locations today?
+mixed|Wie verteile ich mein Budget auf Kamera und Tonaufnahme?|Can I combine sewing and furniture making as weekend hobbies?
+mixed|Wie passen Wetter und Gezeiten zu unserem Strandbesuch?|How can I split my evenings between cooking and chess?
+mixed|Wie bringe ich Musik und Zeichentrick in einem Projekt zusammen?|What should I learn first, animation or programming?
+mixed|Kannst du mir bei der Grammatik und beim Kochen helfen?|Should I invest in lighting and audio equipment at once?
+mixed|Was haben Filmschnitt und Typografie miteinander zu tun?|Can we study pottery and classical music in one course?
+mixed|Wie plane ich eine Wanderung mit einer anschließenden Bahnfahrt?|How much time should I allocate to casting and costume fittings?
+mixed|Was muss ich für ein Teleskop und ein Fahrrad einplanen?|Can I train for a marathon and prepare for exams together?
+mixed|Wie verbinde ich Klavierspielen und Gartenpflege im Alltag?|Can a workshop cover both editing and screenwriting?
+mixed|Wie koordiniere ich Drehplan und Schauspielproben?|How do I book a theater and scout a filming location?
+mixed|Wie richte ich eine Werkbank und eine Nähecke im Keller ein?|How can I fit in both language lessons and piano practice?

@@ -1,0 +1,32 @@
+garden|de|Und bei den Setzlingen?|Was hilft bei trockenen Blattspitzen?
+rail|en|What about the return ticket?|And for the next departure?
+study|de|Gilt das für die Lernkarten?|Und für meinen Lernplan?
+music|en|How about the left hand?|And with the same chords?
+script|de|Und bei der Hauptfigur?|Wie verändere ich den Spannungsbogen?
+camera|en|Does that work with the same lens?|What about the exposure?
+edit|de|Und bei einem Clip?|Kann ich die Zeitleiste anpassen?
+baking|en|And with the yeast?|How about the bread crust?
+space|de|Und für die Sterne?|Wie beobachte ich die Ringe besser?
+cycling|en|What about the rear wheel?|How about the saddle?
+ocean|de|Gilt das auch bei Flut?|Und bei den Strömungen?
+ceramics|en|And for the glaze?|What about drying the bowl?
+sound|de|Und mit dem Mikrofon?|Gilt das für Gesang?
+light|en|What about the shadows?|And with the reflector?
+weather|de|Und bei Schnee?|Gilt das auch für Gewitter?
+sewing|en|How about the same needle?|What about the hem?
+directing|de|Gilt das auch bei Proben?|Wie ändere ich die Wirkung der Szene?
+casting|en|And for the lead role?|What about the callbacks?
+locations|de|Und bei den Genehmigungen?|Gilt das auf Privatgelände?
+schedule|en|How about the shooting schedule?|What if we move the call time?
+costume|de|Und beim Kostümwechsel?|Und für die Garderobe?
+animation|en|And with the keyframes?|How about the jump?
+vfx|de|Und mit dem Greenscreen?|Wie bekomme ich die Kanten sauber?
+distribution|en|What about theatrical release?|And for the screenings?
+software|de|Und bei einer Schleife?|Gilt das für Funktionen?
+design|en|Does that work for the headline?|How about the spacing?
+cooking|de|Und mit den Zwiebeln?|Gilt das für die Soße?
+running|en|What about my pace on hills?|And for longer distances?
+hiking|de|Und für den Abstieg?|Gilt das am Gipfel?
+languages|en|How about the past tense?|And with irregular verbs?
+woodwork|de|Gilt das für die Holzmaserung?|Und mit dem Hobel?
+chess|en|And for the queen?|How about the second knight?

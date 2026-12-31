@@ -1,0 +1,35 @@
+    // Generated from indirect-checks/contexts.txt. Strong and supporting cues are separate.
+    private class Context(val vector: List<Double>, val strong: Set<String>, val weak: Set<String>)
+    private val outside = setOf("exchange","donate","refund","tauschen","umtauschen","reklamation","spenden","lost","verlorenen","lostproperty")
+    private val contexts by lazy {
+        """
+CONTEXT_TABLE
+""".lineSequence().filter { it.isNotEmpty() }.map { line ->
+            val fields = line.split('|')
+            val seeds = fields[1].split(' ').map { table.getValue(it) }
+            val sum = seeds[0].zip(seeds[1]) { a,b -> (a+b).toDouble() }
+            val norm = kotlin.math.sqrt(sum.sumOf { it * it })
+            Context(sum.map { it / norm }, fields[2].split(' ').toSet(),
+                (fields[3] + " " + fields[4]).split(' ').toSet())
+        }.toList()
+    }
+
+    private fun infer(words: Set<String>, text: String): List<Double>? {
+        if (words.count { it.isNotEmpty() } < 4 || !text.trimEnd().endsWith("?") ||
+            words.any { it in setOf("oder","or","versus") }) return null
+        var best = 0
+        var second = 0
+        var vector: List<Double>? = null
+        for (context in contexts) {
+            val strong = words.intersect(context.strong)
+            val weak = words.intersect(context.weak) - strong
+            val score = strong.size * 4 + weak.size * 2
+            if (score > best) {
+                second = best
+                best = score
+                vector = context.vector
+            } else second = maxOf(second, score)
+        }
+        if (best < 6 || second >= 4 || best - second < 2) return null
+        return vector
+    }

@@ -1,0 +1,254 @@
+[
+  {
+    "input": "ok|Summarize this and translate it.|Mia 3|Mia 3|=|Mia 3|-|lost and found",
+    "expected": "2|0|-|Mia 3",
+    "swift": "2|0|-|Mia 3",
+    "kotlin": "2|0|-|Mia 3"
+  },
+  {
+    "input": "ok|Summarize this and translate it.|Mia 3|Mia|=|Mia 3|-|lost and found",
+    "expected": "2|0|-|Mia",
+    "swift": "2|0|-|Mia",
+    "kotlin": "2|0|-|Mia"
+  },
+  {
+    "input": "ok|Summarize this and translate it.|2 3|3 2|=|Mia 3|-|lost and found",
+    "expected": "2|0|-|3 2",
+    "swift": "2|0|-|3 2",
+    "kotlin": "2|0|-|3 2"
+  },
+  {
+    "input": "ok|Summarize this and translate it.|Mia 3|Mia 4|=|Mia 3|-|lost and found",
+    "expected": "2|1|numbers|Mia 3",
+    "swift": "2|1|numbers|Mia 3",
+    "kotlin": "2|1|numbers|Mia 3"
+  },
+  {
+    "input": "ok|Summarize this and translate it.|Mia 3|Mia 3|Mia 4|Mia 3|-|lost and found",
+    "expected": "2|1|numbers|Mia 3",
+    "swift": "2|1|numbers|Mia 3",
+    "kotlin": "2|1|numbers|Mia 3"
+  },
+  {
+    "input": "ok|Summarize this and translate it.|Mia 3|Mia 3|Mia|Mia 3|-|lost and found",
+    "expected": "2|1|numbers|Mia 3",
+    "swift": "2|1|numbers|Mia 3",
+    "kotlin": "2|1|numbers|Mia 3"
+  },
+  {
+    "input": "ok|Summarize this and translate it.|Mia 3|Mia 3|Mia 3 3|Mia 3|-|lost and found",
+    "expected": "2|1|numbers|Mia 3",
+    "swift": "2|1|numbers|Mia 3",
+    "kotlin": "2|1|numbers|Mia 3"
+  },
+  {
+    "input": "off|Summarize this and translate it.|Mia 3|Mia 4|=|Mia 3|-|lost and found",
+    "expected": "1|0|-|failed-0",
+    "swift": "1|0|-|failed-0",
+    "kotlin": "1|0|-|failed-0"
+  },
+  {
+    "input": "ok|Summarize this and translate it.|Mia 3|Mia 4|=|Mia 5|-|lost and found",
+    "expected": "1|1|numbers|failed-0",
+    "swift": "1|1|numbers|failed-0",
+    "kotlin": "1|1|numbers|failed-0"
+  },
+  {
+    "input": "ok|Summarize this and translate it.|Mia 3|Mia 4|=| |-|lost and found",
+    "expected": "1|1|numbers|failed-0",
+    "swift": "1|1|numbers|failed-0",
+    "kotlin": "1|1|numbers|failed-0"
+  },
+  {
+    "input": "ok|Summarize this and translate it.|Mia 3|Mia 4|=|Mia 3|0|Kamera",
+    "expected": "1|1|numbers|failed-0",
+    "swift": "1|1|numbers|failed-0",
+    "kotlin": "1|1|numbers|failed-0"
+  },
+  {
+    "input": "original|Summarize this and translate it.|Mia 3|Mia 5|=|Mia 3|-|lost and found",
+    "expected": "2|1|numbers|Mia 3",
+    "swift": "2|1|numbers|Mia 3",
+    "kotlin": "2|1|numbers|Mia 3"
+  },
+  {
+    "input": "original|Summarize this and translate it.|Mia 3|Mia 3|Mia 5|Mia 3|-|lost and found",
+    "expected": "2|1|numbers|Mia 3",
+    "swift": "2|1|numbers|Mia 3",
+    "kotlin": "2|1|numbers|Mia 3"
+  },
+  {
+    "input": "cancel|Summarize this and translate it.|Mia 3|Mia 4|=|Mia 3|-|lost and found",
+    "expected": "1|1|numbers|cancelled-0",
+    "swift": "1|1|numbers|cancelled-0",
+    "kotlin": "1|1|numbers|cancelled-0"
+  },
+  {
+    "input": "throw|Summarize this and translate it.|Mia 3|Mia 6|=|Mia 3|-|lost and found",
+    "expected": "1|1|numbers|failed-0",
+    "swift": "1|1|numbers|failed-0",
+    "kotlin": "1|1|numbers|failed-0"
+  },
+  {
+    "input": "long|Summarize this and translate it.|Mia 3|Mia 6|=|Mia 3|-|lost and found",
+    "expected": "1|1|numbers|failed-0",
+    "swift": "1|1|numbers|failed-0",
+    "kotlin": "1|1|numbers|failed-0"
+  },
+  {
+    "input": "nil|Summarize this and translate it.|Mia 3|Mia 6|=|Mia 3|-|lost and found",
+    "expected": "1|1|numbers|failed-0",
+    "swift": "1|1|numbers|failed-0",
+    "kotlin": "1|1|numbers|failed-0"
+  },
+  {
+    "input": "original|Summarize this and translate it.|-3|-3|3|Mia 3|-|lost and found",
+    "expected": "2|1|numbers|-3",
+    "swift": "2|1|numbers|-3",
+    "kotlin": "2|1|numbers|-3"
+  },
+  {
+    "input": "original|Summarize this and translate it.|4.25|4.25|4|Mia 3|-|lost and found",
+    "expected": "2|1|numbers|4.25",
+    "swift": "2|1|numbers|4.25",
+    "kotlin": "2|1|numbers|4.25"
+  },
+  {
+    "input": "original|Summarize this and translate it.|5%|5%|5|Mia 3|-|lost and found",
+    "expected": "2|1|numbers|5%",
+    "swift": "2|1|numbers|5%",
+    "kotlin": "2|1|numbers|5%"
+  },
+  {
+    "input": "original|Summarize this and translate it.|3,5|3,5|35|Mia 3|-|lost and found",
+    "expected": "2|1|numbers|3,5",
+    "swift": "2|1|numbers|3,5",
+    "kotlin": "2|1|numbers|3,5"
+  },
+  {
+    "input": "original|Summarize this and translate it.|007|007|7|Mia 3|-|lost and found",
+    "expected": "2|1|numbers|007",
+    "swift": "2|1|numbers|007",
+    "kotlin": "2|1|numbers|007"
+  },
+  {
+    "input": "original|Summarize this and translate it.|2026|2026|2027|Mia 3|-|lost and found",
+    "expected": "2|1|numbers|2026",
+    "swift": "2|1|numbers|2026",
+    "kotlin": "2|1|numbers|2026"
+  },
+  {
+    "input": "original|Summarize this and translate it.|42 42|42 42|42|Mia 3|-|lost and found",
+    "expected": "2|1|numbers|42 42",
+    "swift": "2|1|numbers|42 42",
+    "kotlin": "2|1|numbers|42 42"
+  },
+  {
+    "input": "ok|Summarize this and translate it.|Fundbüro|Fundbüro|Lost and Found|Mia 3|1|lost and found",
+    "expected": "2|0|-|Lost and Found",
+    "swift": "2|0|-|Lost and Found",
+    "kotlin": "2|0|-|Lost and Found"
+  },
+  {
+    "input": "ok|Summarize this and translate it.|Fundbüro|Fundbüro|Stock Exchange|lost and found|1|lost and found",
+    "expected": "2|1|forbiddenterm|lost and found",
+    "swift": "2|1|forbiddenterm|lost and found",
+    "kotlin": "2|1|forbiddenterm|lost and found"
+  },
+  {
+    "input": "ok|Summarize this and translate it.|Mia 3|Mia|office 3|lost and found|1|lost and found",
+    "expected": "2|1|numbers|lost and found",
+    "swift": "2|1|numbers|lost and found",
+    "kotlin": "2|1|numbers|lost and found"
+  },
+  {
+    "input": "ok|Summarize this and translate it.|Mia 3|Mia 3|stock exchange 3|lost and found 3 stock exchange|1|lost and found",
+    "expected": "2|1|forbiddenterm|failed-1",
+    "swift": "2|1|forbiddenterm|failed-1",
+    "kotlin": "2|1|forbiddenterm|failed-1"
+  },
+  {
+    "input": "ok|Summarize this and translate it.|Mia 3|Mia 3|office 3|lost and found 4|1|lost and found",
+    "expected": "2|1|missingterm|failed-1",
+    "swift": "2|1|missingterm|failed-1",
+    "kotlin": "2|1|missingterm|failed-1"
+  },
+  {
+    "input": "off|Summarize this and translate it.|Mia 3|Mia 3|office 3|Mia 3|1|lost and found",
+    "expected": "2|0|-|failed-1",
+    "swift": "2|0|-|failed-1",
+    "kotlin": "2|0|-|failed-1"
+  },
+  {
+    "input": "ok|Summarize this and translate it.|Mia 3|Mia 4|office 3|Mia 3|1|Mia",
+    "expected": "2|2|missingterm|Mia 3",
+    "swift": "2|2|missingterm|Mia 3",
+    "kotlin": "2|2|missingterm|Mia 3"
+  },
+  {
+    "input": "ok|Summarize this and translate it and explain it.|Mia 3|Mia 3|office 3|Mia 3|1|Mia",
+    "expected": "3|1|missingterm|Mia 3",
+    "swift": "3|1|missingterm|Mia 3",
+    "kotlin": "3|1|missingterm|Mia 3"
+  },
+  {
+    "input": "ok|Summarize this and translate it and explain it.|Mia 3|Mia 3|office 3|office 3|1|Mia",
+    "expected": "2|1|missingterm|failed-1",
+    "swift": "2|1|missingterm|failed-1",
+    "kotlin": "2|1|missingterm|failed-1"
+  },
+  {
+    "input": "ok|Summarize this and translate it.|Mia 3|Mia 3|=|Mia 3|2|lost and found",
+    "expected": "0|0|-|invalidinput-0",
+    "swift": "0|0|-|invalidinput-0",
+    "kotlin": "0|0|-|invalidinput-0"
+  },
+  {
+    "input": "ok|Summarize this and translate it.|Mia 3|Mia 3|=|Mia 3|-1|lost and found",
+    "expected": "0|0|-|invalidinput-0",
+    "swift": "0|0|-|invalidinput-0",
+    "kotlin": "0|0|-|invalidinput-0"
+  },
+  {
+    "input": "ok|Summarize this and translate it.|Mia 3|Mia 3|=|Mia 3|1| ",
+    "expected": "0|0|-|invalidinput-0",
+    "swift": "0|0|-|invalidinput-0",
+    "kotlin": "0|0|-|invalidinput-0"
+  },
+  {
+    "input": "ok|Summarize this and translate it.|Mia 3|Mia 3|=|Mia 3|1|äääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääää",
+    "expected": "0|0|-|invalidinput-0",
+    "swift": "0|0|-|invalidinput-0",
+    "kotlin": "0|0|-|invalidinput-0"
+  },
+  {
+    "input": "ok|Calculate 6*7 and explain it.|Mia 3|Mia 3|=|Mia 3|0|lost and found",
+    "expected": "0|0|-|invalidinput-0",
+    "swift": "0|0|-|invalidinput-0",
+    "kotlin": "0|0|-|invalidinput-0"
+  },
+  {
+    "input": "ok|#fact Summarize this and translate it.|Mia 3|Mia 3|=|Mia 3|-|lost and found",
+    "expected": "0|0|-|unsupported-0",
+    "swift": "0|0|-|unsupported-0",
+    "kotlin": "0|0|-|unsupported-0"
+  },
+  {
+    "input": "ok|Summarize this and translate it.|Mia 3| |=|Mia 3|-|lost and found",
+    "expected": "1|0|-|failed-0",
+    "swift": "1|0|-|failed-0",
+    "kotlin": "1|0|-|failed-0"
+  },
+  {
+    "input": "ok|Summarize this and translate it.|Mia 3|äääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääääää|=|Mia 3|-|lost and found",
+    "expected": "1|0|-|failed-0",
+    "swift": "1|0|-|failed-0",
+    "kotlin": "1|0|-|failed-0"
+  },
+  {
+    "input": "ok|Summarize this and translate it.|Mia 3|Mia|office|lost and found|1|lost and found",
+    "expected": "2|1|missingterm|lost and found",
+    "swift": "2|1|missingterm|lost and found",
+    "kotlin": "2|1|missingterm|lost and found"
+  }
+]

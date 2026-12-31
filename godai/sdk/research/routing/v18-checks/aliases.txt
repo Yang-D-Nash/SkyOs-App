@@ -1,0 +1,14 @@
+ersetzen|auswechseln austauschen erneuern
+ändern|modifizieren abändern
+kürzen|einkürzen
+verschieben|umplatzieren
+vergrößern|hochskalieren
+verkleinern|herunterskalieren
+wiederholen|wiederauffrischen
+replace|substitute
+resize|rescale
+reposition|relocate
+modify|tweak
+shorten|truncate
+review|revisit
+extend|prolong

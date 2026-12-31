@@ -1,0 +1,25 @@
+    private static let stems = """
+@BAGS@
+""".split(separator: "\n").map { Set($0.split(separator: " ").map(String.init)) }
+    private static let openings = Set("@START@".components(separatedBy: "|"))
+
+    // Require two independent signals unless a learned continuation fits the active frame.
+    private static func infer(_ tokens: [String], active: Int?) -> Int? {
+        guard (3...16).contains(tokens.count), tokens.allSatisfy({ !$0.isEmpty && $0.allSatisfy { $0.isLetter } }) else { return nil }
+        var votes = Set<String>()
+        var winner: Int?
+        for token in Set(tokens) where token.count >= 4 {
+            let prefix = String(token.prefix(5))
+            for i in stems.indices where stems[i].contains(token) || (token.count >= 6 && stems[i].contains(prefix + "*")) {
+                if let prior = winner, prior != i { return nil }
+                winner = i
+                votes.insert(prefix)
+            }
+        }
+        let continuation = openings.contains(tokens[0]) || openings.contains(tokens.prefix(2).joined(separator: " "))
+        if votes.count >= 2 { return winner }
+        guard let i = active, winner == i, continuation else { return nil }
+        let content = Set(tokens).subtracting(functional).subtracting(qualifiers).subtracting(actions)
+        return content.allSatisfy { vocabulary[i].contains($0) || stems[i].contains($0) ||
+            ($0.count >= 6 && stems[i].contains(String($0.prefix(5)) + "*")) } ? i : nil
+    }

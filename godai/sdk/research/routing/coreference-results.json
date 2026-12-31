@@ -1,0 +1,1064 @@
+[
+  {
+    "input": "0|route|Wo arbeitet sie?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|suggest|a|Mia arbeitet bei Nova Studio.",
+    "expected": "person|Mia|employer|organization|Nova Studio",
+    "swift": "person|Mia|employer|organization|Nova Studio",
+    "kotlin": "person|Mia|employer|organization|Nova Studio"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|suggest|a|Mia arbeitet bei Nova Studio.",
+    "expected": "person|Mia|employer|organization|Nova Studio",
+    "swift": "person|Mia|employer|organization|Nova Studio",
+    "kotlin": "person|Mia|employer|organization|Nova Studio"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?",
+    "expected": "Nova Studio|session/user/employer",
+    "swift": "Nova Studio|session/user/employer",
+    "kotlin": "Nova Studio|session/user/employer"
+  },
+  {
+    "input": "1|route|Wo arbeitet sie?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|suggest|a|Nova Studio hat seinen Sitz in Köln.",
+    "expected": "organization|Nova Studio|base|place|Köln",
+    "swift": "organization|Nova Studio|base|place|Köln",
+    "kotlin": "organization|Nova Studio|base|place|Köln"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Tom works at North",
+    "expected": "person|Tom|employer|organization|North",
+    "swift": "person|Tom|employer|organization|North",
+    "kotlin": "person|Tom|employer|organization|North"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Mia owns Lens",
+    "expected": "person|Mia|owns|object|Lens",
+    "swift": "person|Mia|owns|object|Lens",
+    "kotlin": "person|Mia|owns|object|Lens"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Mia attends Premiere",
+    "expected": "person|Mia|attends|event|Premiere",
+    "swift": "person|Mia|attends|event|Premiere",
+    "kotlin": "person|Mia|attends|event|Premiere"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Premiere takes place in Paris",
+    "expected": "event|Premiere|venue|place|Paris",
+    "swift": "event|Premiere|venue|place|Paris",
+    "kotlin": "event|Premiere|venue|place|Paris"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|select|Mia",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?",
+    "expected": "Nova Studio|session/user/employer",
+    "swift": "Nova Studio|session/user/employer",
+    "kotlin": "Nova Studio|session/user/employer"
+  },
+  {
+    "input": "0|select|Mia",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|WHERE DOES SHE WORK?",
+    "expected": "Nova Studio|session/user/employer",
+    "swift": "Nova Studio|session/user/employer",
+    "kotlin": "Nova Studio|session/user/employer"
+  },
+  {
+    "input": "0|select|Mia",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Wo arbeitet diese Person?",
+    "expected": "Nova Studio|session/user/employer",
+    "swift": "Nova Studio|session/user/employer",
+    "kotlin": "Nova Studio|session/user/employer"
+  },
+  {
+    "input": "0|select|Mia",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Where does this person work?",
+    "expected": "Nova Studio|session/user/employer",
+    "swift": "Nova Studio|session/user/employer",
+    "kotlin": "Nova Studio|session/user/employer"
+  },
+  {
+    "input": "0|select|Tom",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Wo arbeitet er?",
+    "expected": "North|session/user/employer",
+    "swift": "North|session/user/employer",
+    "kotlin": "North|session/user/employer"
+  },
+  {
+    "input": "0|select|Tom",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Where does he work?",
+    "expected": "North|session/user/employer",
+    "swift": "North|session/user/employer",
+    "kotlin": "North|session/user/employer"
+  },
+  {
+    "input": "0|select|Mia",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Was besitzt sie?",
+    "expected": "Lens|session/user/owns",
+    "swift": "Lens|session/user/owns",
+    "kotlin": "Lens|session/user/owns"
+  },
+  {
+    "input": "0|select|Mia",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|What does she own?",
+    "expected": "Lens|session/user/owns",
+    "swift": "Lens|session/user/owns",
+    "kotlin": "Lens|session/user/owns"
+  },
+  {
+    "input": "0|select|Mia",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Welches Ereignis besucht sie?",
+    "expected": "Premiere|session/user/attends",
+    "swift": "Premiere|session/user/attends",
+    "kotlin": "Premiere|session/user/attends"
+  },
+  {
+    "input": "0|select|Mia",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Which event does she attend?",
+    "expected": "Premiere|session/user/attends",
+    "swift": "Premiere|session/user/attends",
+    "kotlin": "Premiere|session/user/attends"
+  },
+  {
+    "input": "0|select|Nova Studio",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Wo hat sie ihren Sitz?",
+    "expected": "Köln|session/user/base",
+    "swift": "Köln|session/user/base",
+    "kotlin": "Köln|session/user/base"
+  },
+  {
+    "input": "0|select|Nova Studio",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Where is it based?",
+    "expected": "Köln|session/user/base",
+    "swift": "Köln|session/user/base",
+    "kotlin": "Köln|session/user/base"
+  },
+  {
+    "input": "0|select|Nova Studio",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Where is this company based?",
+    "expected": "Köln|session/user/base",
+    "swift": "Köln|session/user/base",
+    "kotlin": "Köln|session/user/base"
+  },
+  {
+    "input": "0|select|Nova Studio",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Wo hat diese Organisation ihren Sitz?",
+    "expected": "Köln|session/user/base",
+    "swift": "Köln|session/user/base",
+    "kotlin": "Köln|session/user/base"
+  },
+  {
+    "input": "0|select|Nova Studio",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Wer arbeitet bei dieser Firma?",
+    "expected": "Mia|session/user/employee",
+    "swift": "Mia|session/user/employee",
+    "kotlin": "Mia|session/user/employee"
+  },
+  {
+    "input": "0|select|Nova Studio",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Wer arbeitet bei dieser Organisation?",
+    "expected": "Mia|session/user/employee",
+    "swift": "Mia|session/user/employee",
+    "kotlin": "Mia|session/user/employee"
+  },
+  {
+    "input": "0|select|Nova Studio",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Wer arbeitet bei ihr?",
+    "expected": "Mia|session/user/employee",
+    "swift": "Mia|session/user/employee",
+    "kotlin": "Mia|session/user/employee"
+  },
+  {
+    "input": "0|select|Nova Studio",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Who works at it?",
+    "expected": "Mia|session/user/employee",
+    "swift": "Mia|session/user/employee",
+    "kotlin": "Mia|session/user/employee"
+  },
+  {
+    "input": "0|select|Lens",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Wem gehört es?",
+    "expected": "Mia|session/user/owner",
+    "swift": "Mia|session/user/owner",
+    "kotlin": "Mia|session/user/owner"
+  },
+  {
+    "input": "0|select|Lens",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Who owns it?",
+    "expected": "Mia|session/user/owner",
+    "swift": "Mia|session/user/owner",
+    "kotlin": "Mia|session/user/owner"
+  },
+  {
+    "input": "0|select|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Wo findet es statt?",
+    "expected": "Paris|session/user/venue",
+    "swift": "Paris|session/user/venue",
+    "kotlin": "Paris|session/user/venue"
+  },
+  {
+    "input": "0|select|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Where does it take place?",
+    "expected": "Paris|session/user/venue",
+    "swift": "Paris|session/user/venue",
+    "kotlin": "Paris|session/user/venue"
+  },
+  {
+    "input": "0|select|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Wer besucht dieses Ereignis?",
+    "expected": "Mia|session/user/participant",
+    "swift": "Mia|session/user/participant",
+    "kotlin": "Mia|session/user/participant"
+  },
+  {
+    "input": "0|select|Premiere",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Who attends it?",
+    "expected": "Mia|session/user/participant",
+    "swift": "Mia|session/user/participant",
+    "kotlin": "Mia|session/user/participant"
+  },
+  {
+    "input": "0|route|Where does Mia work?",
+    "expected": "Nova Studio|session/user/employer",
+    "swift": "Nova Studio|session/user/employer",
+    "kotlin": "Nova Studio|session/user/employer"
+  },
+  {
+    "input": "0|route|  Where  is it based?",
+    "expected": "Köln|session/user/base",
+    "swift": "Köln|session/user/base",
+    "kotlin": "Köln|session/user/base"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|route|Who owns Lens?",
+    "expected": "Mia|session/user/owner",
+    "swift": "Mia|session/user/owner",
+    "kotlin": "Mia|session/user/owner"
+  },
+  {
+    "input": "0|route|Which event does she attend?",
+    "expected": "Premiere|session/user/attends",
+    "swift": "Premiere|session/user/attends",
+    "kotlin": "Premiere|session/user/attends"
+  },
+  {
+    "input": "0|route|Wo findet es statt?",
+    "expected": "Paris|session/user/venue",
+    "swift": "Paris|session/user/venue",
+    "kotlin": "Paris|session/user/venue"
+  },
+  {
+    "input": "0|select|Mia,Tom,Nova Studio",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?|a",
+    "expected": "Wen oder was meinst du?|Mia,Tom",
+    "swift": "Wen oder was meinst du?|Mia,Tom",
+    "kotlin": "Wen oder was meinst du?|Mia,Tom"
+  },
+  {
+    "input": "1|choose|Mia|a",
+    "expected": "stale",
+    "swift": "stale",
+    "kotlin": "stale"
+  },
+  {
+    "input": "0|choose|mia|a",
+    "expected": "Nova Studio|session/user/employer",
+    "swift": "Nova Studio|session/user/employer",
+    "kotlin": "Nova Studio|session/user/employer"
+  },
+  {
+    "input": "0|choose|Tom|a",
+    "expected": "stale",
+    "swift": "stale",
+    "kotlin": "stale"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?",
+    "expected": "Nova Studio|session/user/employer",
+    "swift": "Nova Studio|session/user/employer",
+    "kotlin": "Nova Studio|session/user/employer"
+  },
+  {
+    "input": "0|select|Mia,Tom",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Where does he work?|a",
+    "expected": "Who or what do you mean?|Mia,Tom",
+    "swift": "Who or what do you mean?|Mia,Tom",
+    "kotlin": "Who or what do you mean?|Mia,Tom"
+  },
+  {
+    "input": "0|route|What does she own?|b",
+    "expected": "Who or what do you mean?|Mia,Tom",
+    "swift": "Who or what do you mean?|Mia,Tom",
+    "kotlin": "Who or what do you mean?|Mia,Tom"
+  },
+  {
+    "input": "0|choose|Mia|a",
+    "expected": "stale",
+    "swift": "stale",
+    "kotlin": "stale"
+  },
+  {
+    "input": "0|choose|Tom|b",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|select|Mia,Tom",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?|a",
+    "expected": "Wen oder was meinst du?|Mia,Tom",
+    "swift": "Wen oder was meinst du?|Mia,Tom",
+    "kotlin": "Wen oder was meinst du?|Mia,Tom"
+  },
+  {
+    "input": "0|choose|Nobody|a",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|select|Mia,Tom",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?|a",
+    "expected": "Wen oder was meinst du?|Mia,Tom",
+    "swift": "Wen oder was meinst du?|Mia,Tom",
+    "kotlin": "Wen oder was meinst du?|Mia,Tom"
+  },
+  {
+    "input": "0|choose|Nova Studio|a",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|select|Mia,Tom",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?|a",
+    "expected": "Wen oder was meinst du?|Mia,Tom",
+    "swift": "Wen oder was meinst du?|Mia,Tom",
+    "kotlin": "Wen oder was meinst du?|Mia,Tom"
+  },
+  {
+    "input": "0|choose|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|a",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|select|Mia,Tom",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?|a",
+    "expected": "Wen oder was meinst du?|Mia,Tom",
+    "swift": "Wen oder was meinst du?|Mia,Tom",
+    "kotlin": "Wen oder was meinst du?|Mia,Tom"
+  },
+  {
+    "input": "0|choose|#fact Mia|a",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|select|Mia",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|select|mia,Mia",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|select|Mia",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|select|Mia,Unknown",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|select|Mia",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|select|",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|select|Mia",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|select|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|select|Mia",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|select|Mia,Mia,Mia,Mia,Mia,Mia,Mia,Mia,Mia,Mia,Mia,Mia,Mia,Mia,Mia,Mia,Mia",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|select|Mia,Tom",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?|a",
+    "expected": "Wen oder was meinst du?|Mia,Tom",
+    "swift": "Wen oder was meinst du?|Mia,Tom",
+    "kotlin": "Wen oder was meinst du?|Mia,Tom"
+  },
+  {
+    "input": "0|route|#rule Wo arbeitet sie?",
+    "expected": "command",
+    "swift": "command",
+    "kotlin": "command"
+  },
+  {
+    "input": "0|choose|Mia|a",
+    "expected": "stale",
+    "swift": "stale",
+    "kotlin": "stale"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|select|Mia,Tom",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?|a",
+    "expected": "Wen oder was meinst du?|Mia,Tom",
+    "swift": "Wen oder was meinst du?|Mia,Tom",
+    "kotlin": "Wen oder was meinst du?|Mia,Tom"
+  },
+  {
+    "input": "0|route|Hauptstadt von Frankreich?",
+    "expected": "Paris",
+    "swift": "Paris",
+    "kotlin": "Paris"
+  },
+  {
+    "input": "0|choose|Mia|a",
+    "expected": "stale",
+    "swift": "stale",
+    "kotlin": "stale"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|select|Mia,Tom",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?|a",
+    "expected": "Wen oder was meinst du?|Mia,Tom",
+    "swift": "Wen oder was meinst du?|Mia,Tom",
+    "kotlin": "Wen oder was meinst du?|Mia,Tom"
+  },
+  {
+    "input": "0|route|Was ist 6 mal 7?",
+    "expected": "42",
+    "swift": "42",
+    "kotlin": "42"
+  },
+  {
+    "input": "0|choose|Mia|a",
+    "expected": "stale",
+    "swift": "stale",
+    "kotlin": "stale"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|select|Mia,Tom",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?|a",
+    "expected": "Wen oder was meinst du?|Mia,Tom",
+    "swift": "Wen oder was meinst du?|Mia,Tom",
+    "kotlin": "Wen oder was meinst du?|Mia,Tom"
+  },
+  {
+    "input": "0|route|Hauptstadt von Ravenvale?",
+    "expected": "abstain",
+    "swift": "abstain",
+    "kotlin": "abstain"
+  },
+  {
+    "input": "0|choose|Mia|a",
+    "expected": "stale",
+    "swift": "stale",
+    "kotlin": "stale"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|select|Mia,Tom",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?|a",
+    "expected": "Wen oder was meinst du?|Mia,Tom",
+    "swift": "Wen oder was meinst du?|Mia,Tom",
+    "kotlin": "Wen oder was meinst du?|Mia,Tom"
+  },
+  {
+    "input": "0|route|  Write a story.  ",
+    "expected": "standard",
+    "swift": "standard",
+    "kotlin": "standard"
+  },
+  {
+    "input": "0|choose|Mia|a",
+    "expected": "stale",
+    "swift": "stale",
+    "kotlin": "stale"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|select|Mia,Tom",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?|a",
+    "expected": "Wen oder was meinst du?|Mia,Tom",
+    "swift": "Wen oder was meinst du?|Mia,Tom",
+    "kotlin": "Wen oder was meinst du?|Mia,Tom"
+  },
+  {
+    "input": "0|route|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "expected": "abstain",
+    "swift": "abstain",
+    "kotlin": "abstain"
+  },
+  {
+    "input": "0|choose|Mia|a",
+    "expected": "stale",
+    "swift": "stale",
+    "kotlin": "stale"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|select|Lens",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|suggest|a|Mia works at South",
+    "expected": "person|Mia|employer|organization|South",
+    "swift": "person|Mia|employer|organization|South",
+    "kotlin": "person|Mia|employer|organization|South"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?",
+    "expected": "ambiguous",
+    "swift": "ambiguous",
+    "kotlin": "ambiguous"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|select|Mia,Tom",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?|a",
+    "expected": "Wen oder was meinst du?|Mia,Tom",
+    "swift": "Wen oder was meinst du?|Mia,Tom",
+    "kotlin": "Wen oder was meinst du?|Mia,Tom"
+  },
+  {
+    "input": "0|forget|Mia",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|choose|Tom|a",
+    "expected": "stale",
+    "swift": "stale",
+    "kotlin": "stale"
+  },
+  {
+    "input": "0|select|Mia",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|route|Wo arbeitet Mia?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "0|select|Tom",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|select|Tom",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?",
+    "expected": "missing",
+    "swift": "missing",
+    "kotlin": "missing"
+  },
+  {
+    "input": "1|suggest|a|Mia arbeitet bei Nova Studio.",
+    "expected": "person|Mia|employer|organization|Nova Studio",
+    "swift": "person|Mia|employer|organization|Nova Studio",
+    "kotlin": "person|Mia|employer|organization|Nova Studio"
+  },
+  {
+    "input": "1|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "1|route|Wo arbeitet sie?",
+    "expected": "Nova Studio|session/user/employer",
+    "swift": "Nova Studio|session/user/employer",
+    "kotlin": "Nova Studio|session/user/employer"
+  },
+  {
+    "input": "0|suggest|a|Mia arbeitet bei Nova Studio.",
+    "expected": "person|Mia|employer|organization|Nova Studio",
+    "swift": "person|Mia|employer|organization|Nova Studio",
+    "kotlin": "person|Mia|employer|organization|Nova Studio"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Person: Tom",
+    "expected": "person|Tom|-|-|-",
+    "swift": "person|Tom|-|-|-",
+    "kotlin": "person|Tom|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|select|Mia,Tom",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?|a",
+    "expected": "Wen oder was meinst du?|Mia,Tom",
+    "swift": "Wen oder was meinst du?|Mia,Tom",
+    "kotlin": "Wen oder was meinst du?|Mia,Tom"
+  },
+  {
+    "input": "0|close",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|choose|Mia|a",
+    "expected": "closed",
+    "swift": "closed",
+    "kotlin": "closed"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|select|Mia",
+    "expected": "false",
+    "swift": "false",
+    "kotlin": "false"
+  },
+  {
+    "input": "0|route|Wo arbeitet sie?",
+    "expected": "closed",
+    "swift": "closed",
+    "kotlin": "closed"
+  },
+  {
+    "input": "0|suggest|a|Mia arbeitet bei Nova Studio.",
+    "expected": "-",
+    "swift": "-",
+    "kotlin": "-"
+  },
+  {
+    "input": "1|route|Wo arbeitet sie?",
+    "expected": "Nova Studio|session/user/employer",
+    "swift": "Nova Studio|session/user/employer",
+    "kotlin": "Nova Studio|session/user/employer"
+  }
+]

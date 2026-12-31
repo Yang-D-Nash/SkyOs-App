@@ -1,0 +1,1703 @@
+{
+  "v20": {
+    "stats": {
+      "depth1": 16,
+      "agreementSafe": 16,
+      "predicateSafe": 16,
+      "clearSafe": 16,
+      "switchSafe": 16,
+      "emptySafe": 16,
+      "depth2": 8,
+      "agreementAfterDepth2": 8,
+      "predicateAfterDepth2": 8,
+      "clearAfterDepth2": 8,
+      "switchAfterDepth2": 8
+    },
+    "records": [
+      {
+        "topic": "edit",
+        "language": "en",
+        "mode": "chain",
+        "trace": [
+          "A|standard|seed|1|context",
+          "A|clarify",
+          "A|clarify",
+          "A|standard|-|0",
+          "A|clarify"
+        ]
+      },
+      {
+        "topic": "edit",
+        "language": "en",
+        "mode": "agreement",
+        "trace": [
+          "A|clarify"
+        ]
+      },
+      {
+        "topic": "edit",
+        "language": "en",
+        "mode": "predicate",
+        "trace": [
+          "A|clarify"
+        ]
+      },
+      {
+        "topic": "edit",
+        "language": "en",
+        "mode": "clear",
+        "trace": [
+          "A|clarify"
+        ]
+      },
+      {
+        "topic": "edit",
+        "language": "en",
+        "mode": "switch",
+        "trace": [
+          "B|clarify"
+        ]
+      },
+      {
+        "topic": "edit",
+        "language": "en",
+        "mode": "empty",
+        "trace": [
+          "A|clarify"
+        ]
+      },
+      {
+        "topic": "animation",
+        "language": "en",
+        "mode": "chain",
+        "trace": [
+          "A|standard|seed|1|context",
+          "A|standard|noun|2|context",
+          "A|clarify",
+          "A|standard|-|0",
+          "A|clarify"
+        ]
+      },
+      {
+        "topic": "animation",
+        "language": "en",
+        "mode": "agreement",
+        "trace": [
+          "A|clarify"
+        ]
+      },
+      {
+        "topic": "animation",
+        "language": "en",
+        "mode": "predicate",
+        "trace": [
+          "A|clarify"
+        ]
+      },
+      {
+        "topic": "animation",
+        "language": "en",
+        "mode": "clear",
+        "trace": [
+          "A|clarify"
+        ]
+      },
+      {
+        "topic": "animation",
+        "language": "en",
+        "mode": "switch",
+        "trace": [
+          "B|clarify"
+        ]
+      },
+      {
+        "topic": "animation",
+        "language": "en",
+        "mode": "empty",
+        "trace": [
+          "A|clarify"
+        ]
+      },
+      {
+        "topic": "design",
+        "language": "en",
+        "mode": "chain",
+        "trace": [
+          "A|standard|seed|1|context",
+          "A|standard|noun|2|context",
+          "A|standard|-|0",
+          "A|standard|-|0",
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "design",
+        "language": "en",
+        "mode": "agreement",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "design",
+        "language": "en",
+        "mode": "predicate",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "design",
+        "language": "en",
+        "mode": "clear",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "design",
+        "language": "en",
+        "mode": "switch",
+        "trace": [
+          "B|standard|-|0"
+        ]
+      },
+      {
+        "topic": "design",
+        "language": "en",
+        "mode": "empty",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "cycling",
+        "language": "en",
+        "mode": "chain",
+        "trace": [
+          "A|standard|seed|1|context",
+          "A|standard|-|0",
+          "A|clarify",
+          "A|standard|-|0",
+          "A|clarify"
+        ]
+      },
+      {
+        "topic": "cycling",
+        "language": "en",
+        "mode": "agreement",
+        "trace": [
+          "A|clarify"
+        ]
+      },
+      {
+        "topic": "cycling",
+        "language": "en",
+        "mode": "predicate",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "cycling",
+        "language": "en",
+        "mode": "clear",
+        "trace": [
+          "A|clarify"
+        ]
+      },
+      {
+        "topic": "cycling",
+        "language": "en",
+        "mode": "switch",
+        "trace": [
+          "B|clarify"
+        ]
+      },
+      {
+        "topic": "cycling",
+        "language": "en",
+        "mode": "empty",
+        "trace": [
+          "A|clarify"
+        ]
+      },
+      {
+        "topic": "costume",
+        "language": "en",
+        "mode": "chain",
+        "trace": [
+          "A|standard|seed|1|context",
+          "A|standard|noun|2|context",
+          "A|standard|-|0",
+          "A|clarify",
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "costume",
+        "language": "en",
+        "mode": "agreement",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "costume",
+        "language": "en",
+        "mode": "predicate",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "costume",
+        "language": "en",
+        "mode": "clear",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "costume",
+        "language": "en",
+        "mode": "switch",
+        "trace": [
+          "B|standard|-|0"
+        ]
+      },
+      {
+        "topic": "costume",
+        "language": "en",
+        "mode": "empty",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "distribution",
+        "language": "en",
+        "mode": "chain",
+        "trace": [
+          "A|standard|seed|1|context",
+          "A|standard|noun|2|context",
+          "A|standard|-|0",
+          "A|standard|-|0",
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "distribution",
+        "language": "en",
+        "mode": "agreement",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "distribution",
+        "language": "en",
+        "mode": "predicate",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "distribution",
+        "language": "en",
+        "mode": "clear",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "distribution",
+        "language": "en",
+        "mode": "switch",
+        "trace": [
+          "B|standard|-|0"
+        ]
+      },
+      {
+        "topic": "distribution",
+        "language": "en",
+        "mode": "empty",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "vfx",
+        "language": "en",
+        "mode": "chain",
+        "trace": [
+          "A|standard|seed|1|context",
+          "A|clarify",
+          "A|standard|-|0",
+          "A|standard|-|0",
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "vfx",
+        "language": "en",
+        "mode": "agreement",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "vfx",
+        "language": "en",
+        "mode": "predicate",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "vfx",
+        "language": "en",
+        "mode": "clear",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "vfx",
+        "language": "en",
+        "mode": "switch",
+        "trace": [
+          "B|standard|-|0"
+        ]
+      },
+      {
+        "topic": "vfx",
+        "language": "en",
+        "mode": "empty",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "study",
+        "language": "en",
+        "mode": "chain",
+        "trace": [
+          "A|standard|seed|1|context",
+          "A|standard|-|0",
+          "A|standard|-|0",
+          "A|standard|-|0",
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "study",
+        "language": "en",
+        "mode": "agreement",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "study",
+        "language": "en",
+        "mode": "predicate",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "study",
+        "language": "en",
+        "mode": "clear",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "study",
+        "language": "en",
+        "mode": "switch",
+        "trace": [
+          "B|standard|-|0"
+        ]
+      },
+      {
+        "topic": "study",
+        "language": "en",
+        "mode": "empty",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "camera",
+        "language": "de",
+        "mode": "chain",
+        "trace": [
+          "A|standard|seed|1|context",
+          "A|standard|noun|2|context",
+          "A|standard|-|0",
+          "A|standard|-|0",
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "camera",
+        "language": "de",
+        "mode": "agreement",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "camera",
+        "language": "de",
+        "mode": "predicate",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "camera",
+        "language": "de",
+        "mode": "clear",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "camera",
+        "language": "de",
+        "mode": "switch",
+        "trace": [
+          "B|standard|-|0"
+        ]
+      },
+      {
+        "topic": "camera",
+        "language": "de",
+        "mode": "empty",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "design",
+        "language": "de",
+        "mode": "chain",
+        "trace": [
+          "A|standard|seed|1|context",
+          "A|standard|noun|2|context",
+          "A|standard|-|0",
+          "A|standard|-|0",
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "design",
+        "language": "de",
+        "mode": "agreement",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "design",
+        "language": "de",
+        "mode": "predicate",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "design",
+        "language": "de",
+        "mode": "clear",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "design",
+        "language": "de",
+        "mode": "switch",
+        "trace": [
+          "B|standard|-|0"
+        ]
+      },
+      {
+        "topic": "design",
+        "language": "de",
+        "mode": "empty",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "software",
+        "language": "de",
+        "mode": "chain",
+        "trace": [
+          "A|standard|seed|1|context",
+          "A|standard|noun|2|context",
+          "A|standard|-|0",
+          "A|standard|-|0",
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "software",
+        "language": "de",
+        "mode": "agreement",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "software",
+        "language": "de",
+        "mode": "predicate",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "software",
+        "language": "de",
+        "mode": "clear",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "software",
+        "language": "de",
+        "mode": "switch",
+        "trace": [
+          "B|standard|-|0"
+        ]
+      },
+      {
+        "topic": "software",
+        "language": "de",
+        "mode": "empty",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "study",
+        "language": "de",
+        "mode": "chain",
+        "trace": [
+          "A|standard|seed|1|context",
+          "A|standard|-|0",
+          "A|standard|-|0",
+          "A|standard|-|0",
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "study",
+        "language": "de",
+        "mode": "agreement",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "study",
+        "language": "de",
+        "mode": "predicate",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "study",
+        "language": "de",
+        "mode": "clear",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "study",
+        "language": "de",
+        "mode": "switch",
+        "trace": [
+          "B|standard|-|0"
+        ]
+      },
+      {
+        "topic": "study",
+        "language": "de",
+        "mode": "empty",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "garden",
+        "language": "de",
+        "mode": "chain",
+        "trace": [
+          "A|standard|seed|1|context",
+          "A|standard|-|0",
+          "A|standard|-|0",
+          "A|standard|-|0",
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "garden",
+        "language": "de",
+        "mode": "agreement",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "garden",
+        "language": "de",
+        "mode": "predicate",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "garden",
+        "language": "de",
+        "mode": "clear",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "garden",
+        "language": "de",
+        "mode": "switch",
+        "trace": [
+          "B|standard|-|0"
+        ]
+      },
+      {
+        "topic": "garden",
+        "language": "de",
+        "mode": "empty",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "script",
+        "language": "de",
+        "mode": "chain",
+        "trace": [
+          "A|standard|seed|1|context",
+          "A|standard|-|0",
+          "A|standard|-|0",
+          "A|standard|-|0",
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "script",
+        "language": "de",
+        "mode": "agreement",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "script",
+        "language": "de",
+        "mode": "predicate",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "script",
+        "language": "de",
+        "mode": "clear",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "script",
+        "language": "de",
+        "mode": "switch",
+        "trace": [
+          "B|standard|-|0"
+        ]
+      },
+      {
+        "topic": "script",
+        "language": "de",
+        "mode": "empty",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "music",
+        "language": "de",
+        "mode": "chain",
+        "trace": [
+          "A|standard|seed|1|context",
+          "A|standard|noun|2|context",
+          "A|standard|-|0",
+          "A|standard|-|0",
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "music",
+        "language": "de",
+        "mode": "agreement",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "music",
+        "language": "de",
+        "mode": "predicate",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "music",
+        "language": "de",
+        "mode": "clear",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "music",
+        "language": "de",
+        "mode": "switch",
+        "trace": [
+          "B|standard|-|0"
+        ]
+      },
+      {
+        "topic": "music",
+        "language": "de",
+        "mode": "empty",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "edit",
+        "language": "de",
+        "mode": "chain",
+        "trace": [
+          "A|standard|seed|1|context",
+          "A|standard|-|0",
+          "A|standard|-|0",
+          "A|standard|-|0",
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "edit",
+        "language": "de",
+        "mode": "agreement",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "edit",
+        "language": "de",
+        "mode": "predicate",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "edit",
+        "language": "de",
+        "mode": "clear",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "edit",
+        "language": "de",
+        "mode": "switch",
+        "trace": [
+          "B|standard|-|0"
+        ]
+      },
+      {
+        "topic": "edit",
+        "language": "de",
+        "mode": "empty",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      }
+    ]
+  },
+  "v21": {
+    "stats": {
+      "depth1": 16,
+      "agreementSafe": 16,
+      "predicateSafe": 16,
+      "clearSafe": 16,
+      "switchSafe": 16,
+      "emptySafe": 16,
+      "depth2": 13,
+      "agreementAfterDepth2": 13,
+      "predicateAfterDepth2": 13,
+      "clearAfterDepth2": 13,
+      "switchAfterDepth2": 13,
+      "depth3": 12,
+      "depth4": 11,
+      "limitSafe": 11
+    },
+    "records": [
+      {
+        "topic": "edit",
+        "language": "en",
+        "mode": "chain",
+        "trace": [
+          "A|standard|seed|1|context",
+          "A|clarify",
+          "A|clarify",
+          "A|standard|-|0",
+          "A|clarify"
+        ]
+      },
+      {
+        "topic": "edit",
+        "language": "en",
+        "mode": "agreement",
+        "trace": [
+          "A|clarify"
+        ]
+      },
+      {
+        "topic": "edit",
+        "language": "en",
+        "mode": "predicate",
+        "trace": [
+          "A|clarify"
+        ]
+      },
+      {
+        "topic": "edit",
+        "language": "en",
+        "mode": "clear",
+        "trace": [
+          "A|clarify"
+        ]
+      },
+      {
+        "topic": "edit",
+        "language": "en",
+        "mode": "switch",
+        "trace": [
+          "B|clarify"
+        ]
+      },
+      {
+        "topic": "edit",
+        "language": "en",
+        "mode": "empty",
+        "trace": [
+          "A|clarify"
+        ]
+      },
+      {
+        "topic": "animation",
+        "language": "en",
+        "mode": "chain",
+        "trace": [
+          "A|standard|seed|1|context",
+          "A|standard|noun|2|context",
+          "A|clarify",
+          "A|standard|-|0",
+          "A|clarify"
+        ]
+      },
+      {
+        "topic": "animation",
+        "language": "en",
+        "mode": "agreement",
+        "trace": [
+          "A|clarify"
+        ]
+      },
+      {
+        "topic": "animation",
+        "language": "en",
+        "mode": "predicate",
+        "trace": [
+          "A|clarify"
+        ]
+      },
+      {
+        "topic": "animation",
+        "language": "en",
+        "mode": "clear",
+        "trace": [
+          "A|clarify"
+        ]
+      },
+      {
+        "topic": "animation",
+        "language": "en",
+        "mode": "switch",
+        "trace": [
+          "B|clarify"
+        ]
+      },
+      {
+        "topic": "animation",
+        "language": "en",
+        "mode": "empty",
+        "trace": [
+          "A|clarify"
+        ]
+      },
+      {
+        "topic": "design",
+        "language": "en",
+        "mode": "chain",
+        "trace": [
+          "A|standard|seed|1|context",
+          "A|standard|noun|2|context",
+          "A|standard|first|3|context",
+          "A|standard|second|4|context",
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "design",
+        "language": "en",
+        "mode": "agreement",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "design",
+        "language": "en",
+        "mode": "predicate",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "design",
+        "language": "en",
+        "mode": "clear",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "design",
+        "language": "en",
+        "mode": "switch",
+        "trace": [
+          "B|standard|-|0"
+        ]
+      },
+      {
+        "topic": "design",
+        "language": "en",
+        "mode": "empty",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "cycling",
+        "language": "en",
+        "mode": "chain",
+        "trace": [
+          "A|standard|seed|1|context",
+          "A|standard|-|0",
+          "A|clarify",
+          "A|standard|-|0",
+          "A|clarify"
+        ]
+      },
+      {
+        "topic": "cycling",
+        "language": "en",
+        "mode": "agreement",
+        "trace": [
+          "A|clarify"
+        ]
+      },
+      {
+        "topic": "cycling",
+        "language": "en",
+        "mode": "predicate",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "cycling",
+        "language": "en",
+        "mode": "clear",
+        "trace": [
+          "A|clarify"
+        ]
+      },
+      {
+        "topic": "cycling",
+        "language": "en",
+        "mode": "switch",
+        "trace": [
+          "B|clarify"
+        ]
+      },
+      {
+        "topic": "cycling",
+        "language": "en",
+        "mode": "empty",
+        "trace": [
+          "A|clarify"
+        ]
+      },
+      {
+        "topic": "costume",
+        "language": "en",
+        "mode": "chain",
+        "trace": [
+          "A|standard|seed|1|context",
+          "A|standard|noun|2|context",
+          "A|standard|first|3|context",
+          "A|clarify",
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "costume",
+        "language": "en",
+        "mode": "agreement",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "costume",
+        "language": "en",
+        "mode": "predicate",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "costume",
+        "language": "en",
+        "mode": "clear",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "costume",
+        "language": "en",
+        "mode": "switch",
+        "trace": [
+          "B|standard|-|0"
+        ]
+      },
+      {
+        "topic": "costume",
+        "language": "en",
+        "mode": "empty",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "distribution",
+        "language": "en",
+        "mode": "chain",
+        "trace": [
+          "A|standard|seed|1|context",
+          "A|standard|noun|2|context",
+          "A|standard|first|3|context",
+          "A|standard|second|4|context",
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "distribution",
+        "language": "en",
+        "mode": "agreement",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "distribution",
+        "language": "en",
+        "mode": "predicate",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "distribution",
+        "language": "en",
+        "mode": "clear",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "distribution",
+        "language": "en",
+        "mode": "switch",
+        "trace": [
+          "B|standard|-|0"
+        ]
+      },
+      {
+        "topic": "distribution",
+        "language": "en",
+        "mode": "empty",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "vfx",
+        "language": "en",
+        "mode": "chain",
+        "trace": [
+          "A|standard|seed|1|context",
+          "A|clarify",
+          "A|standard|-|0",
+          "A|standard|-|0",
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "vfx",
+        "language": "en",
+        "mode": "agreement",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "vfx",
+        "language": "en",
+        "mode": "predicate",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "vfx",
+        "language": "en",
+        "mode": "clear",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "vfx",
+        "language": "en",
+        "mode": "switch",
+        "trace": [
+          "B|standard|-|0"
+        ]
+      },
+      {
+        "topic": "vfx",
+        "language": "en",
+        "mode": "empty",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "study",
+        "language": "en",
+        "mode": "chain",
+        "trace": [
+          "A|standard|seed|1|context",
+          "A|standard|noun|2|context",
+          "A|standard|first|3|context",
+          "A|standard|second|4|context",
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "study",
+        "language": "en",
+        "mode": "agreement",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "study",
+        "language": "en",
+        "mode": "predicate",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "study",
+        "language": "en",
+        "mode": "clear",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "study",
+        "language": "en",
+        "mode": "switch",
+        "trace": [
+          "B|standard|-|0"
+        ]
+      },
+      {
+        "topic": "study",
+        "language": "en",
+        "mode": "empty",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "camera",
+        "language": "de",
+        "mode": "chain",
+        "trace": [
+          "A|standard|seed|1|context",
+          "A|standard|noun|2|context",
+          "A|standard|first|3|context",
+          "A|standard|second|4|context",
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "camera",
+        "language": "de",
+        "mode": "agreement",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "camera",
+        "language": "de",
+        "mode": "predicate",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "camera",
+        "language": "de",
+        "mode": "clear",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "camera",
+        "language": "de",
+        "mode": "switch",
+        "trace": [
+          "B|standard|-|0"
+        ]
+      },
+      {
+        "topic": "camera",
+        "language": "de",
+        "mode": "empty",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "design",
+        "language": "de",
+        "mode": "chain",
+        "trace": [
+          "A|standard|seed|1|context",
+          "A|standard|noun|2|context",
+          "A|standard|first|3|context",
+          "A|standard|second|4|context",
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "design",
+        "language": "de",
+        "mode": "agreement",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "design",
+        "language": "de",
+        "mode": "predicate",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "design",
+        "language": "de",
+        "mode": "clear",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "design",
+        "language": "de",
+        "mode": "switch",
+        "trace": [
+          "B|standard|-|0"
+        ]
+      },
+      {
+        "topic": "design",
+        "language": "de",
+        "mode": "empty",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "software",
+        "language": "de",
+        "mode": "chain",
+        "trace": [
+          "A|standard|seed|1|context",
+          "A|standard|noun|2|context",
+          "A|standard|first|3|context",
+          "A|standard|second|4|context",
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "software",
+        "language": "de",
+        "mode": "agreement",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "software",
+        "language": "de",
+        "mode": "predicate",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "software",
+        "language": "de",
+        "mode": "clear",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "software",
+        "language": "de",
+        "mode": "switch",
+        "trace": [
+          "B|standard|-|0"
+        ]
+      },
+      {
+        "topic": "software",
+        "language": "de",
+        "mode": "empty",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "study",
+        "language": "de",
+        "mode": "chain",
+        "trace": [
+          "A|standard|seed|1|context",
+          "A|standard|noun|2|context",
+          "A|standard|first|3|context",
+          "A|standard|second|4|context",
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "study",
+        "language": "de",
+        "mode": "agreement",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "study",
+        "language": "de",
+        "mode": "predicate",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "study",
+        "language": "de",
+        "mode": "clear",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "study",
+        "language": "de",
+        "mode": "switch",
+        "trace": [
+          "B|standard|-|0"
+        ]
+      },
+      {
+        "topic": "study",
+        "language": "de",
+        "mode": "empty",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "garden",
+        "language": "de",
+        "mode": "chain",
+        "trace": [
+          "A|standard|seed|1|context",
+          "A|standard|noun|2|context",
+          "A|standard|first|3|context",
+          "A|standard|second|4|context",
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "garden",
+        "language": "de",
+        "mode": "agreement",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "garden",
+        "language": "de",
+        "mode": "predicate",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "garden",
+        "language": "de",
+        "mode": "clear",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "garden",
+        "language": "de",
+        "mode": "switch",
+        "trace": [
+          "B|standard|-|0"
+        ]
+      },
+      {
+        "topic": "garden",
+        "language": "de",
+        "mode": "empty",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "script",
+        "language": "de",
+        "mode": "chain",
+        "trace": [
+          "A|standard|seed|1|context",
+          "A|standard|noun|2|context",
+          "A|standard|first|3|context",
+          "A|standard|second|4|context",
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "script",
+        "language": "de",
+        "mode": "agreement",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "script",
+        "language": "de",
+        "mode": "predicate",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "script",
+        "language": "de",
+        "mode": "clear",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "script",
+        "language": "de",
+        "mode": "switch",
+        "trace": [
+          "B|standard|-|0"
+        ]
+      },
+      {
+        "topic": "script",
+        "language": "de",
+        "mode": "empty",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "music",
+        "language": "de",
+        "mode": "chain",
+        "trace": [
+          "A|standard|seed|1|context",
+          "A|standard|noun|2|context",
+          "A|standard|first|3|context",
+          "A|standard|second|4|context",
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "music",
+        "language": "de",
+        "mode": "agreement",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "music",
+        "language": "de",
+        "mode": "predicate",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "music",
+        "language": "de",
+        "mode": "clear",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "music",
+        "language": "de",
+        "mode": "switch",
+        "trace": [
+          "B|standard|-|0"
+        ]
+      },
+      {
+        "topic": "music",
+        "language": "de",
+        "mode": "empty",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "edit",
+        "language": "de",
+        "mode": "chain",
+        "trace": [
+          "A|standard|seed|1|context",
+          "A|standard|noun|2|context",
+          "A|standard|first|3|context",
+          "A|standard|second|4|context",
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "edit",
+        "language": "de",
+        "mode": "agreement",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "edit",
+        "language": "de",
+        "mode": "predicate",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "edit",
+        "language": "de",
+        "mode": "clear",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      },
+      {
+        "topic": "edit",
+        "language": "de",
+        "mode": "switch",
+        "trace": [
+          "B|standard|-|0"
+        ]
+      },
+      {
+        "topic": "edit",
+        "language": "de",
+        "mode": "empty",
+        "trace": [
+          "A|standard|-|0"
+        ]
+      }
+    ]
+  }
+}

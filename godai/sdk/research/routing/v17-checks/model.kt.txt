@@ -1,0 +1,71 @@
+        private val forms = mapOf(
+@FORMS@
+        )
+@SETS@
+        private fun tokens17(text: String) =
+            java.text.Normalizer.normalize(text.lowercase(), java.text.Normalizer.Form.NFC)
+                .split(Regex("[^\\p{L}]+")).filter { it.isNotEmpty() }
+
+        private fun agreement(item: Request): Int {
+            if (!item.resolvedByContext) return 0
+            val original = (item.work.turn.decision as? GodaiRouter.Decision.Standard)?.original ?: return 0
+            val words = tokens17(original)
+            val indices = words.indices.filter { words[it] in forms }
+            val last = indices.lastOrNull() ?: return 0
+            val head = forms[words[last]] ?: return 0
+            if (indices.size == 1) return head
+            // In a contiguous English noun phrase the final noun controls number.
+            if (indices.size != 2 || indices[0] + 1 != last) return 0
+            val modifier = forms[words[indices[0]]] ?: return 0
+            return if ((modifier and 48) == 16) head and 48 else 0
+        }
+
+        // Only veto a proposed reference in a recognised clause. Never create a link.
+        private fun mismatch(text: String, mask: Int): Boolean {
+            if (mask == 0 || text.length > 160 || text.encodeToByteArray().size > 160) return false
+            val w = tokens17(text)
+            if (w.size < 4 || w.any { it in forms }) return false
+            val de = mask and 15
+            val en = mask and 48
+            if (de != 0) {
+                val obj = w[0] in deModal && w[1] == "ich"
+                val subject = w.indexOfFirst { it == "wenn" || it == "falls" }
+                if (obj || subject >= 0) {
+                    val i = if (obj) 2 else subject + 1
+                    if (i >= w.lastIndex) return false
+                    val allowed = when (w[i]) {
+                        "er" -> if (obj) 0 else 1
+                        "ihn" -> if (obj) 1 else 0
+                        "sie" -> 10
+                        "es" -> 4
+                        else -> return false
+                    }
+                    var possible = de and allowed
+                    if (!obj) {
+                        if (w.last() in deSingular) possible = possible and 7
+                        if (w.last() in dePlural) possible = possible and 8
+                    }
+                    return possible == 0
+                }
+            }
+            if (en != 0) {
+                val obj = w[0] in enModal && w[1] in listOf("i","we")
+                val subject = w.indexOf("if")
+                if (!obj && subject < 0) return false
+                val i = if (obj) 3 else subject + 1
+                if (i >= w.size) return false
+                val allowed = when (w[i]) {
+                    "it" -> 16
+                    "they" -> if (obj) 0 else 32
+                    "them" -> if (obj) 32 else 0
+                    else -> return false
+                }
+                var possible = en and allowed
+                if (!obj && i < w.lastIndex) {
+                    if (w[i+1] in enSingular) possible = possible and 16
+                    if (w[i+1] in enPlural) possible = possible and 32
+                }
+                return possible == 0
+            }
+            return false
+        }

@@ -1,0 +1,104 @@
+import Foundation
+
+/// Small supervised word encoder for private topic routing. No runtime model loading.
+public enum GodaiLocalEmbedding {
+    public static let space = "godai-de-en-topic24-v3"
+    public static let dimensions = 24
+    private static let table: [String: [Int]] = {
+        var result: [String: [Int]] = [:]
+        for row in GodaiEmbeddingWeights.data.split(separator: "\n") {
+            let fields = row.split(separator: " ")
+            let vector = fields.dropFirst().compactMap { Int($0) }
+            precondition(vector.count == dimensions)
+            result[String(fields[0])] = vector
+        }
+        return result
+    }()
+
+    // Each four-character subword indexes learned word embeddings.
+    private static func grams(_ word: String) -> Set<String> {
+        let letters = Array("^" + word + "$")
+        guard letters.count >= 4 else { return [] }
+        return Set((0...(letters.count - 4)).map { String(letters[$0...($0+3)]) })
+    }
+
+    private static let index: [String: [String]] = {
+        var index: [String: [String]] = [:]
+        for word in table.keys where word.count >= 5 {
+            for gram in grams(word) { index[gram, default: []].append(word) }
+        }
+        return index
+    }()
+
+    private static let endings = ["innen","ern","est","ing","en","er","es","ed","em","e","s","n"]
+    private static let ambiguous: Set<String> = ["find","catch","cut","background","verschieben","film","kamera","sky","shot","scene","figur","kleid","stoff","shoot","lead","check","bahn","vegetables","photography","shooting"]
+    private static let unrelated: Set<String> = ["refund","return","receipt","umtausch","reklamieren","zurückgeben","versand"]
+
+    private static func feature(_ token: String) -> (String, [Int])? {
+        if let row = table[token] { return (token, row) }
+        guard (5...40).contains(token.count) else { return nil }
+        for suffix in endings where token.hasSuffix(suffix) {
+            let stem = String(token.dropLast(suffix.count))
+            if stem.count >= 4, let row = table[stem] { return (stem, row) }
+        }
+        let parts = grams(token)
+        var overlap: [String: Int] = [:]
+        for gram in parts {
+            for word in index[gram] ?? [] { overlap[word, default: 0] += 1 }
+        }
+        // Compose a subword vector from close lexical neighbours, weighted by shared grams.
+        var sum = Array(repeating: 0, count: dimensions)
+        var total = 0
+        var best = ""
+        var highest = 0
+        for (word, count) in overlap where count >= 3 && 200 * count >= 62 * (parts.count + grams(word).count) {
+            guard let row = table[word] else { continue }
+            if count > highest || (count == highest && word < best) { highest = count; best = word }
+            for j in row.indices { sum[j] += count * row[j] }
+            total += count
+        }
+        guard total > 0 else { return nil }
+        return (best, sum.map { $0 / total })
+    }
+
+    private static func coherent(_ a: [Int], _ b: [Int]) -> Bool {
+        2 * zip(a,b).reduce(0) { $0 + $1.0 * $1.1 } >= 127 * 127
+    }
+
+    public static func encode(_ text: String) -> [Double]? {
+        guard text.utf8.count <= 384, !text.utf8.contains(0) else { return nil }
+        let tokens = text.lowercased().precomposedStringWithCanonicalMapping.split { !$0.isLetter && !$0.isNumber }
+        let words = Set(tokens.map(String.init))
+        guard words.isDisjoint(with: unrelated) else { return nil }
+        var features: [String: [Int]] = [:]
+        for word in words.sorted() {
+            if let (key, row) = feature(word), features[key] == nil || key == word { features[key] = row }
+        }
+        let rows = features.compactMap { key, row -> [Int]? in
+            if words.contains(key) && !ambiguous.contains(key) { return row }
+            return features.contains { $0.key != key && coherent(row, $0.value) } ? row : nil
+        }
+        guard rows.count >= 2 else { return nil }
+        var sum = Array(repeating: 0.0, count: dimensions)
+        for (i, row) in rows.enumerated() {
+            guard coherent(row, row), rows.prefix(i).allSatisfy({ coherent(row, $0) }) else { return nil }
+            for j in row.indices { sum[j] += Double(row[j]) }
+        }
+        let norm = sum.reduce(0.0) { $0 + $1 * $1 }.squareRoot()
+        return sum.map { $0 / norm }
+    }
+}
+
+public extension GodaiTopics {
+    func setEmbeddedProfile(_ name: String, description: String, concepts: [[String]] = []) -> Bool {
+        guard let vector = GodaiLocalEmbedding.encode(description) else { return false }
+        return setProfile(name, concepts: concepts, space: GodaiLocalEmbedding.space, vector: vector)
+    }
+
+    func beginEmbedded(_ text: String, language: GodaiClarifier.Language) -> Step {
+        guard let vector = GodaiLocalEmbedding.encode(text) else {
+            return beginSemantic(text, language: language)
+        }
+        return beginSemantic(text, language: language, space: GodaiLocalEmbedding.space, vector: vector)
+    }
+}

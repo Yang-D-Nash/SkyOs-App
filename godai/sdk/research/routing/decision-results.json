@@ -1,0 +1,3380 @@
+[
+  {
+    "input": "0|compare|Premiere|target|0|-|Dreh:2|Premiere:1",
+    "expected": "missing||-1",
+    "swift": "missing||-1",
+    "kotlin": "missing||-1"
+  },
+  {
+    "input": "0|suggest|a|Event: Dreh",
+    "expected": "event|Dreh|-|-|-",
+    "swift": "event|Dreh|-|-|-",
+    "kotlin": "event|Dreh|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Dreh|2028-02-28|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: Schnitt",
+    "expected": "event|Schnitt|-|-|-",
+    "swift": "event|Schnitt|-|-|-",
+    "kotlin": "event|Schnitt|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Schnitt|2028-03-02|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: Premiere",
+    "expected": "event|Premiere|-|-|-",
+    "swift": "event|Premiere|-|-|-",
+    "kotlin": "event|Premiere|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|2028-03-05|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: Other",
+    "expected": "event|Other|-|-|-",
+    "swift": "event|Other|-|-|-",
+    "kotlin": "event|Other|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Other|2028-03-08|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|Dreh|Schnitt|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|Schnitt|Premiere|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|compare|Premiere|target,affected|0|-|Dreh:2|Premiere:1",
+    "expected": "tradeoff|0,1|-1|2028-03-05,1,0,2,3,2|2028-03-06,1,1,1,1,1",
+    "swift": "tradeoff|0,1|-1|2028-03-05,1,0,2,3,2|2028-03-06,1,1,1,1,1",
+    "kotlin": "tradeoff|0,1|-1|2028-03-05,1,0,2,3,2|2028-03-06,1,1,1,1,1"
+  },
+  {
+    "input": "0|compare|Premiere|target,affected|1|-|Dreh:2|Premiere:1",
+    "expected": "recommended|0|0|2028-03-05,1,0,2,3,2|2028-03-06,1,1,1,1,1",
+    "swift": "recommended|0|0|2028-03-05,1,0,2,3,2|2028-03-06,1,1,1,1,1",
+    "kotlin": "recommended|0|0|2028-03-05,1,0,2,3,2|2028-03-06,1,1,1,1,1"
+  },
+  {
+    "input": "0|compare|Premiere|affected,target|1|-|Dreh:2|Premiere:1",
+    "expected": "recommended|1|1|2028-03-05,1,0,2,3,2|2028-03-06,1,1,1,1,1",
+    "swift": "recommended|1|1|2028-03-05,1,0,2,3,2|2028-03-06,1,1,1,1,1",
+    "kotlin": "recommended|1|1|2028-03-05,1,0,2,3,2|2028-03-06,1,1,1,1,1"
+  },
+  {
+    "input": "0|compare|Premiere|affected,target|0|-|Dreh:2|Premiere:1",
+    "expected": "tradeoff|0,1|-1|2028-03-05,1,0,2,3,2|2028-03-06,1,1,1,1,1",
+    "swift": "tradeoff|0,1|-1|2028-03-05,1,0,2,3,2|2028-03-06,1,1,1,1,1",
+    "kotlin": "tradeoff|0,1|-1|2028-03-05,1,0,2,3,2|2028-03-06,1,1,1,1,1"
+  },
+  {
+    "input": "0|compare|Premiere|total,peak|0|-|Dreh:2|Premiere:1",
+    "expected": "recommended|1|1|2028-03-05,1,0,2,3,2|2028-03-06,1,1,1,1,1",
+    "swift": "recommended|1|1|2028-03-05,1,0,2,3,2|2028-03-06,1,1,1,1,1",
+    "kotlin": "recommended|1|1|2028-03-05,1,0,2,3,2|2028-03-06,1,1,1,1,1"
+  },
+  {
+    "input": "0|compare|Premiere|target,affected|0|2028-03-05|Dreh:2|Premiere:1",
+    "expected": "recommended|0|0|2028-03-05,1,0,2,3,2|2028-03-06,0,1,1,1,1",
+    "swift": "recommended|0|0|2028-03-05,1,0,2,3,2|2028-03-06,0,1,1,1,1",
+    "kotlin": "recommended|0|0|2028-03-05,1,0,2,3,2|2028-03-06,0,1,1,1,1"
+  },
+  {
+    "input": "0|compare|Premiere|target,affected|1|2028-03-04|Dreh:2|Premiere:1",
+    "expected": "infeasible||-1|2028-03-05,0,0,2,3,2|2028-03-06,0,1,1,1,1",
+    "swift": "infeasible||-1|2028-03-05,0,0,2,3,2|2028-03-06,0,1,1,1,1",
+    "kotlin": "infeasible||-1|2028-03-05,0,0,2,3,2|2028-03-06,0,1,1,1,1"
+  },
+  {
+    "input": "0|compare|Premiere|target|0|-|Dreh:0|Dreh:1",
+    "expected": "tie|0,1|-1|2028-03-05,1,0,0,0,0|2028-03-05,1,0,1,1,1",
+    "swift": "tie|0,1|-1|2028-03-05,1,0,0,0,0|2028-03-05,1,0,1,1,1",
+    "kotlin": "tie|0,1|-1|2028-03-05,1,0,0,0,0|2028-03-05,1,0,1,1,1"
+  },
+  {
+    "input": "0|compare|Premiere|target,affected|1|-|Dreh:2|Dreh:2",
+    "expected": "tie|0,1|-1|2028-03-05,1,0,2,3,2|2028-03-05,1,0,2,3,2",
+    "swift": "tie|0,1|-1|2028-03-05,1,0,2,3,2|2028-03-05,1,0,2,3,2",
+    "kotlin": "tie|0,1|-1|2028-03-05,1,0,2,3,2|2028-03-05,1,0,2,3,2"
+  },
+  {
+    "input": "0|route|Wann findet Premiere statt?|2028-02-28",
+    "expected": "2028-03-05|session/user/event/date",
+    "swift": "2028-03-05|session/user/event/date",
+    "kotlin": "2028-03-05|session/user/event/date"
+  },
+  {
+    "input": "1|compare|Premiere|target|0|-|Dreh:2|Premiere:1",
+    "expected": "missing||-1",
+    "swift": "missing||-1",
+    "kotlin": "missing||-1"
+  },
+  {
+    "input": "0|compare|Premiere|target|0|-",
+    "expected": "invalid||-1",
+    "swift": "invalid||-1",
+    "kotlin": "invalid||-1"
+  },
+  {
+    "input": "0|compare|Premiere|target|0|-|Dreh:2",
+    "expected": "invalid||-1",
+    "swift": "invalid||-1",
+    "kotlin": "invalid||-1"
+  },
+  {
+    "input": "0|compare|Premiere|target|0|-|Dreh:2|Dreh:2|Dreh:2|Dreh:2|Dreh:2|Dreh:2|Dreh:2|Dreh:2|Dreh:2",
+    "expected": "invalid||-1",
+    "swift": "invalid||-1",
+    "kotlin": "invalid||-1"
+  },
+  {
+    "input": "0|compare|Premiere||0|-|Dreh:2|Premiere:1",
+    "expected": "invalid||-1",
+    "swift": "invalid||-1",
+    "kotlin": "invalid||-1"
+  },
+  {
+    "input": "0|compare|Premiere|peak,peak|0|-|Dreh:2|Premiere:1",
+    "expected": "invalid||-1",
+    "swift": "invalid||-1",
+    "kotlin": "invalid||-1"
+  },
+  {
+    "input": "0|compare|Premiere|target|0|2027-02-29|Dreh:2|Premiere:1",
+    "expected": "invalid||-1",
+    "swift": "invalid||-1",
+    "kotlin": "invalid||-1"
+  },
+  {
+    "input": "0|compare|Premiere|target|0|-|Other:1|Premiere:1",
+    "expected": "invalid||-1",
+    "swift": "invalid||-1",
+    "kotlin": "invalid||-1"
+  },
+  {
+    "input": "0|compare|Premiere|target|0|-|Dreh:-1|Premiere:1",
+    "expected": "invalid||-1",
+    "swift": "invalid||-1",
+    "kotlin": "invalid||-1"
+  },
+  {
+    "input": "0|compare|Premiere|target|0|-|Dreh:36501|Premiere:1",
+    "expected": "invalid||-1",
+    "swift": "invalid||-1",
+    "kotlin": "invalid||-1"
+  },
+  {
+    "input": "0|compare|Premiere|target|0|-|Premiere:1|Ghost:1",
+    "expected": "missing||-1",
+    "swift": "missing||-1",
+    "kotlin": "missing||-1"
+  },
+  {
+    "input": "0|compare|Ghost|target|0|-|Dreh:2|Premiere:1",
+    "expected": "missing||-1",
+    "swift": "missing||-1",
+    "kotlin": "missing||-1"
+  },
+  {
+    "input": "0|remove|Schnitt",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|compare|Premiere|target|0|-|Dreh:2|Premiere:1",
+    "expected": "missing||-1",
+    "swift": "missing||-1",
+    "kotlin": "missing||-1"
+  },
+  {
+    "input": "0|date|Schnitt|2028-02-29|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|compare|Premiere|target|0|-|Dreh:2|Premiere:1",
+    "expected": "inconsistent||-1",
+    "swift": "inconsistent||-1",
+    "kotlin": "inconsistent||-1"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|suggest|a|Event: Premiere",
+    "expected": "event|Premiere|-|-|-",
+    "swift": "event|Premiere|-|-|-",
+    "kotlin": "event|Premiere|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|Premiere|9999-12-31|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|compare|Premiere|target|0|-|Premiere:0|Premiere:1",
+    "expected": "missing||-1",
+    "swift": "missing||-1",
+    "kotlin": "missing||-1"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|suggest|a|Event: E0",
+    "expected": "event|E0|-|-|-",
+    "swift": "event|E0|-|-|-",
+    "kotlin": "event|E0|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E0|2028-02-24|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E1",
+    "expected": "event|E1|-|-|-",
+    "swift": "event|E1|-|-|-",
+    "kotlin": "event|E1|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E1|2028-02-26|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E2",
+    "expected": "event|E2|-|-|-",
+    "swift": "event|E2|-|-|-",
+    "kotlin": "event|E2|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E2|2028-02-28|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E3",
+    "expected": "event|E3|-|-|-",
+    "swift": "event|E3|-|-|-",
+    "kotlin": "event|E3|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E3|2028-03-01|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E4",
+    "expected": "event|E4|-|-|-",
+    "swift": "event|E4|-|-|-",
+    "kotlin": "event|E4|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E4|2028-03-03|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E5",
+    "expected": "event|E5|-|-|-",
+    "swift": "event|E5|-|-|-",
+    "kotlin": "event|E5|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E5|2028-03-05|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E6",
+    "expected": "event|E6|-|-|-",
+    "swift": "event|E6|-|-|-",
+    "kotlin": "event|E6|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E6|2028-03-07|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E1|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E2|4",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E3|4",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E3|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E4|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E4|E5|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E6|12",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|compare|E5|affected|0|2028-03-14|E2:6|E2:0|E5:11",
+    "expected": "recommended|1|1|2028-03-10,1,5,4,22,6|2028-03-05,1,0,0,0,0|2028-03-16,0,11,1,11,11",
+    "swift": "recommended|1|1|2028-03-10,1,5,4,22,6|2028-03-05,1,0,0,0,0|2028-03-16,0,11,1,11,11",
+    "kotlin": "recommended|1|1|2028-03-10,1,5,4,22,6|2028-03-05,1,0,0,0,0|2028-03-16,0,11,1,11,11"
+  },
+  {
+    "input": "0|compare|E5|total|1|2028-03-14|E4:4|E2:3|E4:7",
+    "expected": "recommended|0|0|2028-03-09,1,4,2,8,4|2028-03-07,1,2,4,10,3|2028-03-12,1,7,2,14,7",
+    "swift": "recommended|0|0|2028-03-09,1,4,2,8,4|2028-03-07,1,2,4,10,3|2028-03-12,1,7,2,14,7",
+    "kotlin": "recommended|0|0|2028-03-09,1,4,2,8,4|2028-03-07,1,2,4,10,3|2028-03-12,1,7,2,14,7"
+  },
+  {
+    "input": "0|compare|E5|affected,peak|0|2028-03-05|E4:11|E5:7",
+    "expected": "infeasible||-1|2028-03-16,0,11,2,22,11|2028-03-12,0,7,1,7,7",
+    "swift": "infeasible||-1|2028-03-16,0,11,2,22,11|2028-03-12,0,7,1,7,7",
+    "kotlin": "infeasible||-1|2028-03-16,0,11,2,22,11|2028-03-12,0,7,1,7,7"
+  },
+  {
+    "input": "0|compare|E5|total,peak,affected|1|2028-03-14|E1:1|E3:5|E0:7|E5:13|E3:13|E0:6|E2:7|E1:7",
+    "expected": "recommended|0|0|2028-03-05,1,0,2,2,1|2028-03-09,1,4,3,13,5|2028-03-11,1,6,7,45,7|2028-03-18,0,13,1,13,13|2028-03-17,0,12,3,37,13|2028-03-10,1,5,7,38,6|2028-03-11,1,6,4,26,7|2028-03-11,1,6,4,26,7",
+    "swift": "recommended|0|0|2028-03-05,1,0,2,2,1|2028-03-09,1,4,3,13,5|2028-03-11,1,6,7,45,7|2028-03-18,0,13,1,13,13|2028-03-17,0,12,3,37,13|2028-03-10,1,5,7,38,6|2028-03-11,1,6,4,26,7|2028-03-11,1,6,4,26,7",
+    "kotlin": "recommended|0|0|2028-03-05,1,0,2,2,1|2028-03-09,1,4,3,13,5|2028-03-11,1,6,7,45,7|2028-03-18,0,13,1,13,13|2028-03-17,0,12,3,37,13|2028-03-10,1,5,7,38,6|2028-03-11,1,6,4,26,7|2028-03-11,1,6,4,26,7"
+  },
+  {
+    "input": "0|compare|E5|total,peak|0|2028-03-05|E5:8|E4:10|E2:1|E2:10|E1:10|E4:13|E5:7",
+    "expected": "recommended|2|2|2028-03-13,0,8,1,8,8|2028-03-15,0,10,2,20,10|2028-03-05,1,0,2,2,1|2028-03-14,0,9,4,38,10|2028-03-14,0,9,4,38,10|2028-03-18,0,13,2,26,13|2028-03-12,0,7,1,7,7",
+    "swift": "recommended|2|2|2028-03-13,0,8,1,8,8|2028-03-15,0,10,2,20,10|2028-03-05,1,0,2,2,1|2028-03-14,0,9,4,38,10|2028-03-14,0,9,4,38,10|2028-03-18,0,13,2,26,13|2028-03-12,0,7,1,7,7",
+    "kotlin": "recommended|2|2|2028-03-13,0,8,1,8,8|2028-03-15,0,10,2,20,10|2028-03-05,1,0,2,2,1|2028-03-14,0,9,4,38,10|2028-03-14,0,9,4,38,10|2028-03-18,0,13,2,26,13|2028-03-12,0,7,1,7,7"
+  },
+  {
+    "input": "0|compare|E5|peak,affected|1|-|E3:9|E4:3|E0:8|E3:5|E2:9|E0:9|E5:1",
+    "expected": "recommended|6|6|2028-03-13,1,8,3,25,9|2028-03-08,1,3,2,6,3|2028-03-12,1,7,7,52,8|2028-03-09,1,4,3,13,5|2028-03-13,1,8,4,34,9|2028-03-13,1,8,7,59,9|2028-03-06,1,1,1,1,1",
+    "swift": "recommended|6|6|2028-03-13,1,8,3,25,9|2028-03-08,1,3,2,6,3|2028-03-12,1,7,7,52,8|2028-03-09,1,4,3,13,5|2028-03-13,1,8,4,34,9|2028-03-13,1,8,7,59,9|2028-03-06,1,1,1,1,1",
+    "kotlin": "recommended|6|6|2028-03-13,1,8,3,25,9|2028-03-08,1,3,2,6,3|2028-03-12,1,7,7,52,8|2028-03-09,1,4,3,13,5|2028-03-13,1,8,4,34,9|2028-03-13,1,8,7,59,9|2028-03-06,1,1,1,1,1"
+  },
+  {
+    "input": "0|compare|E5|target,total|0|2028-03-08|E0:7|E0:2|E1:8|E0:13|E2:11|E4:13",
+    "expected": "recommended|1|1|2028-03-11,0,6,7,45,7|2028-03-06,1,1,6,10,2|2028-03-12,0,7,4,30,8|2028-03-17,0,12,7,87,13|2028-03-15,0,10,4,42,11|2028-03-18,0,13,2,26,13",
+    "swift": "recommended|1|1|2028-03-11,0,6,7,45,7|2028-03-06,1,1,6,10,2|2028-03-12,0,7,4,30,8|2028-03-17,0,12,7,87,13|2028-03-15,0,10,4,42,11|2028-03-18,0,13,2,26,13",
+    "kotlin": "recommended|1|1|2028-03-11,0,6,7,45,7|2028-03-06,1,1,6,10,2|2028-03-12,0,7,4,30,8|2028-03-17,0,12,7,87,13|2028-03-15,0,10,4,42,11|2028-03-18,0,13,2,26,13"
+  },
+  {
+    "input": "0|compare|E5|peak|1|-|E3:8|E1:2|E5:6|E1:0",
+    "expected": "recommended|3|3|2028-03-12,1,7,3,22,8|2028-03-06,1,1,4,6,2|2028-03-11,1,6,1,6,6|2028-03-05,1,0,0,0,0",
+    "swift": "recommended|3|3|2028-03-12,1,7,3,22,8|2028-03-06,1,1,4,6,2|2028-03-11,1,6,1,6,6|2028-03-05,1,0,0,0,0",
+    "kotlin": "recommended|3|3|2028-03-12,1,7,3,22,8|2028-03-06,1,1,4,6,2|2028-03-11,1,6,1,6,6|2028-03-05,1,0,0,0,0"
+  },
+  {
+    "input": "0|compare|E5|target|0|-|E4:7|E5:4|E2:1|E0:1|E1:10|E2:6|E4:8",
+    "expected": "tie|2,3|-1|2028-03-12,1,7,2,14,7|2028-03-09,1,4,1,4,4|2028-03-05,1,0,2,2,1|2028-03-05,1,0,4,4,1|2028-03-14,1,9,4,38,10|2028-03-10,1,5,4,22,6|2028-03-13,1,8,2,16,8",
+    "swift": "tie|2,3|-1|2028-03-12,1,7,2,14,7|2028-03-09,1,4,1,4,4|2028-03-05,1,0,2,2,1|2028-03-05,1,0,4,4,1|2028-03-14,1,9,4,38,10|2028-03-10,1,5,4,22,6|2028-03-13,1,8,2,16,8",
+    "kotlin": "tie|2,3|-1|2028-03-12,1,7,2,14,7|2028-03-09,1,4,1,4,4|2028-03-05,1,0,2,2,1|2028-03-05,1,0,4,4,1|2028-03-14,1,9,4,38,10|2028-03-10,1,5,4,22,6|2028-03-13,1,8,2,16,8"
+  },
+  {
+    "input": "0|compare|E5|total,target,peak|1|2028-03-05|E5:3|E2:9|E1:7|E3:11|E1:12|E4:4|E4:11",
+    "expected": "infeasible||-1|2028-03-08,0,3,1,3,3|2028-03-13,0,8,4,34,9|2028-03-11,0,6,4,26,7|2028-03-15,0,10,3,31,11|2028-03-16,0,11,4,46,12|2028-03-09,0,4,2,8,4|2028-03-16,0,11,2,22,11",
+    "swift": "infeasible||-1|2028-03-08,0,3,1,3,3|2028-03-13,0,8,4,34,9|2028-03-11,0,6,4,26,7|2028-03-15,0,10,3,31,11|2028-03-16,0,11,4,46,12|2028-03-09,0,4,2,8,4|2028-03-16,0,11,2,22,11",
+    "kotlin": "infeasible||-1|2028-03-08,0,3,1,3,3|2028-03-13,0,8,4,34,9|2028-03-11,0,6,4,26,7|2028-03-15,0,10,3,31,11|2028-03-16,0,11,4,46,12|2028-03-09,0,4,2,8,4|2028-03-16,0,11,2,22,11"
+  },
+  {
+    "input": "0|compare|E5|total|0|2028-03-05|E3:13|E3:13",
+    "expected": "infeasible||-1|2028-03-17,0,12,3,37,13|2028-03-17,0,12,3,37,13",
+    "swift": "infeasible||-1|2028-03-17,0,12,3,37,13|2028-03-17,0,12,3,37,13",
+    "kotlin": "infeasible||-1|2028-03-17,0,12,3,37,13|2028-03-17,0,12,3,37,13"
+  },
+  {
+    "input": "0|compare|E5|total,affected,peak,target|1|2028-03-05|E4:1|E2:12|E3:2|E2:0|E0:6|E4:9|E1:10|E0:12",
+    "expected": "recommended|3|3|2028-03-06,0,1,2,2,1|2028-03-16,0,11,4,46,12|2028-03-06,0,1,3,4,2|2028-03-05,1,0,0,0,0|2028-03-10,0,5,7,38,6|2028-03-14,0,9,2,18,9|2028-03-14,0,9,4,38,10|2028-03-16,0,11,7,80,12",
+    "swift": "recommended|3|3|2028-03-06,0,1,2,2,1|2028-03-16,0,11,4,46,12|2028-03-06,0,1,3,4,2|2028-03-05,1,0,0,0,0|2028-03-10,0,5,7,38,6|2028-03-14,0,9,2,18,9|2028-03-14,0,9,4,38,10|2028-03-16,0,11,7,80,12",
+    "kotlin": "recommended|3|3|2028-03-06,0,1,2,2,1|2028-03-16,0,11,4,46,12|2028-03-06,0,1,3,4,2|2028-03-05,1,0,0,0,0|2028-03-10,0,5,7,38,6|2028-03-14,0,9,2,18,9|2028-03-14,0,9,4,38,10|2028-03-16,0,11,7,80,12"
+  },
+  {
+    "input": "0|compare|E5|peak,target,affected|0|2028-03-08|E0:9|E4:7|E4:8|E1:13|E5:13|E2:8|E3:7",
+    "expected": "infeasible||-1|2028-03-13,0,8,7,59,9|2028-03-12,0,7,2,14,7|2028-03-13,0,8,2,16,8|2028-03-17,0,12,4,50,13|2028-03-18,0,13,1,13,13|2028-03-12,0,7,4,30,8|2028-03-11,0,6,3,19,7",
+    "swift": "infeasible||-1|2028-03-13,0,8,7,59,9|2028-03-12,0,7,2,14,7|2028-03-13,0,8,2,16,8|2028-03-17,0,12,4,50,13|2028-03-18,0,13,1,13,13|2028-03-12,0,7,4,30,8|2028-03-11,0,6,3,19,7",
+    "kotlin": "infeasible||-1|2028-03-13,0,8,7,59,9|2028-03-12,0,7,2,14,7|2028-03-13,0,8,2,16,8|2028-03-17,0,12,4,50,13|2028-03-18,0,13,1,13,13|2028-03-12,0,7,4,30,8|2028-03-11,0,6,3,19,7"
+  },
+  {
+    "input": "0|compare|E5|target,total|1|2028-03-14|E0:9|E3:12|E4:11|E5:11|E4:13|E0:0",
+    "expected": "recommended|5|5|2028-03-13,1,8,7,59,9|2028-03-16,0,11,3,34,12|2028-03-16,0,11,2,22,11|2028-03-16,0,11,1,11,11|2028-03-18,0,13,2,26,13|2028-03-05,1,0,0,0,0",
+    "swift": "recommended|5|5|2028-03-13,1,8,7,59,9|2028-03-16,0,11,3,34,12|2028-03-16,0,11,2,22,11|2028-03-16,0,11,1,11,11|2028-03-18,0,13,2,26,13|2028-03-05,1,0,0,0,0",
+    "kotlin": "recommended|5|5|2028-03-13,1,8,7,59,9|2028-03-16,0,11,3,34,12|2028-03-16,0,11,2,22,11|2028-03-16,0,11,1,11,11|2028-03-18,0,13,2,26,13|2028-03-05,1,0,0,0,0"
+  },
+  {
+    "input": "0|compare|E5|peak|0|2028-03-05|E2:6|E0:0|E0:10|E5:10|E4:9|E3:5|E2:11",
+    "expected": "recommended|1|1|2028-03-10,0,5,4,22,6|2028-03-05,1,0,0,0,0|2028-03-14,0,9,7,66,10|2028-03-15,0,10,1,10,10|2028-03-14,0,9,2,18,9|2028-03-09,0,4,3,13,5|2028-03-15,0,10,4,42,11",
+    "swift": "recommended|1|1|2028-03-10,0,5,4,22,6|2028-03-05,1,0,0,0,0|2028-03-14,0,9,7,66,10|2028-03-15,0,10,1,10,10|2028-03-14,0,9,2,18,9|2028-03-09,0,4,3,13,5|2028-03-15,0,10,4,42,11",
+    "kotlin": "recommended|1|1|2028-03-10,0,5,4,22,6|2028-03-05,1,0,0,0,0|2028-03-14,0,9,7,66,10|2028-03-15,0,10,1,10,10|2028-03-14,0,9,2,18,9|2028-03-09,0,4,3,13,5|2028-03-15,0,10,4,42,11"
+  },
+  {
+    "input": "0|compare|E5|target,affected,total|1|-|E0:3|E0:12|E4:4",
+    "expected": "recommended|0|0|2028-03-07,1,2,7,17,3|2028-03-16,1,11,7,80,12|2028-03-09,1,4,2,8,4",
+    "swift": "recommended|0|0|2028-03-07,1,2,7,17,3|2028-03-16,1,11,7,80,12|2028-03-09,1,4,2,8,4",
+    "kotlin": "recommended|0|0|2028-03-07,1,2,7,17,3|2028-03-16,1,11,7,80,12|2028-03-09,1,4,2,8,4"
+  },
+  {
+    "input": "0|compare|E5|peak,affected,target,total|0|2028-03-14|E4:3|E4:1|E5:10|E0:7|E4:10|E4:5|E5:2",
+    "expected": "tradeoff|1,6|-1|2028-03-08,1,3,2,6,3|2028-03-06,1,1,2,2,1|2028-03-15,0,10,1,10,10|2028-03-11,1,6,7,45,7|2028-03-15,0,10,2,20,10|2028-03-10,1,5,2,10,5|2028-03-07,1,2,1,2,2",
+    "swift": "tradeoff|1,6|-1|2028-03-08,1,3,2,6,3|2028-03-06,1,1,2,2,1|2028-03-15,0,10,1,10,10|2028-03-11,1,6,7,45,7|2028-03-15,0,10,2,20,10|2028-03-10,1,5,2,10,5|2028-03-07,1,2,1,2,2",
+    "kotlin": "tradeoff|1,6|-1|2028-03-08,1,3,2,6,3|2028-03-06,1,1,2,2,1|2028-03-15,0,10,1,10,10|2028-03-11,1,6,7,45,7|2028-03-15,0,10,2,20,10|2028-03-10,1,5,2,10,5|2028-03-07,1,2,1,2,2"
+  },
+  {
+    "input": "0|compare|E5|total,affected,peak|1|2028-03-14|E0:9|E3:9|E5:7|E0:2|E5:2|E2:5",
+    "expected": "recommended|4|4|2028-03-13,1,8,7,59,9|2028-03-13,1,8,3,25,9|2028-03-12,1,7,1,7,7|2028-03-06,1,1,6,10,2|2028-03-07,1,2,1,2,2|2028-03-09,1,4,4,18,5",
+    "swift": "recommended|4|4|2028-03-13,1,8,7,59,9|2028-03-13,1,8,3,25,9|2028-03-12,1,7,1,7,7|2028-03-06,1,1,6,10,2|2028-03-07,1,2,1,2,2|2028-03-09,1,4,4,18,5",
+    "kotlin": "recommended|4|4|2028-03-13,1,8,7,59,9|2028-03-13,1,8,3,25,9|2028-03-12,1,7,1,7,7|2028-03-06,1,1,6,10,2|2028-03-07,1,2,1,2,2|2028-03-09,1,4,4,18,5"
+  },
+  {
+    "input": "0|route|When is E5?|2028-02-28",
+    "expected": "2028-03-05|session/user/event/date",
+    "swift": "2028-03-05|session/user/event/date",
+    "kotlin": "2028-03-05|session/user/event/date"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|suggest|a|Event: E0",
+    "expected": "event|E0|-|-|-",
+    "swift": "event|E0|-|-|-",
+    "kotlin": "event|E0|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E0|2028-02-24|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E1",
+    "expected": "event|E1|-|-|-",
+    "swift": "event|E1|-|-|-",
+    "kotlin": "event|E1|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E1|2028-02-26|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E2",
+    "expected": "event|E2|-|-|-",
+    "swift": "event|E2|-|-|-",
+    "kotlin": "event|E2|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E2|2028-02-28|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E3",
+    "expected": "event|E3|-|-|-",
+    "swift": "event|E3|-|-|-",
+    "kotlin": "event|E3|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E3|2028-03-01|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E4",
+    "expected": "event|E4|-|-|-",
+    "swift": "event|E4|-|-|-",
+    "kotlin": "event|E4|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E4|2028-03-03|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E5",
+    "expected": "event|E5|-|-|-",
+    "swift": "event|E5|-|-|-",
+    "kotlin": "event|E5|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E5|2028-03-05|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E6",
+    "expected": "event|E6|-|-|-",
+    "swift": "event|E6|-|-|-",
+    "kotlin": "event|E6|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E6|2028-03-07|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E1|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E2|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E3|3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E3|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E4|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E4|E5|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E6|12",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E4|5",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E5|5",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E5|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E5|4",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|compare|E5|peak,total,target,affected|0|2028-03-08|E3:3|E0:1|E5:11",
+    "expected": "recommended|1|1|2028-03-08,1,3,3,7,3|2028-03-05,1,0,2,2,1|2028-03-16,0,11,1,11,11",
+    "swift": "recommended|1|1|2028-03-08,1,3,3,7,3|2028-03-05,1,0,2,2,1|2028-03-16,0,11,1,11,11",
+    "kotlin": "recommended|1|1|2028-03-08,1,3,3,7,3|2028-03-05,1,0,2,2,1|2028-03-16,0,11,1,11,11"
+  },
+  {
+    "input": "0|compare|E5|total|1|2028-03-08|E1:8|E3:10|E0:11",
+    "expected": "infeasible||-1|2028-03-12,0,7,4,27,8|2028-03-15,0,10,3,28,10|2028-03-14,0,9,7,66,11",
+    "swift": "infeasible||-1|2028-03-12,0,7,4,27,8|2028-03-15,0,10,3,28,10|2028-03-14,0,9,7,66,11",
+    "kotlin": "infeasible||-1|2028-03-12,0,7,4,27,8|2028-03-15,0,10,3,28,10|2028-03-14,0,9,7,66,11"
+  },
+  {
+    "input": "0|compare|E5|target,peak,total|0|2028-03-14|E2:6|E2:5|E3:2",
+    "expected": "recommended|2|2|2028-03-10,1,5,4,19,6|2028-03-09,1,4,4,15,5|2028-03-07,1,2,2,4,2",
+    "swift": "recommended|2|2|2028-03-10,1,5,4,19,6|2028-03-09,1,4,4,15,5|2028-03-07,1,2,2,4,2",
+    "kotlin": "recommended|2|2|2028-03-10,1,5,4,19,6|2028-03-09,1,4,4,15,5|2028-03-07,1,2,2,4,2"
+  },
+  {
+    "input": "0|compare|E5|target,total|1|-|E3:9|E3:7",
+    "expected": "recommended|1|1|2028-03-14,1,9,3,25,9|2028-03-12,1,7,3,19,7",
+    "swift": "recommended|1|1|2028-03-14,1,9,3,25,9|2028-03-12,1,7,3,19,7",
+    "kotlin": "recommended|1|1|2028-03-14,1,9,3,25,9|2028-03-12,1,7,3,19,7"
+  },
+  {
+    "input": "0|compare|E5|peak,affected,target|0|2028-03-05|E2:12|E1:9|E5:4|E0:3|E4:13|E2:1|E0:0|E4:7",
+    "expected": "recommended|6|6|2028-03-16,0,11,4,43,12|2028-03-13,0,8,4,31,9|2028-03-09,0,4,1,4,4|2028-03-06,0,1,5,10,3|2028-03-16,0,11,2,24,13|2028-03-05,1,0,1,1,1|2028-03-05,1,0,0,0,0|2028-03-10,0,5,2,12,7",
+    "swift": "recommended|6|6|2028-03-16,0,11,4,43,12|2028-03-13,0,8,4,31,9|2028-03-09,0,4,1,4,4|2028-03-06,0,1,5,10,3|2028-03-16,0,11,2,24,13|2028-03-05,1,0,1,1,1|2028-03-05,1,0,0,0,0|2028-03-10,0,5,2,12,7",
+    "kotlin": "recommended|6|6|2028-03-16,0,11,4,43,12|2028-03-13,0,8,4,31,9|2028-03-09,0,4,1,4,4|2028-03-06,0,1,5,10,3|2028-03-16,0,11,2,24,13|2028-03-05,1,0,1,1,1|2028-03-05,1,0,0,0,0|2028-03-10,0,5,2,12,7"
+  },
+  {
+    "input": "0|compare|E5|affected,target,total|1|2028-03-05|E2:4|E4:6|E1:1|E4:7|E2:9|E0:6",
+    "expected": "recommended|2|2|2028-03-08,0,3,4,11,4|2028-03-09,0,4,2,10,6|2028-03-05,1,0,1,1,1|2028-03-10,0,5,2,12,7|2028-03-13,0,8,4,31,9|2028-03-09,0,4,7,31,6",
+    "swift": "recommended|2|2|2028-03-08,0,3,4,11,4|2028-03-09,0,4,2,10,6|2028-03-05,1,0,1,1,1|2028-03-10,0,5,2,12,7|2028-03-13,0,8,4,31,9|2028-03-09,0,4,7,31,6",
+    "kotlin": "recommended|2|2|2028-03-08,0,3,4,11,4|2028-03-09,0,4,2,10,6|2028-03-05,1,0,1,1,1|2028-03-10,0,5,2,12,7|2028-03-13,0,8,4,31,9|2028-03-09,0,4,7,31,6"
+  },
+  {
+    "input": "0|compare|E5|affected,target,peak|0|-|E1:9|E4:3|E5:12|E2:2|E0:3|E5:9|E5:10",
+    "expected": "tradeoff|1,3,5|-1|2028-03-13,1,8,4,31,9|2028-03-06,1,1,2,4,3|2028-03-17,1,12,1,12,12|2028-03-06,1,1,3,4,2|2028-03-06,1,1,5,10,3|2028-03-14,1,9,1,9,9|2028-03-15,1,10,1,10,10",
+    "swift": "tradeoff|1,3,5|-1|2028-03-13,1,8,4,31,9|2028-03-06,1,1,2,4,3|2028-03-17,1,12,1,12,12|2028-03-06,1,1,3,4,2|2028-03-06,1,1,5,10,3|2028-03-14,1,9,1,9,9|2028-03-15,1,10,1,10,10",
+    "kotlin": "tradeoff|1,3,5|-1|2028-03-13,1,8,4,31,9|2028-03-06,1,1,2,4,3|2028-03-17,1,12,1,12,12|2028-03-06,1,1,3,4,2|2028-03-06,1,1,5,10,3|2028-03-14,1,9,1,9,9|2028-03-15,1,10,1,10,10"
+  },
+  {
+    "input": "0|compare|E5|peak,target,affected,total|1|2028-03-14|E0:5|E3:11",
+    "expected": "recommended|0|0|2028-03-08,1,3,7,24,5|2028-03-16,0,11,3,31,11",
+    "swift": "recommended|0|0|2028-03-08,1,3,7,24,5|2028-03-16,0,11,3,31,11",
+    "kotlin": "recommended|0|0|2028-03-08,1,3,7,24,5|2028-03-16,0,11,3,31,11"
+  },
+  {
+    "input": "0|compare|E5|peak,target,affected|0|2028-03-08|E4:2|E4:6|E4:3|E4:10|E4:0",
+    "expected": "recommended|4|4|2028-03-05,1,0,1,2,2|2028-03-09,0,4,2,10,6|2028-03-06,1,1,2,4,3|2028-03-13,0,8,2,18,10|2028-03-05,1,0,0,0,0",
+    "swift": "recommended|4|4|2028-03-05,1,0,1,2,2|2028-03-09,0,4,2,10,6|2028-03-06,1,1,2,4,3|2028-03-13,0,8,2,18,10|2028-03-05,1,0,0,0,0",
+    "kotlin": "recommended|4|4|2028-03-05,1,0,1,2,2|2028-03-09,0,4,2,10,6|2028-03-06,1,1,2,4,3|2028-03-13,0,8,2,18,10|2028-03-05,1,0,0,0,0"
+  },
+  {
+    "input": "0|compare|E5|affected,target,total|1|-|E2:7|E4:2|E1:9",
+    "expected": "recommended|1|1|2028-03-11,1,6,4,23,7|2028-03-05,1,0,1,2,2|2028-03-13,1,8,4,31,9",
+    "swift": "recommended|1|1|2028-03-11,1,6,4,23,7|2028-03-05,1,0,1,2,2|2028-03-13,1,8,4,31,9",
+    "kotlin": "recommended|1|1|2028-03-11,1,6,4,23,7|2028-03-05,1,0,1,2,2|2028-03-13,1,8,4,31,9"
+  },
+  {
+    "input": "0|compare|E5|target|0|2028-03-05|E3:2|E5:8|E4:4|E3:4",
+    "expected": "infeasible||-1|2028-03-07,0,2,2,4,2|2028-03-13,0,8,1,8,8|2028-03-07,0,2,2,6,4|2028-03-09,0,4,3,10,4",
+    "swift": "infeasible||-1|2028-03-07,0,2,2,4,2|2028-03-13,0,8,1,8,8|2028-03-07,0,2,2,6,4|2028-03-09,0,4,3,10,4",
+    "kotlin": "infeasible||-1|2028-03-07,0,2,2,4,2|2028-03-13,0,8,1,8,8|2028-03-07,0,2,2,6,4|2028-03-09,0,4,3,10,4"
+  },
+  {
+    "input": "0|compare|E5|target|1|-|E0:3|E2:6|E2:12|E2:5|E2:12",
+    "expected": "recommended|0|0|2028-03-06,1,1,5,10,3|2028-03-10,1,5,4,19,6|2028-03-16,1,11,4,43,12|2028-03-09,1,4,4,15,5|2028-03-16,1,11,4,43,12",
+    "swift": "recommended|0|0|2028-03-06,1,1,5,10,3|2028-03-10,1,5,4,19,6|2028-03-16,1,11,4,43,12|2028-03-09,1,4,4,15,5|2028-03-16,1,11,4,43,12",
+    "kotlin": "recommended|0|0|2028-03-06,1,1,5,10,3|2028-03-10,1,5,4,19,6|2028-03-16,1,11,4,43,12|2028-03-09,1,4,4,15,5|2028-03-16,1,11,4,43,12"
+  },
+  {
+    "input": "0|compare|E5|peak,target|0|2028-03-14|E5:11|E1:4",
+    "expected": "recommended|1|1|2028-03-16,0,11,1,11,11|2028-03-08,1,3,4,11,4",
+    "swift": "recommended|1|1|2028-03-16,0,11,1,11,11|2028-03-08,1,3,4,11,4",
+    "kotlin": "recommended|1|1|2028-03-16,0,11,1,11,11|2028-03-08,1,3,4,11,4"
+  },
+  {
+    "input": "0|compare|E5|total|1|-|E4:12|E3:4|E5:0",
+    "expected": "recommended|2|2|2028-03-15,1,10,2,22,12|2028-03-09,1,4,3,10,4|2028-03-05,1,0,0,0,0",
+    "swift": "recommended|2|2|2028-03-15,1,10,2,22,12|2028-03-09,1,4,3,10,4|2028-03-05,1,0,0,0,0",
+    "kotlin": "recommended|2|2|2028-03-15,1,10,2,22,12|2028-03-09,1,4,3,10,4|2028-03-05,1,0,0,0,0"
+  },
+  {
+    "input": "0|compare|E5|target,total|0|2028-03-05|E1:1|E2:7|E0:1|E4:7|E4:2|E5:12",
+    "expected": "recommended|0|0|2028-03-05,1,0,1,1,1|2028-03-11,0,6,4,23,7|2028-03-05,1,0,2,2,1|2028-03-10,0,5,2,12,7|2028-03-05,1,0,1,2,2|2028-03-17,0,12,1,12,12",
+    "swift": "recommended|0|0|2028-03-05,1,0,1,1,1|2028-03-11,0,6,4,23,7|2028-03-05,1,0,2,2,1|2028-03-10,0,5,2,12,7|2028-03-05,1,0,1,2,2|2028-03-17,0,12,1,12,12",
+    "kotlin": "recommended|0|0|2028-03-05,1,0,1,1,1|2028-03-11,0,6,4,23,7|2028-03-05,1,0,2,2,1|2028-03-10,0,5,2,12,7|2028-03-05,1,0,1,2,2|2028-03-17,0,12,1,12,12"
+  },
+  {
+    "input": "0|compare|E5|peak,affected|1|2028-03-08|E4:4|E4:3|E0:9",
+    "expected": "recommended|1|1|2028-03-07,1,2,2,6,4|2028-03-06,1,1,2,4,3|2028-03-12,0,7,7,52,9",
+    "swift": "recommended|1|1|2028-03-07,1,2,2,6,4|2028-03-06,1,1,2,4,3|2028-03-12,0,7,7,52,9",
+    "kotlin": "recommended|1|1|2028-03-07,1,2,2,6,4|2028-03-06,1,1,2,4,3|2028-03-12,0,7,7,52,9"
+  },
+  {
+    "input": "0|compare|E5|peak,affected,target|0|-|E5:11|E0:3|E2:3|E1:9|E3:4|E1:8|E2:9|E1:3",
+    "expected": "tradeoff|0,1,2,7|-1|2028-03-16,1,11,1,11,11|2028-03-06,1,1,5,10,3|2028-03-07,1,2,3,7,3|2028-03-13,1,8,4,31,9|2028-03-09,1,4,3,10,4|2028-03-12,1,7,4,27,8|2028-03-13,1,8,4,31,9|2028-03-07,1,2,3,7,3",
+    "swift": "tradeoff|0,1,2,7|-1|2028-03-16,1,11,1,11,11|2028-03-06,1,1,5,10,3|2028-03-07,1,2,3,7,3|2028-03-13,1,8,4,31,9|2028-03-09,1,4,3,10,4|2028-03-12,1,7,4,27,8|2028-03-13,1,8,4,31,9|2028-03-07,1,2,3,7,3",
+    "kotlin": "tradeoff|0,1,2,7|-1|2028-03-16,1,11,1,11,11|2028-03-06,1,1,5,10,3|2028-03-07,1,2,3,7,3|2028-03-13,1,8,4,31,9|2028-03-09,1,4,3,10,4|2028-03-12,1,7,4,27,8|2028-03-13,1,8,4,31,9|2028-03-07,1,2,3,7,3"
+  },
+  {
+    "input": "0|compare|E5|target|1|2028-03-08|E2:7|E5:4|E2:6",
+    "expected": "infeasible||-1|2028-03-11,0,6,4,23,7|2028-03-09,0,4,1,4,4|2028-03-10,0,5,4,19,6",
+    "swift": "infeasible||-1|2028-03-11,0,6,4,23,7|2028-03-09,0,4,1,4,4|2028-03-10,0,5,4,19,6",
+    "kotlin": "infeasible||-1|2028-03-11,0,6,4,23,7|2028-03-09,0,4,1,4,4|2028-03-10,0,5,4,19,6"
+  },
+  {
+    "input": "0|route|When is E5?|2028-02-28",
+    "expected": "2028-03-05|session/user/event/date",
+    "swift": "2028-03-05|session/user/event/date",
+    "kotlin": "2028-03-05|session/user/event/date"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|suggest|a|Event: E0",
+    "expected": "event|E0|-|-|-",
+    "swift": "event|E0|-|-|-",
+    "kotlin": "event|E0|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E0|2028-02-24|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E1",
+    "expected": "event|E1|-|-|-",
+    "swift": "event|E1|-|-|-",
+    "kotlin": "event|E1|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E1|2028-02-26|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E2",
+    "expected": "event|E2|-|-|-",
+    "swift": "event|E2|-|-|-",
+    "kotlin": "event|E2|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E2|2028-02-28|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E3",
+    "expected": "event|E3|-|-|-",
+    "swift": "event|E3|-|-|-",
+    "kotlin": "event|E3|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E3|2028-03-01|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E4",
+    "expected": "event|E4|-|-|-",
+    "swift": "event|E4|-|-|-",
+    "kotlin": "event|E4|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E4|2028-03-03|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E5",
+    "expected": "event|E5|-|-|-",
+    "swift": "event|E5|-|-|-",
+    "kotlin": "event|E5|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E5|2028-03-05|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E6",
+    "expected": "event|E6|-|-|-",
+    "swift": "event|E6|-|-|-",
+    "kotlin": "event|E6|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E6|2028-03-07|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E1|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E2|3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E3|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E3|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E4|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E4|E5|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E6|12",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E4|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E5|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E5|4",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|compare|E5|total,affected,target,peak|0|2028-03-05|E1:3|E5:5",
+    "expected": "recommended|0|0|2028-03-05,1,0,1,3,3|2028-03-10,0,5,1,5,5",
+    "swift": "recommended|0|0|2028-03-05,1,0,1,3,3|2028-03-10,0,5,1,5,5",
+    "kotlin": "recommended|0|0|2028-03-05,1,0,1,3,3|2028-03-10,0,5,1,5,5"
+  },
+  {
+    "input": "0|compare|E5|affected|1|2028-03-08|E5:0|E2:10|E5:12|E0:1",
+    "expected": "recommended|0|0|2028-03-05,1,0,0,0,0|2028-03-15,0,10,4,39,10|2028-03-17,0,12,1,12,12|2028-03-05,1,0,2,2,1",
+    "swift": "recommended|0|0|2028-03-05,1,0,0,0,0|2028-03-15,0,10,4,39,10|2028-03-17,0,12,1,12,12|2028-03-05,1,0,2,2,1",
+    "kotlin": "recommended|0|0|2028-03-05,1,0,0,0,0|2028-03-15,0,10,4,39,10|2028-03-17,0,12,1,12,12|2028-03-05,1,0,2,2,1"
+  },
+  {
+    "input": "0|compare|E5|total,target,peak|0|-|E2:3|E1:9|E4:2|E3:9|E3:5|E5:7",
+    "expected": "recommended|2|2|2028-03-08,1,3,4,11,3|2028-03-10,1,5,4,23,9|2028-03-06,1,1,2,3,2|2028-03-14,1,9,3,26,9|2028-03-10,1,5,3,14,5|2028-03-12,1,7,1,7,7",
+    "swift": "recommended|2|2|2028-03-08,1,3,4,11,3|2028-03-10,1,5,4,23,9|2028-03-06,1,1,2,3,2|2028-03-14,1,9,3,26,9|2028-03-10,1,5,3,14,5|2028-03-12,1,7,1,7,7",
+    "kotlin": "recommended|2|2|2028-03-08,1,3,4,11,3|2028-03-10,1,5,4,23,9|2028-03-06,1,1,2,3,2|2028-03-14,1,9,3,26,9|2028-03-10,1,5,3,14,5|2028-03-12,1,7,1,7,7"
+  },
+  {
+    "input": "0|compare|E5|affected,peak|1|2028-03-05|E4:8|E1:9|E3:2|E4:8|E2:8|E2:1",
+    "expected": "infeasible||-1|2028-03-12,0,7,2,15,8|2028-03-10,0,5,4,23,9|2028-03-07,0,2,3,5,2|2028-03-12,0,7,2,15,8|2028-03-13,0,8,4,31,8|2028-03-06,0,1,3,3,1",
+    "swift": "infeasible||-1|2028-03-12,0,7,2,15,8|2028-03-10,0,5,4,23,9|2028-03-07,0,2,3,5,2|2028-03-12,0,7,2,15,8|2028-03-13,0,8,4,31,8|2028-03-06,0,1,3,3,1",
+    "kotlin": "infeasible||-1|2028-03-12,0,7,2,15,8|2028-03-10,0,5,4,23,9|2028-03-07,0,2,3,5,2|2028-03-12,0,7,2,15,8|2028-03-13,0,8,4,31,8|2028-03-06,0,1,3,3,1"
+  },
+  {
+    "input": "0|compare|E5|total|0|2028-03-14|E0:10|E0:4",
+    "expected": "recommended|1|1|2028-03-14,1,9,7,64,10|2028-03-08,1,3,7,22,4",
+    "swift": "recommended|1|1|2028-03-14,1,9,7,64,10|2028-03-08,1,3,7,22,4",
+    "kotlin": "recommended|1|1|2028-03-14,1,9,7,64,10|2028-03-08,1,3,7,22,4"
+  },
+  {
+    "input": "0|compare|E5|affected,target|1|2028-03-05|E4:10|E2:10|E1:4|E1:2",
+    "expected": "tie|2,3|-1|2028-03-14,0,9,2,19,10|2028-03-15,0,10,4,39,10|2028-03-05,1,0,1,4,4|2028-03-05,1,0,1,2,2",
+    "swift": "tie|2,3|-1|2028-03-14,0,9,2,19,10|2028-03-15,0,10,4,39,10|2028-03-05,1,0,1,4,4|2028-03-05,1,0,1,2,2",
+    "kotlin": "tie|2,3|-1|2028-03-14,0,9,2,19,10|2028-03-15,0,10,4,39,10|2028-03-05,1,0,1,4,4|2028-03-05,1,0,1,2,2"
+  },
+  {
+    "input": "0|compare|E5|peak,target|0|2028-03-08|E2:1|E5:11|E3:11|E1:11|E3:4|E0:0|E3:7|E2:9",
+    "expected": "recommended|5|5|2028-03-06,1,1,3,3,1|2028-03-16,0,11,1,11,11|2028-03-16,0,11,3,32,11|2028-03-12,0,7,4,31,11|2028-03-09,0,4,3,11,4|2028-03-05,1,0,0,0,0|2028-03-12,0,7,3,20,7|2028-03-14,0,9,4,35,9",
+    "swift": "recommended|5|5|2028-03-06,1,1,3,3,1|2028-03-16,0,11,1,11,11|2028-03-16,0,11,3,32,11|2028-03-12,0,7,4,31,11|2028-03-09,0,4,3,11,4|2028-03-05,1,0,0,0,0|2028-03-12,0,7,3,20,7|2028-03-14,0,9,4,35,9",
+    "kotlin": "recommended|5|5|2028-03-06,1,1,3,3,1|2028-03-16,0,11,1,11,11|2028-03-16,0,11,3,32,11|2028-03-12,0,7,4,31,11|2028-03-09,0,4,3,11,4|2028-03-05,1,0,0,0,0|2028-03-12,0,7,3,20,7|2028-03-14,0,9,4,35,9"
+  },
+  {
+    "input": "0|compare|E5|peak,affected,target,total|1|2028-03-14|E4:9|E0:13|E1:11|E0:0|E0:8|E4:1|E0:6|E5:6",
+    "expected": "recommended|3|3|2028-03-13,1,8,2,17,9|2028-03-17,0,12,7,85,13|2028-03-12,1,7,4,31,11|2028-03-05,1,0,0,0,0|2028-03-12,1,7,7,50,8|2028-03-05,1,0,1,1,1|2028-03-10,1,5,7,36,6|2028-03-11,1,6,1,6,6",
+    "swift": "recommended|3|3|2028-03-13,1,8,2,17,9|2028-03-17,0,12,7,85,13|2028-03-12,1,7,4,31,11|2028-03-05,1,0,0,0,0|2028-03-12,1,7,7,50,8|2028-03-05,1,0,1,1,1|2028-03-10,1,5,7,36,6|2028-03-11,1,6,1,6,6",
+    "kotlin": "recommended|3|3|2028-03-13,1,8,2,17,9|2028-03-17,0,12,7,85,13|2028-03-12,1,7,4,31,11|2028-03-05,1,0,0,0,0|2028-03-12,1,7,7,50,8|2028-03-05,1,0,1,1,1|2028-03-10,1,5,7,36,6|2028-03-11,1,6,1,6,6"
+  },
+  {
+    "input": "0|compare|E5|total,peak,target|0|2028-03-08|E3:13|E4:7|E1:10|E3:12|E2:11|E5:12",
+    "expected": "infeasible||-1|2028-03-18,0,13,3,38,13|2028-03-11,0,6,2,13,7|2028-03-11,0,6,4,27,10|2028-03-17,0,12,3,35,12|2028-03-16,0,11,4,43,11|2028-03-17,0,12,1,12,12",
+    "swift": "infeasible||-1|2028-03-18,0,13,3,38,13|2028-03-11,0,6,2,13,7|2028-03-11,0,6,4,27,10|2028-03-17,0,12,3,35,12|2028-03-16,0,11,4,43,11|2028-03-17,0,12,1,12,12",
+    "kotlin": "infeasible||-1|2028-03-18,0,13,3,38,13|2028-03-11,0,6,2,13,7|2028-03-11,0,6,4,27,10|2028-03-17,0,12,3,35,12|2028-03-16,0,11,4,43,11|2028-03-17,0,12,1,12,12"
+  },
+  {
+    "input": "0|compare|E5|total|1|2028-03-05|E1:0|E3:1|E2:6|E5:2",
+    "expected": "recommended|0|0|2028-03-05,1,0,0,0,0|2028-03-06,0,1,2,2,1|2028-03-11,0,6,4,23,6|2028-03-07,0,2,1,2,2",
+    "swift": "recommended|0|0|2028-03-05,1,0,0,0,0|2028-03-06,0,1,2,2,1|2028-03-11,0,6,4,23,6|2028-03-07,0,2,1,2,2",
+    "kotlin": "recommended|0|0|2028-03-05,1,0,0,0,0|2028-03-06,0,1,2,2,1|2028-03-11,0,6,4,23,6|2028-03-07,0,2,1,2,2"
+  },
+  {
+    "input": "0|compare|E5|peak,total|0|-|E0:12|E5:9|E1:9|E2:4|E5:7|E4:3|E0:2",
+    "expected": "tradeoff|5,6|-1|2028-03-16,1,11,7,78,12|2028-03-14,1,9,1,9,9|2028-03-10,1,5,4,23,9|2028-03-09,1,4,4,15,4|2028-03-12,1,7,1,7,7|2028-03-07,1,2,2,5,3|2028-03-06,1,1,6,8,2",
+    "swift": "tradeoff|5,6|-1|2028-03-16,1,11,7,78,12|2028-03-14,1,9,1,9,9|2028-03-10,1,5,4,23,9|2028-03-09,1,4,4,15,4|2028-03-12,1,7,1,7,7|2028-03-07,1,2,2,5,3|2028-03-06,1,1,6,8,2",
+    "kotlin": "tradeoff|5,6|-1|2028-03-16,1,11,7,78,12|2028-03-14,1,9,1,9,9|2028-03-10,1,5,4,23,9|2028-03-09,1,4,4,15,4|2028-03-12,1,7,1,7,7|2028-03-07,1,2,2,5,3|2028-03-06,1,1,6,8,2"
+  },
+  {
+    "input": "0|compare|E5|affected|1|2028-03-14|E0:13|E0:12|E0:11|E3:6|E3:4|E1:9|E5:11|E0:12",
+    "expected": "tie|3,4|-1|2028-03-17,0,12,7,85,13|2028-03-16,0,11,7,78,12|2028-03-15,0,10,7,71,11|2028-03-11,1,6,3,17,6|2028-03-09,1,4,3,11,4|2028-03-10,1,5,4,23,9|2028-03-16,0,11,1,11,11|2028-03-16,0,11,7,78,12",
+    "swift": "tie|3,4|-1|2028-03-17,0,12,7,85,13|2028-03-16,0,11,7,78,12|2028-03-15,0,10,7,71,11|2028-03-11,1,6,3,17,6|2028-03-09,1,4,3,11,4|2028-03-10,1,5,4,23,9|2028-03-16,0,11,1,11,11|2028-03-16,0,11,7,78,12",
+    "kotlin": "tie|3,4|-1|2028-03-17,0,12,7,85,13|2028-03-16,0,11,7,78,12|2028-03-15,0,10,7,71,11|2028-03-11,1,6,3,17,6|2028-03-09,1,4,3,11,4|2028-03-10,1,5,4,23,9|2028-03-16,0,11,1,11,11|2028-03-16,0,11,7,78,12"
+  },
+  {
+    "input": "0|compare|E5|total,peak,target|0|-|E0:10|E0:5|E5:0",
+    "expected": "recommended|2|2|2028-03-14,1,9,7,64,10|2028-03-09,1,4,7,29,5|2028-03-05,1,0,0,0,0",
+    "swift": "recommended|2|2|2028-03-14,1,9,7,64,10|2028-03-09,1,4,7,29,5|2028-03-05,1,0,0,0,0",
+    "kotlin": "recommended|2|2|2028-03-14,1,9,7,64,10|2028-03-09,1,4,7,29,5|2028-03-05,1,0,0,0,0"
+  },
+  {
+    "input": "0|compare|E5|affected,total|1|-|E5:0|E1:11",
+    "expected": "recommended|0|0|2028-03-05,1,0,0,0,0|2028-03-12,1,7,4,31,11",
+    "swift": "recommended|0|0|2028-03-05,1,0,0,0,0|2028-03-12,1,7,4,31,11",
+    "kotlin": "recommended|0|0|2028-03-05,1,0,0,0,0|2028-03-12,1,7,4,31,11"
+  },
+  {
+    "input": "0|compare|E5|total,peak,affected|0|-|E3:5|E2:2|E1:3|E2:10|E4:7|E3:10|E4:9|E1:10",
+    "expected": "tradeoff|1,2|-1|2028-03-10,1,5,3,14,5|2028-03-07,1,2,4,7,2|2028-03-05,1,0,1,3,3|2028-03-15,1,10,4,39,10|2028-03-11,1,6,2,13,7|2028-03-15,1,10,3,29,10|2028-03-13,1,8,2,17,9|2028-03-11,1,6,4,27,10",
+    "swift": "tradeoff|1,2|-1|2028-03-10,1,5,3,14,5|2028-03-07,1,2,4,7,2|2028-03-05,1,0,1,3,3|2028-03-15,1,10,4,39,10|2028-03-11,1,6,2,13,7|2028-03-15,1,10,3,29,10|2028-03-13,1,8,2,17,9|2028-03-11,1,6,4,27,10",
+    "kotlin": "tradeoff|1,2|-1|2028-03-10,1,5,3,14,5|2028-03-07,1,2,4,7,2|2028-03-05,1,0,1,3,3|2028-03-15,1,10,4,39,10|2028-03-11,1,6,2,13,7|2028-03-15,1,10,3,29,10|2028-03-13,1,8,2,17,9|2028-03-11,1,6,4,27,10"
+  },
+  {
+    "input": "0|compare|E5|affected,peak,total,target|1|2028-03-14|E5:6|E2:7|E4:7|E1:6|E0:5|E5:0|E1:5",
+    "expected": "recommended|5|5|2028-03-11,1,6,1,6,6|2028-03-12,1,7,4,27,7|2028-03-11,1,6,2,13,7|2028-03-07,1,2,4,11,6|2028-03-09,1,4,7,29,5|2028-03-05,1,0,0,0,0|2028-03-06,1,1,3,7,5",
+    "swift": "recommended|5|5|2028-03-11,1,6,1,6,6|2028-03-12,1,7,4,27,7|2028-03-11,1,6,2,13,7|2028-03-07,1,2,4,11,6|2028-03-09,1,4,7,29,5|2028-03-05,1,0,0,0,0|2028-03-06,1,1,3,7,5",
+    "kotlin": "recommended|5|5|2028-03-11,1,6,1,6,6|2028-03-12,1,7,4,27,7|2028-03-11,1,6,2,13,7|2028-03-07,1,2,4,11,6|2028-03-09,1,4,7,29,5|2028-03-05,1,0,0,0,0|2028-03-06,1,1,3,7,5"
+  },
+  {
+    "input": "0|compare|E5|affected,peak,total|0|2028-03-08|E1:0|E4:5|E2:8|E2:7|E3:13",
+    "expected": "recommended|0|0|2028-03-05,1,0,0,0,0|2028-03-09,0,4,2,9,5|2028-03-13,0,8,4,31,8|2028-03-12,0,7,4,27,7|2028-03-18,0,13,3,38,13",
+    "swift": "recommended|0|0|2028-03-05,1,0,0,0,0|2028-03-09,0,4,2,9,5|2028-03-13,0,8,4,31,8|2028-03-12,0,7,4,27,7|2028-03-18,0,13,3,38,13",
+    "kotlin": "recommended|0|0|2028-03-05,1,0,0,0,0|2028-03-09,0,4,2,9,5|2028-03-13,0,8,4,31,8|2028-03-12,0,7,4,27,7|2028-03-18,0,13,3,38,13"
+  },
+  {
+    "input": "0|compare|E5|total,target|1|2028-03-05|E3:10|E0:12",
+    "expected": "infeasible||-1|2028-03-15,0,10,3,29,10|2028-03-16,0,11,7,78,12",
+    "swift": "infeasible||-1|2028-03-15,0,10,3,29,10|2028-03-16,0,11,7,78,12",
+    "kotlin": "infeasible||-1|2028-03-15,0,10,3,29,10|2028-03-16,0,11,7,78,12"
+  },
+  {
+    "input": "0|route|When is E5?|2028-02-28",
+    "expected": "2028-03-05|session/user/event/date",
+    "swift": "2028-03-05|session/user/event/date",
+    "kotlin": "2028-03-05|session/user/event/date"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|suggest|a|Event: E0",
+    "expected": "event|E0|-|-|-",
+    "swift": "event|E0|-|-|-",
+    "kotlin": "event|E0|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E0|2028-02-24|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E1",
+    "expected": "event|E1|-|-|-",
+    "swift": "event|E1|-|-|-",
+    "kotlin": "event|E1|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E1|2028-02-26|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E2",
+    "expected": "event|E2|-|-|-",
+    "swift": "event|E2|-|-|-",
+    "kotlin": "event|E2|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E2|2028-02-28|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E3",
+    "expected": "event|E3|-|-|-",
+    "swift": "event|E3|-|-|-",
+    "kotlin": "event|E3|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E3|2028-03-01|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E4",
+    "expected": "event|E4|-|-|-",
+    "swift": "event|E4|-|-|-",
+    "kotlin": "event|E4|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E4|2028-03-03|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E5",
+    "expected": "event|E5|-|-|-",
+    "swift": "event|E5|-|-|-",
+    "kotlin": "event|E5|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E5|2028-03-05|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E6",
+    "expected": "event|E6|-|-|-",
+    "swift": "event|E6|-|-|-",
+    "kotlin": "event|E6|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E6|2028-03-07|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E1|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E2|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E3|3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E3|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E4|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E4|E5|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E6|12",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E3|4",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E4|8",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E5|6",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E4|4",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E4|3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E5|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E5|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|compare|E5|target|0|2028-03-14|E5:1|E1:9|E1:1|E4:9",
+    "expected": "recommended|2|2|2028-03-06,1,1,1,1,1|2028-03-11,1,6,4,30,9|2028-03-05,1,0,1,1,1|2028-03-13,1,8,2,17,9",
+    "swift": "recommended|2|2|2028-03-06,1,1,1,1,1|2028-03-11,1,6,4,30,9|2028-03-05,1,0,1,1,1|2028-03-13,1,8,2,17,9",
+    "kotlin": "recommended|2|2|2028-03-06,1,1,1,1,1|2028-03-11,1,6,4,30,9|2028-03-05,1,0,1,1,1|2028-03-13,1,8,2,17,9"
+  },
+  {
+    "input": "0|compare|E5|target|1|2028-03-08|E3:1|E0:5|E3:4|E2:11|E0:6|E5:12|E1:0",
+    "expected": "tie|0,6|-1|2028-03-05,1,0,1,1,1|2028-03-09,0,4,7,28,5|2028-03-07,1,2,3,9,4|2028-03-14,0,9,4,41,11|2028-03-10,0,5,7,35,6|2028-03-17,0,12,1,12,12|2028-03-05,1,0,0,0,0",
+    "swift": "tie|0,6|-1|2028-03-05,1,0,1,1,1|2028-03-09,0,4,7,28,5|2028-03-07,1,2,3,9,4|2028-03-14,0,9,4,41,11|2028-03-10,0,5,7,35,6|2028-03-17,0,12,1,12,12|2028-03-05,1,0,0,0,0",
+    "kotlin": "tie|0,6|-1|2028-03-05,1,0,1,1,1|2028-03-09,0,4,7,28,5|2028-03-07,1,2,3,9,4|2028-03-14,0,9,4,41,11|2028-03-10,0,5,7,35,6|2028-03-17,0,12,1,12,12|2028-03-05,1,0,0,0,0"
+  },
+  {
+    "input": "0|compare|E5|affected,peak,target,total|0|2028-03-14|E0:1|E2:4|E5:0|E3:5|E1:3|E1:5|E5:12",
+    "expected": "recommended|2|2|2028-03-05,1,0,3,3,1|2028-03-07,1,2,4,13,4|2028-03-05,1,0,0,0,0|2028-03-08,1,3,3,12,5|2028-03-05,1,0,3,6,3|2028-03-07,1,2,4,14,5|2028-03-17,0,12,1,12,12",
+    "swift": "recommended|2|2|2028-03-05,1,0,3,3,1|2028-03-07,1,2,4,13,4|2028-03-05,1,0,0,0,0|2028-03-08,1,3,3,12,5|2028-03-05,1,0,3,6,3|2028-03-07,1,2,4,14,5|2028-03-17,0,12,1,12,12",
+    "kotlin": "recommended|2|2|2028-03-05,1,0,3,3,1|2028-03-07,1,2,4,13,4|2028-03-05,1,0,0,0,0|2028-03-08,1,3,3,12,5|2028-03-05,1,0,3,6,3|2028-03-07,1,2,4,14,5|2028-03-17,0,12,1,12,12"
+  },
+  {
+    "input": "0|compare|E5|total,affected,peak|1|2028-03-08|E3:7|E2:1",
+    "expected": "recommended|1|1|2028-03-10,0,5,3,18,7|2028-03-05,1,0,2,2,1",
+    "swift": "recommended|1|1|2028-03-10,0,5,3,18,7|2028-03-05,1,0,2,2,1",
+    "kotlin": "recommended|1|1|2028-03-10,0,5,3,18,7|2028-03-05,1,0,2,2,1"
+  },
+  {
+    "input": "0|compare|E5|affected|0|-|E3:8|E0:6|E2:8|E3:4|E4:0|E2:7",
+    "expected": "recommended|4|4|2028-03-11,1,6,3,21,8|2028-03-10,1,5,7,35,6|2028-03-11,1,6,4,29,8|2028-03-07,1,2,3,9,4|2028-03-05,1,0,0,0,0|2028-03-10,1,5,4,25,7",
+    "swift": "recommended|4|4|2028-03-11,1,6,3,21,8|2028-03-10,1,5,7,35,6|2028-03-11,1,6,4,29,8|2028-03-07,1,2,3,9,4|2028-03-05,1,0,0,0,0|2028-03-10,1,5,4,25,7",
+    "kotlin": "recommended|4|4|2028-03-11,1,6,3,21,8|2028-03-10,1,5,7,35,6|2028-03-11,1,6,4,29,8|2028-03-07,1,2,3,9,4|2028-03-05,1,0,0,0,0|2028-03-10,1,5,4,25,7"
+  },
+  {
+    "input": "0|compare|E5|target|1|-|E5:1|E3:7",
+    "expected": "recommended|0|0|2028-03-06,1,1,1,1,1|2028-03-10,1,5,3,18,7",
+    "swift": "recommended|0|0|2028-03-06,1,1,1,1,1|2028-03-10,1,5,3,18,7",
+    "kotlin": "recommended|0|0|2028-03-06,1,1,1,1,1|2028-03-10,1,5,3,18,7"
+  },
+  {
+    "input": "0|compare|E5|total,peak,target,affected|0|2028-03-14|E3:6|E4:5",
+    "expected": "recommended|1|1|2028-03-09,1,4,3,15,6|2028-03-09,1,4,2,9,5",
+    "swift": "recommended|1|1|2028-03-09,1,4,3,15,6|2028-03-09,1,4,2,9,5",
+    "kotlin": "recommended|1|1|2028-03-09,1,4,3,15,6|2028-03-09,1,4,2,9,5"
+  },
+  {
+    "input": "0|compare|E5|total,affected,peak,target|1|2028-03-14|E4:8|E5:9|E5:5|E3:5",
+    "expected": "recommended|2|2|2028-03-12,1,7,2,15,8|2028-03-14,1,9,1,9,9|2028-03-10,1,5,1,5,5|2028-03-08,1,3,3,12,5",
+    "swift": "recommended|2|2|2028-03-12,1,7,2,15,8|2028-03-14,1,9,1,9,9|2028-03-10,1,5,1,5,5|2028-03-08,1,3,3,12,5",
+    "kotlin": "recommended|2|2|2028-03-12,1,7,2,15,8|2028-03-14,1,9,1,9,9|2028-03-10,1,5,1,5,5|2028-03-08,1,3,3,12,5"
+  },
+  {
+    "input": "0|compare|E5|affected,target,total,peak|0|-|E5:2|E5:6|E4:3|E1:8|E4:6|E5:3|E3:2|E3:0",
+    "expected": "recommended|7|7|2028-03-07,1,2,1,2,2|2028-03-11,1,6,1,6,6|2028-03-07,1,2,2,5,3|2028-03-10,1,5,4,26,8|2028-03-10,1,5,2,11,6|2028-03-08,1,3,1,3,3|2028-03-05,1,0,2,3,2|2028-03-05,1,0,0,0,0",
+    "swift": "recommended|7|7|2028-03-07,1,2,1,2,2|2028-03-11,1,6,1,6,6|2028-03-07,1,2,2,5,3|2028-03-10,1,5,4,26,8|2028-03-10,1,5,2,11,6|2028-03-08,1,3,1,3,3|2028-03-05,1,0,2,3,2|2028-03-05,1,0,0,0,0",
+    "kotlin": "recommended|7|7|2028-03-07,1,2,1,2,2|2028-03-11,1,6,1,6,6|2028-03-07,1,2,2,5,3|2028-03-10,1,5,4,26,8|2028-03-10,1,5,2,11,6|2028-03-08,1,3,1,3,3|2028-03-05,1,0,2,3,2|2028-03-05,1,0,0,0,0"
+  },
+  {
+    "input": "0|compare|E5|affected,total,target,peak|1|2028-03-14|E1:2|E4:3|E2:13",
+    "expected": "recommended|0|0|2028-03-05,1,0,2,3,2|2028-03-07,1,2,2,5,3|2028-03-16,0,11,4,49,13",
+    "swift": "recommended|0|0|2028-03-05,1,0,2,3,2|2028-03-07,1,2,2,5,3|2028-03-16,0,11,4,49,13",
+    "kotlin": "recommended|0|0|2028-03-05,1,0,2,3,2|2028-03-07,1,2,2,5,3|2028-03-16,0,11,4,49,13"
+  },
+  {
+    "input": "0|compare|E5|target|0|-|E3:11|E0:2|E2:10|E5:3",
+    "expected": "recommended|1|1|2028-03-14,1,9,3,30,11|2028-03-06,1,1,4,7,2|2028-03-13,1,8,4,37,10|2028-03-08,1,3,1,3,3",
+    "swift": "recommended|1|1|2028-03-14,1,9,3,30,11|2028-03-06,1,1,4,7,2|2028-03-13,1,8,4,37,10|2028-03-08,1,3,1,3,3",
+    "kotlin": "recommended|1|1|2028-03-14,1,9,3,30,11|2028-03-06,1,1,4,7,2|2028-03-13,1,8,4,37,10|2028-03-08,1,3,1,3,3"
+  },
+  {
+    "input": "0|compare|E5|total|1|2028-03-14|E3:9|E5:8|E3:2|E4:10|E1:12|E4:3|E3:10",
+    "expected": "recommended|2|2|2028-03-12,1,7,3,24,9|2028-03-13,1,8,1,8,8|2028-03-05,1,0,2,3,2|2028-03-14,1,9,2,19,10|2028-03-14,1,9,4,42,12|2028-03-07,1,2,2,5,3|2028-03-13,1,8,3,27,10",
+    "swift": "recommended|2|2|2028-03-12,1,7,3,24,9|2028-03-13,1,8,1,8,8|2028-03-05,1,0,2,3,2|2028-03-14,1,9,2,19,10|2028-03-14,1,9,4,42,12|2028-03-07,1,2,2,5,3|2028-03-13,1,8,3,27,10",
+    "kotlin": "recommended|2|2|2028-03-12,1,7,3,24,9|2028-03-13,1,8,1,8,8|2028-03-05,1,0,2,3,2|2028-03-14,1,9,2,19,10|2028-03-14,1,9,4,42,12|2028-03-07,1,2,2,5,3|2028-03-13,1,8,3,27,10"
+  },
+  {
+    "input": "0|compare|E5|peak|0|2028-03-05|E5:7|E4:3|E1:3|E5:9",
+    "expected": "recommended|2|2|2028-03-12,0,7,1,7,7|2028-03-07,0,2,2,5,3|2028-03-05,1,0,3,6,3|2028-03-14,0,9,1,9,9",
+    "swift": "recommended|2|2|2028-03-12,0,7,1,7,7|2028-03-07,0,2,2,5,3|2028-03-05,1,0,3,6,3|2028-03-14,0,9,1,9,9",
+    "kotlin": "recommended|2|2|2028-03-12,0,7,1,7,7|2028-03-07,0,2,2,5,3|2028-03-05,1,0,3,6,3|2028-03-14,0,9,1,9,9"
+  },
+  {
+    "input": "0|compare|E5|total,peak|1|-|E1:6|E5:9",
+    "expected": "recommended|1|1|2028-03-08,1,3,4,18,6|2028-03-14,1,9,1,9,9",
+    "swift": "recommended|1|1|2028-03-08,1,3,4,18,6|2028-03-14,1,9,1,9,9",
+    "kotlin": "recommended|1|1|2028-03-08,1,3,4,18,6|2028-03-14,1,9,1,9,9"
+  },
+  {
+    "input": "0|compare|E5|peak|0|-|E4:13|E0:2",
+    "expected": "recommended|1|1|2028-03-17,1,12,2,25,13|2028-03-06,1,1,4,7,2",
+    "swift": "recommended|1|1|2028-03-17,1,12,2,25,13|2028-03-06,1,1,4,7,2",
+    "kotlin": "recommended|1|1|2028-03-17,1,12,2,25,13|2028-03-06,1,1,4,7,2"
+  },
+  {
+    "input": "0|compare|E5|target|1|2028-03-05|E5:5|E1:8",
+    "expected": "infeasible||-1|2028-03-10,0,5,1,5,5|2028-03-10,0,5,4,26,8",
+    "swift": "infeasible||-1|2028-03-10,0,5,1,5,5|2028-03-10,0,5,4,26,8",
+    "kotlin": "infeasible||-1|2028-03-10,0,5,1,5,5|2028-03-10,0,5,4,26,8"
+  },
+  {
+    "input": "0|compare|E5|affected|0|2028-03-05|E4:9|E4:13|E2:10|E0:11|E4:1",
+    "expected": "recommended|4|4|2028-03-13,0,8,2,17,9|2028-03-17,0,12,2,25,13|2028-03-13,0,8,4,37,10|2028-03-15,0,10,7,70,11|2028-03-05,1,0,1,1,1",
+    "swift": "recommended|4|4|2028-03-13,0,8,2,17,9|2028-03-17,0,12,2,25,13|2028-03-13,0,8,4,37,10|2028-03-15,0,10,7,70,11|2028-03-05,1,0,1,1,1",
+    "kotlin": "recommended|4|4|2028-03-13,0,8,2,17,9|2028-03-17,0,12,2,25,13|2028-03-13,0,8,4,37,10|2028-03-15,0,10,7,70,11|2028-03-05,1,0,1,1,1"
+  },
+  {
+    "input": "0|compare|E5|target,total,peak,affected|1|2028-03-08|E0:10|E0:11",
+    "expected": "infeasible||-1|2028-03-14,0,9,7,63,10|2028-03-15,0,10,7,70,11",
+    "swift": "infeasible||-1|2028-03-14,0,9,7,63,10|2028-03-15,0,10,7,70,11",
+    "kotlin": "infeasible||-1|2028-03-14,0,9,7,63,10|2028-03-15,0,10,7,70,11"
+  },
+  {
+    "input": "0|route|When is E5?|2028-02-28",
+    "expected": "2028-03-05|session/user/event/date",
+    "swift": "2028-03-05|session/user/event/date",
+    "kotlin": "2028-03-05|session/user/event/date"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|suggest|a|Event: E0",
+    "expected": "event|E0|-|-|-",
+    "swift": "event|E0|-|-|-",
+    "kotlin": "event|E0|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E0|2028-02-24|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E1",
+    "expected": "event|E1|-|-|-",
+    "swift": "event|E1|-|-|-",
+    "kotlin": "event|E1|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E1|2028-02-26|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E2",
+    "expected": "event|E2|-|-|-",
+    "swift": "event|E2|-|-|-",
+    "kotlin": "event|E2|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E2|2028-02-28|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E3",
+    "expected": "event|E3|-|-|-",
+    "swift": "event|E3|-|-|-",
+    "kotlin": "event|E3|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E3|2028-03-01|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E4",
+    "expected": "event|E4|-|-|-",
+    "swift": "event|E4|-|-|-",
+    "kotlin": "event|E4|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E4|2028-03-03|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E5",
+    "expected": "event|E5|-|-|-",
+    "swift": "event|E5|-|-|-",
+    "kotlin": "event|E5|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E5|2028-03-05|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E6",
+    "expected": "event|E6|-|-|-",
+    "swift": "event|E6|-|-|-",
+    "kotlin": "event|E6|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E6|2028-03-07|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E1|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E2|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E3|3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E3|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E4|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E4|E5|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E6|12",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E5|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E5|3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E5|5",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|compare|E5|target,affected|0|-|E2:3|E4:4|E4:4",
+    "expected": "tradeoff|0,1,2|-1|2028-03-07,1,2,4,10,3|2028-03-09,1,4,2,8,4|2028-03-09,1,4,2,8,4",
+    "swift": "tradeoff|0,1,2|-1|2028-03-07,1,2,4,10,3|2028-03-09,1,4,2,8,4|2028-03-09,1,4,2,8,4",
+    "kotlin": "tradeoff|0,1,2|-1|2028-03-07,1,2,4,10,3|2028-03-09,1,4,2,8,4|2028-03-09,1,4,2,8,4"
+  },
+  {
+    "input": "0|compare|E5|affected,total|1|2028-03-05|E4:5|E4:7|E0:6|E0:0|E2:4|E2:1|E3:3",
+    "expected": "recommended|3|3|2028-03-10,0,5,2,10,5|2028-03-12,0,7,2,14,7|2028-03-09,0,4,7,33,6|2028-03-05,1,0,0,0,0|2028-03-08,0,3,4,14,4|2028-03-05,1,0,2,2,1|2028-03-07,0,2,3,7,3",
+    "swift": "recommended|3|3|2028-03-10,0,5,2,10,5|2028-03-12,0,7,2,14,7|2028-03-09,0,4,7,33,6|2028-03-05,1,0,0,0,0|2028-03-08,0,3,4,14,4|2028-03-05,1,0,2,2,1|2028-03-07,0,2,3,7,3",
+    "kotlin": "recommended|3|3|2028-03-10,0,5,2,10,5|2028-03-12,0,7,2,14,7|2028-03-09,0,4,7,33,6|2028-03-05,1,0,0,0,0|2028-03-08,0,3,4,14,4|2028-03-05,1,0,2,2,1|2028-03-07,0,2,3,7,3"
+  },
+  {
+    "input": "0|compare|E5|affected,target|0|2028-03-08|E1:6|E1:0|E1:7|E1:1|E4:13|E4:5|E2:5|E1:11",
+    "expected": "recommended|1|1|2028-03-09,0,4,4,19,6|2028-03-05,1,0,0,0,0|2028-03-10,0,5,4,23,7|2028-03-05,1,0,1,1,1|2028-03-18,0,13,2,26,13|2028-03-10,0,5,2,10,5|2028-03-09,0,4,4,18,5|2028-03-14,0,9,4,39,11",
+    "swift": "recommended|1|1|2028-03-09,0,4,4,19,6|2028-03-05,1,0,0,0,0|2028-03-10,0,5,4,23,7|2028-03-05,1,0,1,1,1|2028-03-18,0,13,2,26,13|2028-03-10,0,5,2,10,5|2028-03-09,0,4,4,18,5|2028-03-14,0,9,4,39,11",
+    "kotlin": "recommended|1|1|2028-03-09,0,4,4,19,6|2028-03-05,1,0,0,0,0|2028-03-10,0,5,4,23,7|2028-03-05,1,0,1,1,1|2028-03-18,0,13,2,26,13|2028-03-10,0,5,2,10,5|2028-03-09,0,4,4,18,5|2028-03-14,0,9,4,39,11"
+  },
+  {
+    "input": "0|compare|E5|target,peak,total|1|2028-03-08|E4:8|E3:0|E2:12|E4:12|E5:2|E4:13|E3:5|E1:13",
+    "expected": "recommended|1|1|2028-03-13,0,8,2,16,8|2028-03-05,1,0,0,0,0|2028-03-16,0,11,4,46,12|2028-03-17,0,12,2,24,12|2028-03-07,1,2,1,2,2|2028-03-18,0,13,2,26,13|2028-03-09,0,4,3,13,5|2028-03-16,0,11,4,47,13",
+    "swift": "recommended|1|1|2028-03-13,0,8,2,16,8|2028-03-05,1,0,0,0,0|2028-03-16,0,11,4,46,12|2028-03-17,0,12,2,24,12|2028-03-07,1,2,1,2,2|2028-03-18,0,13,2,26,13|2028-03-09,0,4,3,13,5|2028-03-16,0,11,4,47,13",
+    "kotlin": "recommended|1|1|2028-03-13,0,8,2,16,8|2028-03-05,1,0,0,0,0|2028-03-16,0,11,4,46,12|2028-03-17,0,12,2,24,12|2028-03-07,1,2,1,2,2|2028-03-18,0,13,2,26,13|2028-03-09,0,4,3,13,5|2028-03-16,0,11,4,47,13"
+  },
+  {
+    "input": "0|compare|E5|total,peak,affected,target|0|2028-03-05|E3:7|E4:10|E5:13|E4:2|E5:10|E4:1",
+    "expected": "infeasible||-1|2028-03-11,0,6,3,19,7|2028-03-15,0,10,2,20,10|2028-03-18,0,13,1,13,13|2028-03-07,0,2,2,4,2|2028-03-15,0,10,1,10,10|2028-03-06,0,1,2,2,1",
+    "swift": "infeasible||-1|2028-03-11,0,6,3,19,7|2028-03-15,0,10,2,20,10|2028-03-18,0,13,1,13,13|2028-03-07,0,2,2,4,2|2028-03-15,0,10,1,10,10|2028-03-06,0,1,2,2,1",
+    "kotlin": "infeasible||-1|2028-03-11,0,6,3,19,7|2028-03-15,0,10,2,20,10|2028-03-18,0,13,1,13,13|2028-03-07,0,2,2,4,2|2028-03-15,0,10,1,10,10|2028-03-06,0,1,2,2,1"
+  },
+  {
+    "input": "0|compare|E5|affected|1|2028-03-08|E1:4|E5:3|E5:12",
+    "expected": "recommended|1|1|2028-03-07,1,2,4,11,4|2028-03-08,1,3,1,3,3|2028-03-17,0,12,1,12,12",
+    "swift": "recommended|1|1|2028-03-07,1,2,4,11,4|2028-03-08,1,3,1,3,3|2028-03-17,0,12,1,12,12",
+    "kotlin": "recommended|1|1|2028-03-07,1,2,4,11,4|2028-03-08,1,3,1,3,3|2028-03-17,0,12,1,12,12"
+  },
+  {
+    "input": "0|compare|E5|peak,total|0|-|E0:3|E1:3|E3:2|E1:2|E3:2",
+    "expected": "recommended|3|3|2028-03-06,1,1,6,13,3|2028-03-06,1,1,4,7,3|2028-03-06,1,1,3,4,2|2028-03-05,1,0,2,3,2|2028-03-06,1,1,3,4,2",
+    "swift": "recommended|3|3|2028-03-06,1,1,6,13,3|2028-03-06,1,1,4,7,3|2028-03-06,1,1,3,4,2|2028-03-05,1,0,2,3,2|2028-03-06,1,1,3,4,2",
+    "kotlin": "recommended|3|3|2028-03-06,1,1,6,13,3|2028-03-06,1,1,4,7,3|2028-03-06,1,1,3,4,2|2028-03-05,1,0,2,3,2|2028-03-06,1,1,3,4,2"
+  },
+  {
+    "input": "0|compare|E5|total,affected|1|2028-03-05|E0:13|E3:2|E4:10",
+    "expected": "infeasible||-1|2028-03-16,0,11,7,82,13|2028-03-06,0,1,3,4,2|2028-03-15,0,10,2,20,10",
+    "swift": "infeasible||-1|2028-03-16,0,11,7,82,13|2028-03-06,0,1,3,4,2|2028-03-15,0,10,2,20,10",
+    "kotlin": "infeasible||-1|2028-03-16,0,11,7,82,13|2028-03-06,0,1,3,4,2|2028-03-15,0,10,2,20,10"
+  },
+  {
+    "input": "0|compare|E5|total,affected,target,peak|0|2028-03-05|E5:11|E2:6|E4:10",
+    "expected": "infeasible||-1|2028-03-16,0,11,1,11,11|2028-03-10,0,5,4,22,6|2028-03-15,0,10,2,20,10",
+    "swift": "infeasible||-1|2028-03-16,0,11,1,11,11|2028-03-10,0,5,4,22,6|2028-03-15,0,10,2,20,10",
+    "kotlin": "infeasible||-1|2028-03-16,0,11,1,11,11|2028-03-10,0,5,4,22,6|2028-03-15,0,10,2,20,10"
+  },
+  {
+    "input": "0|compare|E5|target,total|1|2028-03-08|E2:8|E4:11",
+    "expected": "infeasible||-1|2028-03-12,0,7,4,30,8|2028-03-16,0,11,2,22,11",
+    "swift": "infeasible||-1|2028-03-12,0,7,4,30,8|2028-03-16,0,11,2,22,11",
+    "kotlin": "infeasible||-1|2028-03-12,0,7,4,30,8|2028-03-16,0,11,2,22,11"
+  },
+  {
+    "input": "0|compare|E5|peak,target,affected|0|2028-03-05|E5:12|E3:8|E2:13",
+    "expected": "infeasible||-1|2028-03-17,0,12,1,12,12|2028-03-12,0,7,3,22,8|2028-03-17,0,12,4,50,13",
+    "swift": "infeasible||-1|2028-03-17,0,12,1,12,12|2028-03-12,0,7,3,22,8|2028-03-17,0,12,4,50,13",
+    "kotlin": "infeasible||-1|2028-03-17,0,12,1,12,12|2028-03-12,0,7,3,22,8|2028-03-17,0,12,4,50,13"
+  },
+  {
+    "input": "0|compare|E5|affected,peak,target,total|1|2028-03-08|E5:13|E0:7|E5:2|E1:0|E3:12|E1:4|E2:0",
+    "expected": "tie|3,6|-1|2028-03-18,0,13,1,13,13|2028-03-10,0,5,7,40,7|2028-03-07,1,2,1,2,2|2028-03-05,1,0,0,0,0|2028-03-16,0,11,3,34,12|2028-03-07,1,2,4,11,4|2028-03-05,1,0,0,0,0",
+    "swift": "tie|3,6|-1|2028-03-18,0,13,1,13,13|2028-03-10,0,5,7,40,7|2028-03-07,1,2,1,2,2|2028-03-05,1,0,0,0,0|2028-03-16,0,11,3,34,12|2028-03-07,1,2,4,11,4|2028-03-05,1,0,0,0,0",
+    "kotlin": "tie|3,6|-1|2028-03-18,0,13,1,13,13|2028-03-10,0,5,7,40,7|2028-03-07,1,2,1,2,2|2028-03-05,1,0,0,0,0|2028-03-16,0,11,3,34,12|2028-03-07,1,2,4,11,4|2028-03-05,1,0,0,0,0"
+  },
+  {
+    "input": "0|compare|E5|total,peak,target,affected|0|2028-03-14|E3:2|E2:11|E3:5|E2:5|E5:12|E2:9|E3:3",
+    "expected": "recommended|0|0|2028-03-06,1,1,3,4,2|2028-03-15,0,10,4,42,11|2028-03-09,1,4,3,13,5|2028-03-09,1,4,4,18,5|2028-03-17,0,12,1,12,12|2028-03-13,1,8,4,34,9|2028-03-07,1,2,3,7,3",
+    "swift": "recommended|0|0|2028-03-06,1,1,3,4,2|2028-03-15,0,10,4,42,11|2028-03-09,1,4,3,13,5|2028-03-09,1,4,4,18,5|2028-03-17,0,12,1,12,12|2028-03-13,1,8,4,34,9|2028-03-07,1,2,3,7,3",
+    "kotlin": "recommended|0|0|2028-03-06,1,1,3,4,2|2028-03-15,0,10,4,42,11|2028-03-09,1,4,3,13,5|2028-03-09,1,4,4,18,5|2028-03-17,0,12,1,12,12|2028-03-13,1,8,4,34,9|2028-03-07,1,2,3,7,3"
+  },
+  {
+    "input": "0|compare|E5|total,target,peak|1|2028-03-14|E3:5|E1:8|E2:6|E5:11|E1:12",
+    "expected": "recommended|0|0|2028-03-09,1,4,3,13,5|2028-03-11,1,6,4,27,8|2028-03-10,1,5,4,22,6|2028-03-16,0,11,1,11,11|2028-03-15,0,10,4,43,12",
+    "swift": "recommended|0|0|2028-03-09,1,4,3,13,5|2028-03-11,1,6,4,27,8|2028-03-10,1,5,4,22,6|2028-03-16,0,11,1,11,11|2028-03-15,0,10,4,43,12",
+    "kotlin": "recommended|0|0|2028-03-09,1,4,3,13,5|2028-03-11,1,6,4,27,8|2028-03-10,1,5,4,22,6|2028-03-16,0,11,1,11,11|2028-03-15,0,10,4,43,12"
+  },
+  {
+    "input": "0|compare|E5|affected,peak,total,target|0|-|E1:9|E2:1|E3:5|E0:1|E0:6|E0:13|E4:10",
+    "expected": "recommended|1|1|2028-03-12,1,7,4,31,9|2028-03-05,1,0,2,2,1|2028-03-09,1,4,3,13,5|2028-03-05,1,0,3,3,1|2028-03-09,1,4,7,33,6|2028-03-16,1,11,7,82,13|2028-03-15,1,10,2,20,10",
+    "swift": "recommended|1|1|2028-03-12,1,7,4,31,9|2028-03-05,1,0,2,2,1|2028-03-09,1,4,3,13,5|2028-03-05,1,0,3,3,1|2028-03-09,1,4,7,33,6|2028-03-16,1,11,7,82,13|2028-03-15,1,10,2,20,10",
+    "kotlin": "recommended|1|1|2028-03-12,1,7,4,31,9|2028-03-05,1,0,2,2,1|2028-03-09,1,4,3,13,5|2028-03-05,1,0,3,3,1|2028-03-09,1,4,7,33,6|2028-03-16,1,11,7,82,13|2028-03-15,1,10,2,20,10"
+  },
+  {
+    "input": "0|compare|E5|peak,target,total,affected|1|2028-03-14|E2:0|E2:5|E4:12",
+    "expected": "recommended|0|0|2028-03-05,1,0,0,0,0|2028-03-09,1,4,4,18,5|2028-03-17,0,12,2,24,12",
+    "swift": "recommended|0|0|2028-03-05,1,0,0,0,0|2028-03-09,1,4,4,18,5|2028-03-17,0,12,2,24,12",
+    "kotlin": "recommended|0|0|2028-03-05,1,0,0,0,0|2028-03-09,1,4,4,18,5|2028-03-17,0,12,2,24,12"
+  },
+  {
+    "input": "0|compare|E5|peak|0|-|E2:5|E0:4|E5:4",
+    "expected": "tie|1,2|-1|2028-03-09,1,4,4,18,5|2028-03-07,1,2,6,19,4|2028-03-09,1,4,1,4,4",
+    "swift": "tie|1,2|-1|2028-03-09,1,4,4,18,5|2028-03-07,1,2,6,19,4|2028-03-09,1,4,1,4,4",
+    "kotlin": "tie|1,2|-1|2028-03-09,1,4,4,18,5|2028-03-07,1,2,6,19,4|2028-03-09,1,4,1,4,4"
+  },
+  {
+    "input": "0|compare|E5|affected,total,peak|1|2028-03-05|E5:12|E2:4|E2:2|E0:6|E1:2|E2:10|E3:2",
+    "expected": "recommended|4|4|2028-03-17,0,12,1,12,12|2028-03-08,0,3,4,14,4|2028-03-06,0,1,4,6,2|2028-03-09,0,4,7,33,6|2028-03-05,1,0,2,3,2|2028-03-14,0,9,4,38,10|2028-03-06,0,1,3,4,2",
+    "swift": "recommended|4|4|2028-03-17,0,12,1,12,12|2028-03-08,0,3,4,14,4|2028-03-06,0,1,4,6,2|2028-03-09,0,4,7,33,6|2028-03-05,1,0,2,3,2|2028-03-14,0,9,4,38,10|2028-03-06,0,1,3,4,2",
+    "kotlin": "recommended|4|4|2028-03-17,0,12,1,12,12|2028-03-08,0,3,4,14,4|2028-03-06,0,1,4,6,2|2028-03-09,0,4,7,33,6|2028-03-05,1,0,2,3,2|2028-03-14,0,9,4,38,10|2028-03-06,0,1,3,4,2"
+  },
+  {
+    "input": "0|route|When is E5?|2028-02-28",
+    "expected": "2028-03-05|session/user/event/date",
+    "swift": "2028-03-05|session/user/event/date",
+    "kotlin": "2028-03-05|session/user/event/date"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|suggest|a|Event: E0",
+    "expected": "event|E0|-|-|-",
+    "swift": "event|E0|-|-|-",
+    "kotlin": "event|E0|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E0|2028-02-24|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E1",
+    "expected": "event|E1|-|-|-",
+    "swift": "event|E1|-|-|-",
+    "kotlin": "event|E1|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E1|2028-02-26|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E2",
+    "expected": "event|E2|-|-|-",
+    "swift": "event|E2|-|-|-",
+    "kotlin": "event|E2|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E2|2028-02-28|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E3",
+    "expected": "event|E3|-|-|-",
+    "swift": "event|E3|-|-|-",
+    "kotlin": "event|E3|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E3|2028-03-01|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E4",
+    "expected": "event|E4|-|-|-",
+    "swift": "event|E4|-|-|-",
+    "kotlin": "event|E4|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E4|2028-03-03|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E5",
+    "expected": "event|E5|-|-|-",
+    "swift": "event|E5|-|-|-",
+    "kotlin": "event|E5|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E5|2028-03-05|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E6",
+    "expected": "event|E6|-|-|-",
+    "swift": "event|E6|-|-|-",
+    "kotlin": "event|E6|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E6|2028-03-07|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E1|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E2|3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E3|4",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E3|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E4|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E4|E5|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E6|12",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E4|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E2|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E4|4",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E5|4",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E5|4",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|compare|E5|target,affected,peak|0|2028-03-14|E3:5|E0:8|E5:6|E5:5|E4:1",
+    "expected": "recommended|4|4|2028-03-10,1,5,3,13,5|2028-03-12,1,7,7,51,8|2028-03-11,1,6,1,6,6|2028-03-10,1,5,1,5,5|2028-03-05,1,0,1,1,1",
+    "swift": "recommended|4|4|2028-03-10,1,5,3,13,5|2028-03-12,1,7,7,51,8|2028-03-11,1,6,1,6,6|2028-03-10,1,5,1,5,5|2028-03-05,1,0,1,1,1",
+    "kotlin": "recommended|4|4|2028-03-10,1,5,3,13,5|2028-03-12,1,7,7,51,8|2028-03-11,1,6,1,6,6|2028-03-10,1,5,1,5,5|2028-03-05,1,0,1,1,1"
+  },
+  {
+    "input": "0|compare|E5|affected|1|-|E1:3|E1:5|E3:0|E3:11|E0:6",
+    "expected": "recommended|2|2|2028-03-08,1,3,5,13,3|2028-03-10,1,5,5,23,5|2028-03-05,1,0,0,0,0|2028-03-16,1,11,3,31,11|2028-03-10,1,5,7,37,6",
+    "swift": "recommended|2|2|2028-03-08,1,3,5,13,3|2028-03-10,1,5,5,23,5|2028-03-05,1,0,0,0,0|2028-03-16,1,11,3,31,11|2028-03-10,1,5,7,37,6",
+    "kotlin": "recommended|2|2|2028-03-08,1,3,5,13,3|2028-03-10,1,5,5,23,5|2028-03-05,1,0,0,0,0|2028-03-16,1,11,3,31,11|2028-03-10,1,5,7,37,6"
+  },
+  {
+    "input": "0|compare|E5|peak,total|0|2028-03-05|E1:6|E0:12|E0:8|E4:13",
+    "expected": "infeasible||-1|2028-03-11,0,6,5,28,6|2028-03-16,0,11,7,79,12|2028-03-12,0,7,7,51,8|2028-03-17,0,12,2,25,13",
+    "swift": "infeasible||-1|2028-03-11,0,6,5,28,6|2028-03-16,0,11,7,79,12|2028-03-12,0,7,7,51,8|2028-03-17,0,12,2,25,13",
+    "kotlin": "infeasible||-1|2028-03-11,0,6,5,28,6|2028-03-16,0,11,7,79,12|2028-03-12,0,7,7,51,8|2028-03-17,0,12,2,25,13"
+  },
+  {
+    "input": "0|compare|E5|peak,total|1|-|E1:3|E1:12|E0:0",
+    "expected": "recommended|2|2|2028-03-08,1,3,5,13,3|2028-03-17,1,12,5,58,12|2028-03-05,1,0,0,0,0",
+    "swift": "recommended|2|2|2028-03-08,1,3,5,13,3|2028-03-17,1,12,5,58,12|2028-03-05,1,0,0,0,0",
+    "kotlin": "recommended|2|2|2028-03-08,1,3,5,13,3|2028-03-17,1,12,5,58,12|2028-03-05,1,0,0,0,0"
+  },
+  {
+    "input": "0|compare|E5|total,affected,peak|0|2028-03-05|E2:9|E0:9|E1:3|E1:2|E5:11",
+    "expected": "infeasible||-1|2028-03-13,0,8,4,33,9|2028-03-13,0,8,7,58,9|2028-03-08,0,3,5,13,3|2028-03-07,0,2,5,8,2|2028-03-16,0,11,1,11,11",
+    "swift": "infeasible||-1|2028-03-13,0,8,4,33,9|2028-03-13,0,8,7,58,9|2028-03-08,0,3,5,13,3|2028-03-07,0,2,5,8,2|2028-03-16,0,11,1,11,11",
+    "kotlin": "infeasible||-1|2028-03-13,0,8,4,33,9|2028-03-13,0,8,7,58,9|2028-03-08,0,3,5,13,3|2028-03-07,0,2,5,8,2|2028-03-16,0,11,1,11,11"
+  },
+  {
+    "input": "0|compare|E5|target,peak,total|1|2028-03-08|E2:7|E4:3|E3:11|E3:12|E2:7",
+    "expected": "recommended|1|1|2028-03-11,0,6,4,25,7|2028-03-07,1,2,2,5,3|2028-03-16,0,11,3,31,11|2028-03-17,0,12,3,34,12|2028-03-11,0,6,4,25,7",
+    "swift": "recommended|1|1|2028-03-11,0,6,4,25,7|2028-03-07,1,2,2,5,3|2028-03-16,0,11,3,31,11|2028-03-17,0,12,3,34,12|2028-03-11,0,6,4,25,7",
+    "kotlin": "recommended|1|1|2028-03-11,0,6,4,25,7|2028-03-07,1,2,2,5,3|2028-03-16,0,11,3,31,11|2028-03-17,0,12,3,34,12|2028-03-11,0,6,4,25,7"
+  },
+  {
+    "input": "0|compare|E5|total,peak,affected|0|-|E1:6|E2:8|E2:5|E4:6|E4:11",
+    "expected": "tradeoff|2,3|-1|2028-03-11,1,6,5,28,6|2028-03-12,1,7,4,29,8|2028-03-09,1,4,4,17,5|2028-03-10,1,5,2,11,6|2028-03-15,1,10,2,21,11",
+    "swift": "tradeoff|2,3|-1|2028-03-11,1,6,5,28,6|2028-03-12,1,7,4,29,8|2028-03-09,1,4,4,17,5|2028-03-10,1,5,2,11,6|2028-03-15,1,10,2,21,11",
+    "kotlin": "tradeoff|2,3|-1|2028-03-11,1,6,5,28,6|2028-03-12,1,7,4,29,8|2028-03-09,1,4,4,17,5|2028-03-10,1,5,2,11,6|2028-03-15,1,10,2,21,11"
+  },
+  {
+    "input": "0|compare|E5|peak,target,affected|1|2028-03-14|E2:2|E4:13",
+    "expected": "recommended|0|0|2028-03-06,1,1,3,5,2|2028-03-17,0,12,2,25,13",
+    "swift": "recommended|0|0|2028-03-06,1,1,3,5,2|2028-03-17,0,12,2,25,13",
+    "kotlin": "recommended|0|0|2028-03-06,1,1,3,5,2|2028-03-17,0,12,2,25,13"
+  },
+  {
+    "input": "0|compare|E5|target,peak,total,affected|0|-|E0:1|E5:8|E5:2|E3:5",
+    "expected": "tradeoff|0,2|-1|2028-03-05,1,0,2,2,1|2028-03-13,1,8,1,8,8|2028-03-07,1,2,1,2,2|2028-03-10,1,5,3,13,5",
+    "swift": "tradeoff|0,2|-1|2028-03-05,1,0,2,2,1|2028-03-13,1,8,1,8,8|2028-03-07,1,2,1,2,2|2028-03-10,1,5,3,13,5",
+    "kotlin": "tradeoff|0,2|-1|2028-03-05,1,0,2,2,1|2028-03-13,1,8,1,8,8|2028-03-07,1,2,1,2,2|2028-03-10,1,5,3,13,5"
+  },
+  {
+    "input": "0|compare|E5|peak,target,affected|1|-|E2:7|E0:1|E1:6|E1:13|E1:8|E0:0|E0:11",
+    "expected": "recommended|5|5|2028-03-11,1,6,4,25,7|2028-03-05,1,0,2,2,1|2028-03-11,1,6,5,28,6|2028-03-18,1,13,5,63,13|2028-03-13,1,8,5,38,8|2028-03-05,1,0,0,0,0|2028-03-15,1,10,7,72,11",
+    "swift": "recommended|5|5|2028-03-11,1,6,4,25,7|2028-03-05,1,0,2,2,1|2028-03-11,1,6,5,28,6|2028-03-18,1,13,5,63,13|2028-03-13,1,8,5,38,8|2028-03-05,1,0,0,0,0|2028-03-15,1,10,7,72,11",
+    "kotlin": "recommended|5|5|2028-03-11,1,6,4,25,7|2028-03-05,1,0,2,2,1|2028-03-11,1,6,5,28,6|2028-03-18,1,13,5,63,13|2028-03-13,1,8,5,38,8|2028-03-05,1,0,0,0,0|2028-03-15,1,10,7,72,11"
+  },
+  {
+    "input": "0|compare|E5|peak|0|2028-03-14|E0:4|E0:8|E2:2|E0:1|E4:1|E4:1",
+    "expected": "tie|3,4,5|-1|2028-03-08,1,3,7,23,4|2028-03-12,1,7,7,51,8|2028-03-06,1,1,3,5,2|2028-03-05,1,0,2,2,1|2028-03-05,1,0,1,1,1|2028-03-05,1,0,1,1,1",
+    "swift": "tie|3,4,5|-1|2028-03-08,1,3,7,23,4|2028-03-12,1,7,7,51,8|2028-03-06,1,1,3,5,2|2028-03-05,1,0,2,2,1|2028-03-05,1,0,1,1,1|2028-03-05,1,0,1,1,1",
+    "kotlin": "tie|3,4,5|-1|2028-03-08,1,3,7,23,4|2028-03-12,1,7,7,51,8|2028-03-06,1,1,3,5,2|2028-03-05,1,0,2,2,1|2028-03-05,1,0,1,1,1|2028-03-05,1,0,1,1,1"
+  },
+  {
+    "input": "0|compare|E5|affected,peak,total,target|1|2028-03-14|E5:12|E1:12|E2:1|E1:6|E0:7|E4:12",
+    "expected": "recommended|2|2|2028-03-17,0,12,1,12,12|2028-03-17,0,12,5,58,12|2028-03-05,1,0,2,2,1|2028-03-11,1,6,5,28,6|2028-03-11,1,6,7,44,7|2028-03-16,0,11,2,23,12",
+    "swift": "recommended|2|2|2028-03-17,0,12,1,12,12|2028-03-17,0,12,5,58,12|2028-03-05,1,0,2,2,1|2028-03-11,1,6,5,28,6|2028-03-11,1,6,7,44,7|2028-03-16,0,11,2,23,12",
+    "kotlin": "recommended|2|2|2028-03-17,0,12,1,12,12|2028-03-17,0,12,5,58,12|2028-03-05,1,0,2,2,1|2028-03-11,1,6,5,28,6|2028-03-11,1,6,7,44,7|2028-03-16,0,11,2,23,12"
+  },
+  {
+    "input": "0|compare|E5|target,affected|0|-|E0:5|E3:0|E2:9|E0:11|E4:1|E3:5|E0:8|E5:2",
+    "expected": "recommended|1|1|2028-03-09,1,4,7,30,5|2028-03-05,1,0,0,0,0|2028-03-13,1,8,4,33,9|2028-03-15,1,10,7,72,11|2028-03-05,1,0,1,1,1|2028-03-10,1,5,3,13,5|2028-03-12,1,7,7,51,8|2028-03-07,1,2,1,2,2",
+    "swift": "recommended|1|1|2028-03-09,1,4,7,30,5|2028-03-05,1,0,0,0,0|2028-03-13,1,8,4,33,9|2028-03-15,1,10,7,72,11|2028-03-05,1,0,1,1,1|2028-03-10,1,5,3,13,5|2028-03-12,1,7,7,51,8|2028-03-07,1,2,1,2,2",
+    "kotlin": "recommended|1|1|2028-03-09,1,4,7,30,5|2028-03-05,1,0,0,0,0|2028-03-13,1,8,4,33,9|2028-03-15,1,10,7,72,11|2028-03-05,1,0,1,1,1|2028-03-10,1,5,3,13,5|2028-03-12,1,7,7,51,8|2028-03-07,1,2,1,2,2"
+  },
+  {
+    "input": "0|compare|E5|total,target,peak,affected|1|-|E1:5|E2:11|E0:11|E2:4|E2:3|E3:5",
+    "expected": "recommended|4|4|2028-03-10,1,5,5,23,5|2028-03-15,1,10,4,41,11|2028-03-15,1,10,7,72,11|2028-03-08,1,3,4,13,4|2028-03-07,1,2,4,9,3|2028-03-10,1,5,3,13,5",
+    "swift": "recommended|4|4|2028-03-10,1,5,5,23,5|2028-03-15,1,10,4,41,11|2028-03-15,1,10,7,72,11|2028-03-08,1,3,4,13,4|2028-03-07,1,2,4,9,3|2028-03-10,1,5,3,13,5",
+    "kotlin": "recommended|4|4|2028-03-10,1,5,5,23,5|2028-03-15,1,10,4,41,11|2028-03-15,1,10,7,72,11|2028-03-08,1,3,4,13,4|2028-03-07,1,2,4,9,3|2028-03-10,1,5,3,13,5"
+  },
+  {
+    "input": "0|compare|E5|total,affected|0|2028-03-14|E3:3|E3:12|E3:10|E2:9|E0:7|E5:1|E0:9",
+    "expected": "recommended|5|5|2028-03-08,1,3,3,7,3|2028-03-17,0,12,3,34,12|2028-03-15,0,10,3,28,10|2028-03-13,1,8,4,33,9|2028-03-11,1,6,7,44,7|2028-03-06,1,1,1,1,1|2028-03-13,1,8,7,58,9",
+    "swift": "recommended|5|5|2028-03-08,1,3,3,7,3|2028-03-17,0,12,3,34,12|2028-03-15,0,10,3,28,10|2028-03-13,1,8,4,33,9|2028-03-11,1,6,7,44,7|2028-03-06,1,1,1,1,1|2028-03-13,1,8,7,58,9",
+    "kotlin": "recommended|5|5|2028-03-08,1,3,3,7,3|2028-03-17,0,12,3,34,12|2028-03-15,0,10,3,28,10|2028-03-13,1,8,4,33,9|2028-03-11,1,6,7,44,7|2028-03-06,1,1,1,1,1|2028-03-13,1,8,7,58,9"
+  },
+  {
+    "input": "0|compare|E5|total,target,peak|1|2028-03-05|E4:7|E0:13|E1:7|E0:0|E0:5|E2:1|E5:11|E4:5",
+    "expected": "recommended|3|3|2028-03-11,0,6,2,13,7|2028-03-17,0,12,7,86,13|2028-03-12,0,7,5,33,7|2028-03-05,1,0,0,0,0|2028-03-09,0,4,7,30,5|2028-03-05,1,0,2,2,1|2028-03-16,0,11,1,11,11|2028-03-09,0,4,2,9,5",
+    "swift": "recommended|3|3|2028-03-11,0,6,2,13,7|2028-03-17,0,12,7,86,13|2028-03-12,0,7,5,33,7|2028-03-05,1,0,0,0,0|2028-03-09,0,4,7,30,5|2028-03-05,1,0,2,2,1|2028-03-16,0,11,1,11,11|2028-03-09,0,4,2,9,5",
+    "kotlin": "recommended|3|3|2028-03-11,0,6,2,13,7|2028-03-17,0,12,7,86,13|2028-03-12,0,7,5,33,7|2028-03-05,1,0,0,0,0|2028-03-09,0,4,7,30,5|2028-03-05,1,0,2,2,1|2028-03-16,0,11,1,11,11|2028-03-09,0,4,2,9,5"
+  },
+  {
+    "input": "0|compare|E5|target,peak|0|2028-03-05|E1:0|E5:8|E3:2|E3:12|E1:6|E3:3",
+    "expected": "recommended|0|0|2028-03-05,1,0,0,0,0|2028-03-13,0,8,1,8,8|2028-03-07,0,2,2,4,2|2028-03-17,0,12,3,34,12|2028-03-11,0,6,5,28,6|2028-03-08,0,3,3,7,3",
+    "swift": "recommended|0|0|2028-03-05,1,0,0,0,0|2028-03-13,0,8,1,8,8|2028-03-07,0,2,2,4,2|2028-03-17,0,12,3,34,12|2028-03-11,0,6,5,28,6|2028-03-08,0,3,3,7,3",
+    "kotlin": "recommended|0|0|2028-03-05,1,0,0,0,0|2028-03-13,0,8,1,8,8|2028-03-07,0,2,2,4,2|2028-03-17,0,12,3,34,12|2028-03-11,0,6,5,28,6|2028-03-08,0,3,3,7,3"
+  },
+  {
+    "input": "0|compare|E5|peak,target,affected|1|2028-03-08|E0:12|E1:0|E1:13|E2:7|E3:1|E2:4",
+    "expected": "recommended|1|1|2028-03-16,0,11,7,79,12|2028-03-05,1,0,0,0,0|2028-03-18,0,13,5,63,13|2028-03-11,0,6,4,25,7|2028-03-06,1,1,2,2,1|2028-03-08,1,3,4,13,4",
+    "swift": "recommended|1|1|2028-03-16,0,11,7,79,12|2028-03-05,1,0,0,0,0|2028-03-18,0,13,5,63,13|2028-03-11,0,6,4,25,7|2028-03-06,1,1,2,2,1|2028-03-08,1,3,4,13,4",
+    "kotlin": "recommended|1|1|2028-03-16,0,11,7,79,12|2028-03-05,1,0,0,0,0|2028-03-18,0,13,5,63,13|2028-03-11,0,6,4,25,7|2028-03-06,1,1,2,2,1|2028-03-08,1,3,4,13,4"
+  },
+  {
+    "input": "0|route|When is E5?|2028-02-28",
+    "expected": "2028-03-05|session/user/event/date",
+    "swift": "2028-03-05|session/user/event/date",
+    "kotlin": "2028-03-05|session/user/event/date"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|suggest|a|Event: E0",
+    "expected": "event|E0|-|-|-",
+    "swift": "event|E0|-|-|-",
+    "kotlin": "event|E0|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E0|2028-02-24|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E1",
+    "expected": "event|E1|-|-|-",
+    "swift": "event|E1|-|-|-",
+    "kotlin": "event|E1|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E1|2028-02-26|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E2",
+    "expected": "event|E2|-|-|-",
+    "swift": "event|E2|-|-|-",
+    "kotlin": "event|E2|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E2|2028-02-28|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E3",
+    "expected": "event|E3|-|-|-",
+    "swift": "event|E3|-|-|-",
+    "kotlin": "event|E3|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E3|2028-03-01|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E4",
+    "expected": "event|E4|-|-|-",
+    "swift": "event|E4|-|-|-",
+    "kotlin": "event|E4|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E4|2028-03-03|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E5",
+    "expected": "event|E5|-|-|-",
+    "swift": "event|E5|-|-|-",
+    "kotlin": "event|E5|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E5|2028-03-05|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E6",
+    "expected": "event|E6|-|-|-",
+    "swift": "event|E6|-|-|-",
+    "kotlin": "event|E6|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E6|2028-03-07|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E1|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E2|3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E3|3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E3|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E4|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E4|E5|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E6|12",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E4|4",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E4|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|compare|E5|total,peak,affected|0|-|E1:1|E0:11|E3:6|E4:0|E4:8",
+    "expected": "recommended|3|3|2028-03-05,1,0,1,1,1|2028-03-11,1,6,7,63,11|2028-03-08,1,3,3,13,6|2028-03-05,1,0,0,0,0|2028-03-12,1,7,2,15,8",
+    "swift": "recommended|3|3|2028-03-05,1,0,1,1,1|2028-03-11,1,6,7,63,11|2028-03-08,1,3,3,13,6|2028-03-05,1,0,0,0,0|2028-03-12,1,7,2,15,8",
+    "kotlin": "recommended|3|3|2028-03-05,1,0,1,1,1|2028-03-11,1,6,7,63,11|2028-03-08,1,3,3,13,6|2028-03-05,1,0,0,0,0|2028-03-12,1,7,2,15,8"
+  },
+  {
+    "input": "0|compare|E5|target,total|1|-|E2:8|E2:0|E1:8|E5:11|E3:12",
+    "expected": "recommended|1|1|2028-03-09,1,4,4,24,8|2028-03-05,1,0,0,0,0|2028-03-10,1,5,4,26,8|2028-03-16,1,11,1,11,11|2028-03-14,1,9,3,31,12",
+    "swift": "recommended|1|1|2028-03-09,1,4,4,24,8|2028-03-05,1,0,0,0,0|2028-03-10,1,5,4,26,8|2028-03-16,1,11,1,11,11|2028-03-14,1,9,3,31,12",
+    "kotlin": "recommended|1|1|2028-03-09,1,4,4,24,8|2028-03-05,1,0,0,0,0|2028-03-10,1,5,4,26,8|2028-03-16,1,11,1,11,11|2028-03-14,1,9,3,31,12"
+  },
+  {
+    "input": "0|compare|E5|target|0|2028-03-05|E0:6|E5:12|E1:0",
+    "expected": "recommended|2|2|2028-03-06,0,1,7,28,6|2028-03-17,0,12,1,12,12|2028-03-05,1,0,0,0,0",
+    "swift": "recommended|2|2|2028-03-06,0,1,7,28,6|2028-03-17,0,12,1,12,12|2028-03-05,1,0,0,0,0",
+    "kotlin": "recommended|2|2|2028-03-06,0,1,7,28,6|2028-03-17,0,12,1,12,12|2028-03-05,1,0,0,0,0"
+  },
+  {
+    "input": "0|compare|E5|affected|1|2028-03-05|E2:9|E0:13|E4:13|E5:11|E4:9",
+    "expected": "infeasible||-1|2028-03-10,0,5,4,28,9|2028-03-13,0,8,7,77,13|2028-03-17,0,12,2,25,13|2028-03-16,0,11,1,11,11|2028-03-13,0,8,2,17,9",
+    "swift": "infeasible||-1|2028-03-10,0,5,4,28,9|2028-03-13,0,8,7,77,13|2028-03-17,0,12,2,25,13|2028-03-16,0,11,1,11,11|2028-03-13,0,8,2,17,9",
+    "kotlin": "infeasible||-1|2028-03-10,0,5,4,28,9|2028-03-13,0,8,7,77,13|2028-03-17,0,12,2,25,13|2028-03-16,0,11,1,11,11|2028-03-13,0,8,2,17,9"
+  },
+  {
+    "input": "0|compare|E5|total,target,peak,affected|0|2028-03-05|E3:8|E2:7|E1:9|E4:2|E1:7",
+    "expected": "infeasible||-1|2028-03-10,0,5,3,19,8|2028-03-08,0,3,4,20,7|2028-03-11,0,6,4,30,9|2028-03-06,0,1,2,3,2|2028-03-09,0,4,4,22,7",
+    "swift": "infeasible||-1|2028-03-10,0,5,3,19,8|2028-03-08,0,3,4,20,7|2028-03-11,0,6,4,30,9|2028-03-06,0,1,2,3,2|2028-03-09,0,4,4,22,7",
+    "kotlin": "infeasible||-1|2028-03-10,0,5,3,19,8|2028-03-08,0,3,4,20,7|2028-03-11,0,6,4,30,9|2028-03-06,0,1,2,3,2|2028-03-09,0,4,4,22,7"
+  },
+  {
+    "input": "0|compare|E5|peak,target,total|1|2028-03-05|E5:4|E0:8|E1:13|E4:1|E4:5|E1:11",
+    "expected": "recommended|3|3|2028-03-09,0,4,1,4,4|2028-03-08,0,3,7,42,8|2028-03-15,0,10,4,46,13|2028-03-05,1,0,1,1,1|2028-03-09,0,4,2,9,5|2028-03-13,0,8,4,38,11",
+    "swift": "recommended|3|3|2028-03-09,0,4,1,4,4|2028-03-08,0,3,7,42,8|2028-03-15,0,10,4,46,13|2028-03-05,1,0,1,1,1|2028-03-09,0,4,2,9,5|2028-03-13,0,8,4,38,11",
+    "kotlin": "recommended|3|3|2028-03-09,0,4,1,4,4|2028-03-08,0,3,7,42,8|2028-03-15,0,10,4,46,13|2028-03-05,1,0,1,1,1|2028-03-09,0,4,2,9,5|2028-03-13,0,8,4,38,11"
+  },
+  {
+    "input": "0|compare|E5|target,total,affected,peak|0|2028-03-05|E1:9|E5:0",
+    "expected": "recommended|1|1|2028-03-11,0,6,4,30,9|2028-03-05,1,0,0,0,0",
+    "swift": "recommended|1|1|2028-03-11,0,6,4,30,9|2028-03-05,1,0,0,0,0",
+    "kotlin": "recommended|1|1|2028-03-11,0,6,4,30,9|2028-03-05,1,0,0,0,0"
+  },
+  {
+    "input": "0|compare|E5|affected|1|2028-03-05|E4:8|E1:1|E2:1|E0:4",
+    "expected": "tie|1,2|-1|2028-03-12,0,7,2,15,8|2028-03-05,1,0,1,1,1|2028-03-05,1,0,1,1,1|2028-03-05,1,0,5,15,4",
+    "swift": "tie|1,2|-1|2028-03-12,0,7,2,15,8|2028-03-05,1,0,1,1,1|2028-03-05,1,0,1,1,1|2028-03-05,1,0,5,15,4",
+    "kotlin": "tie|1,2|-1|2028-03-12,0,7,2,15,8|2028-03-05,1,0,1,1,1|2028-03-05,1,0,1,1,1|2028-03-05,1,0,5,15,4"
+  },
+  {
+    "input": "0|compare|E5|affected|0|2028-03-05|E4:4|E1:13|E4:10|E2:9|E3:5|E2:10|E1:2|E1:3",
+    "expected": "recommended|6|6|2028-03-08,0,3,2,7,4|2028-03-15,0,10,4,46,13|2028-03-14,0,9,2,19,10|2028-03-10,0,5,4,28,9|2028-03-07,0,2,3,10,5|2028-03-11,0,6,4,32,10|2028-03-05,1,0,2,3,2|2028-03-05,1,0,3,6,3",
+    "swift": "recommended|6|6|2028-03-08,0,3,2,7,4|2028-03-15,0,10,4,46,13|2028-03-14,0,9,2,19,10|2028-03-10,0,5,4,28,9|2028-03-07,0,2,3,10,5|2028-03-11,0,6,4,32,10|2028-03-05,1,0,2,3,2|2028-03-05,1,0,3,6,3",
+    "kotlin": "recommended|6|6|2028-03-08,0,3,2,7,4|2028-03-15,0,10,4,46,13|2028-03-14,0,9,2,19,10|2028-03-10,0,5,4,28,9|2028-03-07,0,2,3,10,5|2028-03-11,0,6,4,32,10|2028-03-05,1,0,2,3,2|2028-03-05,1,0,3,6,3"
+  },
+  {
+    "input": "0|compare|E5|target,total,affected,peak|1|-|E5:8|E1:3|E5:8|E5:0|E0:13|E3:6|E4:11",
+    "expected": "recommended|3|3|2028-03-13,1,8,1,8,8|2028-03-05,1,0,3,6,3|2028-03-13,1,8,1,8,8|2028-03-05,1,0,0,0,0|2028-03-13,1,8,7,77,13|2028-03-08,1,3,3,13,6|2028-03-15,1,10,2,21,11",
+    "swift": "recommended|3|3|2028-03-13,1,8,1,8,8|2028-03-05,1,0,3,6,3|2028-03-13,1,8,1,8,8|2028-03-05,1,0,0,0,0|2028-03-13,1,8,7,77,13|2028-03-08,1,3,3,13,6|2028-03-15,1,10,2,21,11",
+    "kotlin": "recommended|3|3|2028-03-13,1,8,1,8,8|2028-03-05,1,0,3,6,3|2028-03-13,1,8,1,8,8|2028-03-05,1,0,0,0,0|2028-03-13,1,8,7,77,13|2028-03-08,1,3,3,13,6|2028-03-15,1,10,2,21,11"
+  },
+  {
+    "input": "0|compare|E5|total|0|2028-03-05|E3:13|E5:3|E0:6|E3:0|E0:8|E0:12|E1:4",
+    "expected": "recommended|3|3|2028-03-15,0,10,3,34,13|2028-03-08,0,3,1,3,3|2028-03-06,0,1,7,28,6|2028-03-05,1,0,0,0,0|2028-03-08,0,3,7,42,8|2028-03-12,0,7,7,70,12|2028-03-06,0,1,4,10,4",
+    "swift": "recommended|3|3|2028-03-15,0,10,3,34,13|2028-03-08,0,3,1,3,3|2028-03-06,0,1,7,28,6|2028-03-05,1,0,0,0,0|2028-03-08,0,3,7,42,8|2028-03-12,0,7,7,70,12|2028-03-06,0,1,4,10,4",
+    "kotlin": "recommended|3|3|2028-03-15,0,10,3,34,13|2028-03-08,0,3,1,3,3|2028-03-06,0,1,7,28,6|2028-03-05,1,0,0,0,0|2028-03-08,0,3,7,42,8|2028-03-12,0,7,7,70,12|2028-03-06,0,1,4,10,4"
+  },
+  {
+    "input": "0|compare|E5|target,peak|1|2028-03-14|E2:13|E2:10|E4:8|E5:12|E2:6",
+    "expected": "recommended|4|4|2028-03-14,1,9,4,44,13|2028-03-11,1,6,4,32,10|2028-03-12,1,7,2,15,8|2028-03-17,0,12,1,12,12|2028-03-07,1,2,4,16,6",
+    "swift": "recommended|4|4|2028-03-14,1,9,4,44,13|2028-03-11,1,6,4,32,10|2028-03-12,1,7,2,15,8|2028-03-17,0,12,1,12,12|2028-03-07,1,2,4,16,6",
+    "kotlin": "recommended|4|4|2028-03-14,1,9,4,44,13|2028-03-11,1,6,4,32,10|2028-03-12,1,7,2,15,8|2028-03-17,0,12,1,12,12|2028-03-07,1,2,4,16,6"
+  },
+  {
+    "input": "0|compare|E5|peak,affected,target,total|0|2028-03-14|E2:9|E4:9|E2:10|E0:6|E0:8|E4:1|E1:1|E2:8",
+    "expected": "tie|5,6|-1|2028-03-10,1,5,4,28,9|2028-03-13,1,8,2,17,9|2028-03-11,1,6,4,32,10|2028-03-06,1,1,7,28,6|2028-03-08,1,3,7,42,8|2028-03-05,1,0,1,1,1|2028-03-05,1,0,1,1,1|2028-03-09,1,4,4,24,8",
+    "swift": "tie|5,6|-1|2028-03-10,1,5,4,28,9|2028-03-13,1,8,2,17,9|2028-03-11,1,6,4,32,10|2028-03-06,1,1,7,28,6|2028-03-08,1,3,7,42,8|2028-03-05,1,0,1,1,1|2028-03-05,1,0,1,1,1|2028-03-09,1,4,4,24,8",
+    "kotlin": "tie|5,6|-1|2028-03-10,1,5,4,28,9|2028-03-13,1,8,2,17,9|2028-03-11,1,6,4,32,10|2028-03-06,1,1,7,28,6|2028-03-08,1,3,7,42,8|2028-03-05,1,0,1,1,1|2028-03-05,1,0,1,1,1|2028-03-09,1,4,4,24,8"
+  },
+  {
+    "input": "0|compare|E5|affected,target|1|2028-03-14|E2:12|E3:6|E4:11|E0:4|E4:8",
+    "expected": "recommended|4|4|2028-03-13,1,8,4,40,12|2028-03-08,1,3,3,13,6|2028-03-15,0,10,2,21,11|2028-03-05,1,0,5,15,4|2028-03-12,1,7,2,15,8",
+    "swift": "recommended|4|4|2028-03-13,1,8,4,40,12|2028-03-08,1,3,3,13,6|2028-03-15,0,10,2,21,11|2028-03-05,1,0,5,15,4|2028-03-12,1,7,2,15,8",
+    "kotlin": "recommended|4|4|2028-03-13,1,8,4,40,12|2028-03-08,1,3,3,13,6|2028-03-15,0,10,2,21,11|2028-03-05,1,0,5,15,4|2028-03-12,1,7,2,15,8"
+  },
+  {
+    "input": "0|compare|E5|total,affected|0|-|E5:11|E5:9|E4:10|E3:2",
+    "expected": "recommended|3|3|2028-03-16,1,11,1,11,11|2028-03-14,1,9,1,9,9|2028-03-14,1,9,2,19,10|2028-03-05,1,0,1,2,2",
+    "swift": "recommended|3|3|2028-03-16,1,11,1,11,11|2028-03-14,1,9,1,9,9|2028-03-14,1,9,2,19,10|2028-03-05,1,0,1,2,2",
+    "kotlin": "recommended|3|3|2028-03-16,1,11,1,11,11|2028-03-14,1,9,1,9,9|2028-03-14,1,9,2,19,10|2028-03-05,1,0,1,2,2"
+  },
+  {
+    "input": "0|compare|E5|total|1|2028-03-08|E1:8|E2:8|E0:3",
+    "expected": "recommended|2|2|2028-03-10,0,5,4,26,8|2028-03-09,0,4,4,24,8|2028-03-05,1,0,5,10,3",
+    "swift": "recommended|2|2|2028-03-10,0,5,4,26,8|2028-03-09,0,4,4,24,8|2028-03-05,1,0,5,10,3",
+    "kotlin": "recommended|2|2|2028-03-10,0,5,4,26,8|2028-03-09,0,4,4,24,8|2028-03-05,1,0,5,10,3"
+  },
+  {
+    "input": "0|compare|E5|total,peak,affected,target|0|2028-03-05|E4:13|E5:6|E0:12|E1:6|E3:0",
+    "expected": "recommended|4|4|2028-03-17,0,12,2,25,13|2028-03-11,0,6,1,6,6|2028-03-12,0,7,7,70,12|2028-03-08,0,3,4,18,6|2028-03-05,1,0,0,0,0",
+    "swift": "recommended|4|4|2028-03-17,0,12,2,25,13|2028-03-11,0,6,1,6,6|2028-03-12,0,7,7,70,12|2028-03-08,0,3,4,18,6|2028-03-05,1,0,0,0,0",
+    "kotlin": "recommended|4|4|2028-03-17,0,12,2,25,13|2028-03-11,0,6,1,6,6|2028-03-12,0,7,7,70,12|2028-03-08,0,3,4,18,6|2028-03-05,1,0,0,0,0"
+  },
+  {
+    "input": "0|compare|E5|affected,total|1|2028-03-14|E2:0|E0:5|E4:11|E5:2|E0:13|E0:1|E1:13",
+    "expected": "recommended|0|0|2028-03-05,1,0,0,0,0|2028-03-05,1,0,6,21,5|2028-03-15,0,10,2,21,11|2028-03-07,1,2,1,2,2|2028-03-13,1,8,7,77,13|2028-03-05,1,0,2,2,1|2028-03-15,0,10,4,46,13",
+    "swift": "recommended|0|0|2028-03-05,1,0,0,0,0|2028-03-05,1,0,6,21,5|2028-03-15,0,10,2,21,11|2028-03-07,1,2,1,2,2|2028-03-13,1,8,7,77,13|2028-03-05,1,0,2,2,1|2028-03-15,0,10,4,46,13",
+    "kotlin": "recommended|0|0|2028-03-05,1,0,0,0,0|2028-03-05,1,0,6,21,5|2028-03-15,0,10,2,21,11|2028-03-07,1,2,1,2,2|2028-03-13,1,8,7,77,13|2028-03-05,1,0,2,2,1|2028-03-15,0,10,4,46,13"
+  },
+  {
+    "input": "0|route|When is E5?|2028-02-28",
+    "expected": "2028-03-05|session/user/event/date",
+    "swift": "2028-03-05|session/user/event/date",
+    "kotlin": "2028-03-05|session/user/event/date"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|suggest|a|Event: E0",
+    "expected": "event|E0|-|-|-",
+    "swift": "event|E0|-|-|-",
+    "kotlin": "event|E0|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E0|2028-02-24|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E1",
+    "expected": "event|E1|-|-|-",
+    "swift": "event|E1|-|-|-",
+    "kotlin": "event|E1|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E1|2028-02-26|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E2",
+    "expected": "event|E2|-|-|-",
+    "swift": "event|E2|-|-|-",
+    "kotlin": "event|E2|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E2|2028-02-28|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E3",
+    "expected": "event|E3|-|-|-",
+    "swift": "event|E3|-|-|-",
+    "kotlin": "event|E3|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E3|2028-03-01|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E4",
+    "expected": "event|E4|-|-|-",
+    "swift": "event|E4|-|-|-",
+    "kotlin": "event|E4|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E4|2028-03-03|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E5",
+    "expected": "event|E5|-|-|-",
+    "swift": "event|E5|-|-|-",
+    "kotlin": "event|E5|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E5|2028-03-05|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E6",
+    "expected": "event|E6|-|-|-",
+    "swift": "event|E6|-|-|-",
+    "kotlin": "event|E6|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E6|2028-03-07|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E1|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E2|3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E3|4",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E3|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E4|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E4|E5|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E6|12",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E5|7",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E5|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E5|5",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E5|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|compare|E5|affected,target,peak,total|0|2028-03-08|E4:2|E0:11|E4:8",
+    "expected": "recommended|0|0|2028-03-06,1,1,2,3,2|2028-03-15,0,10,7,75,11|2028-03-12,0,7,2,15,8",
+    "swift": "recommended|0|0|2028-03-06,1,1,2,3,2|2028-03-15,0,10,7,75,11|2028-03-12,0,7,2,15,8",
+    "kotlin": "recommended|0|0|2028-03-06,1,1,2,3,2|2028-03-15,0,10,7,75,11|2028-03-12,0,7,2,15,8"
+  },
+  {
+    "input": "0|compare|E5|target|1|2028-03-14|E4:6|E0:3|E5:12|E1:5|E4:12|E2:6|E4:3",
+    "expected": "tie|1,6|-1|2028-03-10,1,5,2,11,6|2028-03-07,1,2,7,19,3|2028-03-17,0,12,1,12,12|2028-03-09,1,4,4,19,5|2028-03-16,0,11,2,23,12|2028-03-10,1,5,4,19,6|2028-03-07,1,2,2,5,3",
+    "swift": "tie|1,6|-1|2028-03-10,1,5,2,11,6|2028-03-07,1,2,7,19,3|2028-03-17,0,12,1,12,12|2028-03-09,1,4,4,19,5|2028-03-16,0,11,2,23,12|2028-03-10,1,5,4,19,6|2028-03-07,1,2,2,5,3",
+    "kotlin": "tie|1,6|-1|2028-03-10,1,5,2,11,6|2028-03-07,1,2,7,19,3|2028-03-17,0,12,1,12,12|2028-03-09,1,4,4,19,5|2028-03-16,0,11,2,23,12|2028-03-10,1,5,4,19,6|2028-03-07,1,2,2,5,3"
+  },
+  {
+    "input": "0|compare|E5|target,total|0|2028-03-05|E5:1|E2:13",
+    "expected": "infeasible||-1|2028-03-06,0,1,1,1,1|2028-03-17,0,12,4,47,13",
+    "swift": "infeasible||-1|2028-03-06,0,1,1,1,1|2028-03-17,0,12,4,47,13",
+    "kotlin": "infeasible||-1|2028-03-06,0,1,1,1,1|2028-03-17,0,12,4,47,13"
+  },
+  {
+    "input": "0|compare|E5|target,affected|1|2028-03-08|E2:11|E2:3|E4:1|E2:4|E0:12|E2:2|E3:6|E2:0",
+    "expected": "recommended|7|7|2028-03-15,0,10,4,39,11|2028-03-07,1,2,4,7,3|2028-03-05,1,0,1,1,1|2028-03-08,1,3,4,11,4|2028-03-16,0,11,7,82,12|2028-03-06,1,1,2,3,2|2028-03-10,0,5,3,17,6|2028-03-05,1,0,0,0,0",
+    "swift": "recommended|7|7|2028-03-15,0,10,4,39,11|2028-03-07,1,2,4,7,3|2028-03-05,1,0,1,1,1|2028-03-08,1,3,4,11,4|2028-03-16,0,11,7,82,12|2028-03-06,1,1,2,3,2|2028-03-10,0,5,3,17,6|2028-03-05,1,0,0,0,0",
+    "kotlin": "recommended|7|7|2028-03-15,0,10,4,39,11|2028-03-07,1,2,4,7,3|2028-03-05,1,0,1,1,1|2028-03-08,1,3,4,11,4|2028-03-16,0,11,7,82,12|2028-03-06,1,1,2,3,2|2028-03-10,0,5,3,17,6|2028-03-05,1,0,0,0,0"
+  },
+  {
+    "input": "0|compare|E5|peak,affected,target|0|2028-03-14|E0:2|E2:2|E3:5|E4:1|E2:11|E1:4|E1:13|E2:8",
+    "expected": "recommended|3|3|2028-03-06,1,1,7,12,2|2028-03-06,1,1,2,3,2|2028-03-09,1,4,3,14,5|2028-03-05,1,0,1,1,1|2028-03-15,0,10,4,39,11|2028-03-08,1,3,4,15,4|2028-03-17,0,12,4,51,13|2028-03-12,1,7,4,27,8",
+    "swift": "recommended|3|3|2028-03-06,1,1,7,12,2|2028-03-06,1,1,2,3,2|2028-03-09,1,4,3,14,5|2028-03-05,1,0,1,1,1|2028-03-15,0,10,4,39,11|2028-03-08,1,3,4,15,4|2028-03-17,0,12,4,51,13|2028-03-12,1,7,4,27,8",
+    "kotlin": "recommended|3|3|2028-03-06,1,1,7,12,2|2028-03-06,1,1,2,3,2|2028-03-09,1,4,3,14,5|2028-03-05,1,0,1,1,1|2028-03-15,0,10,4,39,11|2028-03-08,1,3,4,15,4|2028-03-17,0,12,4,51,13|2028-03-12,1,7,4,27,8"
+  },
+  {
+    "input": "0|compare|E5|affected,peak|1|2028-03-14|E1:8|E5:13|E2:7|E2:12|E1:3|E2:5|E0:5",
+    "expected": "recommended|4|4|2028-03-12,1,7,4,31,8|2028-03-18,0,13,1,13,13|2028-03-11,1,6,4,23,7|2028-03-16,0,11,4,43,12|2028-03-07,1,2,4,11,3|2028-03-09,1,4,4,15,5|2028-03-09,1,4,7,33,5",
+    "swift": "recommended|4|4|2028-03-12,1,7,4,31,8|2028-03-18,0,13,1,13,13|2028-03-11,1,6,4,23,7|2028-03-16,0,11,4,43,12|2028-03-07,1,2,4,11,3|2028-03-09,1,4,4,15,5|2028-03-09,1,4,7,33,5",
+    "kotlin": "recommended|4|4|2028-03-12,1,7,4,31,8|2028-03-18,0,13,1,13,13|2028-03-11,1,6,4,23,7|2028-03-16,0,11,4,43,12|2028-03-07,1,2,4,11,3|2028-03-09,1,4,4,15,5|2028-03-09,1,4,7,33,5"
+  },
+  {
+    "input": "0|compare|E5|total|0|-|E0:11|E5:1|E3:2|E2:12|E1:13|E4:11|E5:12",
+    "expected": "recommended|1|1|2028-03-15,1,10,7,75,11|2028-03-06,1,1,1,1,1|2028-03-06,1,1,3,5,2|2028-03-16,1,11,4,43,12|2028-03-17,1,12,4,51,13|2028-03-15,1,10,2,21,11|2028-03-17,1,12,1,12,12",
+    "swift": "recommended|1|1|2028-03-15,1,10,7,75,11|2028-03-06,1,1,1,1,1|2028-03-06,1,1,3,5,2|2028-03-16,1,11,4,43,12|2028-03-17,1,12,4,51,13|2028-03-15,1,10,2,21,11|2028-03-17,1,12,1,12,12",
+    "kotlin": "recommended|1|1|2028-03-15,1,10,7,75,11|2028-03-06,1,1,1,1,1|2028-03-06,1,1,3,5,2|2028-03-16,1,11,4,43,12|2028-03-17,1,12,4,51,13|2028-03-15,1,10,2,21,11|2028-03-17,1,12,1,12,12"
+  },
+  {
+    "input": "0|compare|E5|target,total,peak|1|2028-03-05|E2:10|E5:1|E0:6|E1:2|E4:4",
+    "expected": "infeasible||-1|2028-03-14,0,9,4,35,10|2028-03-06,0,1,1,1,1|2028-03-10,0,5,7,40,6|2028-03-06,0,1,4,7,2|2028-03-08,0,3,2,7,4",
+    "swift": "infeasible||-1|2028-03-14,0,9,4,35,10|2028-03-06,0,1,1,1,1|2028-03-10,0,5,7,40,6|2028-03-06,0,1,4,7,2|2028-03-08,0,3,2,7,4",
+    "kotlin": "infeasible||-1|2028-03-14,0,9,4,35,10|2028-03-06,0,1,1,1,1|2028-03-10,0,5,7,40,6|2028-03-06,0,1,4,7,2|2028-03-08,0,3,2,7,4"
+  },
+  {
+    "input": "0|compare|E5|peak,total|0|2028-03-08|E2:4|E1:0|E0:1",
+    "expected": "recommended|1|1|2028-03-08,1,3,4,11,4|2028-03-05,1,0,0,0,0|2028-03-05,1,0,5,5,1",
+    "swift": "recommended|1|1|2028-03-08,1,3,4,11,4|2028-03-05,1,0,0,0,0|2028-03-05,1,0,5,5,1",
+    "kotlin": "recommended|1|1|2028-03-08,1,3,4,11,4|2028-03-05,1,0,0,0,0|2028-03-05,1,0,5,5,1"
+  },
+  {
+    "input": "0|compare|E5|affected,total,target|1|2028-03-05|E0:13|E5:5|E1:12|E1:3|E5:2|E3:3",
+    "expected": "infeasible||-1|2028-03-17,0,12,7,89,13|2028-03-10,0,5,1,5,5|2028-03-16,0,11,4,47,12|2028-03-07,0,2,4,11,3|2028-03-07,0,2,1,2,2|2028-03-07,0,2,3,8,3",
+    "swift": "infeasible||-1|2028-03-17,0,12,7,89,13|2028-03-10,0,5,1,5,5|2028-03-16,0,11,4,47,12|2028-03-07,0,2,4,11,3|2028-03-07,0,2,1,2,2|2028-03-07,0,2,3,8,3",
+    "kotlin": "infeasible||-1|2028-03-17,0,12,7,89,13|2028-03-10,0,5,1,5,5|2028-03-16,0,11,4,47,12|2028-03-07,0,2,4,11,3|2028-03-07,0,2,1,2,2|2028-03-07,0,2,3,8,3"
+  },
+  {
+    "input": "0|compare|E5|target,affected,total,peak|0|2028-03-14|E4:9|E2:4|E2:11|E3:3|E4:0|E0:6|E3:6",
+    "expected": "recommended|4|4|2028-03-13,1,8,2,17,9|2028-03-08,1,3,4,11,4|2028-03-15,0,10,4,39,11|2028-03-07,1,2,3,8,3|2028-03-05,1,0,0,0,0|2028-03-10,1,5,7,40,6|2028-03-10,1,5,3,17,6",
+    "swift": "recommended|4|4|2028-03-13,1,8,2,17,9|2028-03-08,1,3,4,11,4|2028-03-15,0,10,4,39,11|2028-03-07,1,2,3,8,3|2028-03-05,1,0,0,0,0|2028-03-10,1,5,7,40,6|2028-03-10,1,5,3,17,6",
+    "kotlin": "recommended|4|4|2028-03-13,1,8,2,17,9|2028-03-08,1,3,4,11,4|2028-03-15,0,10,4,39,11|2028-03-07,1,2,3,8,3|2028-03-05,1,0,0,0,0|2028-03-10,1,5,7,40,6|2028-03-10,1,5,3,17,6"
+  },
+  {
+    "input": "0|compare|E5|peak,affected|1|2028-03-08|E0:8|E4:1|E2:13|E4:7|E0:8|E2:1",
+    "expected": "tie|1,5|-1|2028-03-12,0,7,7,54,8|2028-03-05,1,0,1,1,1|2028-03-17,0,12,4,47,13|2028-03-11,0,6,2,13,7|2028-03-12,0,7,7,54,8|2028-03-05,1,0,1,1,1",
+    "swift": "tie|1,5|-1|2028-03-12,0,7,7,54,8|2028-03-05,1,0,1,1,1|2028-03-17,0,12,4,47,13|2028-03-11,0,6,2,13,7|2028-03-12,0,7,7,54,8|2028-03-05,1,0,1,1,1",
+    "kotlin": "tie|1,5|-1|2028-03-12,0,7,7,54,8|2028-03-05,1,0,1,1,1|2028-03-17,0,12,4,47,13|2028-03-11,0,6,2,13,7|2028-03-12,0,7,7,54,8|2028-03-05,1,0,1,1,1"
+  },
+  {
+    "input": "0|compare|E5|total,affected,peak|0|2028-03-08|E4:11|E0:5",
+    "expected": "infeasible||-1|2028-03-15,0,10,2,21,11|2028-03-09,0,4,7,33,5",
+    "swift": "infeasible||-1|2028-03-15,0,10,2,21,11|2028-03-09,0,4,7,33,5",
+    "kotlin": "infeasible||-1|2028-03-15,0,10,2,21,11|2028-03-09,0,4,7,33,5"
+  },
+  {
+    "input": "0|compare|E5|peak,target|1|2028-03-08|E1:10|E1:9|E1:13",
+    "expected": "infeasible||-1|2028-03-14,0,9,4,39,10|2028-03-13,0,8,4,35,9|2028-03-17,0,12,4,51,13",
+    "swift": "infeasible||-1|2028-03-14,0,9,4,39,10|2028-03-13,0,8,4,35,9|2028-03-17,0,12,4,51,13",
+    "kotlin": "infeasible||-1|2028-03-14,0,9,4,39,10|2028-03-13,0,8,4,35,9|2028-03-17,0,12,4,51,13"
+  },
+  {
+    "input": "0|compare|E5|target,total|0|-|E3:0|E2:10|E5:3",
+    "expected": "recommended|0|0|2028-03-05,1,0,0,0,0|2028-03-14,1,9,4,35,10|2028-03-08,1,3,1,3,3",
+    "swift": "recommended|0|0|2028-03-05,1,0,0,0,0|2028-03-14,1,9,4,35,10|2028-03-08,1,3,1,3,3",
+    "kotlin": "recommended|0|0|2028-03-05,1,0,0,0,0|2028-03-14,1,9,4,35,10|2028-03-08,1,3,1,3,3"
+  },
+  {
+    "input": "0|compare|E5|target|1|2028-03-08|E0:9|E3:10|E0:0|E5:11|E1:0|E4:10",
+    "expected": "tie|2,4|-1|2028-03-13,0,8,7,61,9|2028-03-14,0,9,3,29,10|2028-03-05,1,0,0,0,0|2028-03-16,0,11,1,11,11|2028-03-05,1,0,0,0,0|2028-03-14,0,9,2,19,10",
+    "swift": "tie|2,4|-1|2028-03-13,0,8,7,61,9|2028-03-14,0,9,3,29,10|2028-03-05,1,0,0,0,0|2028-03-16,0,11,1,11,11|2028-03-05,1,0,0,0,0|2028-03-14,0,9,2,19,10",
+    "kotlin": "tie|2,4|-1|2028-03-13,0,8,7,61,9|2028-03-14,0,9,3,29,10|2028-03-05,1,0,0,0,0|2028-03-16,0,11,1,11,11|2028-03-05,1,0,0,0,0|2028-03-14,0,9,2,19,10"
+  },
+  {
+    "input": "0|compare|E5|target,total,affected,peak|0|2028-03-08|E4:1|E4:6|E4:10|E2:1",
+    "expected": "tie|0,3|-1|2028-03-05,1,0,1,1,1|2028-03-10,0,5,2,11,6|2028-03-14,0,9,2,19,10|2028-03-05,1,0,1,1,1",
+    "swift": "tie|0,3|-1|2028-03-05,1,0,1,1,1|2028-03-10,0,5,2,11,6|2028-03-14,0,9,2,19,10|2028-03-05,1,0,1,1,1",
+    "kotlin": "tie|0,3|-1|2028-03-05,1,0,1,1,1|2028-03-10,0,5,2,11,6|2028-03-14,0,9,2,19,10|2028-03-05,1,0,1,1,1"
+  },
+  {
+    "input": "0|compare|E5|total,affected,peak|1|2028-03-08|E5:6|E5:4|E1:7|E3:0|E1:2|E5:5",
+    "expected": "recommended|3|3|2028-03-11,0,6,1,6,6|2028-03-09,0,4,1,4,4|2028-03-11,0,6,4,27,7|2028-03-05,1,0,0,0,0|2028-03-06,1,1,4,7,2|2028-03-10,0,5,1,5,5",
+    "swift": "recommended|3|3|2028-03-11,0,6,1,6,6|2028-03-09,0,4,1,4,4|2028-03-11,0,6,4,27,7|2028-03-05,1,0,0,0,0|2028-03-06,1,1,4,7,2|2028-03-10,0,5,1,5,5",
+    "kotlin": "recommended|3|3|2028-03-11,0,6,1,6,6|2028-03-09,0,4,1,4,4|2028-03-11,0,6,4,27,7|2028-03-05,1,0,0,0,0|2028-03-06,1,1,4,7,2|2028-03-10,0,5,1,5,5"
+  },
+  {
+    "input": "0|route|When is E5?|2028-02-28",
+    "expected": "2028-03-05|session/user/event/date",
+    "swift": "2028-03-05|session/user/event/date",
+    "kotlin": "2028-03-05|session/user/event/date"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|suggest|a|Event: E0",
+    "expected": "event|E0|-|-|-",
+    "swift": "event|E0|-|-|-",
+    "kotlin": "event|E0|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E0|2028-02-24|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E1",
+    "expected": "event|E1|-|-|-",
+    "swift": "event|E1|-|-|-",
+    "kotlin": "event|E1|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E1|2028-02-26|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E2",
+    "expected": "event|E2|-|-|-",
+    "swift": "event|E2|-|-|-",
+    "kotlin": "event|E2|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E2|2028-02-28|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E3",
+    "expected": "event|E3|-|-|-",
+    "swift": "event|E3|-|-|-",
+    "kotlin": "event|E3|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E3|2028-03-01|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E4",
+    "expected": "event|E4|-|-|-",
+    "swift": "event|E4|-|-|-",
+    "kotlin": "event|E4|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E4|2028-03-03|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E5",
+    "expected": "event|E5|-|-|-",
+    "swift": "event|E5|-|-|-",
+    "kotlin": "event|E5|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E5|2028-03-05|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E6",
+    "expected": "event|E6|-|-|-",
+    "swift": "event|E6|-|-|-",
+    "kotlin": "event|E6|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E6|2028-03-07|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E1|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E2|3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E3|3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E3|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E4|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E4|E5|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E6|12",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E3|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E2|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E4|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E5|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|compare|E5|affected,peak|0|2028-03-08|E3:7|E5:4|E1:5|E1:1|E2:0",
+    "expected": "recommended|4|4|2028-03-10,0,5,3,17,7|2028-03-09,0,4,1,4,4|2028-03-07,1,2,5,17,5|2028-03-05,1,0,1,1,1|2028-03-05,1,0,0,0,0",
+    "swift": "recommended|4|4|2028-03-10,0,5,3,17,7|2028-03-09,0,4,1,4,4|2028-03-07,1,2,5,17,5|2028-03-05,1,0,1,1,1|2028-03-05,1,0,0,0,0",
+    "kotlin": "recommended|4|4|2028-03-10,0,5,3,17,7|2028-03-09,0,4,1,4,4|2028-03-07,1,2,5,17,5|2028-03-05,1,0,1,1,1|2028-03-05,1,0,0,0,0"
+  },
+  {
+    "input": "0|compare|E5|total,target,peak,affected|1|2028-03-08|E4:4|E1:12|E5:12|E2:7|E3:10",
+    "expected": "infeasible||-1|2028-03-09,0,4,2,8,4|2028-03-14,0,9,5,52,12|2028-03-17,0,12,1,12,12|2028-03-10,0,5,4,24,7|2028-03-13,0,8,3,26,10",
+    "swift": "infeasible||-1|2028-03-09,0,4,2,8,4|2028-03-14,0,9,5,52,12|2028-03-17,0,12,1,12,12|2028-03-10,0,5,4,24,7|2028-03-13,0,8,3,26,10",
+    "kotlin": "infeasible||-1|2028-03-09,0,4,2,8,4|2028-03-14,0,9,5,52,12|2028-03-17,0,12,1,12,12|2028-03-10,0,5,4,24,7|2028-03-13,0,8,3,26,10"
+  },
+  {
+    "input": "0|compare|E5|peak|0|2028-03-14|E4:8|E2:7|E5:10|E2:1|E5:11",
+    "expected": "recommended|3|3|2028-03-13,1,8,2,16,8|2028-03-10,1,5,4,24,7|2028-03-15,0,10,1,10,10|2028-03-05,1,0,2,2,1|2028-03-16,0,11,1,11,11",
+    "swift": "recommended|3|3|2028-03-13,1,8,2,16,8|2028-03-10,1,5,4,24,7|2028-03-15,0,10,1,10,10|2028-03-05,1,0,2,2,1|2028-03-16,0,11,1,11,11",
+    "kotlin": "recommended|3|3|2028-03-13,1,8,2,16,8|2028-03-10,1,5,4,24,7|2028-03-15,0,10,1,10,10|2028-03-05,1,0,2,2,1|2028-03-16,0,11,1,11,11"
+  },
+  {
+    "input": "0|compare|E5|peak,affected,target,total|1|2028-03-14|E1:6|E1:8|E3:7|E2:3|E4:4",
+    "expected": "recommended|3|3|2028-03-08,1,3,5,22,6|2028-03-10,1,5,5,32,8|2028-03-10,1,5,3,17,7|2028-03-06,1,1,4,8,3|2028-03-09,1,4,2,8,4",
+    "swift": "recommended|3|3|2028-03-08,1,3,5,22,6|2028-03-10,1,5,5,32,8|2028-03-10,1,5,3,17,7|2028-03-06,1,1,4,8,3|2028-03-09,1,4,2,8,4",
+    "kotlin": "recommended|3|3|2028-03-08,1,3,5,22,6|2028-03-10,1,5,5,32,8|2028-03-10,1,5,3,17,7|2028-03-06,1,1,4,8,3|2028-03-09,1,4,2,8,4"
+  },
+  {
+    "input": "0|compare|E5|affected,target,total,peak|0|-|E4:8|E0:9|E4:10|E5:3",
+    "expected": "recommended|3|3|2028-03-13,1,8,2,16,8|2028-03-11,1,6,7,55,9|2028-03-15,1,10,2,20,10|2028-03-08,1,3,1,3,3",
+    "swift": "recommended|3|3|2028-03-13,1,8,2,16,8|2028-03-11,1,6,7,55,9|2028-03-15,1,10,2,20,10|2028-03-08,1,3,1,3,3",
+    "kotlin": "recommended|3|3|2028-03-13,1,8,2,16,8|2028-03-11,1,6,7,55,9|2028-03-15,1,10,2,20,10|2028-03-08,1,3,1,3,3"
+  },
+  {
+    "input": "0|compare|E5|affected,target,total,peak|1|2028-03-05|E1:2|E1:12|E4:4|E2:4|E1:9|E2:8|E1:4|E3:6",
+    "expected": "recommended|0|0|2028-03-05,1,0,3,4,2|2028-03-14,0,9,5,52,12|2028-03-09,0,4,2,8,4|2028-03-07,0,2,4,12,4|2028-03-11,0,6,5,37,9|2028-03-11,0,6,4,28,8|2028-03-06,0,1,5,12,4|2028-03-09,0,4,3,14,6",
+    "swift": "recommended|0|0|2028-03-05,1,0,3,4,2|2028-03-14,0,9,5,52,12|2028-03-09,0,4,2,8,4|2028-03-07,0,2,4,12,4|2028-03-11,0,6,5,37,9|2028-03-11,0,6,4,28,8|2028-03-06,0,1,5,12,4|2028-03-09,0,4,3,14,6",
+    "kotlin": "recommended|0|0|2028-03-05,1,0,3,4,2|2028-03-14,0,9,5,52,12|2028-03-09,0,4,2,8,4|2028-03-07,0,2,4,12,4|2028-03-11,0,6,5,37,9|2028-03-11,0,6,4,28,8|2028-03-06,0,1,5,12,4|2028-03-09,0,4,3,14,6"
+  },
+  {
+    "input": "0|compare|E5|affected|0|2028-03-14|E0:9|E0:12|E4:4|E1:13|E2:6|E4:7|E3:5",
+    "expected": "tie|2,5|-1|2028-03-11,1,6,7,55,9|2028-03-14,1,9,7,76,12|2028-03-09,1,4,2,8,4|2028-03-15,0,10,5,57,13|2028-03-09,1,4,4,20,6|2028-03-12,1,7,2,14,7|2028-03-08,1,3,3,11,5",
+    "swift": "tie|2,5|-1|2028-03-11,1,6,7,55,9|2028-03-14,1,9,7,76,12|2028-03-09,1,4,2,8,4|2028-03-15,0,10,5,57,13|2028-03-09,1,4,4,20,6|2028-03-12,1,7,2,14,7|2028-03-08,1,3,3,11,5",
+    "kotlin": "tie|2,5|-1|2028-03-11,1,6,7,55,9|2028-03-14,1,9,7,76,12|2028-03-09,1,4,2,8,4|2028-03-15,0,10,5,57,13|2028-03-09,1,4,4,20,6|2028-03-12,1,7,2,14,7|2028-03-08,1,3,3,11,5"
+  },
+  {
+    "input": "0|compare|E5|target,affected,peak,total|1|2028-03-05|E5:0|E1:9|E3:6|E3:12",
+    "expected": "recommended|0|0|2028-03-05,1,0,0,0,0|2028-03-11,0,6,5,37,9|2028-03-09,0,4,3,14,6|2028-03-15,0,10,3,32,12",
+    "swift": "recommended|0|0|2028-03-05,1,0,0,0,0|2028-03-11,0,6,5,37,9|2028-03-09,0,4,3,14,6|2028-03-15,0,10,3,32,12",
+    "kotlin": "recommended|0|0|2028-03-05,1,0,0,0,0|2028-03-11,0,6,5,37,9|2028-03-09,0,4,3,14,6|2028-03-15,0,10,3,32,12"
+  },
+  {
+    "input": "0|compare|E5|total,affected,peak|0|2028-03-14|E3:2|E1:4|E4:4|E1:13|E0:5",
+    "expected": "recommended|0|0|2028-03-05,1,0,1,2,2|2028-03-06,1,1,5,12,4|2028-03-09,1,4,2,8,4|2028-03-15,0,10,5,57,13|2028-03-07,1,2,7,27,5",
+    "swift": "recommended|0|0|2028-03-05,1,0,1,2,2|2028-03-06,1,1,5,12,4|2028-03-09,1,4,2,8,4|2028-03-15,0,10,5,57,13|2028-03-07,1,2,7,27,5",
+    "kotlin": "recommended|0|0|2028-03-05,1,0,1,2,2|2028-03-06,1,1,5,12,4|2028-03-09,1,4,2,8,4|2028-03-15,0,10,5,57,13|2028-03-07,1,2,7,27,5"
+  },
+  {
+    "input": "0|compare|E5|peak,affected|1|2028-03-14|E3:1|E1:1|E1:13|E0:3",
+    "expected": "tie|0,1|-1|2028-03-05,1,0,1,1,1|2028-03-05,1,0,1,1,1|2028-03-15,0,10,5,57,13|2028-03-05,1,0,5,13,3",
+    "swift": "tie|0,1|-1|2028-03-05,1,0,1,1,1|2028-03-05,1,0,1,1,1|2028-03-15,0,10,5,57,13|2028-03-05,1,0,5,13,3",
+    "kotlin": "tie|0,1|-1|2028-03-05,1,0,1,1,1|2028-03-05,1,0,1,1,1|2028-03-15,0,10,5,57,13|2028-03-05,1,0,5,13,3"
+  },
+  {
+    "input": "0|compare|E5|total|0|2028-03-14|E2:3|E5:9|E1:4|E5:7",
+    "expected": "recommended|3|3|2028-03-06,1,1,4,8,3|2028-03-14,1,9,1,9,9|2028-03-06,1,1,5,12,4|2028-03-12,1,7,1,7,7",
+    "swift": "recommended|3|3|2028-03-06,1,1,4,8,3|2028-03-14,1,9,1,9,9|2028-03-06,1,1,5,12,4|2028-03-12,1,7,1,7,7",
+    "kotlin": "recommended|3|3|2028-03-06,1,1,4,8,3|2028-03-14,1,9,1,9,9|2028-03-06,1,1,5,12,4|2028-03-12,1,7,1,7,7"
+  },
+  {
+    "input": "0|compare|E5|total,target,peak|1|-|E5:5|E5:8|E5:0|E1:0|E1:1|E4:8|E5:5|E2:10",
+    "expected": "tie|2,3|-1|2028-03-10,1,5,1,5,5|2028-03-13,1,8,1,8,8|2028-03-05,1,0,0,0,0|2028-03-05,1,0,0,0,0|2028-03-05,1,0,1,1,1|2028-03-13,1,8,2,16,8|2028-03-10,1,5,1,5,5|2028-03-13,1,8,4,36,10",
+    "swift": "tie|2,3|-1|2028-03-10,1,5,1,5,5|2028-03-13,1,8,1,8,8|2028-03-05,1,0,0,0,0|2028-03-05,1,0,0,0,0|2028-03-05,1,0,1,1,1|2028-03-13,1,8,2,16,8|2028-03-10,1,5,1,5,5|2028-03-13,1,8,4,36,10",
+    "kotlin": "tie|2,3|-1|2028-03-10,1,5,1,5,5|2028-03-13,1,8,1,8,8|2028-03-05,1,0,0,0,0|2028-03-05,1,0,0,0,0|2028-03-05,1,0,1,1,1|2028-03-13,1,8,2,16,8|2028-03-10,1,5,1,5,5|2028-03-13,1,8,4,36,10"
+  },
+  {
+    "input": "0|compare|E5|peak,affected|0|2028-03-14|E1:12|E5:3|E4:1|E3:11|E1:10|E1:3",
+    "expected": "tradeoff|1,2|-1|2028-03-14,1,9,5,52,12|2028-03-08,1,3,1,3,3|2028-03-06,1,1,2,2,1|2028-03-14,1,9,3,29,11|2028-03-12,1,7,5,42,10|2028-03-05,1,0,3,7,3",
+    "swift": "tradeoff|1,2|-1|2028-03-14,1,9,5,52,12|2028-03-08,1,3,1,3,3|2028-03-06,1,1,2,2,1|2028-03-14,1,9,3,29,11|2028-03-12,1,7,5,42,10|2028-03-05,1,0,3,7,3",
+    "kotlin": "tradeoff|1,2|-1|2028-03-14,1,9,5,52,12|2028-03-08,1,3,1,3,3|2028-03-06,1,1,2,2,1|2028-03-14,1,9,3,29,11|2028-03-12,1,7,5,42,10|2028-03-05,1,0,3,7,3"
+  },
+  {
+    "input": "0|compare|E5|total,affected,target,peak|1|-|E0:7|E5:11|E2:2|E4:7|E5:10|E0:12",
+    "expected": "recommended|2|2|2028-03-09,1,4,7,41,7|2028-03-16,1,11,1,11,11|2028-03-05,1,0,2,4,2|2028-03-12,1,7,2,14,7|2028-03-15,1,10,1,10,10|2028-03-14,1,9,7,76,12",
+    "swift": "recommended|2|2|2028-03-09,1,4,7,41,7|2028-03-16,1,11,1,11,11|2028-03-05,1,0,2,4,2|2028-03-12,1,7,2,14,7|2028-03-15,1,10,1,10,10|2028-03-14,1,9,7,76,12",
+    "kotlin": "recommended|2|2|2028-03-09,1,4,7,41,7|2028-03-16,1,11,1,11,11|2028-03-05,1,0,2,4,2|2028-03-12,1,7,2,14,7|2028-03-15,1,10,1,10,10|2028-03-14,1,9,7,76,12"
+  },
+  {
+    "input": "0|compare|E5|peak,affected,total,target|0|2028-03-05|E3:12|E0:12|E0:4",
+    "expected": "infeasible||-1|2028-03-15,0,10,3,32,12|2028-03-14,0,9,7,76,12|2028-03-06,0,1,7,20,4",
+    "swift": "infeasible||-1|2028-03-15,0,10,3,32,12|2028-03-14,0,9,7,76,12|2028-03-06,0,1,7,20,4",
+    "kotlin": "infeasible||-1|2028-03-15,0,10,3,32,12|2028-03-14,0,9,7,76,12|2028-03-06,0,1,7,20,4"
+  },
+  {
+    "input": "0|compare|E5|affected,target,total,peak|1|-|E4:13|E4:13|E4:11|E0:2",
+    "expected": "recommended|2|2|2028-03-18,1,13,2,26,13|2028-03-18,1,13,2,26,13|2028-03-16,1,11,2,22,11|2028-03-05,1,0,5,8,2",
+    "swift": "recommended|2|2|2028-03-18,1,13,2,26,13|2028-03-18,1,13,2,26,13|2028-03-16,1,11,2,22,11|2028-03-05,1,0,5,8,2",
+    "kotlin": "recommended|2|2|2028-03-18,1,13,2,26,13|2028-03-18,1,13,2,26,13|2028-03-16,1,11,2,22,11|2028-03-05,1,0,5,8,2"
+  },
+  {
+    "input": "0|compare|E5|total,affected|0|2028-03-08|E1:10|E5:0|E1:4|E1:8|E3:7|E1:3",
+    "expected": "recommended|1|1|2028-03-12,0,7,5,42,10|2028-03-05,1,0,0,0,0|2028-03-06,1,1,5,12,4|2028-03-10,0,5,5,32,8|2028-03-10,0,5,3,17,7|2028-03-05,1,0,3,7,3",
+    "swift": "recommended|1|1|2028-03-12,0,7,5,42,10|2028-03-05,1,0,0,0,0|2028-03-06,1,1,5,12,4|2028-03-10,0,5,5,32,8|2028-03-10,0,5,3,17,7|2028-03-05,1,0,3,7,3",
+    "kotlin": "recommended|1|1|2028-03-12,0,7,5,42,10|2028-03-05,1,0,0,0,0|2028-03-06,1,1,5,12,4|2028-03-10,0,5,5,32,8|2028-03-10,0,5,3,17,7|2028-03-05,1,0,3,7,3"
+  },
+  {
+    "input": "0|compare|E5|peak,affected,total,target|1|2028-03-14|E5:2|E1:1|E5:8|E0:6|E5:0|E1:5",
+    "expected": "recommended|4|4|2028-03-07,1,2,1,2,2|2028-03-05,1,0,1,1,1|2028-03-13,1,8,1,8,8|2028-03-08,1,3,7,34,6|2028-03-05,1,0,0,0,0|2028-03-07,1,2,5,17,5",
+    "swift": "recommended|4|4|2028-03-07,1,2,1,2,2|2028-03-05,1,0,1,1,1|2028-03-13,1,8,1,8,8|2028-03-08,1,3,7,34,6|2028-03-05,1,0,0,0,0|2028-03-07,1,2,5,17,5",
+    "kotlin": "recommended|4|4|2028-03-07,1,2,1,2,2|2028-03-05,1,0,1,1,1|2028-03-13,1,8,1,8,8|2028-03-08,1,3,7,34,6|2028-03-05,1,0,0,0,0|2028-03-07,1,2,5,17,5"
+  },
+  {
+    "input": "0|route|When is E5?|2028-02-28",
+    "expected": "2028-03-05|session/user/event/date",
+    "swift": "2028-03-05|session/user/event/date",
+    "kotlin": "2028-03-05|session/user/event/date"
+  },
+  {
+    "input": "0|clear",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|suggest|a|Event: E0",
+    "expected": "event|E0|-|-|-",
+    "swift": "event|E0|-|-|-",
+    "kotlin": "event|E0|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E0|2028-02-24|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E1",
+    "expected": "event|E1|-|-|-",
+    "swift": "event|E1|-|-|-",
+    "kotlin": "event|E1|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E1|2028-02-26|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E2",
+    "expected": "event|E2|-|-|-",
+    "swift": "event|E2|-|-|-",
+    "kotlin": "event|E2|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E2|2028-02-28|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E3",
+    "expected": "event|E3|-|-|-",
+    "swift": "event|E3|-|-|-",
+    "kotlin": "event|E3|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E3|2028-03-01|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E4",
+    "expected": "event|E4|-|-|-",
+    "swift": "event|E4|-|-|-",
+    "kotlin": "event|E4|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E4|2028-03-03|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E5",
+    "expected": "event|E5|-|-|-",
+    "swift": "event|E5|-|-|-",
+    "kotlin": "event|E5|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E5|2028-03-05|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|suggest|a|Event: E6",
+    "expected": "event|E6|-|-|-",
+    "swift": "event|E6|-|-|-",
+    "kotlin": "event|E6|-|-|-"
+  },
+  {
+    "input": "0|confirm|a",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|date|E6|2028-03-07|2028-02-28",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E1|1",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E2|3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E3|3",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E2|E3|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E3|E4|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E4|E5|0",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E6|12",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E3|6",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E0|E4|6",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|depends|E1|E2|2",
+    "expected": "true",
+    "swift": "true",
+    "kotlin": "true"
+  },
+  {
+    "input": "0|compare|E5|affected,target,peak|0|-|E2:3|E0:3|E0:11|E0:4|E1:12",
+    "expected": "recommended|0|0|2028-03-05,1,0,3,7,3|2028-03-05,1,0,6,14,3|2028-03-12,1,7,7,69,11|2028-03-05,1,0,6,20,4|2028-03-13,1,8,5,54,12",
+    "swift": "recommended|0|0|2028-03-05,1,0,3,7,3|2028-03-05,1,0,6,14,3|2028-03-12,1,7,7,69,11|2028-03-05,1,0,6,20,4|2028-03-13,1,8,5,54,12",
+    "kotlin": "recommended|0|0|2028-03-05,1,0,3,7,3|2028-03-05,1,0,6,14,3|2028-03-12,1,7,7,69,11|2028-03-05,1,0,6,20,4|2028-03-13,1,8,5,54,12"
+  },
+  {
+    "input": "0|compare|E5|affected|1|2028-03-08|E4:1|E5:10|E3:10|E2:4|E1:8|E2:0|E3:3|E1:3",
+    "expected": "recommended|5|5|2028-03-05,1,0,1,1,1|2028-03-15,0,10,1,10,10|2028-03-11,0,6,3,24,10|2028-03-05,1,0,3,10,4|2028-03-09,0,4,5,34,8|2028-03-05,1,0,0,0,0|2028-03-05,1,0,2,4,3|2028-03-05,1,0,4,10,3",
+    "swift": "recommended|5|5|2028-03-05,1,0,1,1,1|2028-03-15,0,10,1,10,10|2028-03-11,0,6,3,24,10|2028-03-05,1,0,3,10,4|2028-03-09,0,4,5,34,8|2028-03-05,1,0,0,0,0|2028-03-05,1,0,2,4,3|2028-03-05,1,0,4,10,3",
+    "kotlin": "recommended|5|5|2028-03-05,1,0,1,1,1|2028-03-15,0,10,1,10,10|2028-03-11,0,6,3,24,10|2028-03-05,1,0,3,10,4|2028-03-09,0,4,5,34,8|2028-03-05,1,0,0,0,0|2028-03-05,1,0,2,4,3|2028-03-05,1,0,4,10,3"
+  },
+  {
+    "input": "0|compare|E5|peak,affected,target|0|2028-03-14|E2:1|E2:4|E0:5|E3:2|E0:2|E3:7",
+    "expected": "tradeoff|0,3|-1|2028-03-05,1,0,2,2,1|2028-03-05,1,0,3,10,4|2028-03-06,1,1,7,27,5|2028-03-05,1,0,1,2,2|2028-03-05,1,0,5,8,2|2028-03-08,1,3,3,15,7",
+    "swift": "tradeoff|0,3|-1|2028-03-05,1,0,2,2,1|2028-03-05,1,0,3,10,4|2028-03-06,1,1,7,27,5|2028-03-05,1,0,1,2,2|2028-03-05,1,0,5,8,2|2028-03-08,1,3,3,15,7",
+    "kotlin": "tradeoff|0,3|-1|2028-03-05,1,0,2,2,1|2028-03-05,1,0,3,10,4|2028-03-06,1,1,7,27,5|2028-03-05,1,0,1,2,2|2028-03-05,1,0,5,8,2|2028-03-08,1,3,3,15,7"
+  },
+  {
+    "input": "0|compare|E5|peak,total,target|1|2028-03-05|E5:5|E2:2|E5:12",
+    "expected": "recommended|1|1|2028-03-10,0,5,1,5,5|2028-03-05,1,0,2,4,2|2028-03-17,0,12,1,12,12",
+    "swift": "recommended|1|1|2028-03-10,0,5,1,5,5|2028-03-05,1,0,2,4,2|2028-03-17,0,12,1,12,12",
+    "kotlin": "recommended|1|1|2028-03-10,0,5,1,5,5|2028-03-05,1,0,2,4,2|2028-03-17,0,12,1,12,12"
+  },
+  {
+    "input": "0|compare|E5|peak,target,affected|0|2028-03-14|E2:12|E1:8",
+    "expected": "tradeoff|0,1|-1|2028-03-13,1,8,4,42,12|2028-03-09,1,4,5,34,8",
+    "swift": "tradeoff|0,1|-1|2028-03-13,1,8,4,42,12|2028-03-09,1,4,5,34,8",
+    "kotlin": "tradeoff|0,1|-1|2028-03-13,1,8,4,42,12|2028-03-09,1,4,5,34,8"
+  },
+  {
+    "input": "0|compare|E5|peak,affected,target,total|1|-|E2:1|E4:0|E1:9|E3:0",
+    "expected": "tie|1,3|-1|2028-03-05,1,0,2,2,1|2028-03-05,1,0,0,0,0|2028-03-10,1,5,5,39,9|2028-03-05,1,0,0,0,0",
+    "swift": "tie|1,3|-1|2028-03-05,1,0,2,2,1|2028-03-05,1,0,0,0,0|2028-03-10,1,5,5,39,9|2028-03-05,1,0,0,0,0",
+    "kotlin": "tie|1,3|-1|2028-03-05,1,0,2,2,1|2028-03-05,1,0,0,0,0|2028-03-10,1,5,5,39,9|2028-03-05,1,0,0,0,0"
+  },
+  {
+    "input": "0|compare|E5|peak|0|2028-03-08|E0:9|E4:2|E3:9|E0:9|E0:1|E3:4|E0:2|E5:11",
+    "expected": "recommended|4|4|2028-03-10,0,5,7,55,9|2028-03-05,1,0,1,2,2|2028-03-10,0,5,3,21,9|2028-03-10,0,5,7,55,9|2028-03-05,1,0,3,3,1|2028-03-05,1,0,2,6,4|2028-03-05,1,0,5,8,2|2028-03-16,0,11,1,11,11",
+    "swift": "recommended|4|4|2028-03-10,0,5,7,55,9|2028-03-05,1,0,1,2,2|2028-03-10,0,5,3,21,9|2028-03-10,0,5,7,55,9|2028-03-05,1,0,3,3,1|2028-03-05,1,0,2,6,4|2028-03-05,1,0,5,8,2|2028-03-16,0,11,1,11,11",
+    "kotlin": "recommended|4|4|2028-03-10,0,5,7,55,9|2028-03-05,1,0,1,2,2|2028-03-10,0,5,3,21,9|2028-03-10,0,5,7,55,9|2028-03-05,1,0,3,3,1|2028-03-05,1,0,2,6,4|2028-03-05,1,0,5,8,2|2028-03-16,0,11,1,11,11"
+  },
+  {
+    "input": "0|compare|E5|affected,total,target|1|2028-03-08|E1:13|E3:4|E5:8|E2:3",
+    "expected": "recommended|1|1|2028-03-14,0,9,5,59,13|2028-03-05,1,0,2,6,4|2028-03-13,0,8,1,8,8|2028-03-05,1,0,3,7,3",
+    "swift": "recommended|1|1|2028-03-14,0,9,5,59,13|2028-03-05,1,0,2,6,4|2028-03-13,0,8,1,8,8|2028-03-05,1,0,3,7,3",
+    "kotlin": "recommended|1|1|2028-03-14,0,9,5,59,13|2028-03-05,1,0,2,6,4|2028-03-13,0,8,1,8,8|2028-03-05,1,0,3,7,3"
+  },
+  {
+    "input": "0|compare|E5|peak,total,target|0|-|E2:1|E5:4|E0:11|E3:13|E1:0|E3:5|E0:5",
+    "expected": "recommended|4|4|2028-03-05,1,0,2,2,1|2028-03-09,1,4,1,4,4|2028-03-12,1,7,7,69,11|2028-03-14,1,9,3,33,13|2028-03-05,1,0,0,0,0|2028-03-06,1,1,3,9,5|2028-03-06,1,1,7,27,5",
+    "swift": "recommended|4|4|2028-03-05,1,0,2,2,1|2028-03-09,1,4,1,4,4|2028-03-12,1,7,7,69,11|2028-03-14,1,9,3,33,13|2028-03-05,1,0,0,0,0|2028-03-06,1,1,3,9,5|2028-03-06,1,1,7,27,5",
+    "kotlin": "recommended|4|4|2028-03-05,1,0,2,2,1|2028-03-09,1,4,1,4,4|2028-03-12,1,7,7,69,11|2028-03-14,1,9,3,33,13|2028-03-05,1,0,0,0,0|2028-03-06,1,1,3,9,5|2028-03-06,1,1,7,27,5"
+  },
+  {
+    "input": "0|compare|E5|peak,total|1|2028-03-08|E5:0|E5:11|E3:3",
+    "expected": "recommended|0|0|2028-03-05,1,0,0,0,0|2028-03-16,0,11,1,11,11|2028-03-05,1,0,2,4,3",
+    "swift": "recommended|0|0|2028-03-05,1,0,0,0,0|2028-03-16,0,11,1,11,11|2028-03-05,1,0,2,4,3",
+    "kotlin": "recommended|0|0|2028-03-05,1,0,0,0,0|2028-03-16,0,11,1,11,11|2028-03-05,1,0,2,4,3"
+  },
+  {
+    "input": "0|compare|E5|affected,target,peak,total|0|2028-03-08|E0:4|E1:12|E4:12",
+    "expected": "recommended|0|0|2028-03-05,1,0,6,20,4|2028-03-13,0,8,5,54,12|2028-03-15,0,10,2,22,12",
+    "swift": "recommended|0|0|2028-03-05,1,0,6,20,4|2028-03-13,0,8,5,54,12|2028-03-15,0,10,2,22,12",
+    "kotlin": "recommended|0|0|2028-03-05,1,0,6,20,4|2028-03-13,0,8,5,54,12|2028-03-15,0,10,2,22,12"
+  },
+  {
+    "input": "0|compare|E5|affected,target|1|2028-03-08|E3:12|E5:6|E1:9",
+    "expected": "infeasible||-1|2028-03-13,0,8,3,30,12|2028-03-11,0,6,1,6,6|2028-03-10,0,5,5,39,9",
+    "swift": "infeasible||-1|2028-03-13,0,8,3,30,12|2028-03-11,0,6,1,6,6|2028-03-10,0,5,5,39,9",
+    "kotlin": "infeasible||-1|2028-03-13,0,8,3,30,12|2028-03-11,0,6,1,6,6|2028-03-10,0,5,5,39,9"
+  },
+  {
+    "input": "0|compare|E5|target|0|-|E5:1|E3:8",
+    "expected": "recommended|0|0|2028-03-06,1,1,1,1,1|2028-03-09,1,4,3,18,8",
+    "swift": "recommended|0|0|2028-03-06,1,1,1,1,1|2028-03-09,1,4,3,18,8",
+    "kotlin": "recommended|0|0|2028-03-06,1,1,1,1,1|2028-03-09,1,4,3,18,8"
+  },
+  {
+    "input": "0|compare|E5|total,target,affected|1|2028-03-08|E0:10|E5:8|E5:11|E4:8|E1:12|E2:0",
+    "expected": "recommended|5|5|2028-03-11,0,6,7,62,10|2028-03-13,0,8,1,8,8|2028-03-16,0,11,1,11,11|2028-03-11,0,6,2,14,8|2028-03-13,0,8,5,54,12|2028-03-05,1,0,0,0,0",
+    "swift": "recommended|5|5|2028-03-11,0,6,7,62,10|2028-03-13,0,8,1,8,8|2028-03-16,0,11,1,11,11|2028-03-11,0,6,2,14,8|2028-03-13,0,8,5,54,12|2028-03-05,1,0,0,0,0",
+    "kotlin": "recommended|5|5|2028-03-11,0,6,7,62,10|2028-03-13,0,8,1,8,8|2028-03-16,0,11,1,11,11|2028-03-11,0,6,2,14,8|2028-03-13,0,8,5,54,12|2028-03-05,1,0,0,0,0"
+  },
+  {
+    "input": "0|compare|E5|affected,peak|0|2028-03-14|E2:6|E5:5",
+    "expected": "recommended|1|1|2028-03-07,1,2,4,18,6|2028-03-10,1,5,1,5,5",
+    "swift": "recommended|1|1|2028-03-07,1,2,4,18,6|2028-03-10,1,5,1,5,5",
+    "kotlin": "recommended|1|1|2028-03-07,1,2,4,18,6|2028-03-10,1,5,1,5,5"
+  },
+  {
+    "input": "0|compare|E5|peak|1|2028-03-14|E5:1|E1:7|E2:1|E3:1|E3:3|E3:5|E2:11",
+    "expected": "tie|0,2,3|-1|2028-03-06,1,1,1,1,1|2028-03-08,1,3,5,29,7|2028-03-05,1,0,2,2,1|2028-03-05,1,0,1,1,1|2028-03-05,1,0,2,4,3|2028-03-06,1,1,3,9,5|2028-03-12,1,7,4,38,11",
+    "swift": "tie|0,2,3|-1|2028-03-06,1,1,1,1,1|2028-03-08,1,3,5,29,7|2028-03-05,1,0,2,2,1|2028-03-05,1,0,1,1,1|2028-03-05,1,0,2,4,3|2028-03-06,1,1,3,9,5|2028-03-12,1,7,4,38,11",
+    "kotlin": "tie|0,2,3|-1|2028-03-06,1,1,1,1,1|2028-03-08,1,3,5,29,7|2028-03-05,1,0,2,2,1|2028-03-05,1,0,1,1,1|2028-03-05,1,0,2,4,3|2028-03-06,1,1,3,9,5|2028-03-12,1,7,4,38,11"
+  },
+  {
+    "input": "0|compare|E5|peak,target,total|0|-|E1:2|E0:7|E4:13|E3:1|E4:10|E3:2|E0:1|E2:4",
+    "expected": "recommended|3|3|2028-03-05,1,0,3,6,2|2028-03-08,1,3,7,41,7|2028-03-16,1,11,2,24,13|2028-03-05,1,0,1,1,1|2028-03-13,1,8,2,18,10|2028-03-05,1,0,1,2,2|2028-03-05,1,0,3,3,1|2028-03-05,1,0,3,10,4",
+    "swift": "recommended|3|3|2028-03-05,1,0,3,6,2|2028-03-08,1,3,7,41,7|2028-03-16,1,11,2,24,13|2028-03-05,1,0,1,1,1|2028-03-13,1,8,2,18,10|2028-03-05,1,0,1,2,2|2028-03-05,1,0,3,3,1|2028-03-05,1,0,3,10,4",
+    "kotlin": "recommended|3|3|2028-03-05,1,0,3,6,2|2028-03-08,1,3,7,41,7|2028-03-16,1,11,2,24,13|2028-03-05,1,0,1,1,1|2028-03-13,1,8,2,18,10|2028-03-05,1,0,1,2,2|2028-03-05,1,0,3,3,1|2028-03-05,1,0,3,10,4"
+  },
+  {
+    "input": "0|compare|E5|total,affected,peak,target|1|-|E5:13|E0:7|E1:3|E1:11|E4:10|E0:3|E0:8",
+    "expected": "recommended|2|2|2028-03-18,1,13,1,13,13|2028-03-08,1,3,7,41,7|2028-03-05,1,0,4,10,3|2028-03-12,1,7,5,49,11|2028-03-13,1,8,2,18,10|2028-03-05,1,0,6,14,3|2028-03-09,1,4,7,48,8",
+    "swift": "recommended|2|2|2028-03-18,1,13,1,13,13|2028-03-08,1,3,7,41,7|2028-03-05,1,0,4,10,3|2028-03-12,1,7,5,49,11|2028-03-13,1,8,2,18,10|2028-03-05,1,0,6,14,3|2028-03-09,1,4,7,48,8",
+    "kotlin": "recommended|2|2|2028-03-18,1,13,1,13,13|2028-03-08,1,3,7,41,7|2028-03-05,1,0,4,10,3|2028-03-12,1,7,5,49,11|2028-03-13,1,8,2,18,10|2028-03-05,1,0,6,14,3|2028-03-09,1,4,7,48,8"
+  },
+  {
+    "input": "0|route|When is E5?|2028-02-28",
+    "expected": "2028-03-05|session/user/event/date",
+    "swift": "2028-03-05|session/user/event/date",
+    "kotlin": "2028-03-05|session/user/event/date"
+  },
+  {
+    "input": "0|close",
+    "expected": "ok",
+    "swift": "ok",
+    "kotlin": "ok"
+  },
+  {
+    "input": "0|compare|Premiere|target|0|-|Dreh:2|Premiere:1",
+    "expected": "closed||-1",
+    "swift": "closed||-1",
+    "kotlin": "closed||-1"
+  }
+]

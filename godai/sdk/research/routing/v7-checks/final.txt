@@ -1,0 +1,48 @@
+garden|en|Should I loosen the roots before repotting my fern?
+rail|de|Wo sehe ich die aktuelle Verspätung meiner Regionalbahn?
+study|en|How do I catch up on three missed lectures?
+music|de|Wie halte ich beim Üben der Tonleiter ein gleichmäßiges Tempo?
+script|en|Could my protagonist have a clearer goal in the opening act?
+camera|de|Wie verändere ich die Schärfentiefe bei einem Porträt?
+edit|en|Can I keep the audio in sync when I move a clip?
+baking|de|Woran erkenne ich zu viel Hefe im Teig?
+space|en|Can I see the moons of Jupiter through binoculars?
+cycling|de|Wie stelle ich die Bremsen am Fahrrad richtig ein?
+ocean|en|Why do the tides vary so much along this coast?
+ceramics|de|Wie verhindere ich Luftblasen beim Töpfern?
+sound|en|Would headphones help me hear the hiss during recording?
+light|de|Wo stelle ich einen Reflektor für gleichmäßiges Licht auf?
+weather|en|Will the storm bring heavy rain to the valley?
+sewing|de|Welche Naht hält bei dehnbarem Stoff am besten?
+directing|en|How should the director guide the actors through a silent rehearsal?
+casting|de|Wie sortiere ich die Bewerbungen nach dem Casting?
+locations|en|Can I rent the courtyard for an exterior shoot?
+schedule|de|Wie verteile ich die Pausen über den Drehtag?
+costume|en|Does wardrobe keep duplicates of the lead's outfit?
+animation|de|Wie lasse ich eine Figur glaubwürdig blinzeln?
+vfx|en|What causes a green fringe around a composited subject?
+distribution|de|Wer kümmert sich um den Filmverleih im Ausland?
+software|en|Why does my program crash when I close the window?
+design|de|Wie stimme ich die Typografie auf die Zielgruppe ab?
+cooking|en|Can I cook rice in vegetable stock instead of water?
+running|de|Wie merke ich beim Joggen Fortschritte mit meiner Kondition?
+hiking|en|Which trails have the safest descent after sunset?
+languages|de|Wie kann ich mir unregelmäßige Verben besser merken?
+woodwork|en|Should I wipe away sawdust before applying oil?
+chess|de|Wie schütze ich beim Schach meinen König in der Eröffnung?
+outside|en|Can you train a parrot to talk?
+outside|de|Wie alt wird eine Schildkröte?
+outside|en|How do I check this invoice for mistakes?
+outside|de|Kannst du mir das Wahlsystem einfacher erklären?
+outside|en|Where do I start with my tax return?
+outside|de|Wie kann ich das Paket früher abholen?
+outside|en|When is the next lunar new year?
+outside|de|Was bedeutet das Wort Bank in diesem Satz?
+mixed|en|Can I fit a piano and a bicycle in a small van?
+mixed|de|Wie teile ich den Tag zwischen Garten und Klavier auf?
+mixed|en|Should the director meet with wardrobe first?
+mixed|de|Brauche ich für das Interview Kamera und Mikrofon?
+mixed|en|Can you compare chess and programming as hobbies?
+mixed|de|Welchen Einfluss hat das Wetter auf die Gezeiten?
+mixed|en|Can we combine a pottery workshop with a cooking class?
+mixed|de|Wie verbinde ich Animation mit Musik im Unterricht?

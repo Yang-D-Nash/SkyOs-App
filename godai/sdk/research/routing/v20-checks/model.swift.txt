@@ -1,0 +1,42 @@
+    // Quantized topic projections. Coordinate 32 collects out-of-domain evidence.
+    private static let meaning: [String:[(Int,Int)]] = {
+        let chunks = [
+@DATA@
+        ]
+        var table = [String:[(Int,Int)]]()
+        for chunk in chunks {
+            for line in chunk.split(separator: "\n") {
+                let parts = line.split(separator: " ")
+                table[String(parts[0])] = parts.dropFirst().map {
+                    let p = $0.split(separator: ":")
+                    return (Int(p[0])!,Int(p[1])!)
+                }
+            }
+        }
+        return table
+    }()
+    private static func semantic(_ words: Set<String>) -> Int? {
+        guard (4...24).contains(words.count),
+              words.isDisjoint(with: semanticBlock) else { return nil }
+        var totals = Array(repeating: 0,count: 33)
+        var support = Array(repeating: 0,count: 33)
+        var groups = [String:[Int:Int]]()
+        for w in words where w.count >= 3 && w.allSatisfy({ "abcdefghijklmnopqrstuvwxyzäöüß".contains($0) }) {
+            let key = String(w.prefix(5))
+            let exact = meaning[w]
+            guard let entries = exact ?? (w.count >= 6 ? meaning[key+"*"] : nil) else { continue }
+            for (i,x) in entries {
+                let weight = exact == nil ? x*4/5 : x
+                let prior = groups[key]?[i] ?? 0
+                groups[key,default: [:]][i] = max(weight,prior)
+            }
+        }
+        for g in groups.values {
+            for (i,x) in g { totals[i] += x; if x >= 31 { support[i] += 1 } }
+        }
+        guard let i = totals.indices.max(by: { totals[$0] < totals[$1] }), i < 32,
+              support[i] >= 3, totals[i] >= 95, totals[32] < 45,
+              totals.indices.allSatisfy({ $0 == i || totals[i] >= 2*totals[$0] + 20 }) else { return nil }
+        return i
+    }
+    private static let semanticBlock = Set("and und both plus sowie or oder versus between zwischen nicht not never kein keine statt instead verlängere kürze ändere erweitere verschiebe verwende extend shorten adjust sie es ihn ihnen ihm er it them they that those about wenn falls".components(separatedBy: " "))

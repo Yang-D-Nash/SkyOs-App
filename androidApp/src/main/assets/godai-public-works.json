@@ -1,0 +1,65 @@
+{
+  "brand": "SKYDOWN",
+  "films": [
+    {
+      "title": "Zweifel",
+      "credits": "In Hamburg produziertes Musikvideo für Tangajoe007. SKYDOWN war an Kamera und Video beteiligt.",
+      "aliases": ["Tangajoe007"]
+    },
+    {
+      "title": "Inlitore",
+      "credits": "Livefilm von Yang Movies auf der Mainstage des Inlitore Music Festivals 2026 bei Büsum. Set: Jojee B2B Directa.",
+      "aliases": ["Jojee", "Directa", "In Litore"]
+    },
+    {
+      "title": "Crumble",
+      "credits": "Performance von MAVE040 aus Doppeltes Kaliber. Kamera und Video: SKYDOWN. Audio: NICMA MUSIC.",
+      "aliases": ["MAVE040"]
+    },
+    {
+      "title": "Realtalk",
+      "credits": "Musikvideo von MAVE040 aus Doppeltes Kaliber. Kamera und Video: SKYDOWN. Beat: FiRa Beatz. Audio: NICMA MUSIC.",
+      "aliases": ["MAVE040", "FiRa Beatz"]
+    }
+  ],
+  "topics": [
+    {
+      "label": "SKYDOWN",
+      "aliases": ["SKYDOWN Entertainment", "Marke", "Portfolio", "Werke"],
+      "facts": "SKYDOWN verbindet Filmproduktion, Musik und App-Entwicklung in Hamburg. SKYDOWN ist die Dachmarke für Website, App, Produktion und Merch."
+    },
+    {
+      "label": "Filmproduktion",
+      "aliases": ["Yang Movies", "Musikvideos", "Festivalfilme", "Schnitt", "Color Grading"],
+      "facts": "SKYDOWN produziert unter anderem Musikvideos und Festivalfilme und übernimmt Schnitt und Color Grading für angeliefertes Material. Yang Movies ist der Filmcredit bei Inlitore."
+    },
+    {
+      "label": "ZweiZwei",
+      "aliases": ["Zwei Zwei", "Musik", "Doppeltes Kaliber"],
+      "facts": "ZweiZwei ist der Musikbereich von SKYDOWN mit kuratierten Veröffentlichungen und Artist-Seiten. Die Auswahl Doppeltes Kaliber umfasst Zweifel, Crumble und Realtalk."
+    },
+    {
+      "label": "App-Entwicklung",
+      "aliases": ["SKYDOWN-App", "iOS", "Android", "SwiftUI", "Jetpack Compose"],
+      "facts": "Die SKYDOWN-App verbindet Musik, Filme und Merch mit Godai, Chat, Aufgaben und Notizen. Die nativen Oberflächen nutzen SwiftUI auf iOS und Jetpack Compose auf Android."
+    },
+    {
+      "label": "Kontakt",
+      "aliases": ["Website", "Projektanfrage", "Anfrage", "Preisrechner"],
+      "facts": "Das Portfolio von SKYDOWN ist unter https://www.skydown.de/ zu finden. Der Preisrechner und die unverbindliche Projektanfrage stehen unter https://www.skydown.de/anfrage."
+    }
+  ],
+  "sectionAliases": {
+    "films": ["filme", "filmografie", "filmographie", "referenzen", "showreel", "filmography", "films", "portfolio films", "películas", "作品", "filmy", "filmler"],
+    "prices": ["preise", "preisliste", "pakete", "paketpreise", "packages", "pricing", "prices", "tarifs", "paquetes", "precios", "prezzi", "preços", "prijslijst", "cennik", "pakiety", "fiyatlar", "料金", "パッケージ"],
+    "services": ["leistungen", "angebote", "leistungen von skydown", "services", "productions", "produktionsarten", "servizi", "servicios", "serviços", "diensten", "usługi", "hizmetler", "サービス"]
+  },
+  "groupAliases": {
+    "mv-essentials": ["musikvideo", "musikvideos", "musikdreh", "music video", "music videos", "videoclip", "clip musical", "ミュージックビデオ", "teledysk", "müzik videosu"],
+    "brand-produkt": ["werbung", "werbespot", "werbevideo", "ads", "social ad", "social ads", "product clip", "produktvideo"],
+    "corp-recruiting": ["recruiting", "recruitingfilm", "recruitingvideo", "recruitment"],
+    "wedding-highlight": ["hochzeit", "hochzeitsvideo", "hochzeitsfilm", "wedding", "wedding film", "wedding video", "eventvideo", "events", "event", "eventfilm", "hochzeiten"],
+    "remote-reel": ["reels", "interview", "reels schneiden", "interviewfilm", "schnitt", "grading", "postproduktion", "schnitt und grading"],
+    "creator-edit": ["youtube", "youtube schnitt", "creator", "youtube video"]
+  }
+}

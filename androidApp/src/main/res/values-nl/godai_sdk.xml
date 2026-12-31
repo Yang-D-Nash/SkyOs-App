@@ -1,0 +1,7 @@
+<resources>
+    <string name="godai_sdk_hint">#fact voor lokale bronnen · #rule voor logica. Stel je vraag in het Duits of Engels.</string>
+    <string name="godai_sdk_missing">Geen lokale bron voor dit antwoord.</string>
+    <string name="godai_sdk_conflict">Tegenstrijdige gegevens. Controleer de vraag.</string>
+    <string name="godai_sdk_insufficient">Onvoldoende gegevens voor deze regel.</string>
+    <string name="godai_sdk_unavailable">Lokale controle niet beschikbaar.</string>
+</resources>

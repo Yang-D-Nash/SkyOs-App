@@ -1,0 +1,7 @@
+<resources>
+    <string name="godai_sdk_hint">#fact はローカル出典、#rule は論理判定。質問はドイツ語または英語で。</string>
+    <string name="godai_sdk_missing">裏付けとなるローカル出典がありません。</string>
+    <string name="godai_sdk_conflict">情報が矛盾しています。質問を確認してください。</string>
+    <string name="godai_sdk_insufficient">判定に必要な情報が不足しています。</string>
+    <string name="godai_sdk_unavailable">ローカル判定を利用できません。</string>
+</resources>

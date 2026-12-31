@@ -1,0 +1,7 @@
+<resources>
+    <string name="godai_sdk_hint">#fact yerel kaynaklar · #rule mantık. Almanca veya İngilizce sorun.</string>
+    <string name="godai_sdk_missing">Bu yanıtı destekleyen yerel kaynak yok.</string>
+    <string name="godai_sdk_conflict">Çelişkili bilgiler. Soruyu kontrol edin.</string>
+    <string name="godai_sdk_insufficient">Bu kural için yeterli bilgi yok.</string>
+    <string name="godai_sdk_unavailable">Yerel kontrol kullanılamıyor.</string>
+</resources>

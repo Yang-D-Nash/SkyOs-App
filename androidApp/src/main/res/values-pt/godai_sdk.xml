@@ -1,0 +1,7 @@
+<resources>
+    <string name="godai_sdk_hint">#fact para fontes locais · #rule para lógica. Perguntas em alemão ou inglês.</string>
+    <string name="godai_sdk_missing">Nenhuma fonte local confirma esta resposta.</string>
+    <string name="godai_sdk_conflict">Dados contraditórios. Verifique a pergunta.</string>
+    <string name="godai_sdk_insufficient">Faltam dados para aplicar esta regra.</string>
+    <string name="godai_sdk_unavailable">Verificação local indisponível.</string>
+</resources>

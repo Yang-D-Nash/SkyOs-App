@@ -1,0 +1,7 @@
+<resources>
+    <string name="godai_sdk_hint">#fact für lokale Belege · #rule für Logik. Fragen auf Deutsch oder Englisch.</string>
+    <string name="godai_sdk_missing">Dazu habe ich keinen lokalen Beleg.</string>
+    <string name="godai_sdk_conflict">Widersprüchliche Angaben. Bitte prüfe die Frage.</string>
+    <string name="godai_sdk_insufficient">Für diese Regel fehlen passende Angaben.</string>
+    <string name="godai_sdk_unavailable">Lokale Prüfung nicht verfügbar.</string>
+</resources>

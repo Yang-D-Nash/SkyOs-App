@@ -1,0 +1,7 @@
+<resources>
+    <string name="godai_sdk_hint">#fact : sources locales · #rule : logique. Question en allemand ou en anglais.</string>
+    <string name="godai_sdk_missing">Aucune source locale ne confirme cette réponse.</string>
+    <string name="godai_sdk_conflict">Informations contradictoires. Vérifiez la question.</string>
+    <string name="godai_sdk_insufficient">Données insuffisantes pour cette règle.</string>
+    <string name="godai_sdk_unavailable">Vérification locale indisponible.</string>
+</resources>

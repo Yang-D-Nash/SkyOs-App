@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="godai_local_title">Godai</string>
+    <string name="godai_local_privacy">Solo su questo dispositivo · Nessuna cronologia nel cloud</string>
+    <string name="godai_local_info">Questa chat è temporanea. Niente strumenti cloud, generazione di immagini o sincronizzazione nel cloud.</string>
+    <string name="godai_local_ready">Modello di IA disponibile su questo dispositivo</string>
+    <string name="godai_local_limited">Guida locale SKYDOWN, conteggio del testo e calcolatrice · Nessuna risposta libera dell’IA</string>
+    <string name="godai_local_unavailable">La guida locale non ha una risposta a questa domanda. Prova a scegliere un argomento.</string>
+    <string name="godai_local_placeholder">Scrivi una domanda…</string>
+    <string name="godai_local_clear">Svuota</string>
+    <string name="godai_local_send">Invia</string>
+    <string name="godai_local_loading">Preparazione della risposta…</string>
+    <string name="godai_local_cancelled">Annullato</string>
+    <string name="godai_local_stop">Interrompi risposta</string>
+    <string name="godai_local_model_error">L’IA locale non è riuscita a rispondere. Prova con una domanda più breve.</string>
+    <string name="godai_local_model_notice">IA locale · Le risposte possono contenere errori.</string>
+    <string name="godai_local_model_start">Caricamento del modello locale…</string>
+    <string name="godai_local_space">Spazio</string>
+    <string name="godai_local_delete">Cancella indietro</string>
+    <string name="godai_local_back">Indietro</string>
+    <string name="godai_local_music_video">Videoclip musicale</string>
+    <string name="godai_local_films">Film</string>
+    <string name="godai_local_keyboard">Tastiera</string>
+    <string name="godai_local_prices">Pacchetti</string>
+    <string name="godai_local_services">Servizi</string>
+    <string name="godai_local_more">Altre lettere</string>
+    <string name="godai_local_calculate">Calcola</string>
+    <string name="godai_local_count">Conta testo</string>
+    <string name="godai_local_private_hint">Solo su questo dispositivo. La conversazione si cancella all’uscita. Esempio: 18 × (42 + 8) o #count Ciao Godai</string>
+    <string name="godai_local_words">Parole</string>
+    <string name="godai_local_characters">Caratteri</string>
+    <string name="godai_local_lines">Righe</string>
+    <string name="godai_local_math_error">Verifica l’espressione. Esempio: 3 × (2 + 5)</string>
+    <string name="godai_local_count_hint">Inserisci il testo dopo #count</string>
+</resources>

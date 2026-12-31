@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="godai_local_title">Godai</string>
+    <string name="godai_local_privacy">Sur cet appareil uniquement · Aucun historique dans le cloud</string>
+    <string name="godai_local_info">Cette discussion est temporaire. Pas d’outils cloud, de génération d’images ni de synchronisation cloud.</string>
+    <string name="godai_local_ready">Modèle d’IA disponible sur cet appareil</string>
+    <string name="godai_local_limited">Guide local SKYDOWN, compteur de texte et calculatrice · Pas de réponses libres par IA</string>
+    <string name="godai_local_unavailable">Le guide local n’a pas de réponse à cette question. Choisissez un thème.</string>
+    <string name="godai_local_placeholder">Saisir une question…</string>
+    <string name="godai_local_clear">Effacer</string>
+    <string name="godai_local_send">Envoyer</string>
+    <string name="godai_local_loading">Préparation de la réponse…</string>
+    <string name="godai_local_cancelled">Annulé</string>
+    <string name="godai_local_stop">Arrêter la réponse</string>
+    <string name="godai_local_model_error">L’IA locale n’a pas pu répondre. Essayez une question plus courte.</string>
+    <string name="godai_local_model_notice">IA locale · Les réponses peuvent contenir des erreurs.</string>
+    <string name="godai_local_model_start">Chargement du modèle local…</string>
+    <string name="godai_local_space">Espace</string>
+    <string name="godai_local_delete">Retour arrière</string>
+    <string name="godai_local_back">Retour</string>
+    <string name="godai_local_music_video">Clip musical</string>
+    <string name="godai_local_films">Films</string>
+    <string name="godai_local_keyboard">Clavier</string>
+    <string name="godai_local_prices">Forfaits</string>
+    <string name="godai_local_services">Services</string>
+    <string name="godai_local_more">Autres lettres</string>
+    <string name="godai_local_calculate">Calculer</string>
+    <string name="godai_local_count">Compter le texte</string>
+    <string name="godai_local_private_hint">Sur cet appareil uniquement. Cet échange s’efface à la fermeture. Exemple : 18 × (42 + 8) ou #count Bonjour Godai</string>
+    <string name="godai_local_words">Mots</string>
+    <string name="godai_local_characters">Caractères</string>
+    <string name="godai_local_lines">Lignes</string>
+    <string name="godai_local_math_error">Vérifiez le calcul. Exemple : 3 × (2 + 5)</string>
+    <string name="godai_local_count_hint">Saisissez du texte après #count</string>
+</resources>

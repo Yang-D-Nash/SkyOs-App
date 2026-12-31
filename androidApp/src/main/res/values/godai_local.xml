@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="godai_local_title">Godai</string>
+    <string name="godai_local_privacy">On this device only · No cloud history</string>
+    <string name="godai_local_info">This chat is temporary. No cloud tools, image generation or cloud sync.</string>
+    <string name="godai_local_ready">On-device AI model available</string>
+    <string name="godai_local_limited">Local SKYDOWN guide, text counter and calculator · No free-form AI replies</string>
+    <string name="godai_local_unavailable">The local guide has no answer for that. Try selecting a topic.</string>
+    <string name="godai_local_placeholder">Type a question…</string>
+    <string name="godai_local_clear">Clear</string>
+    <string name="godai_local_send">Send</string>
+    <string name="godai_local_loading">Preparing a reply…</string>
+    <string name="godai_local_cancelled">Cancelled</string>
+    <string name="godai_local_stop">Stop response</string>
+    <string name="godai_local_model_error">The on-device AI couldn’t respond. Try a shorter question.</string>
+    <string name="godai_local_model_notice">On-device AI · Answers may contain errors.</string>
+    <string name="godai_local_model_start">Loading the on-device model…</string>
+    <string name="godai_local_space">Space</string>
+    <string name="godai_local_delete">Backspace</string>
+    <string name="godai_local_back">Back</string>
+    <string name="godai_local_music_video">Music video</string>
+    <string name="godai_local_films">Films</string>
+    <string name="godai_local_keyboard">Keyboard</string>
+    <string name="godai_local_prices">Packages</string>
+    <string name="godai_local_services">Services</string>
+    <string name="godai_local_more">More letters</string>
+    <string name="godai_local_calculate">Calculate</string>
+    <string name="godai_local_count">Count text</string>
+    <string name="godai_local_private_hint">On this device only. Leaving clears this exchange. Try 18 × (42 + 8) or #count Hello Godai</string>
+    <string name="godai_local_words">Words</string>
+    <string name="godai_local_characters">Characters</string>
+    <string name="godai_local_lines">Lines</string>
+    <string name="godai_local_math_error">Check the expression. Example: 3 × (2 + 5)</string>
+    <string name="godai_local_count_hint">Enter text after #count</string>
+</resources>
